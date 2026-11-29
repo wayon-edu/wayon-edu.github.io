@@ -7,6 +7,35 @@ export const clean = (x) =>
     .toLowerCase();
 export const todayShanghai = () =>
   new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" });
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}/;
+export function isoDatePart(value) {
+  const match = String(value ?? "").trim().match(ISO_DATE_RE);
+  return match ? match[0] : "";
+}
+export function compareCalendarDates(a, b) {
+  const left = isoDatePart(a);
+  const right = isoDatePart(b);
+  if (!left || !right) return 0;
+  if (typeof globalThis.Temporal?.PlainDate?.from === "function") {
+    try {
+      return globalThis.Temporal.PlainDate.compare(
+        globalThis.Temporal.PlainDate.from(left),
+        globalThis.Temporal.PlainDate.from(right),
+      );
+    } catch {}
+  }
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+export function isFrequencyExpired(row, day = todayShanghai()) {
+  const end = isoDatePart(row?.["date:重复截止:start"]);
+  const current = isoDatePart(day);
+  return Boolean(end && current && compareCalendarDates(current, end) > 0);
+}
+export function isOverrideExpired(rule, day = todayShanghai()) {
+  const end = isoDatePart(rule?.end);
+  const current = isoDatePart(day);
+  return Boolean(end && current && compareCalendarDates(current, end) > 0);
+}
 export const SYSTEMS = {
   ielts: "IELTS",
   toefl: "TOEFL",

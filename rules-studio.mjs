@@ -1,6 +1,6 @@
-import { clone, clean, todayShanghai, inspectTask, taskLines, manualTask, setManual, validateDraft, publicData } from './rules-model.mjs?v=20261118-02';
+import { clone, clean, todayShanghai, isoDatePart, isFrequencyExpired, isOverrideExpired, inspectTask, taskLines, manualTask, setManual, validateDraft, publicData } from './rules-model.mjs?v=20261129-01';
 import { canonical, saveCatalog } from './rules-store.mjs?v=20261111-studio4';
-import { buildRuleEntities, entityStatus, setEntityStatus, ruleEntityDisplayName } from './rules-entities.mjs?v=20261111-studio4';
+import { buildRuleEntities, entityStatus, setEntityStatus, activeFrequencyRows, expiredFrequencyRows, ruleEntityDisplayName } from './rules-entities.mjs?v=20261129-01';
 import { STYLE } from './rules-studio-style.mjs?v=20261119-02';
 import { parseTaskUnits, replaceTaskUnit, removeTaskUnit } from './rule-task-text.mjs?v=20261111-studio4';
 
@@ -10,7 +10,7 @@ const WEEKDAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '�
 const CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>';
 const EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5-12 12-6 1 1-6Z"/><path d="m14 5 5 5"/></svg>';
 const FILTERS = [['all', '全部'], ['on', '打卡中'], ['off', '打卡暂停']];
-const VIEWS = [['person', '按学员'], ['attendance', '全部随课'], ['checkin', '全部打卡']];
+const VIEWS = [['person', '按学员'], ['attendance', '全部随课'], ['checkin', '全部打卡'], ['archived', '已归档']];
 const ONE_TASK = '一项任务只填一条；多项任务请分别添加。';
 const DEFAULT_SAVE_HINT = '保存规则仅更新后续计划，不影响今天已发作业；今天如需补发，请用「指定学员补布置」。';
 function infoTip(text, ariaLabel = '说明') {
@@ -199,17 +199,119 @@ const STUDIO_REFINED_STYLE = String.raw`
 .rules-studio .footer-actions .button { min-height: 34px; padding: 6px 14px; font-size: 12.5px; }
 .rules-studio .ov-card .rule-block { margin-bottom: 10px; }
 
+/* ---- Auto-archived expired rules (quiet secondary shelf & dedicated view) */
+.rules-studio .view-seg .tab-count {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 17px; height: 17px; margin-left: 5px; padding: 0 5px; border-radius: 999px;
+  background: var(--seg-track); color: var(--muted); font-size: 10.5px; font-weight: 600;
+  font-variant-numeric: tabular-nums; line-height: 1;
+}
+.rules-studio .view-seg button.active .tab-count {
+  background: color-mix(in oklab, var(--ink) 10%, transparent); color: var(--secondary);
+}
+.rules-studio .roster-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 20px; padding: 0 4px;
+}
+.rules-studio .roster-bar .roster-count { padding: 0; margin: 0; }
+.rules-studio .roster-archive-link {
+  border: 0; background: transparent; padding: 2px 6px; border-radius: 999px;
+  color: var(--muted); font-size: 11.5px; font-weight: 550; white-space: nowrap;
+  transition: color .15s ease, background-color .15s ease;
+}
+.rules-studio .roster-archive-link:hover,
+.rules-studio .roster-archive-link:focus-visible { color: var(--blue); background: var(--blue-soft); }
+.rules-studio .roster-status.is-archived {
+  background: var(--seg-track); color: var(--muted);
+}
+.rules-studio .detail-stat.is-archived-jump {
+  border: 0; cursor: pointer; background: var(--well); color: var(--muted);
+  box-shadow: 0 0 0 .5px var(--line-strong);
+  transition: color .15s ease, background-color .15s ease;
+}
+.rules-studio .detail-stat.is-archived-jump:hover,
+.rules-studio .detail-stat.is-archived-jump:focus-visible { color: var(--blue); background: var(--blue-soft); }
+.rules-studio .archive-disclosure {
+  margin-top: 10px; margin-bottom: 8px; border-radius: 16px;
+  background: color-mix(in oklab, var(--surface) 58%, var(--well));
+  box-shadow: 0 0 0 .5px var(--line);
+  overflow: hidden;
+}
+.rules-studio .archive-disclosure.drawer-archive { margin-top: 14px; margin-bottom: 0; }
+.rules-studio .archive-summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 42px; padding: 9px 15px; cursor: pointer; list-style: none;
+  color: var(--secondary); font-size: 13px; font-weight: 600;
+  transition: background-color .15s ease, color .15s ease;
+}
+.rules-studio .archive-summary::-webkit-details-marker { display: none; }
+.rules-studio .archive-summary:hover { background: var(--hover); color: var(--ink); }
+.rules-studio .archive-summary-main {
+  display: inline-flex; align-items: center; gap: 7px; min-width: 0; flex-wrap: wrap;
+}
+.rules-studio .archive-chevron {
+  display: inline-block; width: 12px; color: var(--muted); font-size: 12px; line-height: 1;
+  transition: transform .16s ease;
+}
+.rules-studio .archive-disclosure[open] > .archive-summary .archive-chevron { transform: rotate(90deg); }
+.rules-studio .archive-subtitle { font-size: 11.5px; font-weight: 450; color: var(--muted); }
+.rules-studio .archive-toggle-hint { font-size: 11.5px; font-weight: 500; color: var(--muted); white-space: nowrap; flex: none; }
+.rules-studio .archive-disclosure[open] > .archive-summary .archive-toggle-open { display: none; }
+.rules-studio .archive-disclosure:not([open]) > .archive-summary .archive-toggle-close { display: none; }
+.rules-studio .archive-body { padding: 8px 15px 12px; border-top: .5px solid var(--line); }
+.rules-studio .archive-section-label {
+  margin: 8px 0 4px; font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .015em;
+}
+.rules-studio .archive-section-label:first-child { margin-top: 2px; }
+.rules-studio .archive-head-left { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.rules-studio .archive-head-actions { display: inline-flex; align-items: center; gap: 5px; flex: none; }
+.rules-studio .archive-date-pill {
+  display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+  background: var(--seg-track); color: var(--muted); font-size: 11px; font-weight: 600;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.rules-studio .archive-restore-btn {
+  display: inline-flex; align-items: center; border: 0; border-radius: 999px;
+  background: var(--surface); color: var(--blue); padding: 3px 9px; min-height: 26px;
+  font-size: 11.5px; font-weight: 550; box-shadow: 0 0 0 .5px var(--line-strong);
+  white-space: nowrap; transition: background-color .15s ease, color .15s ease;
+}
+.rules-studio .archive-restore-btn:hover,
+.rules-studio .archive-restore-btn:focus-visible { background: var(--blue-soft); color: var(--blue-ink); }
+.rules-studio .freq-group.is-archived .task-row { opacity: .82; transition: opacity .15s ease; }
+.rules-studio .freq-group.is-archived .task-row:hover,
+.rules-studio .freq-group.is-archived .task-row:focus-within { opacity: 1; }
+.rules-studio .special-note.is-archived {
+  background: var(--well); color: var(--secondary); box-shadow: 0 0 0 .5px var(--line);
+}
+.rules-studio .special-note.is-archived .archive-date-pill { margin-right: 6px; }
+.rules-studio .archive-intro {
+  margin: 0 0 12px; padding: 9px 13px; border-radius: 12px;
+  background: var(--well); color: var(--secondary); font-size: 12.5px; line-height: 1.5;
+}
+.rules-studio .archive-card .block-head { padding-bottom: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  .rules-studio .archive-chevron { transition: none; }
+}
+
 @media (forced-colors: active) {
-  .rules-studio .rs-tip-pop { border: 1px solid CanvasText; }
+  .rules-studio .rs-tip-pop,
+  .rules-studio .archive-disclosure,
+  .rules-studio .archive-date-pill { border: 1px solid CanvasText; }
 }
 @media (max-width: 760px) {
   .rules-studio.app { padding: 12px 14px 0; }
   .rules-studio .studio-body { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .rules-studio .detail-pane { padding: 0 0 20px; scrollbar-gutter: auto; }
+  .rules-studio .view-seg button { font-size: 12px; padding: 5px 2px; }
+  .rules-studio .view-seg .tab-count { margin-left: 3px; padding: 0 4px; font-size: 10px; }
   .rules-studio .detail-head { gap: 6px 10px; }
   .rules-studio .detail-title { font-size: 19px; }
   .rules-studio .detail-meta { width: 100%; }
   .rules-studio .rule-block { padding: 12px 13px 10px; border-radius: 16px; margin-bottom: 10px; }
+  .rules-studio .archive-summary { padding: 9px 12px; }
+  .rules-studio .archive-body { padding: 8px 12px 10px; }
+  .rules-studio .freq-head { flex-wrap: wrap; }
   .rules-studio .freq-gear-btn { width: 34px; height: 34px; }
   .rules-studio .task-row .delete-btn { width: 36px; height: 36px; padding: 9px; opacity: .76; }
   .rules-studio .plan-head-meta { gap: 6px; }
@@ -310,8 +412,11 @@ export function attendanceItems(payload, entity) {
   }
   return result;
 }
-export function checkinItems(payload, entity) {
-  return (payload.frequency_rows || []).filter(row => entity.frequencyIds.includes(row.id)).flatMap(row =>
+export function checkinItems(payload, entity, options = {}) {
+  const rows = options?.day
+    ? (options.expired ? expiredFrequencyRows(entity, payload, options.day) : activeFrequencyRows(entity, payload, options.day))
+    : (payload.frequency_rows || []).filter(row => entity.frequencyIds.includes(row.id));
+  return rows.flatMap(row =>
     parseTaskUnits(row['任务内容']).map((unit, index) => ({ ref: JSON.stringify([row.id, index]), text: unit.text, unit, rule: row, rowId: row.id, index })));
 }
 function authored(rule, scope) {
@@ -432,7 +537,7 @@ export function planFor(data, entity, day) {
   return { known, rows, assign };
 }
 
-export async function mountRules({ document, client, container, onClose }) {
+export async function mountRules({ document, client, container, onClose, getToday = todayShanghai }) {
   if (!document.getElementById('wayon-rules-studio-style')) {
     const style = document.createElement('style'); style.id = 'wayon-rules-studio-style'; style.textContent = STYLE + '\n' + STUDIO_REFINED_STYLE;
     document.head.append(style);
@@ -440,12 +545,41 @@ export async function mountRules({ document, client, container, onClose }) {
   const host = container || document.getElementById('rules') || document.body;
   const root = document.createElement('div'); root.className = 'rules-studio app'; host.replaceChildren(root);
   const q = selector => root.querySelector(selector);
-  const state = { owner: null, email: '', nonOwner: false, base: null, draft: null, selected: null, query: '', filter: 'all', busy: false, message: '正在读取规则…', messageHint: '', error: false, editor: null, known: [], pending: null, settings: new Set(), rowErrors: new Map(), showDetail: false, view: 'person', plan: { status: 'idle', data: null, modified: null, rebuilding: false } };
+  const state = { owner: null, email: '', nonOwner: false, base: null, draft: null, selected: null, query: '', filter: 'all', busy: false, message: '正在读取规则…', messageHint: '', error: false, editor: null, known: [], pending: null, settings: new Set(), archiveOpen: new Set(), rowErrors: new Map(), showDetail: false, view: 'person', plan: { status: 'idle', data: null, modified: null, rebuilding: false } };
   let dialog, toastTimer, pointerActive = false, deferred = null;
+  const currentDay = () => getToday();
   const dirty = () => !!state.base && !!state.draft && !same(state.base.payload, state.draft);
   const entities = () => buildRuleEntities(state.draft || {});
   const selectedEntity = key => entities().find(entity => entity.key === key) || state.known.find(entity => entity.key === key);
   const items = (entity, scope) => scope === 'attendance' ? attendanceItems(state.draft, entity) : checkinItems(state.draft, entity);
+  const statusOf = entity => entityStatus(entity, state.draft, { day: currentDay() });
+  const activeRows = entity => activeFrequencyRows(entity, state.draft, currentDay());
+  const archivedRows = entity => expiredFrequencyRows(entity, state.draft, currentDay()).sort((a, b) => isoDatePart(b['date:重复截止:start']).localeCompare(isoDatePart(a['date:重复截止:start'])));
+  const activeCheckinItems = entity => checkinItems(state.draft, entity, { day: currentDay(), expired: false });
+  const archivedCheckinItems = entity => checkinItems(state.draft, entity, { day: currentDay(), expired: true });
+  const relatedOverrides = entity => (state.draft?.overrides || []).map((rule, index) => ({ rule, index })).filter(({ rule }) => (!rule.system || rule.system === entity.system) && entity.names.some(name => clean(name) === clean(rule.student)));
+  const activeOverrides = entity => relatedOverrides(entity).filter(({ rule }) => !isOverrideExpired(rule, currentDay()));
+  const archivedOverrides = entity => relatedOverrides(entity).filter(({ rule }) => isOverrideExpired(rule, currentDay())).sort((a, b) => isoDatePart(b.rule.end).localeCompare(isoDatePart(a.rule.end)));
+  const entityArchivedCount = entity => archivedRows(entity).length + archivedOverrides(entity).length;
+  const hasArchivedForEntity = entity => entityArchivedCount(entity) > 0;
+  const latestArchivedEnd = entity => [
+    ...archivedRows(entity).map(row => isoDatePart(row['date:重复截止:start'])),
+    ...archivedOverrides(entity).map(({ rule }) => isoDatePart(rule.end)),
+  ].sort().at(-1) || '';
+  const isArchivedOnlyEntity = entity => entity.attendanceKeys.length === 0 && activeRows(entity).length === 0 && activeOverrides(entity).length === 0 && hasArchivedForEntity(entity);
+  const totalArchivedCount = () => {
+    const day = currentDay();
+    return (state.draft?.frequency_rows || []).filter(row => isFrequencyExpired(row, day)).length +
+      (state.draft?.overrides || []).filter(rule => isOverrideExpired(rule, day)).length;
+  };
+  const unmatchedArchivedOverrides = () => {
+    const day = currentDay(), all = entities();
+    return (state.draft?.overrides || [])
+      .map((rule, index) => ({ rule, index }))
+      .filter(({ rule }) => isOverrideExpired(rule, day))
+      .filter(({ rule }) => !all.some(entity => (!rule.system || rule.system === entity.system) && entity.names.some(name => clean(name) === clean(rule.student))))
+      .sort((a, b) => isoDatePart(b.rule.end).localeCompare(isoDatePart(a.rule.end)));
+  };
   const changeCount = () => dirty() ? describeChanges(state.base.payload, state.draft).reduce((sum, group) => sum + group.lines.length, 0) || 1 : 0;
   function liveInputDirty() {
     if (state.rowErrors.size > 0) return true;
@@ -499,7 +633,7 @@ export async function mountRules({ document, client, container, onClose }) {
     }
     for (const action of ['save', 'discard', 'diff']) { const button = q(`.footer [data-action="${action}"]`); if (button) button.disabled = state.busy || !effective; }
   }
-  function modified() { state.error = false; state.message = ''; state.messageHint = ''; footer(); renderRoster(); }
+  function modified() { state.error = false; state.message = ''; state.messageHint = ''; footer(); syncViewTabs(); renderRoster(); }
   function toast(text) {
     const element = q('.toast'); if (!element) return;
     element.textContent = text; element.hidden = false;
@@ -512,29 +646,73 @@ export async function mountRules({ document, client, container, onClose }) {
     footer();
   }
   function statusSwitch(entity) {
-    const status = entityStatus(entity, state.draft), enabled = status === 'on';
+    const status = statusOf(entity), enabled = status === 'on';
     return `<button type="button" class="status-switch ${enabled ? '' : 'is-off'} ${status === 'mixed' ? 'is-mixed' : ''}" role="switch" aria-checked="${enabled}" data-action="toggle-status" data-person="${escape(entity.key)}" aria-label="${escape(entity.name)}的打卡任务总开关" ${status === 'empty' ? 'disabled title="添加打卡任务后可切换状态"' : status === 'mixed' ? 'title="现有安排中有进行中和暂停；点击统一开启"' : ''}><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span><span>${status === 'empty' ? '未设打卡' : status === 'mixed' ? '部分暂停' : enabled ? '正在进行' : '暂停'}</span></button>`;
   }
 
-  // ---- Left: every learner/class, never paged or folded.
+  // ---- Left: active daily learners by default; expired-only learners auto-archive out of daily view
+  // (still reachable via search or the dedicated 已归档 tab).
   function visibleEntities() {
     const query = state.query.trim();
+    if (state.view === 'archived') {
+      return entities()
+        .filter(entity => {
+          if (!hasArchivedForEntity(entity)) return false;
+          if (!query) return true;
+          return entityMatchesQuery(entity, query, [
+            ...archivedCheckinItems(entity).map(item => item.text),
+            ...archivedOverrides(entity).map(({ rule }) => [rule.subject, rule.reason].filter(Boolean).join(' ')),
+          ]);
+        })
+        .sort((a, b) => latestArchivedEnd(b).localeCompare(latestArchivedEnd(a)) || a.name.localeCompare(b.name, 'zh-CN'));
+    }
     return entities().filter(entity => {
-      const status = entityStatus(entity, state.draft);
+      const archivedOnly = isArchivedOnlyEntity(entity);
+      const pendingHere = state.pending?.entityKey === entity.key;
+      if (archivedOnly && !query && !pendingHere) return false;
+      const status = statusOf(entity);
       if (state.filter === 'on' && !['on', 'mixed'].includes(status)) return false;
       if (state.filter === 'off' && !['off', 'mixed'].includes(status)) return false;
       if (!query) return true;
-      return entityMatchesQuery(entity, query, [...items(entity, 'attendance').map(item => item.text), ...items(entity, 'checkin').map(item => item.text)]);
+      return entityMatchesQuery(entity, query, [
+        ...items(entity, 'attendance').map(item => item.text),
+        ...items(entity, 'checkin').map(item => item.text),
+        ...relatedOverrides(entity).map(({ rule }) => [rule.subject, rule.reason].filter(Boolean).join(' ')),
+      ]);
     });
   }
   function renderRoster() {
     const list = q('.roster-list'); if (!list || !state.draft) return;
+    const chips = q('.filter-chips');
+    if (chips) chips.hidden = state.view === 'archived';
     const visible = visibleEntities();
     list.innerHTML = visible.length ? visible.map(entity => {
-      const status = entityStatus(entity, state.draft), active = entity.key === state.selected;
-      return `<li><button type="button" class="roster-item ${active ? 'active' : ''}" data-action="select" data-person="${escape(entity.key)}" aria-current="${active}"><span class="roster-name">${escape(entity.name)}</span><span class="roster-meta">${status === 'off' || status === 'mixed' ? `<span class="roster-status">${status === 'off' ? '打卡暂停' : '部分暂停'}</span>` : ''}<span class="system-pill">${escape(entity.systemLabel)}</span></span></button></li>`;
-    }).join('') : '<li class="empty-state">没有找到符合条件的学员或班级</li>';
-    const count = q('.roster-count'); if (count) count.textContent = visible.length + ' / ' + entities().length;
+      const active = entity.key === state.selected;
+      let badge = '';
+      if (state.view === 'archived') {
+        badge = `<span class="roster-status is-archived">已归档 ${entityArchivedCount(entity)}</span>`;
+      } else if (isArchivedOnlyEntity(entity)) {
+        badge = '<span class="roster-status is-archived">已归档</span>';
+      } else {
+        const status = statusOf(entity);
+        if (status === 'off' || status === 'mixed') badge = `<span class="roster-status">${status === 'off' ? '打卡暂停' : '部分暂停'}</span>`;
+      }
+      return `<li><button type="button" class="roster-item ${active ? 'active' : ''}" data-action="select" data-person="${escape(entity.key)}" aria-current="${active}"><span class="roster-name">${escape(entity.name)}</span><span class="roster-meta">${badge}<span class="system-pill">${escape(entity.systemLabel)}</span></span></button></li>`;
+    }).join('') : `<li class="empty-state">${state.view === 'archived' ? '没有已归档的学员或班级' : '没有找到符合条件的学员或班级'}</li>`;
+    const count = q('.roster-count');
+    if (count) {
+      if (state.view === 'archived') count.textContent = visible.length + ' 位有归档';
+      else {
+        const activeTotal = entities().filter(entity => !isArchivedOnlyEntity(entity)).length;
+        count.textContent = visible.length + ' / ' + activeTotal;
+      }
+    }
+    const archLink = q('.roster-archive-link');
+    if (archLink) {
+      const archTotal = totalArchivedCount();
+      archLink.hidden = state.view === 'archived' || archTotal === 0;
+      archLink.textContent = `已归档 ${archTotal} 项 ›`;
+    }
   }
 
   // ---- Right: the selected learner's complete rules, expanded and editable in place.
@@ -599,9 +777,9 @@ export async function mountRules({ document, client, container, onClose }) {
       ${completed(row) ? '<p class="small-note wide">本次已人工确认完成；此记录保留。</p>' : ''}</div>`;
   }
   function checkinBlock(entity, head = `<div class="block-title-row"><h3>打卡任务</h3>${infoTip('按下面的频率布置', '打卡任务说明')}</div>`) {
-    const list = items(entity, 'checkin');
-    const rows = (state.draft.frequency_rows || []).filter(row => entity.frequencyIds.includes(row.id));
-    const mixed = entityStatus(entity, state.draft) === 'mixed';
+    const list = activeCheckinItems(entity);
+    const rows = activeRows(entity);
+    const mixed = statusOf(entity) === 'mixed';
     const groups = rows.map(row => {
       const open = state.settings.has(String(row.id));
       const units = list.filter(item => item.rowId === row.id).map(item => taskRow(entity, 'checkin', item)).join('');
@@ -612,12 +790,41 @@ export async function mountRules({ document, client, container, onClose }) {
     const pendingHere = state.pending?.scope === 'checkin' && state.pending.entityKey === entity.key;
     return `<section class="rule-block" data-scope="checkin" data-person="${escape(entity.key)}"><header class="block-head">${head}${statusSwitch(entity)}</header>${groups || (pendingHere ? '' : '<p class="empty-line">还没有打卡任务</p>')}${pendingRow(entity, 'checkin')}<div class="block-actions"><button type="button" class="add-btn" data-action="add-task" data-scope="checkin">＋ 添加打卡任务</button></div></section>`;
   }
-  function relatedOverrides(entity) {
-    return (state.draft.overrides || []).map((rule, index) => ({ rule, index })).filter(({ rule }) => (!rule.system || rule.system === entity.system) && entity.names.some(name => clean(name) === clean(rule.student)));
+  function overrideSummaryText(rule) {
+    return (rule.subject || (rule.kind === 'vocab' ? '单词' : '自动任务')) + ' · ' + (rule.action === 'pause' ? '暂停' : '交老师处理') + ' · ' + (rule.start || '立即') + ' 至 ' + (rule.end || '另行恢复');
   }
   function specialsBlock(entity) {
-    const list = relatedOverrides(entity);
-    return `<section class="rule-block specials" data-scope="specials"><header class="block-head"><div class="block-title-row"><h3>特殊安排${list.length ? `<span class="count-badge">${list.length}</span>` : ''}</h3>${infoTip('某段时间暂停或改交老师处理', '特殊安排说明')}</div></header>${list.map(({ rule, index }) => `<div class="special-note"><span>${escape((rule.subject || (rule.kind === 'vocab' ? '单词' : '自动任务')) + ' · ' + (rule.action === 'pause' ? '暂停' : '交老师处理') + ' · ' + (rule.start || '立即') + ' 至 ' + (rule.end || '另行恢复'))}${rule.reason ? '<br>' + escape(rule.reason) : ''}</span><button type="button" class="icon-btn" data-action="edit-override" data-index="${index}" aria-label="编辑特殊安排">${EDIT}</button></div>`).join('')}<div class="block-actions"><button type="button" class="add-btn" data-action="new-override" data-person="${escape(entity.key)}">＋ 添加特殊安排</button></div></section>`;
+    const list = activeOverrides(entity);
+    return `<section class="rule-block specials" data-scope="specials"><header class="block-head"><div class="block-title-row"><h3>特殊安排${list.length ? `<span class="count-badge">${list.length}</span>` : ''}</h3>${infoTip('某段时间暂停或改交老师处理', '特殊安排说明')}</div></header>${list.map(({ rule, index }) => `<div class="special-note"><span>${escape(overrideSummaryText(rule))}${rule.reason ? '<br>' + escape(rule.reason) : ''}</span><button type="button" class="icon-btn" data-action="edit-override" data-index="${index}" aria-label="编辑特殊安排">${EDIT}</button></div>`).join('')}<div class="block-actions"><button type="button" class="add-btn" data-action="new-override" data-person="${escape(entity.key)}">＋ 添加特殊安排</button></div></section>`;
+  }
+  function expiredFreqGroupHtml(entity, row) {
+    const id = escape(row.id);
+    const open = state.settings.has(String(row.id));
+    const units = archivedCheckinItems(entity).filter(item => item.rowId === row.id).map(item => taskRow(entity, 'checkin', item)).join('');
+    const endTag = dateLabel(row['date:重复截止:start']);
+    const gearTip = open ? '收起设置' : '修改日期或设置';
+    return `<div class="freq-group is-archived" data-row="${id}" data-archived="true"><div class="freq-head"><span class="archive-head-left"><span class="archive-date-pill">已于 ${escape(endTag)} 到期</span><span class="freq-summary">${escape(rowSummary(row))}</span></span><span class="archive-head-actions"><button type="button" class="archive-restore-btn" data-action="restore-row" data-row="${id}" data-person="${escape(entity.key)}" title="修改或清除结束日期即可移回日常视图">延期恢复</button><span class="rs-tip-wrap rs-gear-wrap"><button type="button" class="icon-btn freq-gear-btn ${open ? 'is-open' : ''}" data-action="toggle-settings" data-row="${id}" aria-expanded="${open}" aria-label="${gearTip}" title="${gearTip}"><span aria-hidden="true">⚙&#xFE0E;</span></button><span class="rs-tip-pop" role="tooltip">${gearTip}</span></span></span></div>${open ? rowSettings(row) : ''}${units}</div>`;
+  }
+  function expiredOverrideHtml({ rule, index }) {
+    const endTag = dateLabel(rule.end);
+    return `<div class="special-note is-archived" data-archived="true"><span><span class="archive-date-pill">已于 ${escape(endTag)} 到期</span>${escape(overrideSummaryText(rule))}${rule.reason ? '<br>' + escape(rule.reason) : ''}</span><button type="button" class="icon-btn" data-action="edit-override" data-index="${index}" aria-label="编辑或删除已过期特殊安排" title="延期恢复或删除">${EDIT}</button></div>`;
+  }
+  function archivedItemsHtml(entity) {
+    const rows = archivedRows(entity), overrides = archivedOverrides(entity);
+    const parts = [];
+    if (rows.length) {
+      parts.push(`<div class="archive-section-label">已过期打卡任务（${rows.length}）</div>${rows.map(row => expiredFreqGroupHtml(entity, row)).join('')}`);
+    }
+    if (overrides.length) {
+      parts.push(`<div class="archive-section-label">已过期特殊安排（${overrides.length}）</div>${overrides.map(expiredOverrideHtml).join('')}`);
+    }
+    return parts.join('');
+  }
+  function archivedBlock(entity) {
+    const count = entityArchivedCount(entity);
+    if (!count) return '';
+    const open = state.archiveOpen.has(entity.key);
+    return `<details class="archive-disclosure" data-scope="archived" data-person="${escape(entity.key)}" ${open ? 'open' : ''}><summary class="archive-summary"><span class="archive-summary-main"><span class="archive-chevron" aria-hidden="true">▸</span><span>已过期归档</span><span class="count-badge">${count}</span><span class="archive-subtitle">已过截止日期，不参与日常布置</span></span><span class="archive-toggle-hint"><span class="archive-toggle-open">展开查看</span><span class="archive-toggle-close">收起</span></span></summary><div class="archive-body">${archivedItemsHtml(entity)}</div></details>`;
   }
   const dayLabel = day => { const date = new Date(day + 'T12:00:00Z'); return (date.getUTCMonth() + 1) + '月' + date.getUTCDate() + '日 ' + ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][date.getUTCDay()]; };
   const timeLabel = value => { const date = new Date(value); return Number.isFinite(date.valueOf()) ? date.toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) : ''; };
@@ -629,7 +836,7 @@ export async function mountRules({ document, client, container, onClose }) {
     return `<div class="plan-day"><h4>${escape(title)} · ${escape(dayLabel(day))}</h4>${visits}${system}${empty ? `<p class="empty-line">${escape(empty)}</p>` : ''}</div>`;
   }
   function planBlock(entity) {
-    const plan = state.plan, today = todayShanghai();
+    const plan = state.plan, today = currentDay();
     let body;
     if (plan.status === 'loading' && !plan.data) body = '<p class="empty-line">正在读取工作台计划…</p>';
     else if (plan.status === 'error' && !plan.data) body = '<p class="empty-line">工作台计划没读到。<button type="button" class="link-btn" data-action="reload-plan">重试</button></p>';
@@ -672,20 +879,34 @@ export async function mountRules({ document, client, container, onClose }) {
   // Cross-learner views: every learner with tasks of one kind, expanded and editable in place.
   function hasTasks(entity, scope) {
     if (state.pending?.entityKey === entity.key && state.pending.scope === scope) return true;
-    return scope === 'attendance' ? items(entity, 'attendance').length > 0 : entity.frequencyIds.length > 0;
+    return scope === 'attendance' ? items(entity, 'attendance').length > 0 : activeRows(entity).length > 0;
+  }
+  function archivedOverviewHtml() {
+    const visible = visibleEntities();
+    const query = state.query.trim();
+    const orphan = unmatchedArchivedOverrides().filter(({ rule }) => !query || normSearch([rule.student, rule.subject, rule.reason].filter(Boolean).join(' ')).includes(normSearch(query)));
+    const itemCount = visible.reduce((sum, entity) => sum + entityArchivedCount(entity), 0) + orphan.length;
+    const head = entity => `<div class="ov-name"><button type="button" class="ov-open" data-action="open-person" data-person="${escape(entity.key)}" title="查看${escape(entity.name)}的全部规则">${escape(entity.name)} ›</button><span class="system-pill">${escape(entity.systemLabel)}</span></div><span class="detail-stat">已归档 ${entityArchivedCount(entity)}</span>`;
+    const cards = visible.map(entity => `<article class="ov-card archive-card ${entity.key === state.selected ? 'is-current' : ''}" data-entity="${escape(entity.key)}"><section class="rule-block" data-scope="archived" data-person="${escape(entity.key)}"><header class="block-head">${head(entity)}</header>${archivedItemsHtml(entity)}</section></article>`).join('');
+    const orphanCard = orphan.length ? `<article class="ov-card archive-card" data-entity="orphan-overrides"><section class="rule-block" data-scope="archived"><header class="block-head"><div class="ov-name"><strong>其他已过期特殊安排</strong></div><span class="detail-stat">已归档 ${orphan.length}</span></header>${orphan.map(({ rule, index }) => `<div class="special-note is-archived" data-archived="true"><span><span class="archive-date-pill">已于 ${escape(dateLabel(rule.end))} 到期</span><strong>${escape(rule.student)}</strong> · ${escape(overrideSummaryText(rule))}${rule.reason ? '<br>' + escape(rule.reason) : ''}</span><button type="button" class="icon-btn" data-action="edit-override" data-index="${index}" aria-label="编辑或删除已过期特殊安排" title="延期恢复或删除">${EDIT}</button></div>`).join('')}</section></article>` : '';
+    return `<div class="detail-head"><button type="button" class="back-btn" data-action="back">‹ 名单</button><h2 class="detail-title">已过期归档<span class="system-pill">${itemCount} 项</span></h2></div><p class="archive-intro">截止日期早于今日（${escape(dayLabel(currentDay()))}）的打卡任务与特殊安排会自动归档到这里，不再占用日常视图；点「延期恢复」修改结束日期即可移回日常视图，或按需删除。</p>${cards}${orphanCard}${!cards && !orphanCard ? `<div class="empty-state">${query ? '没有符合条件的已归档任务' : '当前没有已过期的任务或特殊安排'}</div>` : ''}`;
   }
   function overviewHtml(scope) {
+    if (scope === 'archived') return archivedOverviewHtml();
     const visible = visibleEntities(), shown = visible.filter(entity => hasTasks(entity, scope));
     const head = entity => `<div class="ov-name"><button type="button" class="ov-open" data-action="open-person" data-person="${escape(entity.key)}" title="查看${escape(entity.name)}的全部规则">${escape(entity.name)} ›</button><span class="system-pill">${escape(entity.systemLabel)}</span></div>`;
     const cards = shown.map(entity => `<article class="ov-card ${entity.key === state.selected ? 'is-current' : ''}" data-entity="${escape(entity.key)}">${scope === 'attendance' ? attendanceBlock(entity, head(entity)) : checkinBlock(entity, head(entity))}</article>`).join('');
     const hidden = visible.length - shown.length;
     const kind = scope === 'attendance' ? '随课' : '打卡';
-    return `<div class="detail-head"><button type="button" class="back-btn" data-action="back">‹ 名单</button><h2 class="detail-title">全部${kind}任务<span class="system-pill">${shown.length} 个</span></h2></div>${cards || `<div class="empty-state">没有符合条件的${kind}任务</div>`}${hidden > 0 ? `<p class="ov-hidden">另有 ${hidden} 个学员或班级没有${kind}任务，未列出；在「按学员」里可以为他们添加。</p>` : ''}`;
+    const archivedCheckins = scope === 'checkin' ? (state.draft?.frequency_rows || []).filter(row => isFrequencyExpired(row, currentDay())).length : 0;
+    const archivedHint = archivedCheckins > 0 ? `<p class="ov-hidden">另有 ${archivedCheckins} 条已过期打卡任务已自动归档，<button type="button" class="link-btn" data-action="view" data-view="archived">查看已归档 ›</button></p>` : '';
+    return `<div class="detail-head"><button type="button" class="back-btn" data-action="back">‹ 名单</button><h2 class="detail-title">全部${kind}任务<span class="system-pill">${shown.length} 个</span></h2></div>${cards || `<div class="empty-state">没有符合条件的${kind}任务</div>`}${hidden > 0 ? `<p class="ov-hidden">另有 ${hidden} 个学员或班级没有${kind}任务，未列出；在「按学员」里可以为他们添加。</p>` : ''}${archivedHint}`;
   }
   function detailSummary(entity) {
     const attCount = items(entity, 'attendance').length;
-    const chkCount = items(entity, 'checkin').length;
-    const status = entityStatus(entity, state.draft);
+    const chkCount = activeCheckinItems(entity).length;
+    const archCount = entityArchivedCount(entity);
+    const status = statusOf(entity);
     const parts = [
       `<span class="detail-stat">随课 ${attCount}</span>`,
       `<span class="detail-stat">打卡 ${chkCount}</span>`,
@@ -693,6 +914,7 @@ export async function mountRules({ document, client, container, onClose }) {
     if (status === 'on') parts.push('<span class="detail-badge is-on">打卡中</span>');
     else if (status === 'mixed') parts.push('<span class="detail-badge is-mixed">部分暂停</span>');
     else if (status === 'off') parts.push('<span class="detail-badge is-off">打卡暂停</span>');
+    if (archCount > 0) parts.push(`<button type="button" class="detail-stat is-archived-jump" data-action="open-archive" data-person="${escape(entity.key)}" title="展开查看已过期归档">已归档 ${archCount}</button>`);
     return `<div class="detail-meta" aria-label="规则概览">${parts.join('')}</div>`;
   }
   function renderDetail() {
@@ -708,13 +930,13 @@ export async function mountRules({ document, client, container, onClose }) {
     }
     const entity = state.selected && selectedEntity(state.selected);
     if (!entity) { pane.innerHTML = '<div class="empty-state">在左侧选择一个学员或班级</div>'; return; }
-    pane.innerHTML = `<div class="detail-head"><div class="detail-head-main"><button type="button" class="back-btn" data-action="back">‹ 名单</button><h2 class="detail-title">${escape(entity.name)}<span class="system-pill">${escape(entity.systemLabel)}</span></h2></div>${detailSummary(entity)}</div>${attendanceBlock(entity)}${checkinBlock(entity)}${specialsBlock(entity)}${planBlock(entity)}`;
+    pane.innerHTML = `<div class="detail-head"><div class="detail-head-main"><button type="button" class="back-btn" data-action="back">‹ 名单</button><h2 class="detail-title">${escape(entity.name)}<span class="system-pill">${escape(entity.systemLabel)}</span></h2></div>${detailSummary(entity)}</div>${attendanceBlock(entity)}${checkinBlock(entity)}${specialsBlock(entity)}${planBlock(entity)}${archivedBlock(entity)}`;
     pane.scrollTop = scroll;
     restoreFocus(focus);
     const fresh = pane.querySelector('[data-task="new"] textarea');
     if (state.pending?.focus && fresh) { fresh.focus(); state.pending.focus = false; }
   }
-  function renderAll() { renderRoster(); renderDetail(); footer(); }
+  function renderAll() { syncViewTabs(); renderRoster(); renderDetail(); footer(); }
   function selectEntity(key, { focusRoster = false } = {}) {
     if (state.pending && !state.pending.text.trim()) state.pending = null;
     state.selected = key; state.showDetail = true;
@@ -735,13 +957,23 @@ export async function mountRules({ document, client, container, onClose }) {
     if (focusRoster) [...root.querySelectorAll('.roster-item')].find(item => item.dataset.person === key)?.focus();
   }
   function syncViewTabs() {
-    root.querySelectorAll('.view-seg button').forEach(button => { const on = button.dataset.view === state.view; button.classList.toggle('active', on); button.setAttribute('aria-pressed', String(on)); });
+    const archCount = totalArchivedCount();
+    root.querySelectorAll('.view-seg button').forEach(button => {
+      const key = button.dataset.view, on = key === state.view;
+      button.classList.toggle('active', on);
+      button.setAttribute('aria-pressed', String(on));
+      if (key === 'archived') {
+        const label = VIEWS.find(([v]) => v === 'archived')?.[1] || '已归档';
+        button.innerHTML = archCount > 0 ? `${label}<span class="tab-count">${archCount}</span>` : label;
+      }
+    });
   }
   function render() {
     const ready = !!state.owner && !!state.draft;
     if (ready && !(state.selected && selectedEntity(state.selected))) state.selected = visibleEntities()[0]?.key || entities()[0]?.key || null;
-    root.innerHTML = `<header class="topbar"><span class="brand">Wayon</span><h1 class="page-title">任务规则</h1>${ready ? `<div class="view-seg" role="group" aria-label="视图">${VIEWS.map(([key, text]) => `<button type="button" class="${state.view === key ? 'active' : ''}" data-action="view" data-view="${key}" aria-pressed="${state.view === key}">${text}</button>`).join('')}</div>` : ''}<div class="header-actions"><button type="button" class="icon-btn" data-action="reload" title="重新读取规则" aria-label="重新读取规则">↻</button>${ready ? '<button type="button" class="icon-btn" data-action="specials" title="全部特殊安排" aria-label="管理全部特殊安排">⋯</button>' : ''}<button type="button" class="icon-btn" data-action="close" aria-label="关闭任务规则">${CLOSE}</button></div></header>
-      ${ready ? `<div class="studio-body ${state.showDetail ? 'show-detail' : ''}"><aside class="roster-pane" aria-label="学员和班级"><label class="search"><span class="sr-only">搜索</span><input type="search" data-field="search" aria-label="搜索姓名或任务" placeholder="搜索姓名、拼音或任务" autocorrect="off" autocapitalize="none" autocomplete="off" spellcheck="false" value="${escape(state.query)}"></label><div class="filter-chips" role="group" aria-label="筛选">${FILTERS.map(([key, text]) => `<button type="button" class="chip ${state.filter === key ? 'active' : ''}" data-action="filter" data-filter="${key}" aria-pressed="${state.filter === key}">${text}</button>`).join('')}</div><div class="roster-count" aria-live="polite"></div><ul class="roster-list"></ul></aside><main class="detail-pane content" aria-label="规则内容"></main></div>`
+    const archCount = ready ? totalArchivedCount() : 0;
+    root.innerHTML = `<header class="topbar"><span class="brand">Wayon</span><h1 class="page-title">任务规则</h1>${ready ? `<div class="view-seg" role="group" aria-label="视图">${VIEWS.map(([key, text]) => `<button type="button" class="${state.view === key ? 'active' : ''}" data-action="view" data-view="${key}" aria-pressed="${state.view === key}">${text}${key === 'archived' && archCount > 0 ? `<span class="tab-count">${archCount}</span>` : ''}</button>`).join('')}</div>` : ''}<div class="header-actions"><button type="button" class="icon-btn" data-action="reload" title="重新读取规则" aria-label="重新读取规则">↻</button>${ready ? '<button type="button" class="icon-btn" data-action="specials" title="全部特殊安排" aria-label="管理全部特殊安排">⋯</button>' : ''}<button type="button" class="icon-btn" data-action="close" aria-label="关闭任务规则">${CLOSE}</button></div></header>
+      ${ready ? `<div class="studio-body ${state.showDetail ? 'show-detail' : ''}"><aside class="roster-pane" aria-label="学员和班级"><label class="search"><span class="sr-only">搜索</span><input type="search" data-field="search" aria-label="搜索姓名或任务" placeholder="搜索姓名、拼音或任务" autocorrect="off" autocapitalize="none" autocomplete="off" spellcheck="false" value="${escape(state.query)}"></label><div class="filter-chips" role="group" aria-label="筛选">${FILTERS.map(([key, text]) => `<button type="button" class="chip ${state.filter === key ? 'active' : ''}" data-action="filter" data-filter="${key}" aria-pressed="${state.filter === key}">${text}</button>`).join('')}</div><div class="roster-bar"><div class="roster-count" aria-live="polite"></div><button type="button" class="roster-archive-link" data-action="view" data-view="archived" hidden></button></div><ul class="roster-list"></ul></aside><main class="detail-pane content" aria-label="规则内容"></main></div>`
         : `<main class="content" aria-label="规则内容">${state.owner ? `<div class="empty-state"><p>${state.nonOwner ? `当前账号${state.email ? '（' + escape(state.email) + '）' : ''}没有本人规则库权限，请退出后用本人账号登录。` : '规则未能读取。'}</p><div style="display:inline-flex;gap:8px;margin-top:8px;justify-content:center"><button type="button" class="button" data-action="reload">重试读取</button><button type="button" class="button ghost" data-action="signout">退出登录</button></div></div>` : '<form class="login-form"><h2>登录后查看任务规则</h2><label class="field">邮箱<input name="email" type="email" autocomplete="username" required></label><label class="field">密码<input name="password" type="password" autocomplete="current-password" required></label><button type="submit" class="button primary">登录</button></form>'}</main>`}
       <footer class="footer"><div class="footer-status"><span class="save-state" role="status" aria-live="polite"></span><span class="rs-tip-wrap footer-tip-wrap" ${ready ? '' : 'hidden'}><button type="button" class="rs-info-tip" data-role="footer-tip-btn" aria-label="保存说明" title="${escape(DEFAULT_SAVE_HINT)}"><span aria-hidden="true">ⓘ</span></button><span class="rs-tip-pop" data-role="footer-tip-pop" role="tooltip">${escape(DEFAULT_SAVE_HINT)}</span></span></div><div class="footer-actions">${ready ? '<button type="button" class="button ghost" data-action="diff">查看变更</button><button type="button" class="button ghost" data-action="discard">放弃</button><button type="button" class="button primary" data-action="save">保存修改</button>' : ''}</div></footer><dialog class="drawer-backdrop" aria-labelledby="rules-drawer-title"></dialog><div class="toast" role="status" aria-live="polite" hidden></div>`;
     dialog = q('dialog');
@@ -812,7 +1044,7 @@ export async function mountRules({ document, client, container, onClose }) {
     let rule;
     if (pending.scope === 'attendance') rule = addAttendance(entity, text, pending.subject);
     else {
-      rule = { id: uuid(), 学员: entity.rawLabels.find(label => (state.draft.frequency_rows || []).some(row => row['学员'] === label)) || entity.rawLabels[0], system: entity.system, 任务: entity.name + '-打卡任务', 任务内容: text, 状态: entityStatus(entity, state.draft) === 'off' ? '暂停' : '进行中', _canonical_state: true, 形式: '线上', 重复: '每天', 周几: [], 仅无课日: true };
+      rule = { id: uuid(), 学员: entity.rawLabels.find(label => (state.draft.frequency_rows || []).some(row => row['学员'] === label)) || entity.rawLabels[0], system: entity.system, 任务: entity.name + '-打卡任务', 任务内容: text, 状态: statusOf(entity) === 'off' ? '暂停' : '进行中', _canonical_state: true, 形式: '线上', 重复: '每天', 周几: [], 仅无课日: true };
       state.draft.frequency_rows ??= [];
       state.draft.frequency_rows.push(rule);
     }
@@ -851,6 +1083,7 @@ export async function mountRules({ document, client, container, onClose }) {
   function setRowField(element) {
     const row = rowById(element.dataset.row); if (!row) return;
     const value = element.value, kind = element.dataset.field;
+    const wasExpired = isFrequencyExpired(row, currentDay());
     if (kind === 'row-repeat') {
       if (value === row['重复']) return;
       row['重复'] = value;
@@ -867,6 +1100,9 @@ export async function mountRules({ document, client, container, onClose }) {
     else if (kind === 'row-vocab') { if (value === (row['单词布置方式'] || '跟随任务内容')) return; if (value === '跟随任务内容') delete row['单词布置方式']; else row['单词布置方式'] = value; }
     else if (kind === 'row-reading') { if (value === (row['特殊阅读规则'] || '跟随默认')) return; if (value === '跟随默认') delete row['特殊阅读规则']; else row['特殊阅读规则'] = value; }
     else if (kind === 'row-note') { if (value === String(row['备注'] || '')) return; row['备注'] = value; }
+    const nowExpired = isFrequencyExpired(row, currentDay());
+    if (!wasExpired && nowExpired) toast('已自动归档至「已过期归档」（记得保存修改）');
+    else if (wasExpired && !nowExpired) toast('已移回日常打卡视图（记得保存修改）');
     modified(); later(renderDetail);
   }
 
@@ -875,10 +1111,18 @@ export async function mountRules({ document, client, container, onClose }) {
     showDrawer('查看变更', groups.length ? `<div class="diff-list">${groups.map(group => `<article class="diff-item"><h4>${escape(group.name)}</h4><ul>${group.lines.map(line => '<li>' + escape(line) + '</li>').join('')}</ul></article>`).join('')}</div>` : '<p class="small-note">没有未保存的修改。</p>', '<button type="button" class="button primary" data-action="close-drawer">继续编辑</button>');
   }
   function listOverrides() {
-    showDrawer('全部特殊安排', `<div class="diff-list">${(state.draft.overrides || []).map((rule, index) => `<article class="diff-item"><strong>${escape(rule.student)}</strong><p>${escape((rule.subject || rule.kind || '自动任务') + ' · ' + (rule.action === 'pause' ? '暂停' : '交老师处理'))}</p><p class="small-note">${escape((rule.start || '立即') + ' 至 ' + (rule.end || '另行恢复'))}</p><button type="button" class="button" data-action="edit-override" data-index="${index}">编辑安排</button></article>`).join('') || '<p class="small-note">暂无特殊安排。</p>'}</div>`, '<button type="button" class="button" data-action="close-drawer">关闭</button><button type="button" class="button primary" data-action="new-override">添加安排</button>');
+    const day = currentDay();
+    const all = (state.draft.overrides || []).map((rule, index) => ({ rule, index }));
+    const active = all.filter(({ rule }) => !isOverrideExpired(rule, day));
+    const expired = all.filter(({ rule }) => isOverrideExpired(rule, day)).sort((a, b) => isoDatePart(b.rule.end).localeCompare(isoDatePart(a.rule.end)));
+    const card = ({ rule, index }, archived = false) => `<article class="diff-item"><strong>${escape(rule.student)}</strong>${archived ? ` <span class="archive-date-pill">已于 ${escape(dateLabel(rule.end))} 到期</span>` : ''}<p>${escape((rule.subject || rule.kind || '自动任务') + ' · ' + (rule.action === 'pause' ? '暂停' : '交老师处理'))}</p><p class="small-note">${escape((rule.start || '立即') + ' 至 ' + (rule.end || '另行恢复'))}${rule.reason ? ' · ' + escape(rule.reason) : ''}</p><button type="button" class="button" data-action="edit-override" data-index="${index}">${archived ? '延期恢复或删除' : '编辑安排'}</button></article>`;
+    const archivedSection = expired.length
+      ? `<details class="archive-disclosure drawer-archive"><summary class="archive-summary"><span class="archive-summary-main"><span class="archive-chevron" aria-hidden="true">▸</span><span>已过期特殊安排</span><span class="count-badge">${expired.length}</span></span><span class="archive-toggle-hint"><span class="archive-toggle-open">展开查看</span><span class="archive-toggle-close">收起</span></span></summary><div class="archive-body"><div class="diff-list">${expired.map(entry => card(entry, true)).join('')}</div></div></details>`
+      : '';
+    showDrawer('全部特殊安排', `<div class="diff-list">${active.map(entry => card(entry, false)).join('') || '<p class="small-note">暂无生效中的特殊安排。</p>'}</div>${archivedSection}`, '<button type="button" class="button" data-action="close-drawer">关闭</button><button type="button" class="button primary" data-action="new-override">添加安排</button>');
   }
   function editOverride(index, student = '') {
-    const rule = state.draft.overrides?.[index] || { student, kind: 'automatic', action: 'pause', start: todayShanghai(), end: '', reason: '' };
+    const rule = state.draft.overrides?.[index] || { student, kind: 'automatic', action: 'pause', start: currentDay(), end: '', reason: '' };
     const scope = rule.kind === 'suite' ? rule.subject : rule.kind || 'automatic';
     state.editor = { type: 'override', index, originalScope: scope };
     showDrawer(index === undefined ? '添加特殊安排' : '编辑特殊安排', `<form id="rules-override-form"><div class="field-grid">${field('确切学员／班级', `<input data-field="override-student" required ${index !== undefined ? 'readonly' : ''} value="${escape(rule.student)}">`, true)}${field('任务范围', `<select data-field="override-scope">${options([['automatic', '自动任务'], ['vocab', '单词'], ...['听力', '口语', '阅读', '写作'].map(subject => [subject, subject])], scope)}</select>`)}${field('处理方式', `<select data-field="override-action">${options([['pause', '暂停'], ['teacher', '交老师处理']], rule.action)}</select>`)}${field('开始日期', `<input type="date" data-field="override-start" value="${escape(String(rule.start || '').slice(0, 10))}">`)}${field('结束日期（含当天）', `<input type="date" data-field="override-end" value="${escape(String(rule.end || '').slice(0, 10))}">`)}${field('说明', `<textarea data-field="override-reason">${escape(rule.reason || '')}</textarea>`, true)}</div><p class="small-note">按现有任务范围生效，可能同时适用于随课与打卡任务。</p><p class="editor-error" role="alert" hidden></p></form>`, `${index !== undefined ? '<button type="button" class="button danger delete-task-button" data-action="delete-override">恢复原规则</button>' : ''}<button type="button" class="button" data-action="close-drawer">取消</button><button type="submit" form="rules-override-form" class="button primary">完成</button>`);
@@ -888,6 +1132,7 @@ export async function mountRules({ document, client, container, onClose }) {
     const student = q('[data-field="override-student"]').value.trim(), start = q('[data-field="override-start"]').value, end = q('[data-field="override-end"]').value;
     if (!student) return formError('请填写确切学员或班级。'); if (start && end && start > end) return formError('结束日期不能早于开始日期。');
     const scope = q('[data-field="override-scope"]').value, previous = state.draft.overrides?.[editor.index];
+    const wasExpired = previous ? isOverrideExpired(previous, currentDay()) : false;
     const rule = { ...(previous || {}), student, action: q('[data-field="override-action"]').value };
     for (const [key, value] of [['start', start], ['end', end]]) if (!previous || String(previous[key] || '').slice(0, 10) !== value) rule[key] = value || null;
     const reason = q('[data-field="override-reason"]').value.trim();
@@ -896,7 +1141,10 @@ export async function mountRules({ document, client, container, onClose }) {
       if (['automatic', 'vocab'].includes(scope)) { rule.kind = scope; delete rule.subject; } else { rule.kind = 'suite'; rule.subject = scope; }
     }
     state.draft.overrides ??= []; if (previous) state.draft.overrides[editor.index] = rule; else state.draft.overrides.push(rule);
+    const nowExpired = isOverrideExpired(rule, currentDay());
     closeDrawer(); renderDetail(); modified();
+    if (!wasExpired && nowExpired) toast('已自动归档至「已过期归档」（记得保存修改）');
+    else if (wasExpired && !nowExpired) toast('已移回当前特殊安排（记得保存修改）');
   }
   async function save() {
     if (state.busy) return;
@@ -921,6 +1169,9 @@ export async function mountRules({ document, client, container, onClose }) {
         }
         if (state.selected !== targetEntity.key || (state.view !== 'person' && ![...root.querySelectorAll('.ov-card')].some(c => c.dataset.entity === targetEntity.key))) {
           state.view = 'person'; syncViewTabs();
+        }
+        if (archivedCheckinItems(targetEntity).some(item => item.ref === targetTask)) {
+          state.archiveOpen.add(targetEntity.key);
         }
         state.selected = targetEntity.key; state.showDetail = true;
         q('.studio-body')?.classList.add('show-detail');
@@ -984,16 +1235,33 @@ export async function mountRules({ document, client, container, onClose }) {
     await load(); return { refreshed: !!state.draft };
   }
 
+  root.addEventListener('toggle', event => {
+    const details = event.target;
+    if (details?.classList?.contains('archive-disclosure') && details.dataset?.person) {
+      if (details.open) state.archiveOpen.add(details.dataset.person);
+      else state.archiveOpen.delete(details.dataset.person);
+    }
+  }, true);
   root.addEventListener('click', event => {
     const button = event.target.closest('[data-action]'); if (!button || !root.contains(button) || state.busy) return;
     const action = button.dataset.action, row = button.closest('[data-task]');
     const current = () => selectedEntity(button.closest('[data-person]')?.dataset.person || state.pending?.entityKey || state.selected);
     if (action === 'select') selectEntity(button.dataset.person);
-    else if (action === 'view') { if (state.pending && !state.pending.text.trim()) state.pending = null; state.view = button.dataset.view; state.showDetail = true; q('.studio-body')?.classList.add('show-detail'); syncViewTabs(); renderDetail(); q('.detail-pane')?.scrollTo?.(0, 0); if (state.view !== 'person') [...root.querySelectorAll('.ov-card')].find(item => item.dataset.entity === state.selected)?.scrollIntoView?.({ block: 'start' }); }
+    else if (action === 'view') { if (state.pending && !state.pending.text.trim()) state.pending = null; state.view = button.dataset.view; state.showDetail = true; q('.studio-body')?.classList.add('show-detail'); syncViewTabs(); renderRoster(); renderDetail(); q('.detail-pane')?.scrollTo?.(0, 0); if (state.view !== 'person') [...root.querySelectorAll('.ov-card')].find(item => item.dataset.entity === state.selected)?.scrollIntoView?.({ block: 'start' }); }
     else if (action === 'open-person') { state.view = 'person'; syncViewTabs(); selectEntity(button.dataset.person); }
+    else if (action === 'open-archive') { const key = button.dataset.person || state.selected; if (key) state.archiveOpen.add(key); renderDetail(); root.querySelector('.detail-pane .archive-disclosure')?.scrollIntoView?.({ block: 'start' }); }
+    else if (action === 'restore-row') {
+      const id = button.dataset.row, personKey = button.dataset.person || state.selected;
+      if (id) state.settings.add(id);
+      if (personKey) state.archiveOpen.add(personKey);
+      renderDetail();
+      const endInput = [...root.querySelectorAll('.detail-pane [data-field="row-end"]')].find(el => el.dataset.row === id);
+      endInput?.scrollIntoView?.({ block: 'center' });
+      endInput?.focus?.({ preventScroll: true });
+    }
     else if (action === 'filter') { state.filter = button.dataset.filter; root.querySelectorAll('.chip').forEach(chip => { const on = chip.dataset.filter === state.filter; chip.classList.toggle('active', on); chip.setAttribute('aria-pressed', String(on)); }); renderRoster(); if (state.view !== 'person') renderDetail(); }
     else if (action === 'back') { state.showDetail = false; q('.studio-body')?.classList.remove('show-detail'); }
-    else if (action === 'toggle-status') { const entity = selectedEntity(button.dataset.person); setEntityStatus(state.draft, entity, entityStatus(entity, state.draft) !== 'on'); modified(); renderDetail(); [...root.querySelectorAll('.detail-pane [data-action="toggle-status"]')].find(item => item.dataset.person === entity.key)?.focus({ preventScroll: true }); }
+    else if (action === 'toggle-status') { const entity = selectedEntity(button.dataset.person); setEntityStatus(state.draft, entity, statusOf(entity) !== 'on', { day: currentDay() }); modified(); renderDetail(); [...root.querySelectorAll('.detail-pane [data-action="toggle-status"]')].find(item => item.dataset.person === entity.key)?.focus({ preventScroll: true }); }
     else if (action === 'add-task') startNew(current(), button.dataset.scope, button.dataset.subject || '通用');
     else if (action === 'choose-subject') { state.pending = { entityKey: current()?.key || state.selected, choosingSubject: true, scope: 'attendance', subject: '', text: '', manual: true }; renderDetail(); q('[data-field="new-subject"]')?.focus(); }
     else if (action === 'cancel-subject' || action === 'cancel-new') { state.pending = null; renderDetail(); footer(); }

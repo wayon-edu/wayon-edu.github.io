@@ -1,5 +1,6 @@
 // Presentation joins only. Original attendance keys and frequency row IDs are
 // retained so editing a view never rewrites identities or migrates catalog data.
+import { isFrequencyExpired } from "./rules-model.mjs?v=20261129-01";
 const SYSTEM_LABELS = {
   ielts: "IELTS",
   toefl: "TOEFL",
@@ -122,13 +123,25 @@ export function buildRuleEntities(payload = {}) {
   return entities.sort((a, b) => a.name.localeCompare(b.name, "zh-CN") || a.system.localeCompare(b.system) || a.key.localeCompare(b.key));
 }
 
-function frequencyRows(entity, payload) {
+function frequencyRows(entity, payload, options = {}) {
   const ids = new Set(entity?.frequencyIds || []);
-  return (payload?.frequency_rows || []).filter((row) => ids.has(row.id));
+  const rows = (payload?.frequency_rows || []).filter((row) => ids.has(row.id));
+  if (!options?.day) return rows;
+  return options.expired
+    ? rows.filter((row) => isFrequencyExpired(row, options.day))
+    : rows.filter((row) => !isFrequencyExpired(row, options.day));
 }
 
-export function entityStatus(entity, payload) {
-  const rows = frequencyRows(entity, payload);
+export function activeFrequencyRows(entity, payload, day) {
+  return frequencyRows(entity, payload, { day, expired: false });
+}
+
+export function expiredFrequencyRows(entity, payload, day) {
+  return frequencyRows(entity, payload, { day, expired: true });
+}
+
+export function entityStatus(entity, payload, options = {}) {
+  const rows = frequencyRows(entity, payload, options);
   if (!rows.length) return "empty";
   // Owner-catalog state is authoritative: task_rule_catalog.apply_runtime marks
   // these rows canonical. Historical reminder titles, date windows and manual
@@ -138,9 +151,9 @@ export function entityStatus(entity, payload) {
   return "mixed";
 }
 
-export function setEntityStatus(payload, entity, enabled) {
+export function setEntityStatus(payload, entity, enabled, options = {}) {
   if (typeof enabled !== "boolean") throw new TypeError("打卡状态需要明确的 ON/OFF 值");
-  for (const row of frequencyRows(entity, payload)) {
+  for (const row of frequencyRows(entity, payload, options)) {
     row["状态"] = enabled ? "进行中" : "暂停";
     row._canonical_state = true;
   }
