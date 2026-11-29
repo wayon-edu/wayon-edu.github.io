@@ -5854,7 +5854,20 @@
         const derived = await derivePinHash(curF.input.value, lockRecord.salt_b64, lockRecord.iterations || PBKDF2_ITERATIONS);
         if (!timingSafeEqualB64(derived, lockRecord.hash_b64)) {
           curF.input.value = '';
-          curF.setError('当前二级密码不正确', {announce: true});
+          const nextFails = (Number(lockRecord.failed_attempts) || 0) + 1;
+          const cool = cooldownSeconds(nextFails);
+          const lockedUntil = cool > 0 ? new Date(Date.now() + cool * 1000).toISOString() : null;
+          lockRecord = {...lockRecord, failed_attempts: nextFails, locked_until: lockedUntil};
+          const c = client();
+          const {data: sessData} = c?.auth?.getSession ? await c.auth.getSession() : {data: null};
+          const uid = sessData?.session?.user?.id;
+          if (c && uid) {
+            await c.from('wayon_ledger_lock').update({failed_attempts: nextFails, locked_until: lockedUntil}).eq('owner_id', uid);
+          }
+          const msg = cool > 0
+            ? `当前二级密码不正确（连续失败 ${nextFails} 次），请 ${cool} 秒后再试`
+            : '当前二级密码不正确';
+          curF.setError(msg, {announce: true});
           curF.input.focus?.();
           return;
         }
@@ -6138,7 +6151,8 @@
         const uid = sessData?.session?.user?.id;
         if (matched) {
           if (c && uid && ((Number(lockRecord.failed_attempts) || 0) > 0 || lockRecord.locked_until)) {
-            await c.from('wayon_ledger_lock').update({failed_attempts: 0, locked_until: null}).eq('owner_id', uid);
+            const uRes = await c.from('wayon_ledger_lock').update({failed_attempts: 0, locked_until: null}).eq('owner_id', uid);
+            if (uRes?.error) throw uRes.error;
           }
           lockRecord = {...lockRecord, failed_attempts: 0, locked_until: null};
           privateUnlocked = true;
