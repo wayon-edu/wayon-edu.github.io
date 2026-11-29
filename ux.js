@@ -4635,25 +4635,31 @@
     const saved = request.status === 'ready' ? airconSaved(day) : {};
     return {day, request, copied: request.status === 'ready' && saved[request.id]?.signature === request.text};
   };
+  const airconWeekday = d => (/^\d{4}-\d{2}-\d{2}$/.test(d || '') ? new Date(d + 'T12:00:00Z').getUTCDay() : -1);
+  const airconIsWeekend = d => { const wd = airconWeekday(d); return wd === 0 || wd === 6; };
+  // 周六/周日空调加时已于周五统一合并申报，周末当天不再重复提醒或计入红点。
   const airconNoticeEntries = () => {
     const target = noticeDay() || page.tomorrow || page.today;
     const tAir = airconFor(page.today), mAir = airconFor(page.tomorrow);
-    const tReady = tAir?.request.status === 'ready';
-    const mReady = !tAir?.request.days?.includes(page.tomorrow) && mAir?.request.status === 'ready';
+    const tReady = !airconIsWeekend(page.today) && tAir?.request.status === 'ready';
+    const mReady = airconWeekday(page.tomorrow) !== 0 && !tAir?.request.days?.includes(page.tomorrow) && mAir?.request.status === 'ready';
     if (!target || target === page.today || target === page.tomorrow) {
       const readyList = [];
       if (tReady) readyList.push(tAir);
       if (mReady) readyList.push(mAir);
       if (readyList.length) return readyList;
+      if (airconIsWeekend(page.today) && airconIsWeekend(target)) {
+        return [{day: target, request: {status: 'covered', days: [target], text: ''}, copied: true}];
+      }
     }
     const curAir = airconFor(target);
     return curAir ? [curAir] : (target ? [{day: target, request: {status: 'unknown', days: [target], text: ''}, copied: false}] : []);
   };
   const airconDue = () => {
     const tAir = airconFor(page.today), mAir = airconFor(page.tomorrow);
-    const tReady = tAir?.request.status === 'ready';
-    const mReady = !tAir?.request.days?.includes(page.tomorrow) && mAir?.request.status === 'ready';
-    return {hasReady: Boolean(tReady || mAir?.request.status === 'ready'), uncopied: (tReady && !tAir.copied ? 1 : 0) + (mReady && !mAir.copied ? 1 : 0)};
+    const tReady = !airconIsWeekend(page.today) && tAir?.request.status === 'ready';
+    const mReady = airconWeekday(page.tomorrow) !== 0 && !tAir?.request.days?.includes(page.tomorrow) && mAir?.request.status === 'ready';
+    return {hasReady: Boolean(tReady || mReady), uncopied: (tReady && !tAir.copied ? 1 : 0) + (mReady && !mAir.copied ? 1 : 0)};
   };
   let chasingAsk = 0;
   async function countChasing() {
@@ -5385,7 +5391,7 @@
     const multi = entries.length > 1;
     const row = make('div', 'ux-aircon'); row.dataset.sig = sig;
     if (multi) row.dataset.multi = '';
-    if (entries.every(a => a.request.status === 'ready' && a.copied)) row.dataset.copied = '';
+    if (entries.every(a => (a.request.status === 'ready' || a.request.status === 'covered') && a.copied)) row.dataset.copied = '';
     const openAircon = day => {
       if (typeof globalThis.wayonAircon?.open === 'function') globalThis.wayonAircon.open(day);
       else document.getElementById('nav-aircon')?.click();
@@ -5416,6 +5422,8 @@
       const dLabel = dayLabel(air);
       const summary = isReady
         ? dLabel + (when ? ' · ' + when : '')
+        : status === 'covered'
+        ? '周末已于周五合并申请 · 可选其他日期'
         : status === 'none'
         ? md(air.day) + ' 无需加时 · 可选其他日期'
         : md(air.day) + ' 课表待核实 · 可选其他日期';
