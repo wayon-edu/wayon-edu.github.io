@@ -268,21 +268,22 @@
     #ledger-panel [hidden]:not([hidden="until-found"]),.ldg-dialog [hidden]:not([hidden="until-found"]),.ldg-btn[hidden],.ldg-lightbox-stage img[hidden]{display:none!important}
     .ldg-visually-hidden{position:absolute!important;clip-path:inset(50%)!important;overflow:hidden!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;border:0!important;white-space:nowrap!important}
     .ldg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-    .ldg-head-left{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+    .ldg-head.ldg-topbar{padding:10px 14px 10px 18px;border-radius:var(--wayon-r-panel,24px);background:var(--apple-surface,var(--card,#fff));box-shadow:var(--shadow-card,0 1px 3px rgba(15,23,42,.05))}
+    .ldg-head-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .ldg-head-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-    .ldg-head h2{margin:0;font-size:22px;font-weight:650;letter-spacing:-.02em}
+    .ldg-head h2{margin:0;font-size:17px;font-weight:650;letter-spacing:-.02em}
     .ldg-sub{font-size:12.5px;color:var(--muted,#6e6e73)}
-    .ldg-banner-err,.ldg-banner-ok{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.45}
+    .ldg-banner-err,.ldg-banner-ok{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.45}
     .ldg-banner-err{border:1px solid var(--bad-border,#f1c8c5);background:var(--bad-bg,#fff1f0);color:var(--bad,#d93025)}
     .ldg-banner-ok{border:1px solid var(--done-border,#cce6d2);background:var(--done-bg,#edf7ef);color:var(--done,#248a3d)}
     .ldg-banner-err[hidden],.ldg-banner-ok[hidden]{display:none!important}
-    .ldg-tablist{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line,rgba(30,30,40,.09));padding-bottom:2px}
+    .ldg-tablist{display:inline-flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;padding:3px;border-radius:999px;background:var(--apple-seg-track,rgba(118,118,128,.1));border-bottom:0}
+    .ldg-head-left .ldg-tablist{margin-inline-start:6px}
     .ldg-tablist::-webkit-scrollbar{display:none}
-    .ldg-tab{position:relative;flex:none;border:0;background:transparent;color:var(--fg-secondary,#515156);padding:10px 14px;font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer;border-radius:10px 10px 0 0}
+    .ldg-tab{position:relative;flex:none;border:0;background:transparent;color:var(--fg-secondary,#52525b);min-height:30px;padding:0 13px;font-size:13px;font-weight:550;white-space:nowrap;cursor:pointer;border-radius:999px;transition:background .15s,color .15s}
     .ldg-tab.right{margin-inline-start:auto}
-    .ldg-tab:hover{color:var(--fg,#1d1d1f);background:var(--code-bg,rgba(118,118,128,.08))}
-    .ldg-tab[aria-selected="true"]{color:var(--accent,#0071e3)}
-    .ldg-tab[aria-selected="true"]::after{content:"";position:absolute;inset:auto 10px 0;border-block-end:2.5px solid var(--accent,#0071e3)}
+    .ldg-tab:hover{color:var(--fg,#18181b);background:rgba(118,118,128,.08)}
+    .ldg-tab[aria-selected="true"]{background:var(--wayon-subtab-active,var(--card,#fff));color:var(--fg,#18181b);font-weight:620;box-shadow:0 1px 3px rgba(15,23,42,.08)}
     .ldg-panel-wrap,.ldg-rows-slot{display:flex;flex-direction:column;gap:14px;min-width:0}
     .ldg-lock{padding:32px 22px;border-radius:18px;background:var(--card,#fff);border:1px solid var(--line,rgba(30,30,40,.09));display:flex;flex-direction:column;align-items:center;gap:12px;max-width:460px;width:100%;margin:16px auto 0;box-sizing:border-box;text-align:center}
     .ldg-lock h3{margin:0;font-size:18px;font-weight:650;letter-spacing:-.015em}
@@ -307,19 +308,25 @@
     .ldg-stat{padding:14px 16px;border-radius:14px;background:var(--card,#fff);border:1px solid var(--line,rgba(30,30,40,.09));display:flex;flex-direction:column;gap:4px}
     .ldg-stat-label{font-size:12px;color:var(--muted,#6e6e73)}
     .ldg-stat-val{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-    .ldg-stat-val.accent{color:var(--accent,#0071e3)}.ldg-stat-val.ok{color:var(--done,#248a3d)}.ldg-stat-val.warn{color:var(--warning-fg,#805300)}
+    .ldg-stat-val.accent{color:var(--fg,#18181b)}.ldg-stat-val.ok{color:var(--done,#15803d)}.ldg-stat-val.warn{color:var(--warning-fg,#805300)}
     .ldg-stat-sub{font-size:11.5px;color:var(--muted,#6e6e73);font-variant-numeric:tabular-nums;line-height:1.35}
     .ldg-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .ldg-pills{display:flex;gap:6px;flex-wrap:wrap}
     .ldg-pill{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line-strong,rgba(30,30,40,.18));background:var(--card,#fff);color:var(--fg-secondary,#515156);font-size:13px;font-weight:500;cursor:pointer}
-    .ldg-pill.forecast{border-style:dashed;border-color:color-mix(in srgb,var(--accent,#0071e3) 55%,transparent);color:var(--accent,#0071e3);background:color-mix(in srgb,var(--accent,#0071e3) 6%,var(--card,#fff))}
-    .ldg-pill.on,.ldg-pill.forecast.on{border-style:solid;background:var(--ldg-accent-bg);border-color:var(--ldg-accent-bg);color:var(--ldg-accent-fg)}
-    .ldg-forecast-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:550;background:color-mix(in srgb,var(--accent,#0071e3) 10%,var(--card,#fff));color:var(--accent,#0071e3);border:1px solid color-mix(in srgb,var(--accent,#0071e3) 26%,transparent);white-space:nowrap}
+    .ldg-pill.forecast{border-style:dashed;border-color:rgba(24,24,27,.22);color:var(--fg,#18181b);background:var(--code-bg,#f4f4f6)}
+    .ldg-pill.on,.ldg-pill.forecast.on{border-style:solid;background:var(--fg,#18181b);border-color:var(--fg,#18181b);color:var(--card,#fff)}
+    .ldg-seg-pills{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:var(--apple-seg-track,rgba(118,118,128,.1))}
+    .ldg-seg-pills .ldg-pill{min-height:30px;padding:0 13px;border:0;border-radius:999px;background:transparent;color:var(--fg-secondary,#52525b);font-size:13px;font-weight:550}
+    .ldg-seg-pills .ldg-pill:hover{color:var(--fg,#18181b)}
+    .ldg-seg-pills .ldg-pill.on{background:var(--wayon-subtab-active,var(--card,#fff));color:var(--fg,#18181b);font-weight:620;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+    .ldg-forecast-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:550;background:var(--code-bg,#f4f4f6);color:var(--fg-secondary,#52525b);border:1px solid var(--line,rgba(24,24,27,.09));font-variant-numeric:tabular-nums;white-space:nowrap}
     .ldg-phase-tag{display:inline-flex;align-items:center;margin-left:5px;padding:0 5px;border-radius:999px;font-size:10.5px;font-weight:600;background:var(--warning-bg,#fff8e8);color:var(--warning-fg,#805300);vertical-align:middle}
-    .ldg-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 13px;border-radius:10px;border:1px solid var(--line-strong,rgba(30,30,40,.18));background:var(--card,#fff);color:var(--fg,#1d1d1f);font-size:13px;font-weight:500;cursor:pointer;text-decoration:none;white-space:nowrap}
+    .ldg-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 13px;border-radius:10px;border:1px solid var(--line-strong,rgba(30,30,40,.16));background:var(--card,#fff);color:var(--fg,#1d1d1f);font-size:13px;font-weight:500;cursor:pointer;text-decoration:none;white-space:nowrap}
     .ldg-btn:disabled{opacity:.55;cursor:default}
     .ldg-btn.primary{background:var(--ldg-accent-bg);border-color:transparent;color:var(--ldg-accent-fg)}
     .ldg-btn.primary:hover:not(:disabled){background:var(--ldg-accent-bg-hover)}
+    .ldg-btn.ldg-btn-tonal{background:var(--code-bg,#f4f4f6);border-color:var(--line,rgba(24,24,27,.1));color:var(--fg,#18181b);border-radius:999px;font-weight:560}
+    .ldg-btn.ldg-btn-tonal:hover:not(:disabled){background:rgba(24,24,27,.08)}
     .ldg-btn.danger{color:var(--bad,#d93025);border-color:var(--bad-border,#f1c8c5);background:var(--bad-bg,#fff1f0)}
     .ldg-btn.sm{min-height:28px;padding:0 9px;font-size:12px;border-radius:8px}
     .ldg-search{flex:1 1 200px;min-width:0;min-height:36px;padding:6px 12px;border-radius:10px;border:1px solid var(--line-strong,rgba(30,30,40,.18));background:var(--card,#fff);color:var(--fg,#1d1d1f);font-size:14px}
@@ -340,31 +347,71 @@
     .ldg-badge.danger{background:var(--bad-bg,#fff1f0);color:var(--bad,#d93025)}
     .ldg-badge.muted{background:var(--code-bg,#f5f5f7);color:var(--muted,#6e6e73)}
     .ldg-subbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .ldg-billing-bar{padding:10px 14px;border-radius:var(--wayon-r-panel,22px);background:var(--apple-surface,var(--card,#fff));box-shadow:var(--shadow-card,0 1px 3px rgba(15,23,42,.05))}
+    .ldg-billing-bar-left,.ldg-billing-bar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .ldg-billing-bar .ldg-month-select{min-height:34px;padding:4px 12px;border-radius:999px;border:1px solid var(--line,rgba(24,24,27,.11));background:var(--code-bg,#f4f4f6);font-size:13px;font-weight:600}
     .ldg-backup-tag{font-size:12px;color:var(--muted,#6e6e73);padding:4px 10px;border-radius:999px;background:var(--code-bg,#f5f5f7);border:1px solid var(--line,rgba(30,30,40,.08))}
     .ldg-month-select{min-height:36px;padding:6px 10px;border-radius:10px;border:1px solid var(--line-strong,rgba(30,30,40,.18));background:var(--card,#fff);color:var(--fg,#1d1d1f);font-size:13.5px;font-weight:500;font-family:inherit;cursor:pointer}
     .ldg-bar-list{display:flex;flex-direction:column;gap:8px}
+    .ldg-bars-workbench{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+    @media(min-width:900px){.ldg-bars-workbench.has-copied{grid-template-columns:minmax(0,1fr) 226px}}
+    .ldg-teacher-stage{min-width:0;display:flex;flex-direction:column;gap:10px}
+    .ldg-teacher-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    @media(max-width:859px){.ldg-teacher-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:559px){.ldg-teacher-grid{grid-template-columns:1fr}}
     .ldg-bar-item{display:flex;align-items:stretch;gap:8px}
     .ldg-bar-item .ldg-bar-row{flex:1 1 auto;min-width:0}
     .ldg-bar-ops{flex:none;display:inline-flex;align-items:center;gap:6px;align-self:center}
     .ldg-bar-card-btn{flex:none;align-self:center}
     .ldg-bar-row{display:flex;flex-direction:column;gap:6px;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line,rgba(30,30,40,.09));background:var(--code-bg,#f5f5f7);color:var(--fg,#1d1d1f);text-align:left;cursor:pointer;font-family:inherit;transition:border-color .15s,background .15s}
-    .ldg-bar-item.is-copied .ldg-bar-row{border-color:var(--done-border,#cce6d2);background:color-mix(in srgb,var(--done,#248a3d) 5%,var(--card,#fff))}
-    .ldg-bar-item.is-stale .ldg-bar-row{border-color:color-mix(in srgb,var(--warning-fg,#805300) 28%,transparent);background:color-mix(in srgb,#d97706 5%,var(--card,#fff))}
-    .ldg-bar-row:hover{border-color:var(--ldg-accent-bg)}
-    .ldg-bar-row.on,.ldg-bar-item.is-copied .ldg-bar-row.on,.ldg-bar-item.is-stale .ldg-bar-row.on{border-color:var(--ldg-accent-bg);background:color-mix(in srgb,var(--ldg-accent-bg) 10%,var(--card,#fff))}
-    .ldg-btn.ldg-bar-copy-btn.is-copied{background:var(--done-bg,#edf7ef);border-color:var(--done-border,#cce6d2);color:var(--done,#248a3d);font-weight:600}
-    .ldg-btn.ldg-bar-copy-btn.is-copied:hover:not(:disabled){background:color-mix(in srgb,var(--done,#248a3d) 14%,var(--card,#fff))}
+    .ldg-bar-item.ldg-teacher-card{flex-direction:column;justify-content:space-between;gap:10px;padding:14px;border-radius:16px;border:1px solid var(--line,rgba(24,24,27,.08));background:var(--code-bg,#f7f7f9);transition:border-color .16s,box-shadow .16s,background .16s}
+    .ldg-bar-item.ldg-teacher-card:hover{border-color:rgba(24,24,27,.2);background:var(--card,#fff);box-shadow:0 4px 14px rgba(15,23,42,.05)}
+    .ldg-bar-item.ldg-teacher-card.is-stale{border-color:color-mix(in srgb,var(--warning-fg,#805300) 32%,transparent);background:color-mix(in srgb,#d97706 4%,var(--card,#fff))}
+    .ldg-bar-item.ldg-teacher-card:has(.ldg-bar-row.on){border-color:var(--fg,#18181b);background:var(--card,#fff);box-shadow:0 0 0 1px var(--fg,#18181b)}
+    .ldg-teacher-card .ldg-bar-row{padding:0;border:0;border-radius:10px;background:transparent;gap:9px}
+    .ldg-teacher-card .ldg-bar-row:hover,.ldg-teacher-card .ldg-bar-row.on{border-color:transparent;background:transparent}
+    .ldg-tcard-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+    .ldg-tcard-title{display:flex;flex-direction:column;gap:2px;min-width:0}
+    .ldg-tcard-name{font-family:var(--font-editorial,'Newsreader','Songti SC',serif);font-size:17px;font-weight:650;letter-spacing:-.01em;color:var(--fg,#18181b);line-height:1.25}
+    .ldg-teacher-card .ldg-bar-hrs{font-size:20px;font-weight:700;letter-spacing:-.025em;color:var(--fg,#18181b)}
+    .ldg-teacher-card progress.ldg-progress{height:5px;--progress-bar-fill:var(--fg,#18181b)}
+    .ldg-teacher-card progress.ldg-progress.warn{--progress-bar-fill:#d97706}
+    .ldg-tcard-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding-top:9px;border-top:1px solid var(--line,rgba(24,24,27,.07));align-self:stretch}
+    .ldg-tcard-foot-left{display:inline-flex;align-items:center;gap:5px}
+    .ldg-teachers-done{padding:26px 20px;border-radius:16px;border:1px dashed var(--done-border,#cce6d2);background:color-mix(in srgb,var(--done,#15803d) 4%,var(--card,#fff));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:148px}
+    .ldg-teachers-done strong{font-size:15px;font-weight:640;color:var(--fg,#18181b)}
+    .ldg-teachers-done p{margin:0;font-size:12.5px;color:var(--muted,#6e6e73);max-width:420px;line-height:1.5}
+    .ldg-copied-rail{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;border:1px solid var(--done-border,#cce6d2);background:color-mix(in srgb,var(--done,#15803d) 4%,var(--card,#fff))}
+    .ldg-copied-rail-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 2px 6px;border-bottom:1px solid color-mix(in srgb,var(--done,#15803d) 14%,transparent)}
+    .ldg-copied-rail-title{font-size:12px;font-weight:650;color:var(--done,#15803d);letter-spacing:.01em}
+    .ldg-copied-rail-sub{font-size:11px;color:var(--muted,#6e6e73);font-variant-numeric:tabular-nums}
+    .ldg-copied-rail-list{display:flex;flex-direction:column;gap:7px}
+    @media(max-width:899px){.ldg-copied-rail-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}}
+    .ldg-bar-item.ldg-copied-item{flex-direction:column;gap:6px;padding:8px 10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--done,#15803d) 20%,transparent);background:var(--card,#fff);transition:border-color .15s,box-shadow .15s}
+    .ldg-bar-item.ldg-copied-item:has(.ldg-bar-row.on){border-color:var(--fg,#18181b);box-shadow:0 0 0 1px var(--fg,#18181b)}
+    .ldg-copied-item .ldg-bar-row{padding:0;border:0;background:transparent;gap:5px}
+    .ldg-copied-item .ldg-bar-row:hover,.ldg-copied-item .ldg-bar-row.on{border-color:transparent;background:transparent}
+    .ldg-copied-check{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:999px;background:var(--done-bg,#edf7ef);color:var(--done,#15803d);font-size:10.5px;font-weight:700;flex:none}
+    .ldg-copied-item .ldg-bar-name{font-size:13.5px;font-weight:620;gap:5px}
+    .ldg-copied-item .ldg-bar-hrs{font-size:13px;font-weight:650;color:var(--done,#15803d)}
+    .ldg-copied-item progress.ldg-progress{height:3px}
+    .ldg-copied-ops{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;align-self:stretch}
+    .ldg-copied-ops .ldg-btn.sm{min-height:24px;padding:0 7px;font-size:11.5px;border-radius:999px}
+    .ldg-bar-item.is-copied .ldg-bar-row{border-color:var(--done-border,#cce6d2)}
+    .ldg-bar-item.is-stale .ldg-bar-row{border-color:color-mix(in srgb,var(--warning-fg,#805300) 28%,transparent)}
+    .ldg-btn.ldg-bar-copy-btn.is-copied{background:var(--done-bg,#edf7ef);border-color:var(--done-border,#cce6d2);color:var(--done,#15803d);font-weight:600}
+    .ldg-btn.ldg-bar-copy-btn.is-copied:hover:not(:disabled){background:color-mix(in srgb,var(--done,#15803d) 14%,var(--card,#fff))}
     .ldg-btn.ldg-bar-copy-btn.is-stale{background:var(--warning-bg,#fff8e8);border-color:color-mix(in srgb,var(--warning-fg,#805300) 32%,transparent);color:var(--warning-fg,#805300);font-weight:600}
-    .ldg-btn.ldg-bar-uncopy-btn{padding:0 7px;color:var(--muted,#6e6e73)}
+    .ldg-btn.ldg-bar-uncopy-btn{padding:0 7px;color:var(--muted,#6e6e73);border-radius:999px}
     .ldg-bar-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
     .ldg-bar-name{font-size:14px;font-weight:620;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
     .ldg-bar-meta{font-size:12px;color:var(--muted,#6e6e73);font-weight:450}
-    .ldg-bar-hrs{font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--accent,#0071e3);white-space:nowrap}
+    .ldg-bar-hrs{font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--fg,#18181b);white-space:nowrap}
     .ldg-buckets{display:flex;gap:5px;flex-wrap:wrap}
     .ldg-bucket{padding:1px 7px;border-radius:999px;font-size:11.5px;background:var(--card,#fff);border:1px solid var(--line,rgba(30,30,40,.1));color:var(--fg-secondary,#515156);font-variant-numeric:tabular-nums}
-    .ldg-bucket.phase{background:color-mix(in srgb,var(--accent,#0071e3) 8%,var(--card,#fff));border-color:color-mix(in srgb,var(--accent,#0071e3) 22%,transparent);color:var(--accent,#0071e3)}
-    progress.ldg-progress{appearance:none;border:0 solid;overflow:clip;width:100%;height:8px;--progress-bar-radius:999px;border-radius:var(--progress-bar-radius);background:var(--line,rgba(30,30,40,.1));--progress-bar-fill:var(--ldg-accent-bg)}
-    progress.ldg-progress.ok{--progress-bar-fill:var(--done,#248a3d)}
+    .ldg-bucket.phase{background:var(--card,#fff);border-color:var(--line,rgba(24,24,27,.11));color:var(--fg-secondary,#52525b)}
+    progress.ldg-progress{appearance:none;border:0 solid;overflow:clip;width:100%;height:6px;--progress-bar-radius:999px;border-radius:var(--progress-bar-radius);background:var(--line,rgba(30,30,40,.1));--progress-bar-fill:var(--fg,#18181b)}
+    progress.ldg-progress.ok{--progress-bar-fill:var(--done,#15803d)}
     progress.ldg-progress.warn{--progress-bar-fill:#d97706}
     progress.ldg-progress.danger{--progress-bar-fill:var(--bad,#d93025)}
     progress.ldg-progress::-webkit-progress-bar{background:transparent}
@@ -4366,7 +4413,7 @@
     renderLtMatrix();
   }
 
-  function renderMonthlyBillingView(wrap) {
+  function renderMonthlyBillingView(wrap, barSlots = null) {
     if (!store.billing.length) {
       wrap.append(make('div', 'ldg-empty', '暂无已归档的月度课时记录。月末例行运行后会自动写入此处。'));
       return;
@@ -4408,7 +4455,6 @@
       doSwitchMonth(ym);
     };
 
-    const bar = make('div', 'ldg-toolbar');
     const mSelect = make('select', 'ldg-month-select');
     mSelect.id = 'ldg-month-select';
     mSelect.setAttribute('aria-label', '选择归档月份');
@@ -4429,46 +4475,55 @@
     });
     mSelect.addEventListener('change', () => selectMonth(mSelect.value));
 
+    // Keep a single quick-return pill for the forecast month (visually hidden when already selected so the bar stays uncluttered).
+    const forecastEntry = store.billing.find(isForecastMonth);
     const pills = make('div', 'ldg-pills');
-    store.billing.slice(0, 6).forEach(m => {
-      const mForecast = isForecastMonth(m);
-      const label = monthShortLabel(m);
-      const b = make('button', 'ldg-pill' + (mForecast ? ' forecast' : '') + (m.year_month === selectedMonth ? ' on' : ''), label);
+    if (forecastEntry) {
+      const isCurForecast = forecastEntry.year_month === selectedMonth;
+      const b = make(
+        'button',
+        'ldg-pill forecast' + (isCurForecast ? ' on ldg-visually-hidden' : ''),
+        monthShortLabel(forecastEntry)
+      );
       b.type = 'button';
-      b.setAttribute('aria-pressed', String(m.year_month === selectedMonth));
-      b.onclick = () => selectMonth(m.year_month);
+      b.setAttribute('aria-pressed', String(isCurForecast));
+      b.onclick = () => selectMonth(forecastEntry.year_month);
       pills.append(b);
-    });
+    }
 
-    bar.append(mSelect, pills);
+    const leftHost = barSlots?.leftGrp || make('div', 'ldg-toolbar');
+    const rightHost = barSlots?.rightGrp || leftHost;
+    leftHost.append(mSelect);
+    if (pills.childNodes.length) leftHost.append(pills);
+
     if (isForecast) {
       const syncStamp = fmtForecastTime(cur.meta?.forecast_as_of || cur.verified_at);
       const chip = make('span', 'ldg-forecast-chip', syncStamp ? `预计 · ${syncStamp} 同步` : '本月实时预计');
       chip.id = 'ldg-forecast-chip';
-      bar.append(chip);
+      rightHost.append(chip);
       if (globalThis.wayonRefreshAPI?.enabled) {
-        const syncBtn = make('button', 'ldg-btn sm', '🔄 同步课表');
+        const syncBtn = make('button', 'ldg-btn sm ldg-btn-tonal', '同步课表');
         syncBtn.id = 'ldg-forecast-sync-btn';
         syncBtn.type = 'button';
         syncBtn.onclick = () => void triggerLiveForecastSync(syncBtn);
-        bar.append(syncBtn);
+        rightHost.append(syncBtn);
       }
-      bar.append(makeInfoTip('基于小SaaS 本月全部有效排课实时测算，含已上课与待上预排，自动随早晚例行及课表刷新同步；月末归档后自动转为正式月'));
+      rightHost.append(makeInfoTip('基于小SaaS 本月全部有效排课实时测算，含已上课与待上预排，自动随早晚例行及课表刷新同步；月末归档后自动转为正式月', {align: 'right', placement: 'bottom'}));
     } else {
-      const uploadBtn = make('button', 'ldg-btn', '📤 补传/替换文件');
+      const uploadBtn = make('button', 'ldg-btn sm ldg-btn-tonal', '补传/替换文件');
       uploadBtn.id = 'ldg-billing-upload-btn';
       uploadBtn.type = 'button';
       uploadBtn.onclick = () => openBillingUploadDialog(cur);
-      bar.append(uploadBtn);
+      rightHost.append(uploadBtn);
     }
     const gsheetUrl = String(cur.meta?.google_sheet_url || '').trim();
     if (gsheetUrl && isSafeGoogleSheetUrl(gsheetUrl)) {
-      const gOpen = make('a', 'ldg-btn gsheet', '📊 在 Google 表格中编辑');
+      const gOpen = make('a', 'ldg-btn sm gsheet', '打开 Google 表格');
       gOpen.id = 'ldg-gsheet-open-link';
       gOpen.href = gsheetUrl;
       gOpen.target = '_blank';
       gOpen.rel = 'noopener noreferrer';
-      bar.append(gOpen);
+      rightHost.append(gOpen);
     }
     const files = Array.isArray(cur.files) ? cur.files : [];
     const docs = files.filter(f => f.kind !== 'image');
@@ -4488,21 +4543,21 @@
       });
     };
 
-    const dlTotalXlsxBtn = make('button', 'ldg-btn primary', '⬇️ 下载总课时表 (.xlsx)');
+    const dlTotalXlsxBtn = make('button', 'ldg-btn sm ldg-btn-tonal', '下载总课时表 (.xlsx)');
     dlTotalXlsxBtn.id = 'ldg-download-total-xlsx';
     dlTotalXlsxBtn.type = 'button';
     dlTotalXlsxBtn.title = isForecast
       ? '一键导出当月总课时统计 Excel 表（与月末正式归档表格格式完全一致）'
       : '一键下载当月总课时统计 Excel 表（在线表修改后自动导出最新编辑版 .xlsx）';
     dlTotalXlsxBtn.onclick = () => triggerTotalXlsxDownload(dlTotalXlsxBtn);
-    bar.append(dlTotalXlsxBtn);
+    rightHost.append(dlTotalXlsxBtn);
 
-    const gBind = make('button', 'ldg-btn', gsheetUrl ? '🔗 改绑 Google 表格' : '🔗 关联 Google 表格');
+    const gBind = make('button', 'ldg-btn sm ldg-btn-tonal', gsheetUrl ? '改绑 Google 表格' : '关联 Google 表格');
     gBind.id = 'ldg-gsheet-bind-btn';
     gBind.type = 'button';
     gBind.onclick = () => openGoogleSheetLinkDialog(cur);
-    bar.append(gBind);
-    wrap.append(bar);
+    rightHost.append(gBind);
+    if (!barSlots) wrap.append(leftHost);
 
     const statsSlot = make('div', 'ldg-rows-slot');
     statsSlot.id = 'ldg-billing-stats-slot';
@@ -4588,7 +4643,9 @@
       const tBreakdown = comp.teacher_breakdown;
       if (!tBreakdown.length) return;
       const copyStates = tBreakdown.map(t => ({t, state: getTeacherCardCopyState(cur, t)}));
-      const copiedCount = copyStates.filter(x => x.state.status === 'copied').length;
+      const pendingStates = copyStates.filter(x => x.state.status !== 'copied');
+      const copiedStates = copyStates.filter(x => x.state.status === 'copied');
+      const copiedCount = copiedStates.length;
       const staleCount = copyStates.filter(x => x.state.status === 'stale').length;
       const rightActs = make('div', 'ldg-head-actions');
       const progBadge = make(
@@ -4606,7 +4663,7 @@
         const resetBtn = make('button', 'ldg-btn sm', '重置标记');
         resetBtn.id = 'ldg-bars-reset-copied';
         resetBtn.type = 'button';
-        resetBtn.title = '清空本月全部老师的已复制核对标记';
+        resetBtn.title = '清空本月全部老师的已复制核对标记并还原至左侧列表';
         resetBtn.onclick = () => {
           resetMonthCardCopiedMarks(cur, tBreakdown.map(x => x.teacher));
           clearActionError();
@@ -4618,69 +4675,13 @@
       rightActs.append(make('span', 'ldg-sub', `${tBreakdown.length} 位 · ${fmtHours(comp.hours)}h`));
       const sec = makeCollapsibleCard({
         key: 'billing-bars',
-        title: isForecast ? '📊 老师课时分布（预计）' : '📊 老师课时分布',
-        tipText: '点击「📋 复制核对卡」可一键复制高清核对卡图片到剪贴板并自动标记「✓ 已核对」（若后续课时变更会自动提示重核）；点击左侧老师行可筛选下方明细；点击「🎨 核对卡」可打开画布编辑器',
+        title: isForecast ? '老师课时分布（预计）' : '老师课时分布',
+        tipText: '左侧三列展示待核对老师，点击「📋 复制核对卡」一键复制高清图片后自动收纳至右侧「已核对收纳」栏；若在线表课时有变动会自动弹回左侧提醒重核；点击老师卡片可筛选下方明细',
         rightEl: rightActs,
       });
-      const list = make('div', 'ldg-bar-list');
+
       const maxHrs = Math.max(1, ...tBreakdown.map(t => num(t.total)));
-      copyStates.forEach(({t, state: copyState}) => {
-        const isCopied = copyState.status === 'copied';
-        const isStale = copyState.status === 'stale';
-        const itemWrap = make(
-          'div',
-          'ldg-bar-item' + (isCopied ? ' is-copied' : (isStale ? ' is-stale' : ''))
-        );
-        itemWrap.dataset.teacher = t.teacher;
-        const rowBtn = make('button', 'ldg-bar-row' + (billingTeacherFilter === t.teacher ? ' on' : ''));
-        rowBtn.type = 'button';
-        rowBtn.setAttribute('aria-pressed', String(billingTeacherFilter === t.teacher));
-        rowBtn.onclick = () => {
-          billingTeacherFilter = billingTeacherFilter === t.teacher ? '' : t.teacher;
-          syncTeacherFilterUI();
-        };
-        const top = make('div', 'ldg-bar-top');
-        const nameBox = make('span', 'ldg-bar-name');
-        nameBox.append(make('span', '', t.teacher), make('span', 'ldg-bar-meta', `${t.classes} 节`));
-        if (isCopied) {
-          nameBox.append(make('span', 'ldg-badge ok ldg-copied-badge', '✓ 已核对'));
-        } else if (isStale) {
-          nameBox.append(make('span', 'ldg-badge warn ldg-copied-badge', '课时有变·待重核'));
-        }
-        const hrsEl = make('span', 'ldg-bar-hrs', `${fmtHours(t.total)}h`);
-        top.append(nameBox, hrsEl);
-
-        const prog = make('progress', 'ldg-progress' + (isCopied ? ' ok' : (isStale ? ' warn' : '')));
-        prog.max = maxHrs;
-        prog.value = num(t.total);
-        prog.setAttribute('aria-label', `${t.teacher} 本月 ${fmtHours(t.total)} 课时`);
-
-        const buckets = make('div', 'ldg-buckets');
-        Object.entries(t.buckets || {}).forEach(([bk, bv]) => {
-          if (num(bv) > 0) buckets.append(make('span', 'ldg-bucket', `${bk} ${fmtHours(bv)}h`));
-        });
-        if (isForecast && (num(t.done_hours) > 0 || num(t.upcoming_hours) > 0)) {
-          buckets.append(make('span', 'ldg-bucket phase', `已上 ${fmtHours(t.done_hours)}h · 待上 ${fmtHours(t.upcoming_hours)}h`));
-        }
-
-        rowBtn.append(top, prog);
-        if (buckets.childNodes.length) rowBtn.append(buckets);
-        barBtnMap.set(t.teacher, rowBtn);
-
-        const opsWrap = make('div', 'ldg-bar-ops');
-        const copyBtn = make(
-          'button',
-          'ldg-btn sm ldg-bar-copy-btn' + (isCopied ? ' is-copied' : (isStale ? ' is-stale' : ' primary')),
-          isCopied ? '✓ 已复制' : (isStale ? '📋 重复制核对卡' : '📋 复制核对卡')
-        );
-        copyBtn.type = 'button';
-        copyBtn.dataset.copyTeacher = t.teacher;
-        copyBtn.dataset.copyStatus = copyState.status;
-        copyBtn.title = isCopied
-          ? `已复制 ${t.teacher} 核对卡（点击可再次复制图片到剪贴板）`
-          : (isStale
-            ? `${t.teacher} 课时或核对卡有更新，点击重新复制并标记已核对`
-            : `一键复制 ${t.teacher} 高清课时核对卡图片到剪贴板`);
+      const bindCopyHandler = (copyBtn, t) => {
         copyBtn.onclick = async () => {
           if (copyBtn.disabled) return;
           clearActionError();
@@ -4707,7 +4708,7 @@
             const nextSig = computeTeacherCardCopySig(cur, latestTeacher);
             setTeacherCardCopiedMark(cur, t.teacher, {sig: nextSig, copied_at: new Date().toISOString()});
             const doneNow = latestComp.teacher_breakdown.filter(x => getTeacherCardCopyState(cur, x).status === 'copied').length;
-            const msg = `已复制「${t.teacher}」课时核对卡图片，可直接粘贴发送（已核对 ${doneNow}/${latestComp.teacher_breakdown.length} 位）`;
+            const msg = `已复制「${t.teacher}」课时核对卡图片并收纳至右侧（已核对 ${doneNow}/${latestComp.teacher_breakdown.length} 位）`;
             showActionInfo(msg);
             announcePolite(msg);
             renderBarsSlot();
@@ -4717,33 +4718,185 @@
             showActionError('复制核对卡失败：' + String(err?.message || err || '请稍后重试'));
           }
         };
-        opsWrap.append(copyBtn);
+      };
 
-        if (isCopied || isStale) {
-          const uncopyBtn = make('button', 'ldg-btn sm ldg-bar-uncopy-btn', '↺');
-          uncopyBtn.type = 'button';
-          uncopyBtn.dataset.uncopyTeacher = t.teacher;
-          uncopyBtn.title = `取消 ${t.teacher} 的已复制核对标记`;
-          uncopyBtn.setAttribute('aria-label', `取消${t.teacher}已复制核对标记`);
-          uncopyBtn.onclick = () => {
-            setTeacherCardCopiedMark(cur, t.teacher, null);
-            clearActionError();
-            showActionInfo(`已取消「${t.teacher}」的已复制标记`);
-            renderBarsSlot();
-          };
-          opsWrap.append(uncopyBtn);
-        }
+      const makeUncopyBtn = t => {
+        const uncopyBtn = make('button', 'ldg-btn sm ldg-bar-uncopy-btn', '↺');
+        uncopyBtn.type = 'button';
+        uncopyBtn.dataset.uncopyTeacher = t.teacher;
+        uncopyBtn.title = `取消 ${t.teacher} 的已复制标记并移回左侧待核对`;
+        uncopyBtn.setAttribute('aria-label', `取消${t.teacher}已复制核对标记`);
+        uncopyBtn.onclick = () => {
+          setTeacherCardCopiedMark(cur, t.teacher, null);
+          clearActionError();
+          showActionInfo(`已将「${t.teacher}」移回左侧待核对列表`);
+          renderBarsSlot();
+        };
+        return uncopyBtn;
+      };
 
-        const genBtn = make('button', 'ldg-btn sm ldg-bar-card-btn', '🎨 核对卡');
+      const makeEditorBtn = (t, label = '核对卡') => {
+        const genBtn = make('button', 'ldg-btn sm ldg-bar-card-btn', label);
         genBtn.type = 'button';
         genBtn.title = `按当前在线表编辑并生成 ${t.teacher} 核对卡`;
         genBtn.onclick = () => openTeacherCardEditor(cur, t.teacher);
-        opsWrap.append(genBtn);
+        return genBtn;
+      };
 
-        itemWrap.append(rowBtn, opsWrap);
-        list.append(itemWrap);
-      });
-      sec.body.append(list);
+      const workbench = make('div', 'ldg-bars-workbench' + (copiedStates.length ? ' has-copied' : ''));
+      const leftStage = make('div', 'ldg-teacher-stage');
+
+      if (pendingStates.length) {
+        const grid = make('div', 'ldg-teacher-grid');
+        pendingStates.forEach(({t, state: copyState}) => {
+          const isStale = copyState.status === 'stale';
+          const isFiltered = billingTeacherFilter === t.teacher;
+          const itemWrap = make(
+            'div',
+            'ldg-bar-item ldg-teacher-card' + (isStale ? ' is-stale' : '')
+          );
+          itemWrap.dataset.teacher = t.teacher;
+
+          const rowBtn = make('button', 'ldg-bar-row' + (isFiltered ? ' on' : ''));
+          rowBtn.type = 'button';
+          rowBtn.setAttribute('aria-pressed', String(isFiltered));
+          rowBtn.onclick = () => {
+            billingTeacherFilter = billingTeacherFilter === t.teacher ? '' : t.teacher;
+            syncTeacherFilterUI();
+          };
+
+          const headRow = make('div', 'ldg-tcard-head');
+          const titleCol = make('div', 'ldg-tcard-title');
+          const nameLine = make('span', 'ldg-bar-name');
+          nameLine.append(make('span', 'ldg-tcard-name', t.teacher), make('span', 'ldg-bar-meta', `${t.classes} 节`));
+          titleCol.append(nameLine);
+          if (isStale) {
+            titleCol.append(make('span', 'ldg-badge warn ldg-copied-badge', '课时有变·待重核'));
+          }
+          const hrsEl = make('span', 'ldg-bar-hrs', `${fmtHours(t.total)}h`);
+          headRow.append(titleCol, hrsEl);
+
+          const prog = make('progress', 'ldg-progress' + (isStale ? ' warn' : ''));
+          prog.max = maxHrs;
+          prog.value = num(t.total);
+          prog.setAttribute('aria-label', `${t.teacher} 本月 ${fmtHours(t.total)} 课时`);
+
+          const buckets = make('div', 'ldg-buckets');
+          Object.entries(t.buckets || {}).forEach(([bk, bv]) => {
+            if (num(bv) > 0) buckets.append(make('span', 'ldg-bucket', `${bk} ${fmtHours(bv)}h`));
+          });
+          if (isForecast && (num(t.done_hours) > 0 || num(t.upcoming_hours) > 0)) {
+            buckets.append(make('span', 'ldg-bucket phase', `已上 ${fmtHours(t.done_hours)}h · 待上 ${fmtHours(t.upcoming_hours)}h`));
+          }
+
+          rowBtn.append(headRow, prog);
+          if (buckets.childNodes.length) rowBtn.append(buckets);
+          barBtnMap.set(t.teacher, rowBtn);
+
+          const footWrap = make('div', 'ldg-bar-ops ldg-tcard-foot');
+          const footLeft = make('div', 'ldg-tcard-foot-left');
+          footLeft.append(makeEditorBtn(t, '核对卡'));
+          if (isStale) footLeft.append(makeUncopyBtn(t));
+
+          const copyBtn = make(
+            'button',
+            'ldg-btn sm ldg-bar-copy-btn' + (isStale ? ' is-stale' : ' primary'),
+            isStale ? '📋 重复制核对卡' : '📋 复制核对卡'
+          );
+          copyBtn.type = 'button';
+          copyBtn.dataset.copyTeacher = t.teacher;
+          copyBtn.dataset.copyStatus = copyState.status;
+          copyBtn.title = isStale
+            ? `${t.teacher} 课时或核对卡有更新，点击重新复制并收纳`
+            : `一键复制 ${t.teacher} 高清课时核对卡图片到剪贴板并收纳至右侧`;
+          bindCopyHandler(copyBtn, t);
+
+          footWrap.append(footLeft, copyBtn);
+          itemWrap.append(rowBtn, footWrap);
+          grid.append(itemWrap);
+        });
+        leftStage.append(grid);
+      } else {
+        const doneCard = make('div', 'ldg-teachers-done');
+        doneCard.append(
+          make('span', 'ldg-badge ok', '✓ 本月核对完成'),
+          make('strong', '', `全部 ${tBreakdown.length} 位老师核对卡已复制收纳`),
+          make('p', '', '右侧收纳栏支持单击筛选下方课表、再次复制核对卡图片，或点击 ↺ 移回待核对列表；若在线表课时有修改将自动弹回重核。')
+        );
+        leftStage.append(doneCard);
+      }
+      workbench.append(leftStage);
+
+      if (copiedStates.length) {
+        const rail = make('aside', 'ldg-copied-rail');
+        rail.setAttribute('aria-label', '已复制核对卡收纳栏');
+        const railHead = make('div', 'ldg-copied-rail-head');
+        railHead.append(
+          make('span', 'ldg-copied-rail-title', '已核对收纳'),
+          make('span', 'ldg-copied-rail-sub', `${copiedStates.length}/${tBreakdown.length}`)
+        );
+        const railList = make('div', 'ldg-copied-rail-list');
+        copiedStates.forEach(({t, state: copyState}) => {
+          const isFiltered = billingTeacherFilter === t.teacher;
+          const itemWrap = make(
+            'div',
+            'ldg-bar-item ldg-copied-item is-copied'
+          );
+          itemWrap.dataset.teacher = t.teacher;
+
+          const rowBtn = make('button', 'ldg-bar-row' + (isFiltered ? ' on' : ''));
+          rowBtn.type = 'button';
+          rowBtn.setAttribute('aria-pressed', String(isFiltered));
+          rowBtn.title = `单击筛选 ${t.teacher} 明细；双击移回左侧待核对`;
+          rowBtn.onclick = () => {
+            billingTeacherFilter = billingTeacherFilter === t.teacher ? '' : t.teacher;
+            syncTeacherFilterUI();
+          };
+          rowBtn.ondblclick = () => {
+            setTeacherCardCopiedMark(cur, t.teacher, null);
+            clearActionError();
+            showActionInfo(`已将「${t.teacher}」移回左侧待核对列表`);
+            renderBarsSlot();
+          };
+
+          const top = make('div', 'ldg-bar-top');
+          const nameBox = make('span', 'ldg-bar-name');
+          nameBox.append(
+            make('span', 'ldg-copied-check', '✓'),
+            make('span', '', t.teacher),
+            make('span', 'ldg-visually-hidden ldg-badge ok ldg-copied-badge', '✓ 已核对')
+          );
+          const hrsEl = make('span', 'ldg-bar-hrs', `${fmtHours(t.total)}h`);
+          top.append(nameBox, hrsEl);
+
+          const prog = make('progress', 'ldg-progress ok');
+          prog.max = maxHrs;
+          prog.value = num(t.total);
+          prog.setAttribute('aria-label', `${t.teacher} 本月 ${fmtHours(t.total)} 课时（已核对）`);
+
+          rowBtn.append(top, prog);
+          barBtnMap.set(t.teacher, rowBtn);
+
+          const opsWrap = make('div', 'ldg-bar-ops ldg-copied-ops');
+          const copyBtn = make('button', 'ldg-btn sm ldg-bar-copy-btn is-copied', '✓ 已复制');
+          copyBtn.type = 'button';
+          copyBtn.dataset.copyTeacher = t.teacher;
+          copyBtn.dataset.copyStatus = copyState.status;
+          copyBtn.title = `再次复制 ${t.teacher} 核对卡图片到剪贴板`;
+          bindCopyHandler(copyBtn, t);
+
+          const rightMini = make('div', 'ldg-tcard-foot-left');
+          rightMini.append(makeEditorBtn(t, '核对卡'), makeUncopyBtn(t));
+          opsWrap.append(copyBtn, rightMini);
+
+          itemWrap.append(rowBtn, opsWrap);
+          railList.append(itemWrap);
+        });
+        rail.append(railHead, railList);
+        workbench.append(rail);
+      }
+
+      sec.body.append(workbench);
       barsSlot.append(sec.card);
     }
 
@@ -4773,19 +4926,19 @@
         ? latestImgs.filter(f => String(f.name || '').includes(billingTeacherFilter) || f.teacher === billingTeacherFilter)
         : latestImgs;
       const hTitle = billingTeacherFilter
-        ? `🪪 老师核对卡 · ${billingTeacherFilter}（${shown.length}/${latestImgs.length}）`
-        : `🪪 老师课时核对卡（${latestImgs.length}）`;
+        ? `老师核对卡 · ${billingTeacherFilter}（${shown.length}/${latestImgs.length}）`
+        : `老师课时核对卡（${latestImgs.length}）`;
       const hActs = make('div', 'ldg-head-actions');
       if (shown.length) {
         const monthTag = String(cur.title || cur.year_month || '').replace(/\s*课时汇总$/, '').trim();
         const folderLabel = billingTeacherFilter ? `${monthTag}_${billingTeacherFilter}_核对卡` : `${monthTag}_老师核对卡`;
-        const saveAllBtn = make('button', 'ldg-btn sm primary', billingTeacherFilter ? `⬇️ 保存筛选 (${shown.length})` : `⬇️ 一键保存全部 (${shown.length})`);
+        const saveAllBtn = make('button', 'ldg-btn sm ldg-btn-tonal', billingTeacherFilter ? `保存筛选 (${shown.length})` : `一键保存全部 (${shown.length})`);
         saveAllBtn.id = 'ldg-cards-save-all';
         saveAllBtn.type = 'button';
         saveAllBtn.onclick = () => void saveAllCardsToDesktop(shown, folderLabel, saveAllBtn);
         hActs.append(saveAllBtn);
       }
-      const newCardBtn = make('button', 'ldg-btn sm', '🎨 生成核对卡');
+      const newCardBtn = make('button', 'ldg-btn sm', '生成核对卡');
       newCardBtn.type = 'button';
       newCardBtn.onclick = () => openTeacherCardEditor(cur, billingTeacherFilter || '');
       hActs.append(newCardBtn);
@@ -4854,13 +5007,14 @@
 
     function syncSheetMetaUI() {
       if (recTitleEl) {
-        recTitleEl.textContent = `📋 在线课时电子表（${sheetDraft.records.length} 节）`;
+        recTitleEl.textContent = `在线课时电子表（${sheetDraft.records.length} 节）`;
       }
       if (undoBtn) undoBtn.disabled = sheetDraft.undoStack.length === 0 || sheetDraft.saving;
       if (redoBtn) redoBtn.disabled = sheetDraft.redoStack.length === 0 || sheetDraft.saving;
       if (saveSheetBtn) {
         saveSheetBtn.disabled = !sheetDraft.dirty || sheetDraft.saving;
-        saveSheetBtn.textContent = sheetDraft.saving ? '正在保存…' : (sheetDraft.dirty ? '💾 保存修改到云端' : '✓ 已同步云端');
+        saveSheetBtn.className = 'ldg-btn sm' + (sheetDraft.dirty ? ' primary' : '');
+        saveSheetBtn.textContent = sheetDraft.saving ? '正在保存…' : (sheetDraft.dirty ? '保存修改到云端' : '✓ 已同步云端');
       }
       if (fxStateEl) {
         fxStateEl.className = 'ldg-fx-state ' + (sheetDraft.dirty ? 'dirty' : 'clean');
@@ -5419,9 +5573,9 @@
     renderCardsSection();
 
     // Google Sheets-style editable table card (always available so user can add/edit rows even on empty months)
-    recTitleEl = make('h3', '', `📋 在线课时电子表（${sheetDraft.records.length} 节）`);
+    recTitleEl = make('h3', '', `在线课时电子表（${sheetDraft.records.length} 节）`);
     const recHeadActs = make('div', 'ldg-head-actions');
-    const recDlXlsxBtn = make('button', 'ldg-btn sm primary', '⬇️ 下载总课时表 (.xlsx)');
+    const recDlXlsxBtn = make('button', 'ldg-btn sm ldg-btn-tonal', '下载总课时表 (.xlsx)');
     recDlXlsxBtn.id = 'ldg-sheet-download-xlsx';
     recDlXlsxBtn.type = 'button';
     recDlXlsxBtn.title = '一键下载本月标准总课时统计 Excel (.xlsx)';
@@ -5597,13 +5751,13 @@
     if (docs.length) {
       const excelSec = makeCollapsibleCard({
         key: 'billing-excel',
-        title: `📎 原版归档 Excel（${docs.length}）`,
+        title: `原版归档 Excel（${docs.length}）`,
         tipText: '月末归档的原始微软 .xlsx 文件（只读原件永久保留，与上方在线编辑表相互独立）',
       });
       const row = make('div', 'ldg-files');
       docs.forEach(f => {
         const sz = fmtBytes(f.size);
-        const btn = make('button', 'ldg-btn' + (f.is_master ? ' primary' : ''), `⬇️ 原版 ${f.name}${sz ? ` (${sz})` : ''}`);
+        const btn = make('button', 'ldg-btn' + (f.is_master ? ' ldg-btn-tonal' : ''), `原版 ${f.name}${sz ? ` (${sz})` : ''}`);
         btn.type = 'button';
         btn.onclick = () => void downloadSignedFile(f, btn);
         row.append(btn);
@@ -5619,7 +5773,7 @@
         const hasInteractive = comp.teacher_breakdown.length > 0 || sheetDraft.records.length > 0;
         const summaryDetails = make('details', 'ldg-card ldg-summary-details');
         summaryDetails.open = !hasInteractive;
-        const sumTitle = make('summary', '', `📝 月度核对汇总报告 · ${cur.title || cur.year_month}`);
+        const sumTitle = make('summary', '', `月度核对汇总报告 · ${cur.title || cur.year_month}`);
         summaryDetails.append(sumTitle, renderMarkdownNode(safeSummary, cur.title || cur.year_month));
         wrap.append(summaryDetails);
       }
@@ -5627,8 +5781,10 @@
   }
 
   function renderBillingTab(wrap) {
-    const subBar = make('div', 'ldg-subbar');
-    const subPills = make('div', 'ldg-pills');
+    const subBar = make('div', 'ldg-subbar ldg-billing-bar');
+    const leftGrp = make('div', 'ldg-billing-bar-left');
+    const rightGrp = make('div', 'ldg-billing-bar-right');
+    const subPills = make('div', 'ldg-seg-pills');
     const forecastCount = store.billing.filter(isForecastMonth).length;
     const archivedCount = store.billing.length - forecastCount;
     const monthlyLbl = forecastCount
@@ -5646,13 +5802,16 @@
       b.onclick = () => { billingView = vid; render(); };
       subPills.append(b);
     });
-    subBar.append(subPills, makeInfoTip('双保险永久保留：Supabase 私有云 + 私有 GitHub 仓库', {align: 'right', placement: 'bottom'}));
+    leftGrp.append(subPills);
+    subBar.append(leftGrp, rightGrp);
     wrap.append(subBar);
 
     if (billingView === 'longterm') {
+      rightGrp.append(makeInfoTip('双保险永久保留：Supabase 私有云 + 私有 GitHub 仓库', {align: 'right', placement: 'bottom'}));
       renderLongTermView(wrap);
     } else {
-      renderMonthlyBillingView(wrap);
+      renderMonthlyBillingView(wrap, {subBar, leftGrp, rightGrp});
+      rightGrp.append(makeInfoTip('双保险永久保留：Supabase 私有云 + 私有 GitHub 仓库', {align: 'right', placement: 'bottom'}));
     }
   }
 
@@ -6820,7 +6979,7 @@
     container.append(errBanner);
   }
 
-  function renderTabsSection(container, tabsList, currentTabId, onSelect, renderTabBody) {
+  function renderTabsSection(container, tabsList, currentTabId, onSelect, renderTabBody, opts = {}) {
     const tablist = make('div', 'ldg-tablist');
     tablist.setAttribute('role', 'tablist');
     tablist.setAttribute('focusgroup', 'tablist nomemory');
@@ -6845,7 +7004,7 @@
       };
       tablist.append(btn);
     });
-    container.append(tablist);
+    (opts.tablistHost || container).append(tablist);
 
     tabsList.forEach(t => {
       const panel = make('div');
@@ -6870,13 +7029,13 @@
     root.textContent = '';
 
     const isPrivate = activeSpace === 'private';
-    const head = make('div', 'ldg-head');
+    const head = make('div', 'ldg-head ldg-topbar');
     const hl = make('div', 'ldg-head-left');
     hl.append(
       make('h2', '', isPrivate ? (privateUnlocked ? '🔓 个人私密' : '🔒 个人私密') : '教务管理'),
       makeInfoTip(isPrivate
-        ? '仅管理员本人可访问（含工资记录、个人调休与月度提成）；切走或闲置 10 分钟自动清空重锁'
-        : '教务协作空间（课时汇总、老师核对卡、长期台账、学员档案与校历），不含任何个人工资与提成', {placement: 'bottom'})
+        ? '仅管理员本人可访问（含工资记录、个人调休与月度提成）；切走或闲置 10 分钟自动清空重锁。'
+        : '教务协作空间（课时汇总、老师核对卡、长期台账、学员档案与校历），不含任何个人工资与提成。', {placement: 'bottom'})
     );
 
     if (loadState === 'signedout') {
@@ -7001,7 +7160,7 @@
         if (tabId === 'salary') renderSalaryTab(inner);
         else if (tabId === 'leave') renderLeaveTab(inner);
         else if (tabId === 'commission') renderCommissionTab(inner);
-      });
+      }, {tablistHost: hl});
       return;
     }
 
@@ -7036,7 +7195,7 @@
     }, (tabId, inner) => {
       if (tabId === 'billing') renderBillingTab(inner);
       else if (tabId === 'profiles') renderProfilesTab(inner);
-    });
+    }, {tablistHost: hl});
   }
 
   function createLedgerNavIcon() {
