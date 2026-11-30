@@ -580,6 +580,13 @@
       .ldg-bar-item{flex-wrap:wrap}
       .ldg-bar-ops{margin-inline-start:auto}
     }
+    .ldg-audit-banner{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:14px 16px;border-radius:14px;border:1px solid color-mix(in srgb,#d93025 28%,var(--line,rgba(30,30,40,.12)));background:color-mix(in srgb,#ff3b30 6%,var(--card,#fff));color:var(--fg,#1d1d1f);flex-wrap:wrap}
+    .ldg-audit-body{display:flex;flex-direction:column;gap:6px;min-width:220px;flex:1}
+    .ldg-audit-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:650;color:#b3261e}
+    .ldg-audit-dot{width:8px;height:8px;border-radius:50%;background:#ff3b30;flex:none}
+    .ldg-audit-desc{font-size:13px;line-height:1.5;color:var(--fg-secondary,#515156)}
+    .ldg-audit-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+    .ldg-audit-tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--card,#fff);border:1px solid color-mix(in srgb,#d93025 22%,var(--line,rgba(30,30,40,.12)));color:#b3261e;white-space:nowrap}
   `;
   document.head.append(style);
 
@@ -4610,6 +4617,8 @@
     rightHost.append(gBind);
     if (!barSlots) wrap.append(leftHost);
 
+    const auditSlot = make('div', 'ldg-rows-slot');
+    auditSlot.id = 'ldg-billing-audit-slot';
     const statsSlot = make('div', 'ldg-rows-slot');
     statsSlot.id = 'ldg-billing-stats-slot';
     const barsSlot = make('div', 'ldg-rows-slot');
@@ -4654,7 +4663,47 @@
       };
     };
 
+    function renderAuditSlot() {
+      auditSlot.textContent = '';
+      const ym = String(cur.year_month || '');
+      if (!ym || ym < '2026-12') return;
+      const activeRecs = (sheetDraft.records.length || sheetDraft.dirty)
+        ? sheetDraft.records
+        : (Array.isArray(cur.meta?.records) ? cur.meta.records : []);
+      const liveAudit = globalThis.wayonVocab?.getMonthAuditSummary?.(ym, activeRecs);
+      const audit = (liveAudit && liveAudit.ready) ? liveAudit : (cur.meta?.feedback_audit || null);
+      const missingRows = Number(audit?.missing_rows || 0);
+      if (!audit || audit.effective === false || missingRows <= 0) return;
+      const banner = make('div', 'ldg-audit-banner');
+      const body = make('div', 'ldg-audit-body');
+      const title = make('div', 'ldg-audit-title');
+      title.append(make('span', 'ldg-audit-dot'), document.createTextNode(`排课与课堂反馈待核对：本月有 ${missingRows} 节已上排课未收反馈`));
+      const missHours = fmtHours(audit.missing_hours || 0);
+      const desc = make('div', 'ldg-audit-desc', `共涉及 ${missHours}h。结算前请确认是否有取消课忘记在课表中删除，或前往「课堂反馈」补齐反馈 / 标记免收。`);
+      body.append(title, desc);
+      const items = Array.isArray(audit.missing_items) ? audit.missing_items : (Array.isArray(audit.missing) ? audit.missing : []);
+      if (items.length) {
+        const tags = make('div', 'ldg-audit-tags');
+        items.slice(0, 5).forEach(it => {
+          const dShort = String(it.date || '').slice(5).replace('-', '/');
+          tags.append(make('span', 'ldg-audit-tag', `${dShort} ${it.time || ''} ${it.student || ''}（${it.teacher || ''}）`.trim()));
+        });
+        if (items.length > 5) tags.append(make('span', 'ldg-audit-tag', `等共 ${items.length} 节`));
+        body.append(tags);
+      }
+      const goBtn = make('button', 'ldg-btn sm ldg-btn-primary', '去「课堂反馈」逐节核对 →');
+      goBtn.type = 'button';
+      goBtn.id = 'ldg-goto-feedback-audit';
+      goBtn.onclick = () => {
+        if (typeof globalThis.wayonVocab?.openAudit === 'function') globalThis.wayonVocab.openAudit(ym);
+        else document.getElementById('nav-feedback')?.click();
+      };
+      banner.append(body, goBtn);
+      auditSlot.append(banner);
+    }
+
     function renderStatsSlot() {
+      renderAuditSlot();
       statsSlot.textContent = '';
       const comp = currentComputed();
       if (!comp.hours && !sheetDraft.records.length && !docs.length && !imgs.length && !isForecast) return;
@@ -5618,7 +5667,7 @@
       renderRecordsRows();
     };
 
-    wrap.append(statsSlot, barsSlot, cardsSlot);
+    wrap.append(auditSlot, statsSlot, barsSlot, cardsSlot);
     renderStatsSlot();
     renderBarsSlot();
     renderCardsSection();

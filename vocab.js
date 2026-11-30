@@ -27,7 +27,7 @@
     let t = plainName(raw).replace(/[()（）]/g, '').trim();
     for (;;) {
       const next = t
-        .replace(/(?:[-\s]*(?:雅思|托福|新托福|SAT|ACT|MAP|AP|IB|GRE|校内英语|校内|能力提升|强化|基础|冲刺|听说|听力|阅读|写作|口语|读写|语法|数学|词汇)?\s*(?:1\s*v\s*1|一对一|1对1|班课|课程|自习|暂停))+$/i, '')
+        .replace(/(?:[-\s]*(?:雅思|托福|新托福|SAT|ACT|MAP|AP|IB|GRE|校内英语|校内|能力提升|强化|基础|冲刺|听说|语法阅读|听力|阅读|写作|口语|读写|语法|数学|词汇)?\s*(?:1\s*v\s*1|一对一|1对1|班课|课程|自习|暂停))+$/i, '')
         .replace(/(?:[-\s]+(?:雅思|托福|新托福|SAT|ACT|MAP)(?:基础|强化|冲刺)?|(?:雅思|托福|新托福|SAT|ACT|MAP)(?:基础|强化|冲刺)?)$/i, '')
         .trim();
       if (next === t) break;
@@ -1387,6 +1387,16 @@
     ['陈芊妤', '芊妤'],
     ['朱宸萱', '宸萱'],
     ['陈雨轩', '雨轩'],
+    ['汪梓培', '梓培'],
+    ['曾俊皓', '俊皓'],
+    ['曾钰轩', '钰轩'],
+    ['潘俊杰', '俊杰'],
+    ['陈若晨', '若晨'],
+    ['王佳乐', '佳乐', '王子'],
+    ['王浩东', '浩东'],
+    ['黄小雅', '小雅'],
+    ['张依辰', '依辰'],
+    ['余俊林', '俊林'],
   ];
   function expandPersonAliases(raw) {
     const base = stripCourseSuffix(raw);
@@ -1667,8 +1677,12 @@
     .fb-today-bar .fb-manual-add{width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border:0;border-radius:999px;background:var(--apple-surface,var(--card));color:var(--fg);box-shadow:inset 0 1px 0 var(--apple-card-rim,rgba(255,255,255,.96)),0 1px 3px var(--apple-glass-shadow-tight,rgba(0,0,0,.04)),0 0 0 .5px var(--apple-input-ring,rgba(0,0,0,.085));display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;transition:background-color .16s ease,color .16s ease,box-shadow .16s ease}
     .fb-today-bar .fb-manual-add svg{width:17px;height:17px;display:block;flex:none;pointer-events:none}
     .fb-today-bar .fb-manual-add:hover,.fb-today-bar .fb-manual-add[aria-expanded="true"]{background:var(--wayon-btn-hover,var(--code-bg));color:var(--fg);box-shadow:inset 0 0 0 1px var(--wayon-brand-ring,rgba(24,24,27,.16))}
-    .fb-today-bar .fb-date-pill{height:36px;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--apple-surface,var(--card));color:var(--fg);box-shadow:inset 0 1px 0 var(--apple-card-rim,rgba(255,255,255,.96)),0 1px 3px var(--apple-glass-shadow-tight,rgba(0,0,0,.04)),0 0 0 .5px var(--apple-input-ring,rgba(0,0,0,.085));font:500 13.5px/1 inherit;cursor:pointer;flex:0 1 auto;min-width:0;max-width:100%}
+    .fb-today-bar .fb-date-wrap{position:relative;display:inline-flex;align-items:center;flex:0 1 auto}
+    .fb-today-bar .fb-date-pill{height:36px;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--apple-surface,var(--card));color:var(--fg);box-shadow:inset 0 1px 0 var(--apple-card-rim,rgba(255,255,255,.96)),0 1px 3px var(--apple-glass-shadow-tight,rgba(0,0,0,.04)),0 0 0 .5px var(--apple-input-ring,rgba(0,0,0,.085));font:500 13.5px/1 inherit;font-variant-numeric:tabular-nums;cursor:pointer;display:inline-flex;align-items:center;gap:9px;flex:0 1 auto;min-width:0;max-width:100%;transition:background-color .16s ease,box-shadow .16s ease}
+    .fb-today-bar .fb-date-pill:hover,.fb-today-bar .fb-date-pill[aria-expanded="true"]{background:var(--wayon-btn-hover,var(--code-bg));box-shadow:inset 0 0 0 1px var(--wayon-brand-ring,rgba(24,24,27,.16))}
     .fb-today-bar .fb-date-pill:focus{outline:none;box-shadow:0 0 0 2.5px var(--wayon-brand-soft,rgba(24,24,27,.1)),0 0 0 1px var(--wayon-brand-ring,rgba(24,24,27,.22))}
+    .fb-date-pill .fb-cal-ico{width:15px;height:15px;display:block;flex:none;opacity:.82;pointer-events:none}
+    .fb-date-pill .fb-date-dot{width:7px;height:7px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 1.5px var(--apple-surface,var(--card));flex:none;margin-left:-3px}
     .fb-manual-slot[hidden]{display:none!important}
     .fb-manual-panel{padding:16px 18px!important;margin-bottom:12px}
     .fb-manual-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
@@ -1893,7 +1907,51 @@
     .vx-summary pre{white-space:pre-wrap;background:var(--code-bg);padding:12px;border-radius:10px;font:14px/1.7 var(--sans)}
     .vx-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483602;padding:8px 14px;border-radius:999px;background:var(--fg);color:var(--card);font-size:13px;opacity:.92;pointer-events:none}
     .vx-toast.bad{background:var(--bad);color:#fff}
-    @media(max-width:599px){.vx-overlay{padding:0;align-items:stretch}.vx-box{max-height:100dvh;border-radius:0}.vq-item span{max-width:8em}}
+    .fb-cal-pop{position:absolute;top:calc(100% + 8px);right:0;z-index:2100;width:272px;padding:12px 12px 10px;border-radius:16px;background:var(--card,#fff);color:var(--fg,#1d1d1f);border:1px solid var(--line-strong,rgba(0,0,0,.1));box-shadow:0 16px 40px rgba(0,0,0,.16),0 2px 8px rgba(0,0,0,.06);user-select:none}
+    .fb-cal-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;padding:0 2px}
+    .fb-cal-title{font-size:13.5px;font-weight:650;letter-spacing:-.01em;color:var(--fg)}
+    .fb-cal-nav{display:inline-flex;align-items:center;gap:2px}
+    .fb-cal-nav button{width:28px;height:28px;min-height:28px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--fg-secondary,var(--muted));cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:15px;line-height:1}
+    .fb-cal-nav button:hover{background:var(--code-bg);color:var(--fg)}
+    .fb-cal-week{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:4px;text-align:center;font-size:11.5px;font-weight:600;color:var(--muted)}
+    .fb-cal-week span{padding:3px 0}
+    .fb-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+    .fb-cal-day{position:relative;height:34px;min-height:34px;padding:2px 0 6px;border:0;border-radius:8px;background:transparent;color:var(--fg);font:500 13px/1 inherit;font-variant-numeric:tabular-nums;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+    .fb-cal-day:hover{background:var(--code-bg)}
+    .fb-cal-day.other{color:var(--muted);opacity:.5}
+    .fb-cal-day.is-today{box-shadow:inset 0 0 0 1.2px var(--accent,#0071e3);background:color-mix(in srgb,var(--accent,#0071e3) 10%,transparent);font-weight:650}
+    .fb-cal-day.is-selected{background:var(--accent,#0071e3)!important;color:#fff!important;font-weight:650;opacity:1}
+    .fb-cal-dot{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:5.5px;height:5.5px;border-radius:50%;background:#ff3b30}
+    .fb-cal-day.is-selected .fb-cal-dot{background:#ff6961;box-shadow:0 0 0 1.2px #fff}
+    .fb-cal-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+    .fb-cal-foot-btn{border:0;background:transparent;padding:4px 6px;border-radius:6px;font:550 12px/1.2 inherit;cursor:pointer;color:var(--accent,#0071e3)}
+    .fb-cal-foot-btn:hover{background:var(--code-bg)}
+    .fb-cal-foot-btn.warn{color:#d93025;display:inline-flex;align-items:center;gap:5px}
+    .fb-cal-foot-note{font-size:11.5px;color:var(--muted);padding:2px 4px}
+    .fb-cal-foot-note.ok{color:var(--done,#1e8e3e)}
+    .fb-pill.month-audit{cursor:pointer;border:1px solid color-mix(in srgb,#ff3b30 28%,transparent);background:color-mix(in srgb,#ff3b30 10%,var(--card,#fff));color:#c5221f;display:inline-flex;align-items:center;gap:5px}
+    .fb-pill.month-audit:hover{background:color-mix(in srgb,#ff3b30 15%,var(--card,#fff))}
+    .fb-pill-dot{width:6px;height:6px;border-radius:50%;background:#ff3b30;flex:none}
+    .fb-audit-card{padding:14px 16px!important;margin-bottom:12px;border:1px solid color-mix(in srgb,#ff3b30 26%,var(--line))!important;background:color-mix(in srgb,#ff3b30 4%,var(--card))!important}
+    .fb-audit-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+    .fb-audit-title{display:flex;align-items:center;gap:7px;font-size:14.5px;font-weight:650;color:#b3261e}
+    .fb-audit-sub{font-size:12.5px;line-height:1.5;color:var(--fg-secondary,var(--muted));margin-top:3px}
+    .fb-audit-list{display:flex;flex-direction:column;gap:6px}
+    .fb-audit-item{border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 11px}
+    .fb-audit-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .fb-audit-date{border:0;border-radius:6px;padding:3px 7px;background:var(--code-bg);color:var(--fg);font:600 12px/1.3 inherit;font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap}
+    .fb-audit-date:hover{color:var(--accent,#0071e3)}
+    .fb-audit-time{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+    .fb-audit-who{font-size:13.5px;font-weight:600;color:var(--fg)}
+    .fb-audit-teacher{font-size:12.5px;color:var(--muted)}
+    .fb-audit-acts{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+    .fb-audit-acts .fb-btn{min-height:28px;height:28px;padding:0 10px;font-size:12px}
+    .fb-audit-paste{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+    .fb-audit-foot{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+    .fb-exempt-btn{color:var(--muted)!important;border-color:var(--line)!important}
+    .fb-exempt-btn:hover{color:var(--fg)!important;border-color:var(--line-strong)!important}
+    .fb-collect.exempt{opacity:.76}
+    @media(max-width:599px){.vx-overlay{padding:0;align-items:stretch}.vx-box{max-height:100dvh;border-radius:0}.vq-item span{max-width:8em}.fb-cal-pop{right:0;width:min(280px,calc(100vw - 32px))}}
   `; document.head.append(style);
   let toastTimer = 0;
   function flash(text, bad) {
@@ -2038,10 +2096,312 @@
 
   // ---------- 课堂反馈 panel ----------
   let open = false, root = null, view = 'today', learnerOpen = null, collectDay = '', learnerSubject = '', learnerQuery = '', panelRenderSeq = 0;
+  let calOpen = false, calMonth = '', auditChecklistOpen = null, auditTargetYm = '';
+  const FEEDBACK_AUDIT_EFFECTIVE_YM = '2026-12';
+  const FEEDBACK_AUDIT_EFFECTIVE_DAY = '2026-12-01';
+  const EXEMPT_LS_KEY = 'wayon-feedback-exempt-v1';
+  let billingMonthsCache = null, billingMonthsLoading = null;
+  const exemptLocalByYm = new Map();
+
+  const isAuditEffectiveYm = ym => typeof ym === 'string' && /^\d{4}-\d{2}$/.test(ym) && ym >= FEEDBACK_AUDIT_EFFECTIVE_YM;
+  const isAuditEffectiveDay = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= FEEDBACK_AUDIT_EFFECTIVE_DAY;
+  const isMonthEndWindow = (d = today()) => isAuditEffectiveDay(d) && (addDays(d, 2).slice(8, 10) === '01' || addDays(d, 1).slice(8, 10) === '01');
+  const shiftYm = (ym, delta) => {
+    const m = /^(\d{4})-(\d{2})$/.exec(String(ym || ''));
+    if (!m) return today().slice(0, 7);
+    const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1 + delta, 1));
+    return dt.getUTCFullYear() + '-' + String(dt.getUTCMonth() + 1).padStart(2, '0');
+  };
+  function readLocalExempt(ym) {
+    if (exemptLocalByYm.has(ym)) return exemptLocalByYm.get(ym);
+    const set = new Set();
+    try {
+      const raw = JSON.parse(localStorage.getItem(EXEMPT_LS_KEY) || '{}');
+      const arr = raw?.[activeOwner || 'default']?.[ym];
+      if (Array.isArray(arr)) arr.forEach(k => { if (k) set.add(String(k)); });
+    } catch {}
+    exemptLocalByYm.set(ym, set);
+    return set;
+  }
+  function writeLocalExempt(ym, set) {
+    exemptLocalByYm.set(ym, new Set(set));
+    try {
+      const raw = JSON.parse(localStorage.getItem(EXEMPT_LS_KEY) || '{}') || {};
+      const bucket = (raw[activeOwner || 'default'] ||= {});
+      bucket[ym] = [...set];
+      localStorage.setItem(EXEMPT_LS_KEY, JSON.stringify(raw));
+    } catch {}
+  }
+  const canonicalPersonToken = raw => {
+    const aliases = expandPersonAliases(raw);
+    const lowSet = new Set(aliases.map(a => a.toLowerCase()));
+    for (const grp of PERSON_ALIAS_GROUPS) {
+      if (grp.some(g => lowSet.has(g.toLowerCase()))) return grp[0].toLowerCase();
+    }
+    const cleaned = stripCourseSuffix(raw) || plainName(raw);
+    return cleaned.toLowerCase();
+  };
+  function makeScheduleSlotKey(rec) {
+    if (!rec || typeof rec !== 'object') return '';
+    const d = String(rec.date || rec.lessonDate || '').trim().slice(0, 10);
+    const tm = /(\d{1,2}):(\d{2})/.exec(String(rec.time || ''));
+    const st = tm ? tm[1].padStart(2, '0') + ':' + tm[2] : '';
+    const teacher = plainName(rec.teacher || '').replace(/\s*老师$/, '');
+    const rawStudent = plainName(rec.student || rec.who || rec.learner || '');
+    const pTokens = parts(rawStudent).map(canonicalPersonToken).filter(Boolean).sort();
+    const stuKey = pTokens.length ? pTokens.join('&') : stripCourseSuffix(rec.subject || rec.course || rec.kind || '').toLowerCase();
+    return `${d}|${st}|${teacher}|${stuKey}`;
+  }
+  function getExemptSetForYm(ym) {
+    const merged = new Set(readLocalExempt(ym));
+    const row = billingMonthsCache?.get(ym);
+    const cloudKeys = row?.meta?.feedback_exempt_keys;
+    if (Array.isArray(cloudKeys)) cloudKeys.forEach(k => { if (k) merged.add(String(k)); });
+    return merged;
+  }
+  const isSlotExempt = (ym, slotKey) => Boolean(slotKey && isAuditEffectiveYm(ym) && getExemptSetForYm(ym).has(slotKey));
+  async function setSlotExempt(ym, slotKey, exempt) {
+    if (!ym || !slotKey) return;
+    const next = getExemptSetForYm(ym);
+    if (exempt) next.add(slotKey); else next.delete(slotKey);
+    writeLocalExempt(ym, next);
+    const row = billingMonthsCache?.get(ym);
+    if (row && row.meta && typeof row.meta === 'object') {
+      row.meta.feedback_exempt_keys = [...next];
+    }
+    if (mode === 'cloud' && client() && activeOwner) {
+      try {
+        const {data} = await client().from('wayon_billing_months').select('id,meta').eq('year_month', ym).maybeSingle();
+        if (data?.id) {
+          const meta = (data.meta && typeof data.meta === 'object') ? {...data.meta} : {};
+          meta.feedback_exempt_keys = [...next];
+          if (meta.feedback_audit && typeof meta.feedback_audit === 'object' && index) {
+            const summary = auditScheduleFeedback(Array.isArray(meta.records) ? meta.records : [], index, {yearMonth: ym, exemptKeys: [...next]});
+            meta.feedback_audit = {...meta.feedback_audit, missing_rows: summary.missing_rows, missing_hours: summary.missing_hours, exempt_rows: summary.exempt_rows, by_date: summary.missing_by_day, missing_by_day: summary.missing_by_day, missing: summary.missing_items, missing_items: summary.missing_items};
+          }
+          await client().from('wayon_billing_months').update({meta}).eq('id', data.id);
+          if (billingMonthsCache?.has(ym)) billingMonthsCache.get(ym).meta = meta;
+        }
+      } catch {}
+    }
+  }
+  async function loadBillingSchedules(force = false) {
+    if (billingMonthsCache && !force) return billingMonthsCache;
+    if (billingMonthsLoading && !force) return billingMonthsLoading;
+    if (mode !== 'cloud' || !client()) {
+      if (!billingMonthsCache) billingMonthsCache = new Map();
+      return billingMonthsCache;
+    }
+    billingMonthsLoading = (async () => {
+      const map = new Map();
+      try {
+        const {data, error} = await client().from('wayon_billing_months').select('year_month,title,meta,verified_at').gte('year_month', FEEDBACK_AUDIT_EFFECTIVE_YM).order('year_month', {ascending: false});
+        if (!error && Array.isArray(data)) {
+          data.forEach(r => { if (r?.year_month) map.set(String(r.year_month), r); });
+        }
+      } catch {}
+      billingMonthsCache = map;
+      billingMonthsLoading = null;
+      return map;
+    })();
+    return billingMonthsLoading;
+  }
+  const personAliasSet = raw => {
+    const s = new Set();
+    const base = plainName(raw);
+    if (!base) return s;
+    expandPersonAliases(base).forEach(a => s.add(a.toLowerCase()));
+    parts(base).forEach(p => { s.add(p.toLowerCase()); expandPersonAliases(p).forEach(a => s.add(a.toLowerCase())); });
+    return s;
+  };
+  const personAliasMatch = (a, b) => {
+    if (samePerson(a, b)) return true;
+    const sa = personAliasSet(a), sb = personAliasSet(b);
+    for (const x of sa) { if (sb.has(x)) return true; }
+    return false;
+  };
+  const groupAliasMatch = (a, b) => {
+    const xa = parts(a), xb = parts(b);
+    if (!xa.length || !xb.length || xa.length !== xb.length) return false;
+    const pool = [...xb];
+    return xa.every(p => {
+      const idx = pool.findIndex(q => personAliasMatch(p, q));
+      if (idx < 0) return false;
+      pool.splice(idx, 1);
+      return true;
+    });
+  };
+  const auditSubjectCompatible = (schedSubj, courseRaw, lessonSubjRaw, lessonTitle) => {
+    const ls = subjectOf(lessonSubjRaw);
+    if (ls === schedSubj) return true;
+    if (schedSubj === '读写' && (ls === '阅读' || ls === '写作')) return true;
+    if ((schedSubj === '阅读' || schedSubj === '写作') && (ls === '读写' || /读写/.test(String(lessonTitle || '')))) return true;
+    if (/听说/.test(String(courseRaw || '')) && (ls === '听力' || ls === '口语')) return true;
+    return false;
+  };
+  const isUmbrellaCourse = (schedSubj, courseRaw) => (
+    schedSubj === '其他' || schedSubj === '托福' || schedSubj === 'SAT' || schedSubj === '校内'
+    || /^(?:雅思|托福|新托福|SAT|ACT|MAP|课程)?(?:[-\s]*(?:一对一|1对1|1\s*v\s*1|班课|课程|强化|基础|冲刺))*$/i.test(String(courseRaw || '').trim())
+  );
+  function auditScheduleFeedback(records, lessons, opts = {}) {
+    const ym = String(opts.yearMonth || (Array.isArray(records) && records[0]?.date ? String(records[0].date).slice(0, 7) : '') || '');
+    if (!isAuditEffectiveYm(ym)) {
+      return {effective: false, year_month: ym, scheduled_rows: 0, matched_rows: 0, exempt_rows: 0, missing_rows: 0, missing_hours: 0, missing_by_day: {}, missing_items: [], exempt_items: []};
+    }
+    const refDay = opts.refDay || today();
+    const nowHHMM = opts.nowHHMM || new Date().toLocaleTimeString('en-GB', {timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit'});
+    const onlyCompleted = opts.onlyCompleted !== false;
+    const exemptSet = new Set(Array.isArray(opts.exemptKeys) ? opts.exemptKeys.map(String) : [...getExemptSetForYm(ym)]);
+    const byDayLessons = new Map();
+    (Array.isArray(lessons) ? lessons : []).forEach((l, idx) => {
+      const d = String(l?.lesson_date || '');
+      if (!d.startsWith(ym) || !isAuditEffectiveDay(d)) return;
+      if (!byDayLessons.has(d)) byDayLessons.set(d, []);
+      byDayLessons.get(d).push({...l, _idx: idx});
+    });
+    const activeRows = [];
+    (Array.isArray(records) ? records : []).forEach(r => {
+      const d = String(r?.date || '').trim();
+      if (!d.startsWith(ym) || !isAuditEffectiveDay(d)) return;
+      if (/取消|已取消|请假取消/.test(String(r?.status || ''))) return;
+      const end = sessionEnd(r?.time || '');
+      if (onlyCompleted) {
+        if (d > refDay) return;
+        if (d === refDay && end && end > nowHHMM) return;
+      }
+      const who = plainName(r?.student || stripCourseSuffix(r?.subject || '') || r?.subject || '');
+      const course = String(r?.kind || r?.course || r?.subject || '').trim();
+      const schedSubj = subjectOf(course);
+      const slotKey = makeScheduleSlotKey(r);
+      activeRows.push({
+        raw: r, date: d, time: String(r?.time || '').trim(), span: normSpan(r?.time || ''),
+        who, course, schedSubj, teacher: plainName(r?.teacher || ''),
+        hours: Number(r?.hours) > 0 ? Number(r.hours) : 2, slotKey
+      });
+    });
+    activeRows.sort((a, b) => (a.date + ' ' + a.time).localeCompare(b.date + ' ' + b.time));
+    const usedLessonIds = new Set();
+    const matchedIdx = new Set();
+    const exemptItems = [];
+    activeRows.forEach((row, i) => {
+      if (exemptSet.has(row.slotKey)) {
+        matchedIdx.add(i);
+        exemptItems.push({date: row.date, time: row.time, student: row.who, subject: row.schedSubj, course: row.course, teacher: row.teacher, hours: row.hours, slot_key: row.slotKey});
+      }
+    });
+    // Pass 1: exact time span + student/group + compatible/umbrella subject
+    activeRows.forEach((row, i) => {
+      if (matchedIdx.has(i) || !row.span) return;
+      const pool = (byDayLessons.get(row.date) || []).filter(l => !usedLessonIds.has(l.id ?? l._idx));
+      const hit = pool.find(l => normSpan(l.title) === row.span && groupAliasMatch(row.who, l.learner) && (auditSubjectCompatible(row.schedSubj, row.course, l.subject, l.title) || isUmbrellaCourse(row.schedSubj, row.course)));
+      if (hit) { usedLessonIds.add(hit.id ?? hit._idx); matchedIdx.add(i); }
+    });
+    // Pass 2: student/group + compatible subject
+    activeRows.forEach((row, i) => {
+      if (matchedIdx.has(i)) return;
+      const pool = (byDayLessons.get(row.date) || []).filter(l => !usedLessonIds.has(l.id ?? l._idx));
+      const hit = pool.find(l => groupAliasMatch(row.who, l.learner) && auditSubjectCompatible(row.schedSubj, row.course, l.subject, l.title));
+      if (hit) { usedLessonIds.add(hit.id ?? hit._idx); matchedIdx.add(i); }
+    });
+    // Pass 3: student/group + umbrella course or generic feedback subject
+    activeRows.forEach((row, i) => {
+      if (matchedIdx.has(i)) return;
+      const pool = (byDayLessons.get(row.date) || []).filter(l => !usedLessonIds.has(l.id ?? l._idx));
+      const hit = pool.find(l => groupAliasMatch(row.who, l.learner) && (isUmbrellaCourse(row.schedSubj, row.course) || subjectOf(l.subject) === '其他'));
+      if (hit) { usedLessonIds.add(hit.id ?? hit._idx); matchedIdx.add(i); }
+    });
+    // Pass 4: multi-student class matched against individual student feedback folders on the same day
+    activeRows.forEach((row, i) => {
+      if (matchedIdx.has(i)) return;
+      const members = parts(row.who);
+      if (members.length < 2) return;
+      const pool = (byDayLessons.get(row.date) || []).filter(l => !usedLessonIds.has(l.id ?? l._idx));
+      const memberHits = [];
+      for (const mem of members) {
+        const h = pool.find(l => !memberHits.includes(l) && parts(l.learner).length === 1 && personAliasMatch(mem, l.learner) && (auditSubjectCompatible(row.schedSubj, row.course, l.subject, l.title) || isUmbrellaCourse(row.schedSubj, row.course) || subjectOf(l.subject) === '其他'));
+        if (h) memberHits.push(h);
+      }
+      if (memberHits.length > 0) {
+        memberHits.forEach(h => usedLessonIds.add(h.id ?? h._idx));
+        matchedIdx.add(i);
+      }
+    });
+    const missingItems = [];
+    const missingByDay = {};
+    let missingHours = 0;
+    activeRows.forEach((row, i) => {
+      if (matchedIdx.has(i)) return;
+      missingItems.push({
+        date: row.date, time: row.time, student: row.who, subject: row.schedSubj,
+        course: row.course, teacher: row.teacher, hours: row.hours, slot_key: row.slotKey
+      });
+      missingByDay[row.date] = (missingByDay[row.date] || 0) + 1;
+      missingHours += row.hours;
+    });
+    return {
+      effective: true,
+      year_month: ym,
+      scheduled_rows: activeRows.length,
+      matched_rows: matchedIdx.size - exemptItems.length,
+      exempt_rows: exemptItems.length,
+      missing_rows: missingItems.length,
+      missing_hours: Math.round(missingHours * 100) / 100,
+      missing_by_day: missingByDay,
+      missing_items: missingItems,
+      exempt_items: exemptItems
+    };
+  }
+  function monthScheduleRecords(ym) {
+    if (!isAuditEffectiveYm(ym)) return [];
+    const out = [];
+    const coveredDays = new Set();
+    const row = billingMonthsCache?.get(ym);
+    const cloudRecs = Array.isArray(row?.meta?.records) ? row.meta.records : [];
+    cloudRecs.forEach(r => {
+      if (r?.date && String(r.date).startsWith(ym)) {
+        out.push(r);
+        coveredDays.add(String(r.date));
+      }
+    });
+    let localSess = {};
+    try { localSess = DATA._sess || {}; } catch {}
+    Object.keys(localSess).forEach(d => {
+      if (!d.startsWith(ym) || coveredDays.has(d)) return;
+      (localSess[d] || []).forEach(s => {
+        out.push({date: d, student: plainName(s[0]), time: s[1] || '', subject: s[2] || '', kind: s[2] || '', teacher: s[3] || '', location: s[4] || ''});
+      });
+    });
+    return out;
+  }
+  function getMonthAuditSummary(ym, overrideRecords = null) {
+    if (!isAuditEffectiveYm(ym)) return {ready: true, effective: false, year_month: ym, missing_rows: 0, missing_hours: 0, missing_by_day: {}, missing_items: [], exempt_rows: 0};
+    if (!Array.isArray(index)) return {ready: false, effective: true, year_month: ym, missing_rows: 0, missing_hours: 0, missing_by_day: {}, missing_items: [], exempt_rows: 0};
+    const recs = Array.isArray(overrideRecords) ? overrideRecords : monthScheduleRecords(ym);
+    const res = auditScheduleFeedback(recs, index, {yearMonth: ym, onlyCompleted: true});
+    return {...res, ready: true};
+  }
+
   const stateText = () => ({cloud: '已连接云端', preview: '本机预览数据（不会上传）', signedout: '请先登录工作台', none: '云端未连接'}[mode] || '正在连接…');
   function sessionsFor(day) {
     let all = {}; try { all = DATA._sess || {}; } catch {}
-    return (all[day] || []).map(s => ({who: plainName(s[0]), time: s[1] || '', course: s[2] || '', teacher: s[3] || '', way: s[4] || ''}));
+    const direct = all[day] || [];
+    if (direct.length) {
+      return direct.map(s => {
+        const item = {who: plainName(s[0]), time: s[1] || '', course: s[2] || '', teacher: s[3] || '', way: s[4] || ''};
+        item.slotKey = makeScheduleSlotKey({date: day, student: item.who, time: item.time, kind: item.course, teacher: item.teacher});
+        return item;
+      });
+    }
+    const ym = String(day || '').slice(0, 7);
+    const row = billingMonthsCache?.get(ym);
+    const recs = Array.isArray(row?.meta?.records) ? row.meta.records.filter(r => r?.date === day && !/取消|已取消|请假取消/.test(String(r?.status || ''))) : [];
+    return recs.map(r => {
+      const who = plainName(r.student || stripCourseSuffix(r.subject || '') || r.subject || '');
+      const course = String(r.kind || r.subject || '').trim();
+      const teacher = plainName(r.teacher || '');
+      const way = /线上/.test(String(r.location || '')) ? '线上' : '线下';
+      return {who, time: String(r.time || '').trim(), course, teacher, way, slotKey: makeScheduleSlotKey(r)};
+    });
   }
   async function renderPanel() {
     if (!root) return;
@@ -2050,28 +2410,28 @@
     root.textContent = '';
     const head = make('div', 'fb-head'); head.append(make('h2', '', '课堂反馈'));
     const tabs = make('div', 'fb-tabs');
-    [['today', '今日收集'], ['all', '全部反馈']].forEach(([k, label]) => { const b = btn(view === k ? 'on' : '', label, () => { if (view !== k) learnerQuery = ''; view = k; learnerOpen = null; renderPanel(); }); tabs.append(b); });
+    [['today', '今日收集'], ['all', '全部反馈']].forEach(([k, label]) => { const b = btn(view === k ? 'on' : '', label, () => { if (view !== k) learnerQuery = ''; calOpen = false; view = k; learnerOpen = null; renderPanel(); }); tabs.append(b); });
     head.append(tabs);
     const note = make('span', 'fb-note', stateText()); head.append(note); root.append(head);
     await ready();
     if (seq !== panelRenderSeq || !root) return;
     note.textContent = stateText(); note.classList.toggle('warn', mode !== 'cloud');
     if (mode !== 'cloud' && mode !== 'preview') { root.append(make('div', 'fb-card', '课堂反馈存在你本人的云端，登录工作台后才能查看和保存。')); return; }
-    try { await lessonIndex(); } catch (e) { if (seq === panelRenderSeq && root) root.append(make('div', 'fb-card', '读取失败：' + (e.message || e))); return; }
+    try { await Promise.all([lessonIndex(), loadBillingSchedules()]); } catch (e) { if (seq === panelRenderSeq && root) root.append(make('div', 'fb-card', '读取失败：' + (e.message || e))); return; }
     if (seq !== panelRenderSeq || !root) return;
     if (view === 'today') renderToday(); else if (learnerOpen) renderLearner(learnerOpen); else renderLearners(wasSearchFocused);
     void updateBadge();
   }
   function resolveLearner(who, learners) {
-    return learners.find(l => keyOf(l) === keyOf(who)) || learners.find(l => sameGroup(l, who)) || keyOf(who);   // only a folder with exactly these students; never a look-alike class
+    return learners.find(l => keyOf(l) === keyOf(who)) || learners.find(l => sameGroup(l, who)) || learners.find(l => groupAliasMatch(l, who)) || keyOf(who);   // only a folder with exactly these students; never a look-alike class
   }
   function collected(s, got, learners, allSessions = null) {
     const learner = resolveLearner(s.who, learners);
     const subject = subjectOf(s.course);
     const sSpan = normSpan(s.time);
-    const own = got.filter(l => l.learner === learner);
+    const own = got.filter(l => l.learner === learner || groupAliasMatch(s.who, l.learner));
     const timed = sSpan ? own.filter(l => normSpan(l.title) === sSpan) : [];
-    const untimed = own.filter(l => !normSpan(l.title) && (subjectOf(l.subject) === subject || (subject === '读写' && subjectOf(l.subject) === '阅读' && /读写/.test(String(l.title || '')))));
+    const untimed = own.filter(l => !normSpan(l.title) && (subjectOf(l.subject) === subject || auditSubjectCompatible(subject, s.course, l.subject, l.title) || isUmbrellaCourse(subject, s.course)));
     const peers = Array.isArray(allSessions)
       ? allSessions.filter(p => resolveLearner(p.who, learners) === learner && subjectOf(p.course) === subject)
       : [s];
@@ -2095,10 +2455,10 @@
     try {
       await ready();
       if (mode === 'cloud' || mode === 'preview') {
-        const day = today(), now = new Date().toLocaleTimeString('en-GB', {timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit'});
+        const day = today(), ym = day.slice(0, 7);
+        if (mode === 'cloud') await loadBillingSchedules(Boolean(force));
         const got = (await lessonIndex(Boolean(force && mode === 'cloud'))).filter(l => l.lesson_date === day), learners = allLearners(), sess = sessionsFor(day);
-        n = sess.filter(s => !collected(s, got, learners, sess).done.length).length;   // 用户 2026-11-21：与「今日收集」的「还差 N 节」一致，不再只算已下课的；now 保留备用
-        void now;
+        n = sess.filter(s => !isSlotExempt(ym, s.slotKey) && !collected(s, got, learners, sess).done.length).length;
       }
     } catch { n = 0; } finally { badgeBusy = false; }
     const text = n ? String(n) : '';
@@ -2106,8 +2466,174 @@
     const b = document.getElementById('nav-feedback');
     if (b && (b.dataset.todo || '') !== text) { if (text) b.dataset.todo = text; else delete b.dataset.todo; }
   }
+  function buildCalendarPopover(viewedDay, onClose) {
+    const activeYm = calMonth || viewedDay.slice(0, 7);
+    const audit = getMonthAuditSummary(activeYm);
+    const pop = make('div', 'fb-cal-pop');
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', '选择收集日期');
+    const head = make('div', 'fb-cal-head');
+    const [yrStr, moStr] = activeYm.split('-');
+    head.append(make('span', 'fb-cal-title', `${Number(yrStr)}年${Number(moStr)}月`));
+    const nav = make('div', 'fb-cal-nav');
+    const prevBtn = btn('', '‹', e => { e.stopPropagation(); calMonth = shiftYm(activeYm, -1); renderPanel(); }, '上个月');
+    const nextBtn = btn('', '›', e => { e.stopPropagation(); calMonth = shiftYm(activeYm, 1); renderPanel(); }, '下个月');
+    nav.append(prevBtn, nextBtn);
+    head.append(nav);
+    pop.append(head);
+
+    const wk = make('div', 'fb-cal-week');
+    ['一', '二', '三', '四', '五', '六', '日'].forEach(w => wk.append(make('span', '', w)));
+    pop.append(wk);
+
+    const grid = make('div', 'fb-cal-grid');
+    const firstDate = new Date(Date.UTC(Number(yrStr), Number(moStr) - 1, 1));
+    const startOffset = (firstDate.getUTCDay() + 6) % 7; // Monday = 0
+    const startCursor = new Date(Date.UTC(Number(yrStr), Number(moStr) - 1, 1 - startOffset));
+    const todayStr = today();
+    for (let i = 0; i < 42; i++) {
+      const cellDt = new Date(startCursor.getTime() + i * 86400000);
+      const iso = cellDt.toISOString().slice(0, 10);
+      const inMonth = iso.slice(0, 7) === activeYm;
+      const cell = make('button', 'fb-cal-day' + (inMonth ? '' : ' other') + (iso === todayStr ? ' is-today' : '') + (iso === viewedDay ? ' is-selected' : ''));
+      cell.type = 'button';
+      cell.dataset.date = iso;
+      cell.append(make('span', '', String(cellDt.getUTCDate())));
+      const missCnt = inMonth ? (audit.missing_by_day?.[iso] || 0) : (getMonthAuditSummary(iso.slice(0, 7)).missing_by_day?.[iso] || 0);
+      if (missCnt > 0 && isAuditEffectiveDay(iso)) {
+        const dot = make('span', 'fb-cal-dot');
+        dot.setAttribute('aria-hidden', 'true');
+        cell.append(dot);
+        cell.title = `${md(iso)}：差 ${missCnt} 节未收反馈`;
+      } else {
+        cell.title = iso;
+      }
+      cell.onclick = e => {
+        e.stopPropagation();
+        collectDay = iso;
+        calMonth = iso.slice(0, 7);
+        calOpen = false;
+        renderPanel();
+      };
+      grid.append(cell);
+    }
+    pop.append(grid);
+
+    const foot = make('div', 'fb-cal-foot');
+    if (!isAuditEffectiveYm(activeYm)) {
+      foot.append(make('span', 'fb-cal-foot-note', '12月起标记未收红点'));
+    } else if (audit.missing_rows > 0) {
+      const listBtn = make('button', 'fb-cal-foot-btn warn');
+      listBtn.type = 'button';
+      const dot = make('span', 'fb-pill-dot');
+      listBtn.append(dot, document.createTextNode(`本月差 ${audit.missing_rows} 节 · 核对清单`));
+      listBtn.onclick = e => {
+        e.stopPropagation();
+        auditTargetYm = activeYm;
+        auditChecklistOpen = true;
+        calOpen = false;
+        renderPanel();
+      };
+      foot.append(listBtn);
+    } else {
+      foot.append(make('span', 'fb-cal-foot-note ok', '✓ 本月已上课均已收齐'));
+    }
+    const todayBtn = btn('fb-cal-foot-btn', '今天', e => {
+      e.stopPropagation();
+      collectDay = today();
+      calMonth = collectDay.slice(0, 7);
+      calOpen = false;
+      onClose?.();
+      renderPanel();
+    });
+    foot.append(todayBtn);
+    pop.append(foot);
+    return pop;
+  }
+  function buildAuditChecklistCard(ym, audit) {
+    const card = make('div', 'fb-card fb-audit-card');
+    const head = make('div', 'fb-audit-head');
+    const left = make('div');
+    const isEndWin = isMonthEndWindow(today()) && ym === today().slice(0, 7);
+    const titleRow = make('div', 'fb-audit-title');
+    titleRow.append(make('span', 'fb-pill-dot'), document.createTextNode(isEndWin ? `月末前课时与课堂反馈核对（${ym} · 差 ${audit.missing_rows} 节）` : `本月未收集课堂反馈清单（${ym} · 差 ${audit.missing_rows} 节）`));
+    const sub = make('div', 'fb-audit-sub', '以下已下课排课在课表中有记录但尚未收集反馈。若实际已取消但忘删课表，请先在排课系统删除后再同步课表；若正常上课无需收集，可点「免收」。');
+    left.append(titleRow, sub);
+    const hideBtn = btn('fb-btn', '收起', () => { auditChecklistOpen = false; renderPanel(); });
+    head.append(left, hideBtn);
+    card.append(head);
+
+    const list = make('div', 'fb-audit-list');
+    const learners = allLearners();
+    audit.missing_items.forEach(it => {
+      const itemWrap = make('div', 'fb-audit-item');
+      const row = make('div', 'fb-audit-row');
+      const dateBtn = btn('fb-audit-date', md(it.date) + weekday(it.date), () => {
+        collectDay = it.date;
+        calMonth = it.date.slice(0, 7);
+        calOpen = false;
+        renderPanel();
+      });
+      dateBtn.title = '点击切换到该日课表';
+      row.append(
+        dateBtn,
+        make('span', 'fb-audit-time', it.time || '—'),
+        subjectChip(it.course || it.subject),
+        make('span', 'fb-audit-who', String(it.student || '').replace(/\//g, '、')),
+        make('span', 'fb-audit-teacher', it.teacher || '')
+      );
+      const acts = make('div', 'fb-audit-acts');
+      const pasteSlot = make('div', 'fb-audit-paste');
+      pasteSlot.hidden = true;
+      const pasteBtn = btn('fb-btn', '粘贴反馈', () => {
+        if (!pasteSlot.hidden) { pasteSlot.hidden = true; pasteSlot.textContent = ''; return; }
+        const learner = resolveLearner(it.student, learners);
+        pasteSlot.replaceChildren(pasteForm(
+          {learner, subject: it.subject, course: it.course, time: it.time, lessonDate: it.date},
+          null,
+          () => { pasteSlot.hidden = true; pasteSlot.textContent = ''; },
+          true
+        ));
+        pasteSlot.hidden = false;
+      });
+      const exBtn = btn('fb-btn fb-exempt-btn', '免收', async () => {
+        exBtn.disabled = true;
+        await setSlotExempt(ym, it.slot_key, true);
+        flash('已标记正常上课·免收');
+        renderPanel();
+      });
+      exBtn.title = '正常上课但无需收集反馈（不再亮红点）';
+      acts.append(pasteBtn, exBtn);
+      row.append(acts);
+      itemWrap.append(row, pasteSlot);
+      list.append(itemWrap);
+    });
+    card.append(list);
+
+    if (audit.exempt_rows > 0) {
+      const foot = make('div', 'fb-audit-foot');
+      foot.append(make('span', '', `另有 ${audit.exempt_rows} 节已标记「正常上课·免收」`));
+      const resetWrap = make('span');
+      audit.exempt_items.forEach(ex => {
+        const b = btn('fb-cal-foot-btn', `撤销 ${md(ex.date)} ${ex.student}`, async () => {
+          await setSlotExempt(ym, ex.slot_key, false);
+          renderPanel();
+        });
+        resetWrap.append(b);
+      });
+      foot.append(resetWrap);
+      card.append(foot);
+    }
+    return card;
+  }
   function renderToday() {
     collectDay = collectDay || today();
+    const viewedYm = collectDay.slice(0, 7);
+    const todayYm = today().slice(0, 7);
+    const checkYm = auditTargetYm && isAuditEffectiveYm(auditTargetYm) ? auditTargetYm : (isAuditEffectiveYm(viewedYm) ? viewedYm : todayYm);
+    const viewedMonthAudit = getMonthAuditSummary(viewedYm);
+    const pillAudit = isAuditEffectiveYm(viewedYm) ? viewedMonthAudit : getMonthAuditSummary(todayYm);
+
     const bar = make('div', 'fb-card fb-today-bar');
     const manualSlot = make('div', 'fb-manual-slot');
     manualSlot.hidden = true;
@@ -2124,6 +2650,7 @@
     };
     addBtn.onclick = () => {
       if (!manualSlot.hidden) { closeManual(); return; }
+      calOpen = false;
       const panel = make('div', 'fb-card fb-manual-panel');
       const head = make('div', 'fb-manual-head');
       head.append(make('b', '', '手动添加一节课的反馈'));
@@ -2132,19 +2659,71 @@
       manualSlot.hidden = false;
       addBtn.setAttribute('aria-expanded', 'true');
     };
-    const day = make('input'); day.type = 'date'; day.value = collectDay; day.className = 'fb-search fb-date-pill'; day.setAttribute('aria-label', '收集日期'); day.title = '收集日期'; day.onchange = () => { collectDay = day.value || today(); renderPanel(); };
-    bar.append(addBtn, day);
+
+    const dateWrap = make('div', 'fb-date-wrap');
+    const day = make('button', 'fb-search fb-date-pill');
+    day.type = 'button';
+    day.value = collectDay;
+    day.setAttribute('aria-label', '收集日期');
+    day.setAttribute('aria-expanded', String(calOpen));
+    const hasPillRedDot = Boolean(pillAudit.effective && pillAudit.missing_rows > 0);
+    day.title = hasPillRedDot ? `收集日期（${pillAudit.year_month} 有 ${pillAudit.missing_rows} 节已上课未收反馈）` : '收集日期';
+    day.append(make('span', 'fb-date-text', collectDay.replace(/-/g, '/')));
+    if (hasPillRedDot) {
+      const dot = make('span', 'fb-date-dot');
+      dot.setAttribute('aria-hidden', 'true');
+      day.append(dot);
+    }
+    const calSvg = make('span', 'fb-cal-ico');
+    calSvg.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M8 2.8v3.4M16 2.8v3.4M3.5 9.5h17"/></svg>';
+    day.append(calSvg);
+    day.onclick = e => {
+      e.stopPropagation();
+      calOpen = !calOpen;
+      if (calOpen) calMonth = collectDay.slice(0, 7);
+      renderPanel();
+    };
+    dateWrap.append(day);
+    if (calOpen) {
+      dateWrap.append(buildCalendarPopover(collectDay, () => { calOpen = false; }));
+    }
+    bar.append(addBtn, dateWrap);
     root.append(bar, manualSlot);
+
+    const activeAudit = checkYm === viewedYm ? viewedMonthAudit : getMonthAuditSummary(checkYm);
+    const shouldAutoOpenChecklist = auditChecklistOpen === null && isMonthEndWindow(today()) && activeAudit.effective && activeAudit.missing_rows > 0;
+    if ((auditChecklistOpen || shouldAutoOpenChecklist) && activeAudit.effective && activeAudit.missing_rows > 0) {
+      root.append(buildAuditChecklistCard(checkYm, activeAudit));
+    }
+
     const sess = sessionsFor(collectDay), learners = allLearners();
     const got = index.filter(l => l.lesson_date === collectDay);
     let missing = 0;
     if (!sess.length) root.append(make('div', 'fb-card fb-meta', '这天的课表没有记录（只能收集已发布课表里的课）。可点右上角 ＋ 手动添加。'));
     sess.forEach(s => {
+      const exempt = isSlotExempt(viewedYm, s.slotKey);
       const {learner, subject, done} = collected(s, got, learners, sess);
-      if (!done.length) missing++;
-      root.append(collectCard({learner, subject, time: s.time, course: s.course, teacher: s.teacher, done}));
+      if (!done.length && !exempt) missing++;
+      root.append(collectCard({learner, subject, time: s.time, course: s.course, teacher: s.teacher, done, exempt, slotKey: s.slotKey, lessonDate: collectDay}));
     });
-    if (sess.length) { const head = root.querySelector('.fb-head'); head.insertBefore(make('span', 'fb-pill ' + (missing ? 'todo' : 'ok'), missing ? '还差 ' + missing + ' 节没收集' : '今天的反馈都收齐了'), head.querySelector('.fb-note')); }
+    const head = root.querySelector('.fb-head');
+    const noteEl = head?.querySelector('.fb-note');
+    if (sess.length && head) {
+      const dayLabel = collectDay === today() ? '今天' : md(collectDay);
+      head.insertBefore(make('span', 'fb-pill ' + (missing ? 'todo' : 'ok'), missing ? '还差 ' + missing + ' 节没收集' : dayLabel + '的反馈都收齐了'), noteEl);
+    }
+    if (head && viewedMonthAudit.effective && viewedMonthAudit.missing_rows > 0) {
+      const mPill = make('button', 'fb-pill month-audit');
+      mPill.type = 'button';
+      mPill.append(make('span', 'fb-pill-dot'), document.createTextNode(`本月 ${viewedMonthAudit.missing_rows} 节待核对`));
+      mPill.title = '点击展开/收起本月未收集课堂反馈核对清单';
+      mPill.onclick = () => {
+        auditTargetYm = viewedYm;
+        auditChecklistOpen = !(auditChecklistOpen || shouldAutoOpenChecklist);
+        renderPanel();
+      };
+      head.insertBefore(mPill, noteEl);
+    }
   }
   // Subject colour chips (same hue per subject everywhere on the feedback pages).
   const SUBJECT_TONE = {听力: 'blue', 阅读: 'green', 写作: 'amber', 口语: 'purple', 读写: 'teal', 托福: 'pink', SAT: 'coral', 语法: 'gray', 校内: 'gray'};
@@ -2170,11 +2749,44 @@
       Promise.all(s.done.map(l => lessonWords(l.id))).then(ls => { const n = ls.reduce((k, w) => k + w.length, 0); words.lastChild.textContent = ' ' + (no ? 'L' + no + ' · ' : '') + n + ' 词'; }).catch(() => {});
       return card;
     }
+    const dayIso = s.lessonDate || collectDay || today();
+    const ym = dayIso.slice(0, 7);
+    if (s.exempt && isAuditEffectiveDay(dayIso)) {
+      const card = make('div', 'fb-collect done exempt'), top = make('div', 'fb-collect-top');
+      const note = make('span', 'fb-done-note', '✓ 正常上课·免收');
+      const undo = btn('fb-btn fb-exempt-btn', '取消免收', async () => {
+        undo.disabled = true;
+        await setSlotExempt(ym, s.slotKey, false);
+        renderPanel();
+      });
+      top.append(timeCol(), headLine([note, undo]));
+      card.append(top);
+      return card;
+    }
     const card = make('div', 'fb-collect'), top = make('div', 'fb-collect-top');
     const slot = make('div', 'fb-collect-body');
     const status = make('span', 'fb-wait', '待收集');
-    const open = btn('fb-btn', '粘贴反馈', () => { open.remove(); card.classList.add('editing'); slot.append(pasteForm(s, info => { status.textContent = info || '待收集'; }, () => { slot.textContent = ''; card.classList.remove('editing'); status.textContent = '待收集'; headRow.append(open); }, true)); });
-    const headRow = headLine([status, open]);
+    const canExempt = Boolean(s.slotKey && isAuditEffectiveDay(dayIso));
+    const exBtn = canExempt ? btn('fb-btn fb-exempt-btn', '免收', async () => {
+      exBtn.disabled = true;
+      await setSlotExempt(ym, s.slotKey, true);
+      flash('已标记正常上课·免收');
+      renderPanel();
+    }) : null;
+    if (exBtn) exBtn.title = '正常上课但不需要收集反馈（不亮未收红点）';
+    const openBtn = btn('fb-btn', '粘贴反馈', () => {
+      openBtn.remove();
+      exBtn?.remove();
+      card.classList.add('editing');
+      slot.append(pasteForm(s, info => { status.textContent = info || '待收集'; }, () => {
+        slot.textContent = '';
+        card.classList.remove('editing');
+        status.textContent = '待收集';
+        if (exBtn) headRow.append(exBtn);
+        headRow.append(openBtn);
+      }, true));
+    });
+    const headRow = headLine(exBtn ? [status, exBtn, openBtn] : [status, openBtn]);
     top.append(timeCol(), headRow); card.append(top, slot);
     return card;
   }
@@ -2208,8 +2820,9 @@
     const learner = make('input'); learner.type = 'text'; learner.className = 'fb-search'; learner.value = s.learner || ''; learner.placeholder = '学生/班级（如 聂彦如/陈书进）'; learner.setAttribute('list', 'fb-learner-list');
     const subject = make('input'); subject.type = 'text'; subject.className = 'fb-search'; subject.value = s.subject || ''; subject.placeholder = '学科'; subject.size = 8;
     const status = make('span', 'fb-meta');
+    const targetDay = () => s.lessonDate || collectDay || today();
     const info = () => {
-      const first = (ta.value.split('\n').find(x => x.trim()) || ''), no = lessonNo(first), d = collectDay || today();
+      const first = (ta.value.split('\n').find(x => x.trim()) || ''), no = lessonNo(first), d = targetDay();
       return ta.value.trim() ? [no ? 'L' + no : '', md(d) + weekday(d), ed.words().length + ' 词'].filter(Boolean).join(' · ') : '';
     };
     let timer; ta.addEventListener('input', () => { status.classList.remove('fb-warn'); if (status.dataset.dup || status.textContent.includes('完全一样')) { status.textContent = ''; delete status.dataset.dup; } clearTimeout(timer); timer = setTimeout(() => { ed.refresh(); onInfo && onInfo(info()); }, 150); });
@@ -2218,7 +2831,7 @@
       const body = ta.value.trim(), who = keyOf(learner.value);
       if (!body) { status.textContent = '先粘贴反馈'; ta.focus(); return; }
       if (!who) { status.textContent = '填写学生或班级'; learner.focus(); return; }
-      const ws = ed.words(), firstLine = (body.split('\n').find(x => x.trim()) || '').trim().slice(0, 120), no = lessonNo(firstLine), d = collectDay || today();
+      const ws = ed.words(), firstLine = (body.split('\n').find(x => x.trim()) || '').trim().slice(0, 120), no = lessonNo(firstLine), d = targetDay();
       const subj = resolvePasteSubject(subject.value || s.course, firstLine, s.manual);
       if (!await askConfirm('保存这节反馈？', [who.replace(/\//g, '、'), subj, no ? 'L' + no : '', md(d) + weekday(d)].filter(Boolean).join(' · ') + '\n识别到 ' + ws.length + ' 个生词，会加进这个学生的单词库。', '保存')) return;
       save.disabled = true; status.textContent = ''; delete status.dataset.dup;
@@ -4286,7 +4899,31 @@
 
   // ---------- Sidebar button and mounting ----------
   let mountObserver = null, mounting = false;
-  function close() { open = false; learnerQuery = ''; if (root) root.hidden = true; delete document.body.dataset.feedbackOpen; const b = document.getElementById('nav-feedback'); b?.classList.remove('on'); b?.setAttribute('aria-pressed', 'false'); }
+  function close() { open = false; calOpen = false; learnerQuery = ''; if (root) root.hidden = true; delete document.body.dataset.feedbackOpen; const b = document.getElementById('nav-feedback'); b?.classList.remove('on'); b?.setAttribute('aria-pressed', 'false'); }
+  function openAudit(ym) {
+    mount();
+    globalThis.wayonLedger?.close?.();
+    globalThis.wayonMemo?.close?.();
+    globalThis.wayonMockExams?.close?.();
+    globalThis.wayonAircon?.close?.();
+    view = 'today';
+    learnerOpen = null;
+    calOpen = false;
+    const targetYm = (typeof ym === 'string' && /^\d{4}-\d{2}$/.test(ym)) ? ym : (collectDay || today()).slice(0, 7);
+    auditTargetYm = targetYm;
+    auditChecklistOpen = true;
+    if (!(collectDay || '').startsWith(targetYm)) {
+      collectDay = targetYm === today().slice(0, 7) ? today() : targetYm + '-01';
+    }
+    calMonth = targetYm;
+    const b = document.getElementById('nav-feedback');
+    open = true;
+    document.body.dataset.feedbackOpen = 'true';
+    if (root) root.hidden = false;
+    b?.classList.add('on');
+    b?.setAttribute('aria-pressed', 'true');
+    void renderPanel();
+  }
   function mount() {
     if (mounting) return;
     mounting = true;
@@ -4324,7 +4961,14 @@
       };
     }
     mount();
-    document.addEventListener('click', e => { const nav = e.target.closest?.('#tabs button'); if (open && nav && nav.id !== 'nav-feedback') close(); }, true);
+    document.addEventListener('click', e => {
+      const nav = e.target.closest?.('#tabs button');
+      if (open && nav && nav.id !== 'nav-feedback') close();
+      if (open && calOpen && !e.target.closest?.('.fb-date-wrap')) { calOpen = false; renderPanel(); }
+    }, true);
+    document.addEventListener('keydown', e => {
+      if (open && calOpen && e.key === 'Escape') { e.stopPropagation(); calOpen = false; renderPanel(); }
+    });
     mountObserver = new MutationObserver(mount);
     mountObserver.observe(document.body, {childList: true, subtree: true});
     new MutationObserver(() => {
@@ -4350,6 +4994,7 @@
         if (prevOwner && activeOwner !== prevOwner) {
           index = null; bodies.clear(); customWords.clear(); vocabCache.clear(); listCache.clear();
           ignored = null; kinds = null; kindNames.clear(); dayActiveQuiz.clear(); suppCloudCache.clear(); sessionCloudCache.clear(); freshSuppLists.clear();
+          billingMonthsCache = null; billingMonthsLoading = null; exemptLocalByYm.clear();
         }
         dayActiveLoaded.clear();
         void updateBadge();
@@ -4404,7 +5049,7 @@
         lastFeedbackRefreshAt = now;
         try {
           bodies.clear(); customWords.clear(); vocabCache.clear();
-          await lessonIndex(true);
+          await Promise.all([lessonIndex(true), loadBillingSchedules(true)]);
           void updateBadge();
           if (open && !(root?.querySelector('.fb-edit, .fb-paste, .fb-word-edit, .fb-wedit'))) void renderPanel();
         } catch {}
@@ -4436,6 +5081,6 @@
     }
   }
   globalThis.wayonVocab = {parseFeedback, lessonNo, subjectOf, learnersFor};
-  Object.assign(globalThis.wayonVocab, {close, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery});
+  Object.assign(globalThis.wayonVocab, {close, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, isMonthEndWindow, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery});
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true}); else start();
 })();
