@@ -341,8 +341,8 @@
     .ldg-icon-btn:active:not(:disabled){transform:scale(.95)}
     .ldg-icon-btn.ghost{background:transparent;border-color:transparent;color:var(--muted,#6e6e73)}
     @media(hover:hover){.ldg-icon-btn.ghost:hover:not(:disabled){background:var(--code-bg,rgba(24,24,27,.06));color:var(--fg,#18181b);border-color:transparent}}
-    .ldg-icon-btn.sync{background:color-mix(in srgb,var(--accent,#0071e3) 10%,var(--card,#fff));border-color:color-mix(in srgb,var(--accent,#0071e3) 24%,transparent);color:var(--accent,#0071e3)}
-    @media(hover:hover){.ldg-icon-btn.sync:hover:not(:disabled){background:color-mix(in srgb,var(--accent,#0071e3) 16%,var(--card,#fff));border-color:color-mix(in srgb,var(--accent,#0071e3) 38%,transparent);color:var(--accent,#0071e3)}}
+    .ldg-icon-btn.sync{background:var(--wayon-brand-soft,#f2f3f6);border-color:var(--line,rgba(24,24,27,.14));color:var(--fg,#18181b)}
+    @media(hover:hover){.ldg-icon-btn.sync:hover:not(:disabled){background:var(--wayon-btn-hover,#e8eaee);border-color:var(--line-strong,rgba(24,24,27,.24));color:var(--fg,#18181b)}}
     .ldg-icon-btn.ink{background:var(--fg,#18181b);border-color:transparent;color:var(--card,#fff)}
     @media(hover:hover){.ldg-icon-btn.ink:hover:not(:disabled){background:#27272a;color:#fff;border-color:transparent}}
     .ldg-icon-btn.is-done,.ldg-icon-btn.is-copied{background:var(--done-bg,#edf7ef);border-color:var(--done-border,#cce6d2);color:var(--done,#15803d)}
@@ -478,20 +478,20 @@
     .ldg-ce-row input{box-sizing:border-box;width:100%;padding:7px 9px;border-radius:9px;border:1px solid var(--line-strong,rgba(30,30,40,.18));background:var(--code-bg,#f5f5f7);color:var(--fg,#1d1d1f);font-size:13.5px;font-family:inherit}
     .ldg-ce-row input.num{text-align:right;font-variant-numeric:tabular-nums}
     .ldg-ce-preview{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border-radius:14px;background:var(--code-bg,#f4f5f7);border:1px solid var(--line,rgba(30,30,40,.09))}
-    .ldg-ce-preview canvas{width:100%;max-width:390px;height:auto;border-radius:12px;display:block;box-shadow:0 4px 16px rgba(20,30,60,.12)}
+    .ldg-ce-preview canvas{width:100%;max-width:390px;height:auto;border-radius:12px;display:block;box-shadow:0 4px 16px rgba(24,24,27,.12)}
     @media(max-width:820px){.ldg-ce-grid{grid-template-columns:1fr}}
     .ldg-subtotal{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted,#6e6e73);font-variant-numeric:tabular-nums}
     .ldg-lt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px;align-items:stretch}
     @media(max-width:759px){.ldg-lt-grid{grid-template-columns:1fr;gap:16px}}
     .ldg-lt-item{grid-row:span 2;display:grid;grid-template-rows:1fr auto;grid-template-rows:subgrid;gap:8px;min-width:0}
-    .ldg-lt-card{container:lt-card / inline-size;display:flex;flex-direction:column;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,rgba(24,24,27,.1));box-shadow:0 2px 10px rgba(15,23,42,.04);overflow:clip;min-width:0}
+    .ldg-lt-card{container:lt-card / inline-size;display:flex;flex-direction:column;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,rgba(24,24,27,.1));box-shadow:0 2px 10px rgba(24,24,27,.04);overflow:clip;min-width:0}
     .ldg-lt-card.danger{border-color:var(--bad-border,#f1c8c5)}
     .ldg-lt-card.warn{border-color:color-mix(in srgb,var(--warning-fg,#805300) 28%,var(--line,rgba(24,24,27,.1)))}
-    .ldg-lt-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:13px 18px;background:#1f3a5f;color:#fff}
+    .ldg-lt-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:13px 18px;background:#d87756;color:#fff}
     .ldg-lt-banner-main{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
     .ldg-lt-name{margin:0;font-size:18px;font-weight:700;letter-spacing:-.015em;line-height:1.25;color:#fff}
-    .ldg-lt-plan{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:550;background:rgba(255,255,255,.18);color:#fff;white-space:nowrap}
-    .ldg-lt-date{font-size:11.5px;color:rgba(255,255,255,.78);font-variant-numeric:tabular-nums;white-space:nowrap}
+    .ldg-lt-plan{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:580;background:rgba(255,255,255,.22);color:#fff;white-space:nowrap}
+    .ldg-lt-date{font-size:11.5px;color:rgba(255,255,255,.92);font-variant-numeric:tabular-nums;white-space:nowrap}
     .ldg-lt-body{display:flex;flex-direction:column;gap:14px;padding:16px 18px 18px;flex:1 1 auto;min-width:0}
     .ldg-lt-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;min-width:0}
     .ldg-lt-hero-main{display:flex;flex-direction:column;gap:3px;min-width:0}
@@ -509,7 +509,7 @@
     .ldg-lt-group-val small{font-size:11px;color:var(--muted,#6e6e73);line-height:1.25}
     .ldg-lt-prog-wrap{display:flex;flex-direction:column;gap:5px}
     .ldg-lt-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:auto}
-    .ldg-lt-num{padding:10px 11px;border-radius:11px;background:var(--code-bg,#f5f7fa);display:flex;flex-direction:column;gap:3px;min-width:0}
+    .ldg-lt-num{padding:10px 11px;border-radius:11px;background:var(--code-bg,#f5f5f7);display:flex;flex-direction:column;gap:3px;min-width:0}
     .ldg-lt-num small{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--muted,#6e6e73);white-space:nowrap}
     .ldg-lt-num-tag{font-size:10.5px;padding:0 5px;border-radius:999px;background:rgba(24,24,27,.06);color:var(--fg-secondary,#52525b);font-variant-numeric:tabular-nums}
     .ldg-lt-num strong{font-size:17px;font-weight:680;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--fg,#18181b)}
@@ -525,7 +525,9 @@
       .ldg-lt-rem{font-size:26px}
     }
     .ldg-lt-cutoff{max-width:100%;font-variant-numeric:tabular-nums}
-    .ldg-lt-forecast-cell{color:var(--accent,#0071e3);font-weight:550;background:color-mix(in srgb,var(--accent,#0071e3) 6%,transparent)}
+    .ldg-lt-forecast-cell{color:#a84a2b;font-weight:600;background:color-mix(in srgb,#d87756 9%,transparent)}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .ldg-lt-forecast-cell{color:#e88c6d}}
+    :root[data-theme="dark"] .ldg-lt-forecast-cell{color:#e88c6d}
     @media(max-width:520px){.ldg-lt-cutoff{white-space:normal;border-radius:12px;line-height:1.35}}
     .ldg-summary-details>summary{cursor:pointer;font-weight:620;font-size:15px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
     .ldg-summary-details>summary::-webkit-details-marker{display:none}
@@ -2333,9 +2335,9 @@
     ctx.fillStyle = '#f4f5f7';
     ctx.fillRect(0, 0, W, H);
 
-    // Card drop shadow (box-shadow: 0 4px 18px rgba(20,30,60,.10) scaled to physical backing pixels)
+    // Card drop shadow (box-shadow: 0 4px 18px rgba(24,24,27,.10) scaled to physical backing pixels)
     ctx.save();
-    ctx.shadowColor = 'rgba(20, 30, 60, 0.10)';
+    ctx.shadowColor = 'rgba(24, 24, 27, 0.10)';
     ctx.shadowBlur = 18 * SCALE;
     ctx.shadowOffsetX = 0;
     ctx.shadowOffsetY = 4 * SCALE;
@@ -2349,15 +2351,15 @@
     canvasRoundRectPath(ctx, PAD, PAD, CARD_W, cardH, RADIUS);
     ctx.clip();
 
-    // Deep blue header (#1f3a5f, height 133, padding: 20px 24px 0)
-    ctx.fillStyle = '#1f3a5f';
+    // Wayon charcoal black header (#18181b, height 133, padding: 20px 24px 0)
+    ctx.fillStyle = '#18181b';
     ctx.fillRect(PAD, PAD, CARD_W, HEAD_H);
 
-    // Header left: .o (课时核对, 13px regular, opacity .75, letter-spacing 1px, line-height 20px at top 20px)
+    // Header left: .o (课时核对, 13px regular, opacity .72, letter-spacing 1px, line-height 20px at top 20px)
     ctx.save();
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
     ctx.font = `400 13px ${FONT}`;
     if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
     ctx.fillText(String(spec?.eyebrow || '课时核对'), PAD + 24, PAD + 30);
@@ -2381,7 +2383,7 @@
       const pillY = PAD + 92;
       const pillH = 27;
       canvasRoundRectPath(ctx, pillX, pillY, pillW, pillH, pillH / 2);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
       ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.textBaseline = 'middle';
@@ -2415,7 +2417,7 @@
     rows.forEach(r => {
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(PAD, curY, CARD_W, ROW_H);
-      ctx.fillStyle = '#eef0f3';
+      ctx.fillStyle = '#ededf0';
       ctx.fillRect(PAD, curY + ROW_H - 1, CARD_W, 1);
 
       ctx.textBaseline = 'middle';
@@ -2439,12 +2441,12 @@
       curY += ROW_H;
     });
 
-    // Total bar (.t: #f7f9fc, height 68, bold 16px #1f3a5f label, bold 26px #1f3a5f value + regular 13px #888 unit on shared alphabetic baseline)
-    ctx.fillStyle = '#f7f9fc';
+    // Total bar (.t: #f7f7f9, height 68, bold 16px #18181b label, bold 26px #18181b value + regular 13px #888 unit on shared alphabetic baseline)
+    ctx.fillStyle = '#f7f7f9';
     ctx.fillRect(PAD, curY, CARD_W, TOT_H);
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#1f3a5f';
+    ctx.fillStyle = '#18181b';
     ctx.font = `700 16px ${FONT}`;
     ctx.fillText('总课时（合计）', PAD + 24, curY + (TOT_H / 2));
 
@@ -2456,18 +2458,18 @@
     const totUnitW = ctx.measureText?.('课时')?.width || 26;
     ctx.fillText('课时', PAD + CARD_W - 24, totBaseY);
 
-    ctx.fillStyle = '#1f3a5f';
+    ctx.fillStyle = '#18181b';
     ctx.font = `700 26px ${FONT}`;
     ctx.fillText(total.toFixed(1), PAD + CARD_W - 24 - totUnitW - 4, totBaseY);
 
     curY += TOT_H;
 
-    // Footer note (#f7f9fc, adaptive height)
-    ctx.fillStyle = '#f7f9fc';
+    // Footer note (#f7f7f9, adaptive height)
+    ctx.fillStyle = '#f7f7f9';
     ctx.fillRect(PAD, curY, CARD_W, FOOT_H);
     ctx.textBaseline = 'top';
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#9aa1ab';
+    ctx.fillStyle = '#8e8e93';
     ctx.font = `400 12px ${FONT}`;
     noteLines.forEach((line, idx) => {
       if (line) ctx.fillText(line, PAD + 24, curY + 8 + idx * 18);
@@ -2533,7 +2535,7 @@
     ctx.fillRect(0, 0, W, H);
 
     ctx.save();
-    ctx.shadowColor = 'rgba(20, 30, 60, 0.10)';
+    ctx.shadowColor = 'rgba(24, 24, 27, 0.09)';
     ctx.shadowBlur = 18 * SCALE;
     ctx.shadowOffsetX = 0;
     ctx.shadowOffsetY = 4 * SCALE;
@@ -2546,15 +2548,15 @@
     canvasRoundRectPath(ctx, PAD, PAD, CARD_W, cardH, RADIUS);
     ctx.clip();
 
-    // Header (#1f3a5f)
-    ctx.fillStyle = '#1f3a5f';
+    // Wayon terracotta orange header (#d87756)
+    ctx.fillStyle = '#d87756';
     ctx.fillRect(PAD, PAD, CARD_W, HEAD_H);
 
     ctx.save();
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-    ctx.font = `400 12.5px ${FONT}`;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.font = `500 12.5px ${FONT}`;
     ctx.fillText(cutoffDate ? `课时核对 · 截至 ${cutoffDate}` : '课时核对', PAD + 24, PAD + 27);
     ctx.restore();
 
@@ -2596,7 +2598,7 @@
       const pillY = PAD + 81;
       const pillH = 23;
       canvasRoundRectPath(ctx, pillX, pillY, pillW, pillH, pillH / 2);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
       ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.textBaseline = 'middle';
@@ -2620,7 +2622,7 @@
 
     if (groupInfo) {
       const divX = PAD + CARD_W - 148;
-      ctx.fillStyle = '#eceff3';
+      ctx.fillStyle = '#ebebee';
       ctx.fillRect(divX, curY + 18, 1, 56);
 
       ctx.textAlign = 'right';
@@ -2646,7 +2648,7 @@
     const trackW = CARD_W - 48;
     const trackH = 7;
     canvasRoundRectPath(ctx, trackX, curY + 4, trackW, trackH, trackH / 2);
-    ctx.fillStyle = '#eceff3';
+    ctx.fillStyle = '#ebebee';
     ctx.fill();
     const fillW = pct > 0 ? Math.max(trackH, Math.round((trackW * pct) / 100)) : 0;
     if (fillW > 0) {
@@ -2674,7 +2676,7 @@
     tiles.forEach((tile, idx) => {
       const tx = trackX + idx * (tileW + tileGap);
       canvasRoundRectPath(ctx, tx, tileY, tileW, TILE_H, 11);
-      ctx.fillStyle = '#f5f7fa';
+      ctx.fillStyle = '#f5f5f7';
       ctx.fill();
 
       ctx.textAlign = 'left';
@@ -2697,11 +2699,11 @@
     curY += TILES_BLOCK_H;
 
     // Footer strip
-    ctx.fillStyle = '#f7f9fc';
+    ctx.fillStyle = '#f7f7f9';
     ctx.fillRect(PAD, curY, CARD_W, FOOT_H);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#9aa1ab';
+    ctx.fillStyle = '#8e8e93';
     ctx.font = `400 12px ${FONT}`;
     ctx.fillText(String(spec?.note || '如有出入请联系 Leo 核对'), PAD + 24, curY + (FOOT_H / 2));
 
@@ -4662,7 +4664,6 @@
             copyBtn.textContent = '';
             copyBtn.append(makeUiIcon('check'));
             const msg = `已复制「${name}」课时核对图，可直接粘贴发给家长`;
-            showActionInfo(msg);
             announcePolite(msg);
             setTimeout(() => {
               if (copyBtn.isConnected) {
@@ -4694,8 +4695,17 @@
             const res = await saveBlobToDesktop(blob, pngFileName, 'image/png');
             if (!res.cancelled) {
               const msg = `已保存「${pngFileName}」`;
-              showActionInfo(msg);
               announcePolite(msg);
+              saveBtn.classList.add('is-done');
+              saveBtn.textContent = '';
+              saveBtn.append(makeUiIcon('check'));
+              setTimeout(() => {
+                if (saveBtn.isConnected) {
+                  saveBtn.classList.remove('is-done');
+                  saveBtn.textContent = '';
+                  saveBtn.append(makeUiIcon('download'));
+                }
+              }, 1800);
             }
           } catch (err) {
             showActionError('保存课时核对图失败：' + String(err?.message || err || '请稍后重试'));
@@ -5321,7 +5331,8 @@
         resetBtn.onclick = () => {
           resetMonthCardCopiedMarks(cur, tBreakdown.map(x => x.teacher));
           clearActionError();
-          showActionInfo('已重置本月全部老师的核对复制标记');
+          clearActionInfo();
+          announcePolite('已重置本月全部老师的核对复制标记');
           renderBarsSlot();
         };
         rightActs.append(resetBtn);
@@ -5364,7 +5375,6 @@
             setTeacherCardCopiedMark(cur, t.teacher, {sig: nextSig, copied_at: new Date().toISOString()});
             const doneNow = latestComp.teacher_breakdown.filter(x => getTeacherCardCopyState(cur, x).status === 'copied').length;
             const msg = `已复制「${t.teacher}」课时核对卡图片并收纳至下方（已核对 ${doneNow}/${latestComp.teacher_breakdown.length} 位）`;
-            showActionInfo(msg);
             announcePolite(msg);
             renderBarsSlot();
           } catch (err) {
@@ -5384,7 +5394,8 @@
           onClick: () => {
             setTeacherCardCopiedMark(cur, t.teacher, null);
             clearActionError();
-            showActionInfo(`已将「${t.teacher}」移回待核对列表`);
+            clearActionInfo();
+            announcePolite(`已将「${t.teacher}」移回待核对列表`);
             renderBarsSlot();
           },
         });
@@ -5510,7 +5521,8 @@
           rowBtn.ondblclick = () => {
             setTeacherCardCopiedMark(cur, t.teacher, null);
             clearActionError();
-            showActionInfo(`已将「${t.teacher}」移回左侧待核对列表`);
+            clearActionInfo();
+            announcePolite(`已将「${t.teacher}」移回待核对列表`);
             renderBarsSlot();
           };
 
