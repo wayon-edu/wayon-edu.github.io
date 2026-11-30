@@ -539,7 +539,8 @@
         box-shadow:none!important;
       }
       body.wayon-workbench #tabs button .ux-badge,
-      body.wayon-workbench #tabs #nav-feedback[data-todo]:after{
+      body.wayon-workbench #tabs #nav-feedback[data-todo]:after,
+      body.wayon-workbench #tabs #nav-memo[data-todo]:after{
         top:3px!important;
         right:5px!important;
         box-shadow:0 0 0 1.5px var(--apple-surface);
@@ -1804,7 +1805,8 @@
         padding:0!important;
       }
       body.wayon-workbench .sidebar #tabs button .ux-badge,
-      body.wayon-workbench .sidebar #tabs #nav-feedback[data-todo]:after{
+      body.wayon-workbench .sidebar #tabs #nav-feedback[data-todo]:after,
+      body.wayon-workbench .sidebar #tabs #nav-memo[data-todo]:after{
         top:2px!important;
         right:2px!important;
         box-shadow:0 0 0 1.5px var(--wayon-panel-bg);
@@ -1870,7 +1872,8 @@
         min-width:12px!important;
       }
       body.wayon-workbench .sidebar #tabs button .ux-badge,
-      body.wayon-workbench .sidebar #tabs #nav-feedback[data-todo]:after{
+      body.wayon-workbench .sidebar #tabs #nav-feedback[data-todo]:after,
+      body.wayon-workbench .sidebar #tabs #nav-memo[data-todo]:after{
         top:2px!important;
         right:1px!important;
         min-width:15px!important;
