@@ -330,6 +330,11 @@
     .ldg-btn.primary:hover:not(:disabled){background:var(--ldg-accent-bg-hover)}
     .ldg-btn.ldg-btn-tonal{background:var(--code-bg,#f4f4f6);border-color:var(--line,rgba(24,24,27,.1));color:var(--fg,#18181b);border-radius:999px;font-weight:560}
     .ldg-btn.ldg-btn-tonal:hover:not(:disabled){background:rgba(24,24,27,.08)}
+    .ldg-btn.ldg-btn-sync{background:color-mix(in srgb,var(--accent,#0071e3) 10%,var(--card,#fff));border-color:color-mix(in srgb,var(--accent,#0071e3) 26%,transparent);color:var(--accent,#0071e3);border-radius:999px;font-weight:600;gap:5px}
+    .ldg-btn.ldg-btn-sync svg{width:13.5px;height:13.5px;flex:none}
+    @media(hover:hover){.ldg-btn.ldg-btn-sync:hover:not(:disabled){background:color-mix(in srgb,var(--accent,#0071e3) 16%,var(--card,#fff));border-color:color-mix(in srgb,var(--accent,#0071e3) 38%,transparent)}}
+    @keyframes ldg-spin{to{transform:rotate(360deg)}}
+    @media(prefers-reduced-motion:no-preference){.ldg-btn.ldg-btn-sync.is-syncing svg{animation:ldg-spin .9s linear infinite}}
     .ldg-btn.danger{color:var(--bad,#d93025);border-color:var(--bad-border,#f1c8c5);background:var(--bad-bg,#fff1f0)}
     .ldg-btn.sm{min-height:28px;padding:0 9px;font-size:12px;border-radius:8px}
     .ldg-search{flex:1 1 200px;min-width:0;min-height:36px;padding:6px 12px;border-radius:10px;border:1px solid var(--line-strong,rgba(30,30,40,.18));background:var(--card,#fff);color:var(--fg,#1d1d1f);font-size:14px}
@@ -356,8 +361,7 @@
     .ldg-backup-tag{font-size:12px;color:var(--muted,#6e6e73);padding:4px 10px;border-radius:999px;background:var(--code-bg,#f5f5f7);border:1px solid var(--line,rgba(30,30,40,.08))}
     .ldg-month-select{min-height:36px;padding:6px 10px;border-radius:10px;border:1px solid var(--line-strong,rgba(30,30,40,.18));background:var(--card,#fff);color:var(--fg,#1d1d1f);font-size:13.5px;font-weight:500;font-family:inherit;cursor:pointer}
     .ldg-bar-list{display:flex;flex-direction:column;gap:8px}
-    .ldg-bars-workbench{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
-    @media(min-width:900px){.ldg-bars-workbench.has-copied{grid-template-columns:minmax(0,1fr) 226px}}
+    .ldg-bars-workbench{display:flex;flex-direction:column;gap:12px;min-width:0}
     .ldg-teacher-stage{min-width:0;display:flex;flex-direction:column;gap:10px}
     .ldg-teacher-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
     @media(max-width:859px){.ldg-teacher-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -381,15 +385,13 @@
     .ldg-teacher-card progress.ldg-progress.warn{--progress-bar-fill:#d97706}
     .ldg-tcard-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding-top:9px;border-top:1px solid var(--line,rgba(24,24,27,.07));align-self:stretch}
     .ldg-tcard-foot-left{display:inline-flex;align-items:center;gap:5px}
-    .ldg-teachers-done{padding:26px 20px;border-radius:16px;border:1px dashed var(--done-border,#cce6d2);background:color-mix(in srgb,var(--done,#15803d) 4%,var(--card,#fff));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:148px}
-    .ldg-teachers-done strong{font-size:15px;font-weight:640;color:var(--fg,#18181b)}
-    .ldg-teachers-done p{margin:0;font-size:12.5px;color:var(--muted,#6e6e73);max-width:420px;line-height:1.5}
-    .ldg-copied-rail{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;border:1px solid var(--done-border,#cce6d2);background:color-mix(in srgb,var(--done,#15803d) 4%,var(--card,#fff))}
-    .ldg-copied-rail-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 2px 6px;border-bottom:1px solid color-mix(in srgb,var(--done,#15803d) 14%,transparent)}
-    .ldg-copied-rail-title{font-size:12px;font-weight:650;color:var(--done,#15803d);letter-spacing:.01em}
-    .ldg-copied-rail-sub{font-size:11px;color:var(--muted,#6e6e73);font-variant-numeric:tabular-nums}
-    .ldg-copied-rail-list{display:flex;flex-direction:column;gap:7px}
-    @media(max-width:899px){.ldg-copied-rail-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}}
+    .ldg-teachers-done{padding:12px 16px;border-radius:14px;border:1px dashed var(--done-border,#cce6d2);background:color-mix(in srgb,var(--done,#15803d) 4%,var(--card,#fff));display:flex;align-items:center;justify-content:flex-start;gap:10px;flex-wrap:wrap;text-align:left}
+    .ldg-teachers-done strong{font-size:14px;font-weight:620;color:var(--fg,#18181b)}
+    .ldg-copied-rail{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:16px;border:1px solid var(--done-border,#cce6d2);background:color-mix(in srgb,var(--done,#15803d) 4%,var(--card,#fff))}
+    .ldg-copied-rail-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 2px 8px;border-bottom:1px solid color-mix(in srgb,var(--done,#15803d) 14%,transparent)}
+    .ldg-copied-rail-title{font-size:12.5px;font-weight:650;color:var(--done,#15803d);letter-spacing:.01em}
+    .ldg-copied-rail-sub{font-size:11.5px;color:var(--muted,#6e6e73);font-variant-numeric:tabular-nums}
+    .ldg-copied-rail-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
     .ldg-bar-item.ldg-copied-item{flex-direction:column;gap:6px;padding:8px 10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--done,#15803d) 20%,transparent);background:var(--card,#fff);transition:border-color .15s,box-shadow .15s}
     .ldg-bar-item.ldg-copied-item:has(.ldg-bar-row.on){border-color:var(--fg,#18181b);box-shadow:0 0 0 1px var(--fg,#18181b)}
     .ldg-copied-item .ldg-bar-row{padding:0;border:0;background:transparent;gap:5px}
@@ -2594,20 +2596,6 @@
     ctx.font = `500 12.5px ${FONT}`;
     ctx.fillText('剩余课时', PAD + 24, curY + 24);
 
-    if (level !== 'ok') {
-      const alertTxt = level === 'danger' ? `仅剩 ${fmtHours(remaining)}h` : '余额偏低';
-      ctx.font = `600 11px ${FONT}`;
-      const bw = Math.ceil((ctx.measureText?.(alertTxt)?.width || alertTxt.length * 10) + 14);
-      const bx = PAD + 24 + 58;
-      const by = curY + 14;
-      const bh = 20;
-      canvasRoundRectPath(ctx, bx, by, bw, bh, bh / 2);
-      ctx.fillStyle = level === 'danger' ? '#fff1f0' : '#fff8e8';
-      ctx.fill();
-      ctx.fillStyle = colorOf;
-      ctx.fillText(alertTxt, bx + 7, by + (bh / 2));
-    }
-
     ctx.fillStyle = colorOf;
     ctx.font = `700 32px ${FONT}`;
     ctx.fillText(`${fmtHours(remaining)}h`, PAD + 24, curY + 60);
@@ -2651,8 +2639,6 @@
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#6e6e73';
     ctx.font = `400 12px ${FONT}`;
-    ctx.textAlign = 'left';
-    ctx.fillText(`已消耗 ${pct}%`, trackX, curY + 26);
     ctx.textAlign = 'right';
     ctx.fillText(`${fmtHours(used)} / ${fmtHours(total)}h`, trackX + trackW, curY + 26);
 
@@ -3491,6 +3477,43 @@
     return out;
   }
 
+  function makeSyncIcon() {
+    const NS = 'http://www.w3.org/2000/svg';
+    const mkSvg = (tag, attrs) => {
+      const el = typeof document.createElementNS === 'function'
+        ? document.createElementNS(NS, tag)
+        : document.createElement(tag);
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+      return el;
+    };
+    const svg = mkSvg('svg', {
+      viewBox: '0 0 24 24',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': '2',
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+      'aria-hidden': 'true',
+    });
+    svg.append(
+      mkSvg('path', {d: 'M21 12a9 9 0 0 0-15-6L3 9'}),
+      mkSvg('path', {d: 'M3 3v6h6'}),
+      mkSvg('path', {d: 'M3 12a9 9 0 0 0 15 6l3-3'}),
+      mkSvg('path', {d: 'M21 21v-6h-6'})
+    );
+    return svg;
+  }
+
+  function makeSyncScheduleBtn(id, syncStamp = '') {
+    const btn = make('button', 'ldg-btn sm ldg-btn-sync');
+    btn.id = id;
+    btn.type = 'button';
+    btn.title = syncStamp ? `从校管家同步本月最新排课（上次同步：${syncStamp}）` : '从校管家同步本月最新排课';
+    btn.append(makeSyncIcon(), make('span', 'ldg-sync-lbl', '同步课表'));
+    btn.onclick = () => void triggerLiveForecastSync(btn);
+    return btn;
+  }
+
   async function triggerLiveForecastSync(btn) {
     if (forecastSyncBusy) return;
     const api = globalThis.wayonRefreshAPI;
@@ -3501,8 +3524,13 @@
     forecastSyncBusy = true;
     clearActionError();
     clearActionInfo();
-    const origText = btn ? btn.textContent : '';
-    if (btn) { btn.disabled = true; btn.textContent = '⏳ 同步课表中…'; }
+    const lblEl = btn?.querySelector?.('.ldg-sync-lbl') || btn;
+    const origText = lblEl ? lblEl.textContent : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.classList?.add('is-syncing');
+      if (lblEl) lblEl.textContent = '同步中…';
+    }
     try {
       const reqId = (globalThis.crypto?.randomUUID?.()) || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
       const started = await api.start(reqId, 'schedule');
@@ -3536,7 +3564,11 @@
       showActionError('同步本月预计失败：' + String(err?.message || err || '请稍后重试'));
     } finally {
       forecastSyncBusy = false;
-      if (btn) { btn.disabled = false; btn.textContent = origText; }
+      if (btn) {
+        btn.disabled = false;
+        btn.classList?.remove('is-syncing');
+        if (lblEl) lblEl.textContent = origText;
+      }
     }
   }
 
@@ -4289,11 +4321,7 @@
     const actionHost = barSlots?.rightGrp || make('div', 'ldg-toolbar');
     const initForecast = getActiveForecast();
     if (initForecast && globalThis.wayonRefreshAPI?.enabled) {
-      const syncBtn = make('button', 'ldg-btn sm ldg-btn-tonal', '同步课表');
-      syncBtn.id = 'ldg-lt-forecast-sync-btn';
-      syncBtn.type = 'button';
-      syncBtn.onclick = () => void triggerLiveForecastSync(syncBtn);
-      actionHost.append(syncBtn);
+      actionHost.append(makeSyncScheduleBtn('ldg-lt-forecast-sync-btn', initForecast.syncStamp));
     }
     attList.forEach(att => {
       const sz = fmtBytes(att.size);
@@ -4393,10 +4421,7 @@
 
         const hero = make('div', 'ldg-lt-hero');
         const heroMain = make('div', 'ldg-lt-hero-main');
-        const heroLbl = make('span', 'ldg-lt-hero-lbl');
-        heroLbl.append(document.createTextNode('剩余课时'));
-        if (level === 'danger') heroLbl.append(make('span', 'ldg-badge danger', `仅剩 ${fmtHours(remaining)}h`));
-        else if (level === 'warn') heroLbl.append(make('span', 'ldg-badge warn', `余额偏低 · ${fmtHours(remaining)}h`));
+        const heroLbl = make('span', 'ldg-lt-hero-lbl', '剩余课时');
         heroMain.append(heroLbl, make('strong', 'ldg-lt-rem ' + level, `${fmtHours(remaining)}h`));
         hero.append(heroMain);
 
@@ -4416,9 +4441,11 @@
         const prog = make('progress', 'ldg-progress ' + level);
         prog.max = total > 0 ? total : 100;
         prog.value = Math.min(prog.max, Math.max(0, used));
-        prog.setAttribute('aria-label', `${name}${cutoff.date ? ` 截至 ${cutoff.date}` : ''} 课时消耗进度 ${pct}%，已消耗 ${fmtHours(used)} 课时，共 ${fmtHours(total)} 课时`);
+        prog.setAttribute('aria-label', `${name}${cutoff.date ? ` 截至 ${cutoff.date}` : ''} 已消耗 ${fmtHours(used)} 课时，共 ${fmtHours(total)} 课时`);
         const pctNote = make('div', 'ldg-subtotal');
-        pctNote.append(make('span', '', `已消耗 ${pct}%`), make('span', '', `${fmtHours(used)} / ${fmtHours(total)}h`));
+        const ratioEl = make('span', '', `${fmtHours(used)} / ${fmtHours(total)}h`);
+        ratioEl.style.marginInlineStart = 'auto';
+        pctNote.append(ratioEl);
         progWrap.append(prog, pctNote);
 
         const nums = make('div', 'ldg-lt-nums');
@@ -4899,21 +4926,19 @@
       doSwitchMonth(ym);
     };
 
+    const formatCompactYm = m => {
+      const ym = String(m?.year_month || '').trim();
+      const match = /^(\d{4})-(\d{2})$/.exec(ym);
+      if (match) return `${match[1].slice(2)}年${Number(match[2])}月`;
+      return String(m?.title || ym || '').replace(/\s*课时(?:汇总|预计).*$/, '').trim();
+    };
     const mSelect = make('select', 'ldg-month-select');
     mSelect.id = 'ldg-month-select';
-    mSelect.setAttribute('aria-label', '选择归档月份');
+    mSelect.setAttribute('aria-label', '选择月份');
     store.billing.forEach(m => {
       const opt = make('option');
       opt.value = m.year_month;
-      const hrs = m.meta?.hours !== undefined ? ` · ${fmtHours(m.meta.hours)}h` : '';
-      if (isForecastMonth(m)) {
-        const doneTag = m.meta?.completed_hours !== undefined ? `（已上${fmtHours(m.meta.completed_hours)}h）` : '（预计）';
-        opt.textContent = `${monthShortLabel(m)}${hrs}${doneTag}`;
-      } else {
-        const imgCnt = Array.isArray(m.files) ? m.files.filter(f => f.kind === 'image').length : 0;
-        const cardTag = imgCnt ? ` · ${imgCnt}卡` : '';
-        opt.textContent = `${m.title || m.year_month}${hrs}${cardTag}`;
-      }
+      opt.textContent = formatCompactYm(m);
       if (m.year_month === selectedMonth) opt.selected = true;
       mSelect.append(opt);
     });
@@ -4942,17 +4967,9 @@
 
     if (isForecast) {
       const syncStamp = fmtForecastTime(cur.meta?.forecast_as_of || cur.verified_at);
-      const chip = make('span', 'ldg-forecast-chip', syncStamp ? `预计 · ${syncStamp} 同步` : '本月实时预计');
-      chip.id = 'ldg-forecast-chip';
-      rightHost.append(chip);
       if (globalThis.wayonRefreshAPI?.enabled) {
-        const syncBtn = make('button', 'ldg-btn sm ldg-btn-tonal', '同步课表');
-        syncBtn.id = 'ldg-forecast-sync-btn';
-        syncBtn.type = 'button';
-        syncBtn.onclick = () => void triggerLiveForecastSync(syncBtn);
-        rightHost.append(syncBtn);
+        rightHost.append(makeSyncScheduleBtn('ldg-forecast-sync-btn', syncStamp));
       }
-      rightHost.append(makeInfoTip('基于小SaaS 本月全部有效排课实时测算，含已上课与待上预排，自动随早晚例行及课表刷新同步；月末归档后自动转为正式月', {align: 'right', placement: 'bottom'}));
     } else {
       const uploadBtn = make('button', 'ldg-btn sm ldg-btn-tonal', '补传/替换文件');
       uploadBtn.id = 'ldg-billing-upload-btn';
@@ -4986,15 +5003,6 @@
         btn: btnEl,
       });
     };
-
-    const dlTotalXlsxBtn = make('button', 'ldg-btn sm ldg-btn-tonal', '下载总课时表 (.xlsx)');
-    dlTotalXlsxBtn.id = 'ldg-download-total-xlsx';
-    dlTotalXlsxBtn.type = 'button';
-    dlTotalXlsxBtn.title = isForecast
-      ? '一键导出当月总课时统计 Excel 表（与月末正式归档表格格式完全一致）'
-      : '一键下载当月总课时统计 Excel 表（在线表修改后自动导出最新编辑版 .xlsx）';
-    dlTotalXlsxBtn.onclick = () => triggerTotalXlsxDownload(dlTotalXlsxBtn);
-    rightHost.append(dlTotalXlsxBtn);
 
     const gBind = make('button', 'ldg-btn sm ldg-btn-tonal', gsheetUrl ? '改绑 Google 表格' : '关联 Google 表格');
     gBind.id = 'ldg-gsheet-bind-btn';
@@ -5104,12 +5112,8 @@
       if (isForecast) {
         const doneH = comp.completed_hours ?? cur.meta?.completed_hours ?? 0;
         const upH = comp.upcoming_hours ?? cur.meta?.upcoming_hours ?? 0;
-        const doneR = comp.completed_rows ?? cur.meta?.completed_rows ?? 0;
-        const upR = comp.upcoming_rows ?? cur.meta?.upcoming_rows ?? 0;
-        const pct = comp.hours > 0 ? Math.round((doneH / comp.hours) * 100) : 0;
-        const cancelNote = num(cur.meta?.cancelled_rows) > 0 ? `已跳过 ${cur.meta.cancelled_rows} 节取消课` : '不含已取消排课';
-        addStat('本月预计排课 / 课时', `${comp.rows} 节 · ${fmtHours(comp.hours)}h`, '', cancelNote);
-        addStat('已上 / 待上进度', `${fmtHours(doneH)}h / ${fmtHours(upH)}h`, 'ok', `已上 ${doneR} 节 (${pct}%) · 待上 ${upR} 节`);
+        addStat('本月预计排课 / 课时', `${comp.rows} 节 · ${fmtHours(comp.hours)}h`);
+        addStat('已上 / 待上进度', `${fmtHours(doneH)}h / ${fmtHours(upH)}h`, 'ok');
         addStat('任课老师数', `${comp.teacher_breakdown.length || '-'} 位`, 'accent');
         addStat('活跃学员数', `${comp.student_breakdown.length || '-'} 位`);
       } else {
@@ -5162,7 +5166,7 @@
       const sec = makeCollapsibleCard({
         key: 'billing-bars',
         title: isForecast ? '老师课时分布（预计）' : '老师课时分布',
-        tipText: '左侧三列展示待核对老师，点击「📋 复制核对卡」一键复制高清图片后自动收纳至右侧「已核对收纳」栏；若在线表课时有变动会自动弹回左侧提醒重核；点击老师卡片可筛选下方明细',
+        tipText: '点击「复制核对卡」一键复制高清图片后自动收纳至下方「已核对收纳」区；若在线表课时有变动会自动弹回提醒重核；点击老师卡片可筛选下方明细',
         rightEl: rightActs,
       });
 
@@ -5194,7 +5198,7 @@
             const nextSig = computeTeacherCardCopySig(cur, latestTeacher);
             setTeacherCardCopiedMark(cur, t.teacher, {sig: nextSig, copied_at: new Date().toISOString()});
             const doneNow = latestComp.teacher_breakdown.filter(x => getTeacherCardCopyState(cur, x).status === 'copied').length;
-            const msg = `已复制「${t.teacher}」课时核对卡图片并收纳至右侧（已核对 ${doneNow}/${latestComp.teacher_breakdown.length} 位）`;
+            const msg = `已复制「${t.teacher}」课时核对卡图片并收纳至下方（已核对 ${doneNow}/${latestComp.teacher_breakdown.length} 位）`;
             showActionInfo(msg);
             announcePolite(msg);
             renderBarsSlot();
@@ -5306,8 +5310,7 @@
         const doneCard = make('div', 'ldg-teachers-done');
         doneCard.append(
           make('span', 'ldg-badge ok', '✓ 本月核对完成'),
-          make('strong', '', `全部 ${tBreakdown.length} 位老师核对卡已复制收纳`),
-          make('p', '', '右侧收纳栏支持单击筛选下方课表、再次复制核对卡图片，或点击 ↺ 移回待核对列表；若在线表课时有修改将自动弹回重核。')
+          make('strong', '', `全部 ${tBreakdown.length} 位老师核对卡已复制收纳`)
         );
         leftStage.append(doneCard);
       }
@@ -6257,11 +6260,13 @@
       if (safeSummary) {
         const comp = currentComputed();
         const hasInteractive = comp.teacher_breakdown.length > 0 || sheetDraft.records.length > 0;
-        const summaryDetails = make('details', 'ldg-card ldg-summary-details');
-        summaryDetails.open = !hasInteractive;
-        const sumTitle = make('summary', '', `月度核对汇总报告 · ${cur.title || cur.year_month}`);
-        summaryDetails.append(sumTitle, renderMarkdownNode(safeSummary, cur.title || cur.year_month));
-        wrap.append(summaryDetails);
+        const sumSec = makeCollapsibleCard({
+          key: 'billing-summary',
+          title: isForecast ? '课时预计' : '月度汇总报告',
+          defaultOpen: !hasInteractive,
+        });
+        sumSec.body.append(renderMarkdownNode(safeSummary, cur.title || cur.year_month));
+        wrap.append(sumSec.card);
       }
     }
   }
@@ -6271,13 +6276,8 @@
     const leftGrp = make('div', 'ldg-billing-bar-left');
     const rightGrp = make('div', 'ldg-billing-bar-right');
     const subPills = make('div', 'ldg-seg-pills');
-    const forecastCount = store.billing.filter(isForecastMonth).length;
-    const archivedCount = store.billing.length - forecastCount;
-    const monthlyLbl = forecastCount
-      ? `月度课时与核对卡 (${archivedCount}月 + 预计)`
-      : `月度课时与核对卡 (${store.billing.length}月)`;
     const views = [
-      ['monthly', monthlyLbl],
+      ['monthly', '维安月度总课时'],
       ['longterm', '长期学员台账'],
     ];
     views.forEach(([vid, lbl]) => {
