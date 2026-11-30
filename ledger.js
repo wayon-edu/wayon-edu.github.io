@@ -221,6 +221,7 @@
   let actionInfo = '';
   let salaryMasked = true;
   let selectedMonth = '';
+  let selectedLtMonth = '';
   let commissionMonth = '';
   let billingView = 'monthly'; // monthly | longterm
   let billingTeacherFilter = '';
@@ -330,11 +331,27 @@
     .ldg-btn.primary:hover:not(:disabled){background:var(--ldg-accent-bg-hover)}
     .ldg-btn.ldg-btn-tonal{background:var(--code-bg,#f4f4f6);border-color:var(--line,rgba(24,24,27,.1));color:var(--fg,#18181b);border-radius:999px;font-weight:560}
     .ldg-btn.ldg-btn-tonal:hover:not(:disabled){background:rgba(24,24,27,.08)}
-    .ldg-btn.ldg-btn-sync{background:color-mix(in srgb,var(--accent,#0071e3) 10%,var(--card,#fff));border-color:color-mix(in srgb,var(--accent,#0071e3) 26%,transparent);color:var(--accent,#0071e3);border-radius:999px;font-weight:600;gap:5px}
-    .ldg-btn.ldg-btn-sync svg{width:13.5px;height:13.5px;flex:none}
-    @media(hover:hover){.ldg-btn.ldg-btn-sync:hover:not(:disabled){background:color-mix(in srgb,var(--accent,#0071e3) 16%,var(--card,#fff));border-color:color-mix(in srgb,var(--accent,#0071e3) 38%,transparent)}}
+    .ldg-icon-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-inline-size:32px;min-block-size:32px;padding:0;border-radius:10px;border:1px solid var(--line,rgba(24,24,27,.12));background:var(--card,#fff);color:var(--fg-secondary,#52525b);cursor:pointer;text-decoration:none;flex:none;transition:background .15s,color .15s,border-color .15s,transform .12s}
+    .ldg-icon-btn.sm{min-inline-size:28px;min-block-size:28px;border-radius:8px}
+    .ldg-icon-btn svg{width:15px;height:15px;flex:none;pointer-events:none}
+    .ldg-icon-btn.sm svg{width:14px;height:14px}
+    .ldg-icon-btn:disabled{opacity:.48;cursor:default}
+    .ldg-icon-btn:focus-visible{outline:2px solid var(--accent,#0071e3);outline-offset:2px}
+    @media(hover:hover){.ldg-icon-btn:hover:not(:disabled){background:var(--code-bg,#f4f4f6);color:var(--fg,#18181b);border-color:var(--line-strong,rgba(24,24,27,.24))}}
+    .ldg-icon-btn:active:not(:disabled){transform:scale(.95)}
+    .ldg-icon-btn.ghost{background:transparent;border-color:transparent;color:var(--muted,#6e6e73)}
+    @media(hover:hover){.ldg-icon-btn.ghost:hover:not(:disabled){background:var(--code-bg,rgba(24,24,27,.06));color:var(--fg,#18181b);border-color:transparent}}
+    .ldg-icon-btn.sync{background:color-mix(in srgb,var(--accent,#0071e3) 10%,var(--card,#fff));border-color:color-mix(in srgb,var(--accent,#0071e3) 24%,transparent);color:var(--accent,#0071e3)}
+    @media(hover:hover){.ldg-icon-btn.sync:hover:not(:disabled){background:color-mix(in srgb,var(--accent,#0071e3) 16%,var(--card,#fff));border-color:color-mix(in srgb,var(--accent,#0071e3) 38%,transparent);color:var(--accent,#0071e3)}}
+    .ldg-icon-btn.ink{background:var(--fg,#18181b);border-color:transparent;color:var(--card,#fff)}
+    @media(hover:hover){.ldg-icon-btn.ink:hover:not(:disabled){background:#27272a;color:#fff;border-color:transparent}}
+    .ldg-icon-btn.is-done,.ldg-icon-btn.is-copied{background:var(--done-bg,#edf7ef);border-color:var(--done-border,#cce6d2);color:var(--done,#15803d)}
+    @media(hover:hover){.ldg-icon-btn.is-done:hover:not(:disabled),.ldg-icon-btn.is-copied:hover:not(:disabled){background:color-mix(in srgb,var(--done,#15803d) 14%,var(--card,#fff));color:var(--done,#15803d)}}
+    .ldg-icon-btn.is-stale{background:var(--warning-bg,#fff8e8);border-color:color-mix(in srgb,var(--warning-fg,#805300) 32%,transparent);color:var(--warning-fg,#805300)}
+    .ldg-icon-btn.gsheet{background:#188038;border-color:#188038;color:#fff}
+    @media(hover:hover){.ldg-icon-btn.gsheet:hover:not(:disabled){background:#137333;border-color:#137333;color:#fff}}
     @keyframes ldg-spin{to{transform:rotate(360deg)}}
-    @media(prefers-reduced-motion:no-preference){.ldg-btn.ldg-btn-sync.is-syncing svg{animation:ldg-spin .9s linear infinite}}
+    @media(prefers-reduced-motion:no-preference){.ldg-icon-btn.is-syncing svg{animation:ldg-spin .9s linear infinite}}
     .ldg-btn.danger{color:var(--bad,#d93025);border-color:var(--bad-border,#f1c8c5);background:var(--bad-bg,#fff1f0)}
     .ldg-btn.sm{min-height:28px;padding:0 9px;font-size:12px;border-radius:8px}
     .ldg-search{flex:1 1 200px;min-width:0;min-height:36px;padding:6px 12px;border-radius:10px;border:1px solid var(--line-strong,rgba(30,30,40,.18));background:var(--card,#fff);color:var(--fg,#1d1d1f);font-size:14px}
@@ -599,6 +616,7 @@
     }
     @media(pointer:coarse),(max-width:599px){
       .ldg-btn,.ldg-btn.sm,.ldg-pill,.ldg-tab{min-height:44px}
+      .ldg-icon-btn,.ldg-icon-btn.sm{min-inline-size:44px;min-block-size:44px}
       .ldg-search,.ldg-month-select,.ldg-field input,.ldg-field select,.ldg-field textarea,.ldg-ce-row input{font-size:16px;min-height:44px}
       .ldg-field-grid{grid-template-columns:1fr}
       .ldg-lt-nums{grid-template-columns:repeat(3,1fr)}
@@ -3477,7 +3495,7 @@
     return out;
   }
 
-  function makeSyncIcon() {
+  function makeUiIcon(kind) {
     const NS = 'http://www.w3.org/2000/svg';
     const mkSvg = (tag, attrs) => {
       const el = typeof document.createElementNS === 'function'
@@ -3495,23 +3513,87 @@
       'stroke-linejoin': 'round',
       'aria-hidden': 'true',
     });
-    svg.append(
-      mkSvg('path', {d: 'M21 12a9 9 0 0 0-15-6L3 9'}),
-      mkSvg('path', {d: 'M3 3v6h6'}),
-      mkSvg('path', {d: 'M3 12a9 9 0 0 0 15 6l3-3'}),
-      mkSvg('path', {d: 'M21 21v-6h-6'})
-    );
+    if (kind === 'sync') {
+      svg.append(
+        mkSvg('path', {d: 'M21 12a9 9 0 0 0-15-6L3 9'}),
+        mkSvg('path', {d: 'M3 3v6h6'}),
+        mkSvg('path', {d: 'M3 12a9 9 0 0 0 15 6l3-3'}),
+        mkSvg('path', {d: 'M21 21v-6h-6'})
+      );
+    } else if (kind === 'refresh') {
+      svg.append(
+        mkSvg('path', {d: 'M21 12a9 9 0 1 1-3-7L21 8'}),
+        mkSvg('path', {d: 'M21 3v5h-5'})
+      );
+    } else if (kind === 'copy') {
+      svg.append(
+        mkSvg('rect', {x: '9', y: '9', width: '12', height: '12', rx: '2'}),
+        mkSvg('path', {d: 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'})
+      );
+    } else if (kind === 'check') {
+      svg.append(mkSvg('path', {d: 'M20 6 9 17l-5-5'}));
+    } else if (kind === 'download') {
+      svg.append(
+        mkSvg('path', {d: 'M12 3v12'}),
+        mkSvg('path', {d: 'M7 10l5 5 5-5'}),
+        mkSvg('path', {d: 'M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2'})
+      );
+    } else if (kind === 'upload') {
+      svg.append(
+        mkSvg('path', {d: 'M12 15V3'}),
+        mkSvg('path', {d: 'M7 8l5-5 5 5'}),
+        mkSvg('path', {d: 'M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2'})
+      );
+    } else if (kind === 'edit') {
+      svg.append(
+        mkSvg('path', {d: 'M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7'}),
+        mkSvg('path', {d: 'M18 3a2 2 0 0 1 3 3l-9 9-4 1 1-4 9-9Z'})
+      );
+    } else if (kind === 'sheet') {
+      svg.append(
+        mkSvg('rect', {x: '3', y: '3', width: '18', height: '18', rx: '2'}),
+        mkSvg('path', {d: 'M3 9h18'}),
+        mkSvg('path', {d: 'M3 15h18'}),
+        mkSvg('path', {d: 'M9 3v18'})
+      );
+    } else if (kind === 'undo') {
+      svg.append(
+        mkSvg('path', {d: 'M3 7v6h6'}),
+        mkSvg('path', {d: 'M21 17a9 9 0 0 0-15-6L3 13'})
+      );
+    }
     return svg;
   }
 
-  function makeSyncScheduleBtn(id, syncStamp = '') {
-    const btn = make('button', 'ldg-btn sm ldg-btn-sync');
-    btn.id = id;
+  function makeIconBtn({kind, label, title, cls = '', id = '', onClick}) {
+    const btn = make('button', ('ldg-icon-btn ' + cls).trim());
+    if (id) btn.id = id;
     btn.type = 'button';
-    btn.title = syncStamp ? `从校管家同步本月最新排课（上次同步：${syncStamp}）` : '从校管家同步本月最新排课';
-    btn.append(makeSyncIcon(), make('span', 'ldg-sync-lbl', '同步课表'));
-    btn.onclick = () => void triggerLiveForecastSync(btn);
+    btn.title = title || label;
+    btn.setAttribute('aria-label', label || title || '');
+    btn.append(makeUiIcon(kind));
+    if (onClick) btn.onclick = () => onClick(btn);
     return btn;
+  }
+
+  function formatCompactYm(ymOrObj) {
+    const ym = typeof ymOrObj === 'string' ? ymOrObj.trim() : String(ymOrObj?.year_month || '').trim();
+    const match = /^(\d{4})-(\d{2})$/.exec(ym);
+    if (match) return `${match[1].slice(2)}年${Number(match[2])}月`;
+    const title = typeof ymOrObj === 'object' ? String(ymOrObj?.title || '') : '';
+    return (title || ym).replace(/\s*课时(?:汇总|预计).*$/, '').trim();
+  }
+
+  function makeSyncScheduleBtn(id, syncStamp = '') {
+    const tip = syncStamp ? `同步校管家课表（上次同步：${syncStamp}）` : '同步校管家课表';
+    return makeIconBtn({
+      kind: 'sync',
+      label: '同步课表',
+      title: tip,
+      cls: 'sync',
+      id,
+      onClick: btn => void triggerLiveForecastSync(btn),
+    });
   }
 
   async function triggerLiveForecastSync(btn) {
@@ -3524,7 +3606,8 @@
     forecastSyncBusy = true;
     clearActionError();
     clearActionInfo();
-    const lblEl = btn?.querySelector?.('.ldg-sync-lbl') || btn;
+    const isIconOnly = Boolean(btn?.classList?.contains('ldg-icon-btn'));
+    const lblEl = isIconOnly ? null : (btn?.querySelector?.('.ldg-sync-lbl') || btn);
     const origText = lblEl ? lblEl.textContent : '';
     if (btn) {
       btn.disabled = true;
@@ -3535,7 +3618,7 @@
       const reqId = (globalThis.crypto?.randomUUID?.()) || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
       const started = await api.start(reqId, 'schedule');
       if (started?.state === 'busy') {
-        showActionInfo('已有课表刷新正在运行，请约 30 秒后点右上角「刷新」读取最新预计');
+        showActionInfo('已有课表刷新正在运行，请约 30 秒后点右上角刷新图标读取最新预计');
         return;
       }
       if (started?.state === 'failed') {
@@ -3559,7 +3642,7 @@
           return;
         }
       }
-      showActionInfo('同步耗时较长，请稍后点右上角「刷新」读取最新预计');
+      showActionInfo('同步耗时较长，请稍后点右上角刷新图标读取最新预计');
     } catch (err) {
       showActionError('同步本月预计失败：' + String(err?.message || err || '请稍后重试'));
     } finally {
@@ -4278,39 +4361,58 @@
       };
     }
 
-    const getActiveForecast = () => {
-      const m = (store.billing || []).find(item =>
+    const getActiveForecasts = () => (store.billing || [])
+      .filter(item =>
         isForecastMonth(item)
         && /^\d{4}-\d{2}$/.test(String(item.year_month || ''))
         && !ltDraft.months.includes(item.year_month)
-      );
-      if (!m) return null;
-      const ym = m.year_month;
-      return {
-        ym,
-        monthNum: Number(ym.split('-')[1]) || 0,
-        cutoffDate: monthEndDate(ym),
-        records: Array.isArray(m.meta?.records) ? m.meta.records : [],
-        syncStamp: fmtForecastTime(m.meta?.forecast_as_of || m.verified_at),
-      };
+      )
+      .sort((a, b) => String(a.year_month).localeCompare(String(b.year_month)))
+      .map(m => {
+        const ym = m.year_month;
+        return {
+          ym,
+          monthNum: Number(ym.split('-')[1]) || 0,
+          cutoffDate: monthEndDate(ym),
+          records: Array.isArray(m.meta?.records) ? m.meta.records : [],
+          syncStamp: fmtForecastTime(m.meta?.forecast_as_of || m.verified_at),
+        };
+      });
+
+    const getAvailableYms = (forecasts = getActiveForecasts()) => {
+      const set = new Set([...ltDraft.months, ...forecasts.map(f => f.ym)]);
+      return [...set].filter(Boolean).sort().reverse();
     };
 
-    const getCutoffInfo = forecast => {
-      if (forecast) {
+    const resolveSelectedLtYm = (forecasts = getActiveForecasts()) => {
+      const available = getAvailableYms(forecasts);
+      if (!available.length) return '';
+      if (selectedLtMonth && available.includes(selectedLtMonth)) return selectedLtMonth;
+      if (selectedMonth && available.includes(selectedMonth)) {
+        selectedLtMonth = selectedMonth;
+        return selectedLtMonth;
+      }
+      selectedLtMonth = available[0];
+      return selectedLtMonth;
+    };
+
+    const getCutoffInfo = (targetYm, forecasts) => {
+      const fcMatch = forecasts.find(f => f.ym === targetYm);
+      if (fcMatch) {
         return {
-          date: forecast.cutoffDate,
+          date: fcMatch.cutoffDate,
           isForecast: true,
-          ym: forecast.ym,
-          monthNum: forecast.monthNum,
-          syncStamp: forecast.syncStamp,
+          ym: fcMatch.ym,
+          monthNum: fcMatch.monthNum,
+          syncStamp: fcMatch.syncStamp,
         };
       }
-      const lastYm = ltDraft.months.length ? ltDraft.months[ltDraft.months.length - 1] : '';
+      const ym = targetYm || (ltDraft.months.length ? ltDraft.months[ltDraft.months.length - 1] : '');
       return {
-        date: monthEndDate(lastYm),
+        date: monthEndDate(ym),
         isForecast: false,
-        ym: lastYm,
-        monthNum: lastYm ? (Number(lastYm.split('-')[1]) || 0) : 0,
+        ym,
+        monthNum: ym ? (Number(ym.split('-')[1]) || 0) : 0,
         syncStamp: '',
       };
     };
@@ -4319,19 +4421,52 @@
     const lastArchivedYm = ltDraft.months.length ? ltDraft.months[ltDraft.months.length - 1] : '';
     const lastArchivedMonthNum = lastArchivedYm ? (Number(lastArchivedYm.split('-')[1]) || 0) : 0;
     const actionHost = barSlots?.rightGrp || make('div', 'ldg-toolbar');
-    const initForecast = getActiveForecast();
-    if (initForecast && globalThis.wayonRefreshAPI?.enabled) {
-      actionHost.append(makeSyncScheduleBtn('ldg-lt-forecast-sync-btn', initForecast.syncStamp));
+    const initForecasts = getActiveForecasts();
+    const initAvailableYms = getAvailableYms(initForecasts);
+    const initSelectedYm = resolveSelectedLtYm(initForecasts);
+
+    let ltMonthSelect = null;
+    const rebuildLtMonthSelectOptions = () => {
+      if (!ltMonthSelect) return;
+      const curFcs = getActiveForecasts();
+      const yms = getAvailableYms(curFcs);
+      const activeYm = resolveSelectedLtYm(curFcs);
+      ltMonthSelect.textContent = '';
+      yms.forEach(ym => {
+        const opt = make('option', '', formatCompactYm(ym));
+        opt.value = ym;
+        if (ym === activeYm) opt.selected = true;
+        ltMonthSelect.append(opt);
+      });
+      if (activeYm) ltMonthSelect.value = activeYm;
+    };
+    if (initAvailableYms.length) {
+      ltMonthSelect = make('select', 'ldg-month-select');
+      ltMonthSelect.id = 'ldg-lt-month-select';
+      ltMonthSelect.setAttribute('aria-label', '选择长期学员核对月份');
+      rebuildLtMonthSelectOptions();
+      ltMonthSelect.addEventListener('change', () => {
+        selectedLtMonth = ltMonthSelect.value;
+        renderLtCards();
+      });
+      actionHost.append(ltMonthSelect);
+    }
+
+    const latestInitFc = initForecasts.length ? initForecasts[initForecasts.length - 1] : null;
+    if (latestInitFc && globalThis.wayonRefreshAPI?.enabled) {
+      actionHost.append(makeSyncScheduleBtn('ldg-lt-forecast-sync-btn', latestInitFc.syncStamp));
     }
     attList.forEach(att => {
       const sz = fmtBytes(att.size);
-      const shortLbl = lastArchivedMonthNum ? `↓ 原版 Excel（至${lastArchivedMonthNum}月）` : '↓ 原版 Excel';
-      const dlBtn = make('button', 'ldg-btn sm ldg-btn-tonal', shortLbl);
-      dlBtn.type = 'button';
+      const archNote = lastArchivedMonthNum ? `（至${lastArchivedMonthNum}月）` : '';
+      const dlTip = `下载原版归档 ${att.name}${sz ? ` (${sz})` : ''}${archNote} · 每月末最后一天 07:35 自动归档更新`;
+      const dlBtn = makeIconBtn({
+        kind: 'download',
+        label: `下载原版 Excel${archNote}`,
+        title: dlTip,
+        onClick: btn => void downloadSignedFile(att, btn),
+      });
       dlBtn.dataset.ltArchiveDownload = att.name || 'excel';
-      dlBtn.title = `原版归档 ${att.name}${sz ? ` (${sz})` : ''} · 每月末最后一天 07:35 自动归档更新`;
-      dlBtn.setAttribute('aria-label', dlBtn.title);
-      dlBtn.onclick = () => void downloadSignedFile(att, dlBtn);
       actionHost.append(dlBtn);
     });
     if (!barSlots && actionHost.childNodes.length) wrap.append(actionHost);
@@ -4342,43 +4477,66 @@
     matrixSlot.id = 'ldg-lt-matrix-slot';
     wrap.append(cardsSlot, matrixSlot);
 
-    const computeEntries = (forecast = getActiveForecast()) => Object.entries(ltDraft.students).map(([name, info]) => {
-      const months = info.months || {};
-      const archivedUsed = Math.round(Object.values(months).reduce((s, v) => s + num(v), 0) * 100) / 100;
-      const fc = forecast ? computeLongTermForecast(name, info, forecast.records) : null;
-      const used = Math.round((archivedUsed + (fc ? fc.hours : 0)) * 100) / 100;
-      const total = Math.round(num(info.total) * 100) / 100;
-      const remaining = Math.round((total - used) * 100) / 100;
-      const latestArchivedYm = ltDraft.months.length ? ltDraft.months[ltDraft.months.length - 1] : '';
-      const currentMonthHours = (forecast && fc)
-        ? fc.hours
-        : (latestArchivedYm ? Math.round(num(months[latestArchivedYm]) * 100) / 100 : 0);
-      const currentMonthNum = forecast
-        ? forecast.monthNum
-        : (latestArchivedYm ? (Number(latestArchivedYm.split('-')[1]) || 0) : 0);
-      return {name, info, months, archivedUsed, forecast: fc, used, total, remaining, currentMonthHours, currentMonthNum};
-    });
+    const computeEntries = (targetYm = '', forecasts = getActiveForecasts()) => {
+      const allYms = getAvailableYms(forecasts);
+      const latestYm = allYms[0] || '';
+      const effectiveYm = targetYm || latestYm;
+      return Object.entries(ltDraft.students).map(([name, info]) => {
+        const months = info.months || {};
+        const archivedUsed = Math.round(
+          Object.entries(months)
+            .filter(([ym]) => !effectiveYm || ym <= effectiveYm)
+            .reduce((s, [, v]) => s + num(v), 0) * 100
+        ) / 100;
+        const fcByYm = {};
+        let forecastUsed = 0;
+        forecasts.forEach(f => {
+          const fcRes = computeLongTermForecast(name, info, f.records);
+          fcByYm[f.ym] = fcRes;
+          if (!effectiveYm || f.ym <= effectiveYm) {
+            forecastUsed = Math.round((forecastUsed + fcRes.hours) * 100) / 100;
+          }
+        });
+        const used = Math.round((archivedUsed + forecastUsed) * 100) / 100;
+        let total = Math.round(num(info.total) * 100) / 100;
+        if (
+          effectiveYm && latestYm && effectiveYm < latestYm && !ltDraft.dirty
+          && info.base_total !== undefined && Array.isArray(info.renewals) && info.renewals.length
+        ) {
+          const renSum = info.renewals
+            .filter(r => String(r?.month || '') <= effectiveYm)
+            .reduce((s, r) => s + num(r?.hours), 0);
+          total = Math.round((num(info.base_total) + renSum) * 100) / 100;
+        }
+        const remaining = Math.round((total - used) * 100) / 100;
+        const targetFc = effectiveYm && Object.prototype.hasOwnProperty.call(fcByYm, effectiveYm) ? fcByYm[effectiveYm] : null;
+        const currentMonthHours = targetFc
+          ? targetFc.hours
+          : (effectiveYm ? Math.round(num(months[effectiveYm]) * 100) / 100 : 0);
+        const currentMonthNum = effectiveYm ? (Number(effectiveYm.split('-')[1]) || 0) : 0;
+        return {name, info, months, archivedUsed, fcByYm, forecast: targetFc, used, total, remaining, currentMonthHours, currentMonthNum};
+      });
+    };
 
     function renderLtCards() {
       cardsSlot.textContent = '';
-      const forecast = getActiveForecast();
-      const cutoff = getCutoffInfo(forecast);
-      const entries = computeEntries(forecast);
+      const forecasts = getActiveForecasts();
+      const targetYm = resolveSelectedLtYm(forecasts);
+      const cutoff = getCutoffInfo(targetYm, forecasts);
+      const entries = computeEntries(targetYm, forecasts);
       let cutoffEl = null;
       if (cutoff.date) {
         const badge = make('span', (cutoff.isForecast ? 'ldg-forecast-chip' : 'ldg-badge muted') + ' ldg-lt-cutoff');
         badge.id = 'ldg-lt-cutoff';
-        const timeEl = make('time', '', cutoff.date);
+        const timeEl = make('time', 'ldg-visually-hidden', cutoff.date);
         timeEl.setAttribute('datetime', cutoff.date);
         if (cutoff.isForecast) {
           const syncSuffix = cutoff.syncStamp ? ` · ${cutoff.syncStamp} 同步` : '';
-          badge.append(
-            document.createTextNode('算至 '),
-            timeEl,
-            document.createTextNode(` · 含${cutoff.monthNum}月已排课（月底核对${syncSuffix}）`)
-          );
+          badge.title = `算至 ${cutoff.date} · 含${cutoff.monthNum}月已排课${syncSuffix}`;
+          badge.append(document.createTextNode(`${cutoff.monthNum}月预计课时`), timeEl);
         } else {
-          badge.append(document.createTextNode('算至 '), timeEl, document.createTextNode('（已归档）'));
+          badge.title = `算至 ${cutoff.date}（已归档）`;
+          badge.append(document.createTextNode(`${cutoff.monthNum}月已归档`), timeEl);
         }
         cutoffEl = badge;
       }
@@ -4386,19 +4544,18 @@
         key: 'lt-cards',
         title: `长期学员进度（${entries.length}）`,
         tipText: cutoff.isForecast
-          ? `卡片为家长核对视图（隐藏内部备注），可直接截图或点下方「复制图片」发微信；余额 ≤ 10h 标红，已含 ${cutoff.monthNum}月有效排课算至 ${cutoff.date}`
-          : '卡片为家长核对视图（隐藏内部备注），可直接截图或点下方「复制图片」发微信；余额 ≤ 10h 标红',
+          ? `卡片为家长核对视图（隐藏内部备注），可直接截图或点右下角图标复制发微信；余额 ≤ 10h 标红`
+          : '卡片为家长核对视图（隐藏内部备注），可直接截图或点右下角图标复制发微信；余额 ≤ 10h 标红',
         rightEl: cutoffEl,
       });
       const grid = make('div', 'ldg-lt-grid');
       entries.forEach(({name, info, forecast: fc, used, total, remaining, currentMonthHours, currentMonthNum}) => {
         const level = remaining <= 10 ? 'danger' : (remaining <= 20 ? 'warn' : 'ok');
         const groupInfo = parseGroupClassStatus(info.group_class);
-        const pct = total > 0 ? Math.min(100, Math.max(0, Math.round((used / total) * 100))) : 0;
 
-        const is1v2Converted = Boolean(forecast && fc && fc.hours > 0 && fc.rawHours !== fc.hours && info.group_rule === '1v2_2h_is_1.5');
+        const is1v2Converted = Boolean(cutoff.isForecast && fc && fc.hours > 0 && fc.rawHours !== fc.hours && info.group_rule === '1v2_2h_is_1.5');
         let monthSub = '';
-        if (forecast && fc && fc.upcoming > 0) {
+        if (cutoff.isForecast && fc && fc.upcoming > 0) {
           monthSub = `含待上 ${fmtHours(fc.upcoming)}h${is1v2Converted ? ' · 1对2折算' : ''}`;
         } else if (is1v2Converted) {
           monthSub = '含1对2折算';
@@ -4485,50 +4642,53 @@
         const pngFileName = `${name}【${shortYmTag}】课时核对.png`;
 
         const actions = make('div', 'ldg-lt-actions');
-        const copyBtn = make('button', 'ldg-btn sm ldg-lt-copy-btn', '复制图片');
-        copyBtn.type = 'button';
+        const copyBtn = makeIconBtn({
+          kind: 'copy',
+          label: `复制「${name}」课时核对图`,
+          title: `复制「${name}」高清课时核对图发家长`,
+          cls: 'ldg-lt-copy-btn',
+        });
         copyBtn.dataset.ltCopy = name;
-        copyBtn.title = `复制「${name}」高清课时核对图到剪贴板，可直接粘贴发给家长`;
         copyBtn.onclick = async () => {
           if (copyBtn.disabled) return;
           clearActionError();
           clearActionInfo();
-          const origLbl = copyBtn.textContent;
           try {
             const writeTask = writePngBlobToClipboard(() => buildLongTermCardPngBlob(cardSpec));
             copyBtn.disabled = true;
-            copyBtn.textContent = '复制中…';
             await writeTask;
             copyBtn.disabled = false;
             copyBtn.classList.add('is-done');
-            copyBtn.textContent = '✓ 已复制';
+            copyBtn.textContent = '';
+            copyBtn.append(makeUiIcon('check'));
             const msg = `已复制「${name}」课时核对图，可直接粘贴发给家长`;
             showActionInfo(msg);
             announcePolite(msg);
             setTimeout(() => {
               if (copyBtn.isConnected) {
                 copyBtn.classList.remove('is-done');
-                copyBtn.textContent = origLbl;
+                copyBtn.textContent = '';
+                copyBtn.append(makeUiIcon('copy'));
               }
             }, 2200);
           } catch (err) {
             copyBtn.disabled = false;
-            copyBtn.textContent = origLbl;
             showActionError('复制课时核对图失败：' + String(err?.message || err || '请稍后重试'));
           }
         };
 
-        const saveBtn = make('button', 'ldg-btn sm ldg-lt-save-btn', '存图');
-        saveBtn.type = 'button';
+        const saveBtn = makeIconBtn({
+          kind: 'download',
+          label: `保存「${name}」课时核对图`,
+          title: `保存「${pngFileName}」到桌面`,
+          cls: 'ldg-lt-save-btn',
+        });
         saveBtn.dataset.ltSave = name;
-        saveBtn.title = `保存「${pngFileName}」到桌面`;
         saveBtn.onclick = async () => {
           if (saveBtn.disabled) return;
           clearActionError();
           clearActionInfo();
-          const origLbl = saveBtn.textContent;
           saveBtn.disabled = true;
-          saveBtn.textContent = '保存中…';
           try {
             const blob = await buildLongTermCardPngBlob(cardSpec);
             const res = await saveBlobToDesktop(blob, pngFileName, 'image/png');
@@ -4541,7 +4701,6 @@
             showActionError('保存课时核对图失败：' + String(err?.message || err || '请稍后重试'));
           } finally {
             saveBtn.disabled = false;
-            saveBtn.textContent = origLbl;
           }
         };
 
@@ -4604,6 +4763,7 @@
         ltDraft.months.push(ym);
         ltDraft.months.sort();
         ltDraft.dirty = true;
+        rebuildLtMonthSelectOptions();
         renderLtCards();
         renderLtMatrix();
         return '';
@@ -4636,7 +4796,7 @@
       const mCard = sec.card;
       const mBody = sec.body;
 
-      const forecast = getActiveForecast();
+      const forecasts = getActiveForecasts();
       const sortedMonths = ltDraft.months;
       const cols = [
         {key: 'name', label: '学员', type: 'text', editable: false},
@@ -4644,14 +4804,14 @@
         {key: 'group_class', label: '班课', type: 'text', editable: true},
         {key: 'total', label: '总课时', type: 'number', editable: true},
         ...sortedMonths.map(ym => ({key: 'month:' + ym, ym, label: ym.slice(2), type: 'number', editable: true})),
-        ...(forecast ? [{
-          key: 'forecast:' + forecast.ym,
-          ym: forecast.ym,
-          label: `${forecast.ym.slice(2)} 预计`,
+        ...forecasts.map(f => ({
+          key: 'forecast:' + f.ym,
+          ym: f.ym,
+          label: `${f.ym.slice(2)} 预计`,
           type: 'number',
           editable: false,
           isForecast: true,
-        }] : []),
+        })),
         {key: 'used', label: '累计消耗', type: 'number', editable: false},
         {key: 'remaining', label: '剩余', type: 'number', editable: false},
         {key: 'note', label: '备注', type: 'text', editable: true},
@@ -4710,7 +4870,7 @@
       });
       thead.append(htr);
 
-      const ltEntries = computeEntries(forecast);
+      const ltEntries = computeEntries('', forecasts);
       if (typeof ltDraft.sortCol === 'number' && ltDraft.sortCol >= 0 && ltDraft.sortCol < cols.length && ltDraft.sortDir) {
         const sCol = cols[ltDraft.sortCol];
         const factor = ltDraft.sortDir === 'ascending' ? 1 : -1;
@@ -4722,7 +4882,7 @@
           if (sCol.key === 'used') return num(e.used);
           if (sCol.key === 'remaining') return num(e.remaining);
           if (sCol.key === 'note') return e.info.note || '';
-          if (sCol.isForecast) return num(e.forecast?.hours);
+          if (sCol.isForecast) return num(e.fcByYm?.[sCol.ym]?.hours);
           if (sCol.ym) return num(e.months[sCol.ym]);
           return '';
         };
@@ -4731,7 +4891,7 @@
           return factor * (sCol.type === 'number' ? (num(va) - num(vb)) : SHEET_COLLATOR.compare(String(va), String(vb)));
         });
       }
-      ltEntries.forEach(({name, info, months, forecast: fc, used, total, remaining}) => {
+      ltEntries.forEach(({name, info, months, fcByYm, used, total, remaining}) => {
         const tr = make('tr');
         tr.dataset.student = name;
         const thName = make('th', '', name);
@@ -4747,8 +4907,8 @@
         tdRem.dataset.value = String(remaining);
 
         const refreshRowTotals = () => {
-          const curFc = getActiveForecast();
-          const extra = curFc ? computeLongTermForecast(name, info, curFc.records).hours : 0;
+          const curFcs = getActiveForecasts();
+          const extra = curFcs.reduce((sum, f) => Math.round((sum + computeLongTermForecast(name, info, f.records).hours) * 100) / 100, 0);
           const nextUsed = Math.round((Object.values(info.months || {}).reduce((s, v) => s + num(v), 0) + extra) * 100) / 100;
           const nextRem = Math.round((num(info.total) - nextUsed) * 100) / 100;
           tdUsed.textContent = fmtHours(nextUsed);
@@ -4841,13 +5001,15 @@
           tr.append(tdM);
         });
 
-        if (forecast && fc) {
-          const tdF = make('td', 'num ldg-lt-forecast-cell', fmtHours(fc.hours));
-          tdF.dataset.forecastYm = forecast.ym;
-          tdF.dataset.label = `${forecast.ym.slice(2)} 预计`;
-          tdF.dataset.value = String(fc.hours);
+        forecasts.forEach(f => {
+          const fcCell = fcByYm?.[f.ym];
+          const val = fcCell ? fcCell.hours : 0;
+          const tdF = make('td', 'num ldg-lt-forecast-cell', fmtHours(val));
+          tdF.dataset.forecastYm = f.ym;
+          tdF.dataset.label = `${f.ym.slice(2)} 预计`;
+          tdF.dataset.value = String(val);
           tr.append(tdF);
-        }
+        });
 
         const tdNote = makeInlineEditableCell({
           label: '备注',
@@ -4926,12 +5088,6 @@
       doSwitchMonth(ym);
     };
 
-    const formatCompactYm = m => {
-      const ym = String(m?.year_month || '').trim();
-      const match = /^(\d{4})-(\d{2})$/.exec(ym);
-      if (match) return `${match[1].slice(2)}年${Number(match[2])}月`;
-      return String(m?.title || ym || '').replace(/\s*课时(?:汇总|预计).*$/, '').trim();
-    };
     const mSelect = make('select', 'ldg-month-select');
     mSelect.id = 'ldg-month-select';
     mSelect.setAttribute('aria-label', '选择月份');
@@ -4962,8 +5118,8 @@
 
     const leftHost = barSlots?.leftGrp || make('div', 'ldg-toolbar');
     const rightHost = barSlots?.rightGrp || leftHost;
-    leftHost.append(mSelect);
-    if (pills.childNodes.length) leftHost.append(pills);
+    if (pills.childNodes.length) rightHost.append(pills);
+    rightHost.append(mSelect);
 
     if (isForecast) {
       const syncStamp = fmtForecastTime(cur.meta?.forecast_as_of || cur.verified_at);
@@ -4971,19 +5127,24 @@
         rightHost.append(makeSyncScheduleBtn('ldg-forecast-sync-btn', syncStamp));
       }
     } else {
-      const uploadBtn = make('button', 'ldg-btn sm ldg-btn-tonal', '补传/替换文件');
-      uploadBtn.id = 'ldg-billing-upload-btn';
-      uploadBtn.type = 'button';
-      uploadBtn.onclick = () => openBillingUploadDialog(cur);
-      rightHost.append(uploadBtn);
+      rightHost.append(makeIconBtn({
+        kind: 'upload',
+        label: '补传/替换归档文件',
+        title: '补传/替换本月归档文件',
+        id: 'ldg-billing-upload-btn',
+        onClick: () => openBillingUploadDialog(cur),
+      }));
     }
     const gsheetUrl = String(cur.meta?.google_sheet_url || '').trim();
     if (gsheetUrl && isSafeGoogleSheetUrl(gsheetUrl)) {
-      const gOpen = make('a', 'ldg-btn sm gsheet', '打开 Google 表格');
+      const gOpen = make('a', 'ldg-icon-btn gsheet');
       gOpen.id = 'ldg-gsheet-open-link';
       gOpen.href = gsheetUrl;
       gOpen.target = '_blank';
       gOpen.rel = 'noopener noreferrer';
+      gOpen.title = '打开已关联的 Google 表格';
+      gOpen.setAttribute('aria-label', '打开 Google 表格');
+      gOpen.append(makeUiIcon('sheet'));
       rightHost.append(gOpen);
     }
     const files = Array.isArray(cur.files) ? cur.files : [];
@@ -5004,10 +5165,13 @@
       });
     };
 
-    const gBind = make('button', 'ldg-btn sm ldg-btn-tonal', gsheetUrl ? '改绑 Google 表格' : '关联 Google 表格');
-    gBind.id = 'ldg-gsheet-bind-btn';
-    gBind.type = 'button';
-    gBind.onclick = () => openGoogleSheetLinkDialog(cur);
+    const gBind = makeIconBtn({
+      kind: 'sheet',
+      label: gsheetUrl ? '改绑 Google 表格' : '关联 Google 表格',
+      title: gsheetUrl ? '改绑 Google 表格链接' : '关联 Google 表格',
+      id: 'ldg-gsheet-bind-btn',
+      onClick: () => openGoogleSheetLinkDialog(cur),
+    });
     rightHost.append(gBind);
     if (!barSlots) wrap.append(leftHost);
 
@@ -5181,6 +5345,7 @@
             : (Array.isArray(cur.meta?.records) ? cur.meta.records : []);
           const dirtyNow = Boolean(sheetDraft && sheetDraft.yearMonth === cur.year_month && sheetDraft.dirty);
           const origLbl = copyBtn.textContent;
+          const isIconCopy = copyBtn.classList?.contains('ldg-icon-btn');
           try {
             // Invoke writePngBlobToClipboard synchronously first to preserve WebKit/Safari user activation.
             const writeTask = writePngBlobToClipboard(() => buildTeacherCardPngBlob({
@@ -5191,7 +5356,7 @@
               sheetDirty: dirtyNow,
             }));
             copyBtn.disabled = true;
-            copyBtn.textContent = '复制中…';
+            if (!isIconCopy) copyBtn.textContent = '复制中…';
             await writeTask;
             const latestComp = currentComputed();
             const latestTeacher = latestComp.teacher_breakdown.find(x => x.teacher === t.teacher) || t;
@@ -5204,34 +5369,36 @@
             renderBarsSlot();
           } catch (err) {
             copyBtn.disabled = false;
-            copyBtn.textContent = origLbl;
+            if (!isIconCopy) copyBtn.textContent = origLbl;
             showActionError('复制核对卡失败：' + String(err?.message || err || '请稍后重试'));
           }
         };
       };
 
-      const makeUncopyBtn = t => {
-        const uncopyBtn = make('button', 'ldg-btn sm ldg-bar-uncopy-btn', '↺');
-        uncopyBtn.type = 'button';
+      const makeUncopyBtn = (t, compact = false) => {
+        const uncopyBtn = makeIconBtn({
+          kind: 'undo',
+          label: `取消${t.teacher}已复制核对标记`,
+          title: `移回 ${t.teacher} 到待核对列表`,
+          cls: (compact ? 'sm ' : '') + 'ghost ldg-bar-uncopy-btn',
+          onClick: () => {
+            setTeacherCardCopiedMark(cur, t.teacher, null);
+            clearActionError();
+            showActionInfo(`已将「${t.teacher}」移回待核对列表`);
+            renderBarsSlot();
+          },
+        });
         uncopyBtn.dataset.uncopyTeacher = t.teacher;
-        uncopyBtn.title = `取消 ${t.teacher} 的已复制标记并移回左侧待核对`;
-        uncopyBtn.setAttribute('aria-label', `取消${t.teacher}已复制核对标记`);
-        uncopyBtn.onclick = () => {
-          setTeacherCardCopiedMark(cur, t.teacher, null);
-          clearActionError();
-          showActionInfo(`已将「${t.teacher}」移回左侧待核对列表`);
-          renderBarsSlot();
-        };
         return uncopyBtn;
       };
 
-      const makeEditorBtn = (t, label = '核对卡') => {
-        const genBtn = make('button', 'ldg-btn sm ldg-bar-card-btn', label);
-        genBtn.type = 'button';
-        genBtn.title = `按当前在线表编辑并生成 ${t.teacher} 核对卡`;
-        genBtn.onclick = () => openTeacherCardEditor(cur, t.teacher);
-        return genBtn;
-      };
+      const makeEditorBtn = (t, compact = false) => makeIconBtn({
+        kind: 'edit',
+        label: `编辑 ${t.teacher} 核对卡`,
+        title: `编辑并预览 ${t.teacher} 核对卡`,
+        cls: (compact ? 'sm ' : '') + 'ldg-bar-card-btn',
+        onClick: () => openTeacherCardEditor(cur, t.teacher),
+      });
 
       const workbench = make('div', 'ldg-bars-workbench' + (copiedStates.length ? ' has-copied' : ''));
       const leftStage = make('div', 'ldg-teacher-stage');
@@ -5285,20 +5452,19 @@
 
           const footWrap = make('div', 'ldg-bar-ops ldg-tcard-foot');
           const footLeft = make('div', 'ldg-tcard-foot-left');
-          footLeft.append(makeEditorBtn(t, '核对卡'));
+          footLeft.append(makeEditorBtn(t));
           if (isStale) footLeft.append(makeUncopyBtn(t));
 
-          const copyBtn = make(
-            'button',
-            'ldg-btn sm ldg-bar-copy-btn' + (isStale ? ' is-stale' : ' primary'),
-            isStale ? '📋 重复制核对卡' : '📋 复制核对卡'
-          );
-          copyBtn.type = 'button';
+          const copyBtn = makeIconBtn({
+            kind: 'copy',
+            label: isStale ? `重复制 ${t.teacher} 核对卡` : `复制 ${t.teacher} 核对卡`,
+            title: isStale
+              ? `${t.teacher} 课时有更新，点击重新复制核对卡`
+              : `一键复制 ${t.teacher} 核对卡图片`,
+            cls: 'ldg-bar-copy-btn ' + (isStale ? 'is-stale' : 'ink'),
+          });
           copyBtn.dataset.copyTeacher = t.teacher;
           copyBtn.dataset.copyStatus = copyState.status;
-          copyBtn.title = isStale
-            ? `${t.teacher} 课时或核对卡有更新，点击重新复制并收纳`
-            : `一键复制 ${t.teacher} 高清课时核对卡图片到剪贴板并收纳至右侧`;
           bindCopyHandler(copyBtn, t);
 
           footWrap.append(footLeft, copyBtn);
@@ -5367,15 +5533,18 @@
           barBtnMap.set(t.teacher, rowBtn);
 
           const opsWrap = make('div', 'ldg-bar-ops ldg-copied-ops');
-          const copyBtn = make('button', 'ldg-btn sm ldg-bar-copy-btn is-copied', '✓ 已复制');
-          copyBtn.type = 'button';
+          const copyBtn = makeIconBtn({
+            kind: 'check',
+            label: `再次复制 ${t.teacher} 核对卡`,
+            title: `已复制 · 点击再次复制 ${t.teacher} 核对卡图片`,
+            cls: 'sm ldg-bar-copy-btn is-copied',
+          });
           copyBtn.dataset.copyTeacher = t.teacher;
           copyBtn.dataset.copyStatus = copyState.status;
-          copyBtn.title = `再次复制 ${t.teacher} 核对卡图片到剪贴板`;
           bindCopyHandler(copyBtn, t);
 
           const rightMini = make('div', 'ldg-tcard-foot-left');
-          rightMini.append(makeEditorBtn(t, '核对卡'), makeUncopyBtn(t));
+          rightMini.append(makeEditorBtn(t, true), makeUncopyBtn(t, true));
           opsWrap.append(copyBtn, rightMini);
 
           itemWrap.append(rowBtn, opsWrap);
@@ -6285,7 +6454,11 @@
       b.id = 'ldg-billing-view-' + vid;
       b.type = 'button';
       b.setAttribute('aria-pressed', String(billingView === vid));
-      b.onclick = () => { billingView = vid; render(); };
+      b.onclick = () => {
+        if (vid === 'longterm' && billingView !== 'longterm') selectedLtMonth = '';
+        billingView = vid;
+        render();
+      };
       subPills.append(b);
     });
     leftGrp.append(subPills);
@@ -7652,10 +7825,15 @@
 
     // Academic space (教务管理)
     const hActs = make('div', 'ldg-head-actions');
-    const refreshBtn = make('button', 'ldg-btn sm', '刷新'); refreshBtn.type = 'button';
-    refreshBtn.onclick = () => void loadAcademic({force: true});
-    const exitBtn = make('button', 'ldg-btn sm', '返回'); exitBtn.id = 'ldg-exit-btn'; exitBtn.type = 'button'; exitBtn.onclick = () => closePanel();
-    hActs.append(refreshBtn, exitBtn);
+    const refreshBtn = makeIconBtn({
+      kind: 'refresh',
+      label: '刷新云端数据',
+      title: '刷新云端数据',
+      cls: 'ghost',
+      id: 'ldg-refresh-btn',
+      onClick: () => void loadAcademic({force: true}),
+    });
+    hActs.append(refreshBtn);
     head.append(hl, hActs);
     root.append(head);
 
