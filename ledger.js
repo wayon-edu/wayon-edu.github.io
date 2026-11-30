@@ -268,7 +268,10 @@
     #ledger-panel [hidden]:not([hidden="until-found"]),.ldg-dialog [hidden]:not([hidden="until-found"]),.ldg-btn[hidden],.ldg-lightbox-stage img[hidden]{display:none!important}
     .ldg-visually-hidden{position:absolute!important;clip-path:inset(50%)!important;overflow:hidden!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;border:0!important;white-space:nowrap!important}
     .ldg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-    .ldg-head.ldg-topbar{padding:10px 14px 10px 18px;border-radius:var(--wayon-r-panel,24px);background:var(--apple-surface,var(--card,#fff));box-shadow:var(--shadow-card,0 1px 3px rgba(15,23,42,.05))}
+    .ldg-head.ldg-topbar{padding:2px 4px 2px 2px;border-radius:0;background:transparent;box-shadow:none}
+    .ldg-head.ldg-topbar h2{font-size:20px;font-weight:680;letter-spacing:-.025em}
+    .ldg-head.ldg-topbar .ldg-btn.sm{background:transparent;border-color:var(--line,rgba(24,24,27,.13));color:var(--fg-secondary,#52525b);border-radius:999px}
+    @media(hover:hover){.ldg-head.ldg-topbar .ldg-btn.sm:hover:not(:disabled){background:var(--card,#fff);color:var(--fg,#18181b);border-color:var(--line-strong,rgba(24,24,27,.22))}}
     .ldg-head-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .ldg-head-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
     .ldg-head h2{margin:0;font-size:17px;font-weight:650;letter-spacing:-.02em}
@@ -346,9 +349,9 @@
     .ldg-badge.warn{background:var(--warning-bg,#fff8e8);color:var(--warning-fg,#805300)}
     .ldg-badge.danger{background:var(--bad-bg,#fff1f0);color:var(--bad,#d93025)}
     .ldg-badge.muted{background:var(--code-bg,#f5f5f7);color:var(--muted,#6e6e73)}
-    .ldg-subbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-    .ldg-billing-bar{padding:10px 14px;border-radius:var(--wayon-r-panel,22px);background:var(--apple-surface,var(--card,#fff));box-shadow:var(--shadow-card,0 1px 3px rgba(15,23,42,.05))}
-    .ldg-billing-bar-left,.ldg-billing-bar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .ldg-subbar{display:flex;align-items:safe center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .ldg-billing-bar{padding:7px 12px;border-radius:18px;background:var(--apple-surface,var(--card,#fff));box-shadow:var(--shadow-card,0 1px 3px rgba(15,23,42,.05))}
+    .ldg-billing-bar-left,.ldg-billing-bar-right{display:flex;align-items:safe center;gap:6px;flex-wrap:wrap}
     .ldg-billing-bar .ldg-month-select{min-height:34px;padding:4px 12px;border-radius:999px;border:1px solid var(--line,rgba(24,24,27,.11));background:var(--code-bg,#f4f4f6);font-size:13px;font-weight:600}
     .ldg-backup-tag{font-size:12px;color:var(--muted,#6e6e73);padding:4px 10px;border-radius:999px;background:var(--code-bg,#f5f5f7);border:1px solid var(--line,rgba(30,30,40,.08))}
     .ldg-month-select{min-height:36px;padding:6px 10px;border-radius:10px;border:1px solid var(--line-strong,rgba(30,30,40,.18));background:var(--card,#fff);color:var(--fg,#1d1d1f);font-size:13.5px;font-weight:500;font-family:inherit;cursor:pointer}
@@ -426,8 +429,8 @@
     .ldg-card-fname{font-size:12px;color:var(--fg-secondary,#515156);word-break:break-all;line-height:1.35;flex:1 1 120px}
     .ldg-card-ops{display:flex;gap:6px;flex-wrap:wrap}
     .ldg-tip-wrap{position:relative;display:inline-flex;align-items:center;vertical-align:middle}
-    .ldg-info-tip{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--muted,#6e6e73);font-size:13px;line-height:1;cursor:help;font-family:inherit}
-    .ldg-info-tip:hover,.ldg-info-tip:focus-visible{color:var(--accent,#0071e3);background:var(--code-bg,rgba(118,118,128,.12));outline:none}
+    .ldg-info-tip{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--muted,#6e6e73);opacity:.45;font-size:13px;line-height:1;cursor:help;font-family:inherit;transition:opacity .15s,color .15s,background .15s}
+    .ldg-info-tip:hover,.ldg-info-tip:focus-visible{opacity:1;color:var(--accent,#0071e3);background:var(--code-bg,rgba(118,118,128,.12));outline:none}
     .ldg-tip-pop{display:none;position:absolute;left:0;bottom:calc(100% + 6px);transform:none;z-index:70;width:max-content;max-width:min(280px,calc(100vw - 32px));padding:7px 10px;border-radius:10px;background:var(--fg,#1d1d1f);color:var(--card,#fff);font-size:12px;font-weight:450;line-height:1.45;white-space:normal;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.22);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s}
     .ldg-tip-wrap.right .ldg-tip-pop{left:auto;right:0}
     .ldg-tip-wrap.below .ldg-tip-pop{top:calc(100% + 6px);bottom:auto}
@@ -459,27 +462,50 @@
     .ldg-ce-preview canvas{width:100%;max-width:390px;height:auto;border-radius:12px;display:block;box-shadow:0 4px 16px rgba(20,30,60,.12)}
     @media(max-width:820px){.ldg-ce-grid{grid-template-columns:1fr}}
     .ldg-subtotal{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted,#6e6e73);font-variant-numeric:tabular-nums}
-    .ldg-lt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-    .ldg-lt-card{padding:16px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,rgba(30,30,40,.09));display:flex;flex-direction:column;gap:10px}
+    .ldg-lt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px;align-items:stretch}
+    @media(max-width:759px){.ldg-lt-grid{grid-template-columns:1fr;gap:16px}}
+    .ldg-lt-item{grid-row:span 2;display:grid;grid-template-rows:1fr auto;grid-template-rows:subgrid;gap:8px;min-width:0}
+    .ldg-lt-card{container:lt-card / inline-size;display:flex;flex-direction:column;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,rgba(24,24,27,.1));box-shadow:0 2px 10px rgba(15,23,42,.04);overflow:clip;min-width:0}
     .ldg-lt-card.danger{border-color:var(--bad-border,#f1c8c5)}
-    .ldg-lt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-    .ldg-lt-title{font-size:16px;font-weight:650;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-    .ldg-lt-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-    .ldg-lt-num{padding:8px 10px;border-radius:10px;background:var(--code-bg,#f5f5f7);display:flex;flex-direction:column;gap:2px}
-    .ldg-lt-num small{font-size:11.5px;color:var(--muted,#6e6e73)}
-    .ldg-lt-num strong{font-size:16px;font-weight:650;font-variant-numeric:tabular-nums}
-    .ldg-lt-num strong.danger{color:var(--bad,#d93025)}
-    .ldg-lt-num strong.warn{color:var(--warning-fg,#805300)}
-    .ldg-lt-num strong.ok{color:var(--done,#248a3d)}
-    .ldg-lt-note{margin:0;font-size:12px;color:var(--muted,#6e6e73);line-height:1.45}
-    .ldg-lt-group-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--code-bg,#f5f5f7);font-size:12.5px}
-    .ldg-lt-group-row small{font-size:11.5px;color:var(--muted,#6e6e73)}
-    .ldg-lt-group-val{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
-    .ldg-lt-group-val strong{font-size:15px;font-weight:650}
-    .ldg-lt-group-val strong.ok{color:var(--done,#248a3d)}
+    .ldg-lt-card.warn{border-color:color-mix(in srgb,var(--warning-fg,#805300) 28%,var(--line,rgba(24,24,27,.1)))}
+    .ldg-lt-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:13px 18px;background:#1f3a5f;color:#fff}
+    .ldg-lt-banner-main{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+    .ldg-lt-name{margin:0;font-size:18px;font-weight:700;letter-spacing:-.015em;line-height:1.25;color:#fff}
+    .ldg-lt-plan{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:550;background:rgba(255,255,255,.18);color:#fff;white-space:nowrap}
+    .ldg-lt-date{font-size:11.5px;color:rgba(255,255,255,.78);font-variant-numeric:tabular-nums;white-space:nowrap}
+    .ldg-lt-body{display:flex;flex-direction:column;gap:14px;padding:16px 18px 18px;flex:1 1 auto;min-width:0}
+    .ldg-lt-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;min-width:0}
+    .ldg-lt-hero-main{display:flex;flex-direction:column;gap:3px;min-width:0}
+    .ldg-lt-hero-lbl{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;font-weight:550;color:var(--muted,#6e6e73)}
+    .ldg-lt-rem{font-size:30px;font-weight:740;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--fg,#18181b)}
+    .ldg-lt-rem.ok{color:var(--done,#15803d)}
+    .ldg-lt-rem.warn{color:var(--warning-fg,#9a6700)}
+    .ldg-lt-rem.danger{color:var(--bad,#d93025)}
+    .ldg-lt-group-row{display:flex;flex-direction:column;align-items:flex-end;gap:3px;padding-inline-start:16px;border-inline-start:1px solid var(--line,rgba(24,24,27,.09));min-width:0;text-align:right}
+    .ldg-lt-group-row>small{font-size:12px;font-weight:550;color:var(--muted,#6e6e73)}
+    .ldg-lt-group-val{display:inline-flex;flex-direction:column;align-items:flex-end;gap:1px;font-variant-numeric:tabular-nums}
+    .ldg-lt-group-val strong{font-size:22px;font-weight:700;line-height:1.15;letter-spacing:-.02em}
+    .ldg-lt-group-val strong.ok{color:var(--fg,#18181b)}
     .ldg-lt-group-val strong.muted{color:var(--muted,#6e6e73)}
+    .ldg-lt-group-val small{font-size:11px;color:var(--muted,#6e6e73);line-height:1.25}
+    .ldg-lt-prog-wrap{display:flex;flex-direction:column;gap:5px}
+    .ldg-lt-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:auto}
+    .ldg-lt-num{padding:10px 11px;border-radius:11px;background:var(--code-bg,#f5f7fa);display:flex;flex-direction:column;gap:3px;min-width:0}
+    .ldg-lt-num small{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--muted,#6e6e73);white-space:nowrap}
+    .ldg-lt-num-tag{font-size:10.5px;padding:0 5px;border-radius:999px;background:rgba(24,24,27,.06);color:var(--fg-secondary,#52525b);font-variant-numeric:tabular-nums}
+    .ldg-lt-num strong{font-size:17px;font-weight:680;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--fg,#18181b)}
+    .ldg-lt-num-sub{font-size:10.5px;color:var(--muted,#6e6e73);line-height:1.3;font-variant-numeric:tabular-nums}
+    .ldg-lt-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding-inline:2px}
+    .ldg-lt-actions .ldg-btn.sm{background:transparent;border-color:var(--line,rgba(24,24,27,.11));color:var(--fg-secondary,#52525b);border-radius:999px;font-size:12px}
+    @media(hover:hover){.ldg-lt-actions .ldg-btn.sm:hover:not(:disabled){background:var(--card,#fff);color:var(--fg,#18181b);border-color:var(--line-strong,rgba(24,24,27,.22))}}
+    .ldg-lt-actions .ldg-btn.sm.is-done{background:var(--done-bg,#edf7ef);border-color:var(--done-border,#cce6d2);color:var(--done,#15803d);font-weight:600}
+    @container lt-card (inline-size < 330px){
+      .ldg-lt-hero{flex-direction:column;align-items:flex-start;gap:10px}
+      .ldg-lt-group-row{align-items:flex-start;text-align:left;padding-inline-start:0;padding-block-start:10px;border-inline-start:0;border-block-start:1px solid var(--line,rgba(24,24,27,.09));width:100%}
+      .ldg-lt-group-val{align-items:flex-start}
+      .ldg-lt-rem{font-size:26px}
+    }
     .ldg-lt-cutoff{max-width:100%;font-variant-numeric:tabular-nums}
-    .ldg-lt-forecast-line{margin:0;font-size:12px;color:var(--accent,#0071e3);font-variant-numeric:tabular-nums;line-height:1.45}
     .ldg-lt-forecast-cell{color:var(--accent,#0071e3);font-weight:550;background:color-mix(in srgb,var(--accent,#0071e3) 6%,transparent)}
     @media(max-width:520px){.ldg-lt-cutoff{white-space:normal;border-radius:12px;line-height:1.35}}
     .ldg-summary-details>summary{cursor:pointer;font-weight:620;font-size:15px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -2432,6 +2458,261 @@
     return {width: W * SCALE, height: H * SCALE, total};
   }
 
+  function renderLongTermCardCanvas(canvas, spec) {
+    const SCALE = 3;
+    const W = 468;
+    const PAD = 24;
+    const CARD_W = 420;
+    const RADIUS = 18;
+    const FONT = '"PingFang SC", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif';
+
+    const name = String(spec?.name || '').trim() || '学员';
+    const plan = String(spec?.plan || '').trim();
+    const cutoffDate = String(spec?.cutoffDate || '').trim();
+    const total = Math.max(0, Math.round(num(spec?.total) * 100) / 100);
+    const used = Math.max(0, Math.round(num(spec?.used) * 100) / 100);
+    const remaining = Math.round(num(spec?.remaining) * 100) / 100;
+    const monthHours = Math.max(0, Math.round(num(spec?.monthHours) * 100) / 100);
+    const monthNum = Number(spec?.monthNum) || 0;
+    const monthSub = String(spec?.monthSub || '').trim();
+    const groupInfo = spec?.groupInfo || null;
+    const level = remaining <= 10 ? 'danger' : (remaining <= 20 ? 'warn' : 'ok');
+    const pct = total > 0 ? Math.min(100, Math.max(0, Math.round((used / total) * 100))) : 0;
+
+    const HEAD_H = plan ? 116 : 90;
+    const HERO_H = 92;
+    const PROG_H = 44;
+    const TILE_H = monthSub ? 80 : 66;
+    const TILES_BLOCK_H = TILE_H + 22;
+    const FOOT_H = 38;
+    const cardH = HEAD_H + HERO_H + PROG_H + TILES_BLOCK_H + FOOT_H;
+    const H = cardH + PAD * 2;
+
+    if (canvas) {
+      canvas.width = W * SCALE;
+      canvas.height = H * SCALE;
+    }
+    const ctx = canvas?.getContext?.('2d');
+    if (!ctx) return {width: W * SCALE, height: H * SCALE};
+
+    const colorOf = {
+      ok: '#15803d',
+      warn: '#9a6700',
+      danger: '#d93025',
+    }[level];
+    const barFillOf = {
+      ok: '#15803d',
+      warn: '#d97706',
+      danger: '#d93025',
+    }[level];
+
+    ctx.save();
+    ctx.scale(SCALE, SCALE);
+
+    ctx.fillStyle = '#f4f5f7';
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(20, 30, 60, 0.10)';
+    ctx.shadowBlur = 18 * SCALE;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 4 * SCALE;
+    canvasRoundRectPath(ctx, PAD, PAD, CARD_W, cardH, RADIUS);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    canvasRoundRectPath(ctx, PAD, PAD, CARD_W, cardH, RADIUS);
+    ctx.clip();
+
+    // Header (#1f3a5f)
+    ctx.fillStyle = '#1f3a5f';
+    ctx.fillRect(PAD, PAD, CARD_W, HEAD_H);
+
+    ctx.save();
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+    ctx.font = `400 12.5px ${FONT}`;
+    ctx.fillText(cutoffDate ? `课时核对 · 截至 ${cutoffDate}` : '课时核对', PAD + 24, PAD + 27);
+    ctx.restore();
+
+    // Official white Wayon logo
+    const logoImg = getWayonCardLogoSync();
+    const logoH = 26;
+    const logoW = (981 * logoH) / 222;
+    const logoX = PAD + CARD_W - 22 - logoW;
+    const logoY = PAD + 18;
+    if (logoImg && logoImg.complete && (logoImg.naturalWidth || logoImg.width) > 0 && typeof ctx.drawImage === 'function') {
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(logoImg, logoX, logoY, logoW, logoH);
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `700 15px ${FONT}`;
+      ctx.fillText('维安教育', PAD + CARD_W - 22, logoY + 2);
+      ctx.restore();
+    }
+
+    // Student name
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff';
+    const nameFontSize = name.length > 6 ? 19 : 22;
+    ctx.font = `700 ${nameFontSize}px ${FONT}`;
+    ctx.fillText(name, PAD + 24, PAD + 60);
+
+    // Plan pill
+    if (plan) {
+      ctx.font = `500 12px ${FONT}`;
+      const pillW = Math.max(54, Math.ceil((ctx.measureText?.(plan)?.width || plan.length * 11) + 22));
+      const pillX = PAD + 24;
+      const pillY = PAD + 81;
+      const pillH = 23;
+      canvasRoundRectPath(ctx, pillX, pillY, pillW, pillH, pillH / 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(plan, pillX + 11, pillY + (pillH / 2));
+    }
+
+    // Hero band: Remaining Hours + Group Class
+    let curY = PAD + HEAD_H;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(PAD, curY, CARD_W, HERO_H + PROG_H + TILES_BLOCK_H);
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#6e6e73';
+    ctx.font = `500 12.5px ${FONT}`;
+    ctx.fillText('剩余课时', PAD + 24, curY + 24);
+
+    if (level !== 'ok') {
+      const alertTxt = level === 'danger' ? `仅剩 ${fmtHours(remaining)}h` : '余额偏低';
+      ctx.font = `600 11px ${FONT}`;
+      const bw = Math.ceil((ctx.measureText?.(alertTxt)?.width || alertTxt.length * 10) + 14);
+      const bx = PAD + 24 + 58;
+      const by = curY + 14;
+      const bh = 20;
+      canvasRoundRectPath(ctx, bx, by, bw, bh, bh / 2);
+      ctx.fillStyle = level === 'danger' ? '#fff1f0' : '#fff8e8';
+      ctx.fill();
+      ctx.fillStyle = colorOf;
+      ctx.fillText(alertTxt, bx + 7, by + (bh / 2));
+    }
+
+    ctx.fillStyle = colorOf;
+    ctx.font = `700 32px ${FONT}`;
+    ctx.fillText(`${fmtHours(remaining)}h`, PAD + 24, curY + 60);
+
+    if (groupInfo) {
+      const divX = PAD + CARD_W - 148;
+      ctx.fillStyle = '#eceff3';
+      ctx.fillRect(divX, curY + 18, 1, 56);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#6e6e73';
+      ctx.font = `500 12.5px ${FONT}`;
+      ctx.fillText('剩余班课', PAD + CARD_W - 24, curY + 24);
+
+      ctx.fillStyle = groupInfo.exhausted ? '#6e6e73' : '#18181b';
+      ctx.font = `700 24px ${FONT}`;
+      ctx.fillText(String(groupInfo.label || ''), PAD + CARD_W - 24, curY + 55);
+
+      if (groupInfo.detail && groupInfo.detail !== groupInfo.label) {
+        ctx.fillStyle = '#86868b';
+        ctx.font = `400 11px ${FONT}`;
+        ctx.fillText(String(groupInfo.detail), PAD + CARD_W - 24, curY + 76);
+      }
+    }
+
+    curY += HERO_H;
+
+    // Progress bar + caption
+    const trackX = PAD + 24;
+    const trackW = CARD_W - 48;
+    const trackH = 7;
+    canvasRoundRectPath(ctx, trackX, curY + 4, trackW, trackH, trackH / 2);
+    ctx.fillStyle = '#eceff3';
+    ctx.fill();
+    const fillW = pct > 0 ? Math.max(trackH, Math.round((trackW * pct) / 100)) : 0;
+    if (fillW > 0) {
+      canvasRoundRectPath(ctx, trackX, curY + 4, fillW, trackH, trackH / 2);
+      ctx.fillStyle = barFillOf;
+      ctx.fill();
+    }
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#6e6e73';
+    ctx.font = `400 12px ${FONT}`;
+    ctx.textAlign = 'left';
+    ctx.fillText(`已消耗 ${pct}%`, trackX, curY + 26);
+    ctx.textAlign = 'right';
+    ctx.fillText(`${fmtHours(used)} / ${fmtHours(total)}h`, trackX + trackW, curY + 26);
+
+    curY += PROG_H;
+
+    // 3 summary tiles: 总课时 / 本月消耗 / 累计消耗
+    const tileGap = 10;
+    const tileW = (trackW - tileGap * 2) / 3;
+    const tileY = curY + 2;
+    const tiles = [
+      {label: '总课时', val: `${fmtHours(total)}h`, sub: ''},
+      {label: monthNum ? `本月消耗 (${monthNum}月)` : '本月消耗', val: `${fmtHours(monthHours)}h`, sub: monthSub},
+      {label: '累计消耗', val: `${fmtHours(used)}h`, sub: ''},
+    ];
+    tiles.forEach((tile, idx) => {
+      const tx = trackX + idx * (tileW + tileGap);
+      canvasRoundRectPath(ctx, tx, tileY, tileW, TILE_H, 11);
+      ctx.fillStyle = '#f5f7fa';
+      ctx.fill();
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#6e6e73';
+      ctx.font = `400 11.5px ${FONT}`;
+      ctx.fillText(tile.label, tx + 11, tileY + 20);
+
+      ctx.fillStyle = '#18181b';
+      ctx.font = `700 18px ${FONT}`;
+      ctx.fillText(tile.val, tx + 11, tileY + 45);
+
+      if (tile.sub) {
+        ctx.fillStyle = '#6e6e73';
+        ctx.font = `400 10px ${FONT}`;
+        ctx.fillText(tile.sub, tx + 11, tileY + 66);
+      }
+    });
+
+    curY += TILES_BLOCK_H;
+
+    // Footer strip
+    ctx.fillStyle = '#f7f9fc';
+    ctx.fillRect(PAD, curY, CARD_W, FOOT_H);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#9aa1ab';
+    ctx.font = `400 12px ${FONT}`;
+    ctx.fillText(String(spec?.note || '如有出入请联系 Leo 核对'), PAD + 24, curY + (FOOT_H / 2));
+
+    ctx.restore();
+    ctx.restore();
+    return {width: W * SCALE, height: H * SCALE};
+  }
+
+  async function buildLongTermCardPngBlob(spec) {
+    await ensureWayonCardLogoLoaded();
+    const canvas = document.createElement('canvas');
+    renderLongTermCardCanvas(canvas, spec);
+    return canvasToPngBlob(canvas);
+  }
+
   async function canvasToPngBlob(canvas) {
     if (canvas && typeof canvas.toBlob === 'function') {
       const b = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
@@ -3917,7 +4198,7 @@
     dlg.showModal();
   }
 
-  function renderLongTermView(wrap) {
+  function renderLongTermView(wrap, barSlots = null) {
     const ltDoc = store.docs.find(d => d.slug === 'long-term-student-ledger');
     if (!ltDoc) {
       wrap.append(make('div', 'ldg-empty', '暂未同步长期学员台账数据，月末自动归档或刷新后会显示在此处。'));
@@ -4003,29 +4284,29 @@
     };
 
     const attList = Array.isArray(ltDoc.attachments) ? ltDoc.attachments : [];
-    const topBar = make('div', 'ldg-toolbar');
-    const tipWrap = make('span', 'ldg-title-row');
-    tipWrap.append(
-      make('span', 'ldg-sub', `${Object.keys(ltDraft.students).length} 组长期重点学员`),
-      makeInfoTip('余额 ≤ 10h 自动标红预警；已自动将本月全部有效排课（含已上与待上）计入至月底，正式归档后以月底核对为准；点击下方表格单元格可原位编辑并保存到云端')
-    );
-    topBar.append(tipWrap);
+    const lastArchivedYm = ltDraft.months.length ? ltDraft.months[ltDraft.months.length - 1] : '';
+    const lastArchivedMonthNum = lastArchivedYm ? (Number(lastArchivedYm.split('-')[1]) || 0) : 0;
+    const actionHost = barSlots?.rightGrp || make('div', 'ldg-toolbar');
     const initForecast = getActiveForecast();
     if (initForecast && globalThis.wayonRefreshAPI?.enabled) {
-      const syncBtn = make('button', 'ldg-btn sm', '🔄 同步课表');
+      const syncBtn = make('button', 'ldg-btn sm ldg-btn-tonal', '同步课表');
       syncBtn.id = 'ldg-lt-forecast-sync-btn';
       syncBtn.type = 'button';
       syncBtn.onclick = () => void triggerLiveForecastSync(syncBtn);
-      topBar.append(syncBtn);
+      actionHost.append(syncBtn);
     }
     attList.forEach(att => {
       const sz = fmtBytes(att.size);
-      const dlBtn = make('button', 'ldg-btn', `⬇️ 原版归档 ${att.name}${sz ? ` (${sz})` : ''}`);
+      const shortLbl = lastArchivedMonthNum ? `↓ 原版 Excel（至${lastArchivedMonthNum}月）` : '↓ 原版 Excel';
+      const dlBtn = make('button', 'ldg-btn sm ldg-btn-tonal', shortLbl);
       dlBtn.type = 'button';
+      dlBtn.dataset.ltArchiveDownload = att.name || 'excel';
+      dlBtn.title = `原版归档 ${att.name}${sz ? ` (${sz})` : ''} · 每月末最后一天 07:35 自动归档更新`;
+      dlBtn.setAttribute('aria-label', dlBtn.title);
       dlBtn.onclick = () => void downloadSignedFile(att, dlBtn);
-      topBar.append(dlBtn);
+      actionHost.append(dlBtn);
     });
-    wrap.append(topBar);
+    if (!barSlots && actionHost.childNodes.length) wrap.append(actionHost);
 
     const cardsSlot = make('div', 'ldg-rows-slot');
     cardsSlot.id = 'ldg-lt-cards-slot';
@@ -4040,7 +4321,14 @@
       const used = Math.round((archivedUsed + (fc ? fc.hours : 0)) * 100) / 100;
       const total = Math.round(num(info.total) * 100) / 100;
       const remaining = Math.round((total - used) * 100) / 100;
-      return {name, info, months, archivedUsed, forecast: fc, used, total, remaining};
+      const latestArchivedYm = ltDraft.months.length ? ltDraft.months[ltDraft.months.length - 1] : '';
+      const currentMonthHours = (forecast && fc)
+        ? fc.hours
+        : (latestArchivedYm ? Math.round(num(months[latestArchivedYm]) * 100) / 100 : 0);
+      const currentMonthNum = forecast
+        ? forecast.monthNum
+        : (latestArchivedYm ? (Number(latestArchivedYm.split('-')[1]) || 0) : 0);
+      return {name, info, months, archivedUsed, forecast: fc, used, total, remaining, currentMonthHours, currentMonthNum};
     });
 
     function renderLtCards() {
@@ -4052,58 +4340,68 @@
       if (cutoff.date) {
         const badge = make('span', (cutoff.isForecast ? 'ldg-forecast-chip' : 'ldg-badge muted') + ' ldg-lt-cutoff');
         badge.id = 'ldg-lt-cutoff';
-        const ico = make('span', '', '📅');
-        ico.setAttribute('aria-hidden', 'true');
         const timeEl = make('time', '', cutoff.date);
         timeEl.setAttribute('datetime', cutoff.date);
         if (cutoff.isForecast) {
           const syncSuffix = cutoff.syncStamp ? ` · ${cutoff.syncStamp} 同步` : '';
           badge.append(
-            ico,
-            document.createTextNode(' 算至 '),
+            document.createTextNode('算至 '),
             timeEl,
             document.createTextNode(` · 含${cutoff.monthNum}月已排课（月底核对${syncSuffix}）`)
           );
         } else {
-          badge.append(ico, document.createTextNode(' 算至 '), timeEl, document.createTextNode('（已归档）'));
+          badge.append(document.createTextNode('算至 '), timeEl, document.createTextNode('（已归档）'));
         }
         cutoffEl = badge;
       }
       const sec = makeCollapsibleCard({
         key: 'lt-cards',
-        title: `📌 长期学员进度（${entries.length}）`,
+        title: `长期学员进度（${entries.length}）`,
         tipText: cutoff.isForecast
-          ? `余额 ≤ 10h 自动标红预警；已含 ${cutoff.monthNum}月全部有效排课（已上+待上）算至 ${cutoff.date}，月底再核对归档`
-          : '余额 ≤ 10h 自动标红预警；可点击标题收纳或展开',
+          ? `卡片为家长核对视图（隐藏内部备注），可直接截图或点下方「复制图片」发微信；余额 ≤ 10h 标红，已含 ${cutoff.monthNum}月有效排课算至 ${cutoff.date}`
+          : '卡片为家长核对视图（隐藏内部备注），可直接截图或点下方「复制图片」发微信；余额 ≤ 10h 标红',
         rightEl: cutoffEl,
       });
       const grid = make('div', 'ldg-lt-grid');
-      entries.forEach(({name, info, forecast: fc, used, total, remaining}) => {
+      entries.forEach(({name, info, forecast: fc, used, total, remaining, currentMonthHours, currentMonthNum}) => {
         const level = remaining <= 10 ? 'danger' : (remaining <= 20 ? 'warn' : 'ok');
-        const card = make('div', 'ldg-lt-card' + (level === 'danger' ? ' danger' : ''));
-        card.dataset.student = name;
-        const head = make('div', 'ldg-lt-head');
-        const title = make('div', 'ldg-lt-title');
-        title.append(make('span', '', name));
-        if (info.plan) title.append(make('span', 'ldg-badge muted', info.plan));
-        if (info.group_class) title.append(make('span', 'ldg-badge muted', `班课 ${info.group_class}`));
-        const badgeText = level === 'danger' ? `⚠️ 仅剩 ${fmtHours(remaining)}h` : (level === 'warn' ? `余额偏低 · ${fmtHours(remaining)}h` : '余额充足');
-        head.append(title, make('span', 'ldg-badge ' + level, badgeText));
-
-        const nums = make('div', 'ldg-lt-nums');
-        const addNum = (label, val, cls = '') => {
-          const box = make('div', 'ldg-lt-num');
-          box.append(make('small', '', label), make('strong', cls, val));
-          nums.append(box);
-        };
-        addNum('总购课时', `${fmtHours(total)}h`);
-        addNum('累计消耗', `${fmtHours(used)}h`);
-        addNum(cutoff.isForecast ? '预计剩余' : '当前剩余', `${fmtHours(remaining)}h`, level);
-
         const groupInfo = parseGroupClassStatus(info.group_class);
-        let groupRow = null;
+        const pct = total > 0 ? Math.min(100, Math.max(0, Math.round((used / total) * 100))) : 0;
+
+        const is1v2Converted = Boolean(forecast && fc && fc.hours > 0 && fc.rawHours !== fc.hours && info.group_rule === '1v2_2h_is_1.5');
+        let monthSub = '';
+        if (forecast && fc && fc.upcoming > 0) {
+          monthSub = `含待上 ${fmtHours(fc.upcoming)}h${is1v2Converted ? ' · 1对2折算' : ''}`;
+        } else if (is1v2Converted) {
+          monthSub = '含1对2折算';
+        }
+
+        const item = make('div', 'ldg-lt-item');
+        const card = make('article', 'ldg-lt-card' + (level !== 'ok' ? ' ' + level : ''));
+        card.dataset.student = name;
+
+        // Region 1: Deep navy Wayon statement header
+        const banner = make('header', 'ldg-lt-banner');
+        const bannerMain = make('div', 'ldg-lt-banner-main');
+        bannerMain.append(make('h4', 'ldg-lt-name', name));
+        if (info.plan) bannerMain.append(make('span', 'ldg-lt-plan', info.plan));
+        banner.append(bannerMain);
+        if (cutoff.date) banner.append(make('span', 'ldg-lt-date', `截至 ${cutoff.date}`));
+
+        // Region 2: Crisp parent-facing card body
+        const body = make('div', 'ldg-lt-body');
+
+        const hero = make('div', 'ldg-lt-hero');
+        const heroMain = make('div', 'ldg-lt-hero-main');
+        const heroLbl = make('span', 'ldg-lt-hero-lbl');
+        heroLbl.append(document.createTextNode('剩余课时'));
+        if (level === 'danger') heroLbl.append(make('span', 'ldg-badge danger', `仅剩 ${fmtHours(remaining)}h`));
+        else if (level === 'warn') heroLbl.append(make('span', 'ldg-badge warn', `余额偏低 · ${fmtHours(remaining)}h`));
+        heroMain.append(heroLbl, make('strong', 'ldg-lt-rem ' + level, `${fmtHours(remaining)}h`));
+        hero.append(heroMain);
+
         if (groupInfo) {
-          groupRow = make('div', 'ldg-lt-group-row');
+          const groupRow = make('div', 'ldg-lt-group-row');
           groupRow.append(make('small', '', '剩余班课'));
           const valWrap = make('span', 'ldg-lt-group-val');
           valWrap.append(make('strong', groupInfo.exhausted ? 'muted' : 'ok', groupInfo.label));
@@ -4111,30 +4409,118 @@
             valWrap.append(make('small', '', groupInfo.detail));
           }
           groupRow.append(valWrap);
+          hero.append(groupRow);
         }
 
-        const pct = total > 0 ? Math.min(100, Math.max(0, Math.round((used / total) * 100))) : 0;
+        const progWrap = make('div', 'ldg-lt-prog-wrap');
         const prog = make('progress', 'ldg-progress ' + level);
         prog.max = total > 0 ? total : 100;
         prog.value = Math.min(prog.max, Math.max(0, used));
-        prog.setAttribute('aria-label', `${name}${cutoff.date ? ` 截至 ${cutoff.date}` : ''} 课时消耗进度 ${pct}%，${cutoff.isForecast ? '预计' : ''}已消耗 ${fmtHours(used)} 课时，共 ${fmtHours(total)} 课时`);
-
+        prog.setAttribute('aria-label', `${name}${cutoff.date ? ` 截至 ${cutoff.date}` : ''} 课时消耗进度 ${pct}%，已消耗 ${fmtHours(used)} 课时，共 ${fmtHours(total)} 课时`);
         const pctNote = make('div', 'ldg-subtotal');
-        pctNote.append(make('span', '', `${cutoff.isForecast ? '预计已消耗' : '已消耗'} ${pct}%`), make('span', '', `${fmtHours(used)} / ${fmtHours(total)}h`));
-        if (groupRow) card.append(head, nums, groupRow, prog, pctNote);
-        else card.append(head, nums, prog, pctNote);
-        if (forecast && fc) {
-          let fcText;
-          if (fc.hours > 0) {
-            const ruleTag = fc.rawHours !== fc.hours && info.group_rule === '1v2_2h_is_1.5' ? '，1对2折算' : '';
-            fcText = `含 ${forecast.monthNum}月预计 ${fmtHours(fc.hours)}h（已上 ${fmtHours(fc.done)}h + 待上 ${fmtHours(fc.upcoming)}h${ruleTag}）`;
-          } else {
-            fcText = `含 ${forecast.monthNum}月预计 0h（本月暂未排课）`;
+        pctNote.append(make('span', '', `已消耗 ${pct}%`), make('span', '', `${fmtHours(used)} / ${fmtHours(total)}h`));
+        progWrap.append(prog, pctNote);
+
+        const nums = make('div', 'ldg-lt-nums');
+        const addNum = (label, val, {tag = '', sub = ''} = {}) => {
+          const box = make('div', 'ldg-lt-num');
+          const lblEl = make('small', '');
+          lblEl.append(document.createTextNode(label));
+          if (tag) lblEl.append(make('span', 'ldg-lt-num-tag', tag));
+          box.append(lblEl, make('strong', '', val));
+          if (sub) box.append(make('span', 'ldg-lt-num-sub', sub));
+          nums.append(box);
+        };
+        addNum('总课时', `${fmtHours(total)}h`);
+        addNum('本月消耗', `${fmtHours(currentMonthHours)}h`, {
+          tag: currentMonthNum ? `${currentMonthNum}月` : '',
+          sub: monthSub,
+        });
+        addNum('累计消耗', `${fmtHours(used)}h`);
+
+        body.append(hero, progWrap, nums);
+        card.append(banner, body);
+
+        // External action strip (outside card border so direct screenshots stay 100% clean)
+        const cardSpec = {
+          name,
+          plan: info.plan,
+          cutoffDate: cutoff.date,
+          total,
+          used,
+          remaining,
+          monthHours: currentMonthHours,
+          monthNum: currentMonthNum,
+          monthSub,
+          groupInfo,
+        };
+        const shortYmTag = cutoff.ym ? `${cutoff.ym.slice(2, 4)}年${Number(cutoff.ym.split('-')[1])}月` : (cutoff.date || '最新');
+        const pngFileName = `${name}【${shortYmTag}】课时核对.png`;
+
+        const actions = make('div', 'ldg-lt-actions');
+        const copyBtn = make('button', 'ldg-btn sm ldg-lt-copy-btn', '复制图片');
+        copyBtn.type = 'button';
+        copyBtn.dataset.ltCopy = name;
+        copyBtn.title = `复制「${name}」高清课时核对图到剪贴板，可直接粘贴发给家长`;
+        copyBtn.onclick = async () => {
+          if (copyBtn.disabled) return;
+          clearActionError();
+          clearActionInfo();
+          const origLbl = copyBtn.textContent;
+          try {
+            const writeTask = writePngBlobToClipboard(() => buildLongTermCardPngBlob(cardSpec));
+            copyBtn.disabled = true;
+            copyBtn.textContent = '复制中…';
+            await writeTask;
+            copyBtn.disabled = false;
+            copyBtn.classList.add('is-done');
+            copyBtn.textContent = '✓ 已复制';
+            const msg = `已复制「${name}」课时核对图，可直接粘贴发给家长`;
+            showActionInfo(msg);
+            announcePolite(msg);
+            setTimeout(() => {
+              if (copyBtn.isConnected) {
+                copyBtn.classList.remove('is-done');
+                copyBtn.textContent = origLbl;
+              }
+            }, 2200);
+          } catch (err) {
+            copyBtn.disabled = false;
+            copyBtn.textContent = origLbl;
+            showActionError('复制课时核对图失败：' + String(err?.message || err || '请稍后重试'));
           }
-          card.append(make('p', 'ldg-lt-forecast-line', fcText));
-        }
-        if (info.note) card.append(make('p', 'ldg-lt-note', info.note));
-        grid.append(card);
+        };
+
+        const saveBtn = make('button', 'ldg-btn sm ldg-lt-save-btn', '存图');
+        saveBtn.type = 'button';
+        saveBtn.dataset.ltSave = name;
+        saveBtn.title = `保存「${pngFileName}」到桌面`;
+        saveBtn.onclick = async () => {
+          if (saveBtn.disabled) return;
+          clearActionError();
+          clearActionInfo();
+          const origLbl = saveBtn.textContent;
+          saveBtn.disabled = true;
+          saveBtn.textContent = '保存中…';
+          try {
+            const blob = await buildLongTermCardPngBlob(cardSpec);
+            const res = await saveBlobToDesktop(blob, pngFileName, 'image/png');
+            if (!res.cancelled) {
+              const msg = `已保存「${pngFileName}」`;
+              showActionInfo(msg);
+              announcePolite(msg);
+            }
+          } catch (err) {
+            showActionError('保存课时核对图失败：' + String(err?.message || err || '请稍后重试'));
+          } finally {
+            saveBtn.disabled = false;
+            saveBtn.textContent = origLbl;
+          }
+        };
+
+        actions.append(copyBtn, saveBtn);
+        item.append(card, actions);
+        grid.append(item);
       });
       sec.body.append(grid);
       cardsSlot.append(sec.card);
@@ -4216,8 +4602,8 @@
       hActs.append(addMonthBtn, addStuBtn, discardLtBtn, saveLtBtn);
       const sec = makeCollapsibleCard({
         key: 'lt-matrix',
-        title: '📊 长期学员按月消耗明细',
-        tipText: '点击方案、总课时、各月课时或备注单元格直接原位编辑，实时重算上方进度卡与预警',
+        title: '长期学员按月消耗明细',
+        tipText: '点击方案、总课时、各月课时或备注单元格直接原位编辑，实时重算上方进度卡与预警；内部备注仅在此表显示，不出现在家长核对卡上',
         rightEl: hActs,
       });
       const mCard = sec.card;
@@ -5907,8 +6293,8 @@
     wrap.append(subBar);
 
     if (billingView === 'longterm') {
-      rightGrp.append(makeInfoTip('双保险永久保留：Supabase 私有云 + 私有 GitHub 仓库', {align: 'right', placement: 'bottom'}));
-      renderLongTermView(wrap);
+      renderLongTermView(wrap, {subBar, leftGrp, rightGrp});
+      rightGrp.append(makeInfoTip('原版 Excel 每月末最后一天 07:35 自动归档更新；双保险永久保留：Supabase 私有云 + 私有 GitHub 仓库', {align: 'right', placement: 'bottom'}));
     } else {
       renderMonthlyBillingView(wrap, {subBar, leftGrp, rightGrp});
       rightGrp.append(makeInfoTip('双保险永久保留：Supabase 私有云 + 私有 GitHub 仓库', {align: 'right', placement: 'bottom'}));
@@ -7608,6 +7994,7 @@
     buildMonthlyHoursXlsxBytes,
     buildTeacherCardRows,
     renderTeacherCardCanvas,
+    renderLongTermCardCanvas,
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true});
   else start();
