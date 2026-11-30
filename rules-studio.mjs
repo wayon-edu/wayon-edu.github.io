@@ -1,6 +1,6 @@
-import { clone, clean, todayShanghai, isoDatePart, isFrequencyExpired, isOverrideExpired, inspectTask, taskLines, manualTask, setManual, validateDraft, publicData } from './rules-model.mjs?v=20261130-04';
+import { clone, clean, todayShanghai, isoDatePart, isFrequencyExpired, isOverrideExpired, inspectTask, taskLines, manualTask, setManual, validateDraft, publicData } from './rules-model.mjs?v=20261130-05';
 import { canonical, saveCatalog } from './rules-store.mjs?v=20261111-studio4';
-import { buildRuleEntities, entityStatus, setEntityStatus, activeFrequencyRows, expiredFrequencyRows, ruleEntityDisplayName } from './rules-entities.mjs?v=20261130-04';
+import { buildRuleEntities, entityStatus, setEntityStatus, activeFrequencyRows, expiredFrequencyRows, ruleEntityDisplayName } from './rules-entities.mjs?v=20261130-05';
 import { STYLE } from './rules-studio-style.mjs?v=20261119-02';
 import { parseTaskUnits, replaceTaskUnit, removeTaskUnit } from './rule-task-text.mjs?v=20261111-studio4';
 
