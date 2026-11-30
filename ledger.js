@@ -345,10 +345,17 @@
     .ldg-bar-list{display:flex;flex-direction:column;gap:8px}
     .ldg-bar-item{display:flex;align-items:stretch;gap:8px}
     .ldg-bar-item .ldg-bar-row{flex:1 1 auto;min-width:0}
+    .ldg-bar-ops{flex:none;display:inline-flex;align-items:center;gap:6px;align-self:center}
     .ldg-bar-card-btn{flex:none;align-self:center}
     .ldg-bar-row{display:flex;flex-direction:column;gap:6px;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line,rgba(30,30,40,.09));background:var(--code-bg,#f5f5f7);color:var(--fg,#1d1d1f);text-align:left;cursor:pointer;font-family:inherit;transition:border-color .15s,background .15s}
+    .ldg-bar-item.is-copied .ldg-bar-row{border-color:var(--done-border,#cce6d2);background:color-mix(in srgb,var(--done,#248a3d) 5%,var(--card,#fff))}
+    .ldg-bar-item.is-stale .ldg-bar-row{border-color:color-mix(in srgb,var(--warning-fg,#805300) 28%,transparent);background:color-mix(in srgb,#d97706 5%,var(--card,#fff))}
     .ldg-bar-row:hover{border-color:var(--ldg-accent-bg)}
-    .ldg-bar-row.on{border-color:var(--ldg-accent-bg);background:color-mix(in srgb,var(--ldg-accent-bg) 10%,var(--card,#fff))}
+    .ldg-bar-row.on,.ldg-bar-item.is-copied .ldg-bar-row.on,.ldg-bar-item.is-stale .ldg-bar-row.on{border-color:var(--ldg-accent-bg);background:color-mix(in srgb,var(--ldg-accent-bg) 10%,var(--card,#fff))}
+    .ldg-btn.ldg-bar-copy-btn.is-copied{background:var(--done-bg,#edf7ef);border-color:var(--done-border,#cce6d2);color:var(--done,#248a3d);font-weight:600}
+    .ldg-btn.ldg-bar-copy-btn.is-copied:hover:not(:disabled){background:color-mix(in srgb,var(--done,#248a3d) 14%,var(--card,#fff))}
+    .ldg-btn.ldg-bar-copy-btn.is-stale{background:var(--warning-bg,#fff8e8);border-color:color-mix(in srgb,var(--warning-fg,#805300) 32%,transparent);color:var(--warning-fg,#805300);font-weight:600}
+    .ldg-btn.ldg-bar-uncopy-btn{padding:0 7px;color:var(--muted,#6e6e73)}
     .ldg-bar-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
     .ldg-bar-name{font-size:14px;font-weight:620;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
     .ldg-bar-meta{font-size:12px;color:var(--muted,#6e6e73);font-weight:450}
@@ -523,6 +530,8 @@
     }
     @media(max-width:599px){
       .ldg-tip-pop,.ldg-tip-wrap.right .ldg-tip-pop,.ldg-tip-wrap.below .ldg-tip-pop{position:fixed;left:12px;right:12px;bottom:16px;top:auto;width:auto;max-width:none;transform:none}
+      .ldg-bar-item{flex-wrap:wrap}
+      .ldg-bar-ops{margin-inline-start:auto}
     }
   `;
   document.head.append(style);
@@ -2337,6 +2346,241 @@
     return {size: fallback.length, type: 'image/png', async arrayBuffer() { return fallback.buffer; }};
   }
 
+  function buildFallbackRowsFromTeacherSummary(tItem) {
+    if (!tItem || typeof tItem !== 'object') return {rows: [{label: '1 对 1 课时', hours: 0}], hasOver4Warning: false};
+    const entries = tItem.buckets && typeof tItem.buckets === 'object' ? Object.entries(tItem.buckets) : [];
+    const rows = [];
+    let hasOver4Warning = false;
+    for (const [bk, bv] of entries) {
+      const hrs = Math.round(num(bv) * 100) / 100;
+      if (hrs <= 0) continue;
+      const mCnt = String(bk).trim().match(/^1\s*对\s*(\d+)$/);
+      if (mCnt) {
+        const cnt = Number(mCnt[1]);
+        if (cnt > 4) hasOver4Warning = true;
+        rows.push({label: cnt > 4 ? `1 对 ${cnt} 课时（请核对）` : `1 对 ${cnt} 课时`, hours: hrs});
+      } else if (/^1\s*对\s*多$/.test(String(bk).trim())) {
+        rows.push({label: '1 对多 课时', hours: hrs});
+      } else {
+        rows.push({label: `${String(bk).trim()} 课时`, hours: hrs});
+      }
+    }
+    if (!rows.length && num(tItem.total) > 0) {
+      rows.push({label: '1 对 1 课时', hours: Math.round(num(tItem.total) * 100) / 100});
+    }
+    return {rows: rows.length ? rows : [{label: '1 对 1 课时', hours: 0}], hasOver4Warning};
+  }
+
+  const CARD_COPIED_STORAGE_KEY = 'wayon_teacher_card_copied_v1';
+  let cardCopiedMarks = {};
+  try {
+    const rawCopied = globalThis.localStorage?.getItem(CARD_COPIED_STORAGE_KEY);
+    if (rawCopied) {
+      const parsedCopied = JSON.parse(rawCopied);
+      if (parsedCopied && typeof parsedCopied === 'object') cardCopiedMarks = parsedCopied;
+    }
+  } catch {}
+
+  function persistLocalCardCopiedMarks() {
+    try {
+      globalThis.localStorage?.setItem(CARD_COPIED_STORAGE_KEY, JSON.stringify(cardCopiedMarks));
+    } catch {}
+  }
+
+  function getMergedMonthCopiedMap(curMonth) {
+    const ym = String(curMonth?.year_month || '').trim();
+    if (!ym) return {};
+    const localMap = (cardCopiedMarks[ym] && typeof cardCopiedMarks[ym] === 'object') ? cardCopiedMarks[ym] : {};
+    const cloudMap = (curMonth?.meta?.card_copied_marks && typeof curMonth.meta.card_copied_marks === 'object')
+      ? curMonth.meta.card_copied_marks
+      : {};
+    const out = {};
+    const keys = new Set([...Object.keys(cloudMap), ...Object.keys(localMap)]);
+    for (const k of keys) {
+      const lc = localMap[k];
+      const cc = cloudMap[k];
+      if (lc && cc) {
+        const lt = Date.parse(lc.updated_at || lc.copied_at || '') || 0;
+        const ct = Date.parse(cc.updated_at || cc.copied_at || '') || 0;
+        out[k] = lt >= ct ? lc : cc;
+      } else {
+        out[k] = lc || cc;
+      }
+    }
+    return out;
+  }
+
+  function computeTeacherCardCopySig(curMonth, tObj) {
+    const tName = String(tObj?.teacher || '').trim();
+    const buckets = tObj?.buckets && typeof tObj.buckets === 'object'
+      ? Object.entries(tObj.buckets)
+          .filter(([, v]) => num(v) > 0)
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([k, v]) => `${k}:${fmtHours(v)}`)
+          .join(',')
+      : '';
+    const editedFile = (Array.isArray(curMonth?.files) ? curMonth.files : []).find(f =>
+      f && f.kind === 'image'
+      && (f.variant === 'edited' || /\/edited-/.test(String(f.path || '')) || /（编辑版）/.test(String(f.name || '')))
+      && (f.teacher === tName || String(f.name || '').startsWith(`${tName}【`) || String(f.name || '').startsWith(`${tName}[`))
+    );
+    const editedTag = editedFile ? String(editedFile.sha256 || editedFile.path || '') : '';
+    return `${curMonth?.year_month || ''}|${tName}|${fmtHours(tObj?.total)}|${buckets}|${editedTag}`;
+  }
+
+  function getTeacherCardCopyState(curMonth, tObj) {
+    const tName = String(tObj?.teacher || '').trim();
+    if (!tName || !curMonth) return {status: 'uncopied', sig: '', copiedAt: ''};
+    const sig = computeTeacherCardCopySig(curMonth, tObj);
+    const entry = getMergedMonthCopiedMap(curMonth)[tName];
+    if (!entry || entry.unmarked) return {status: 'uncopied', sig, copiedAt: ''};
+    if (entry.sig === sig) return {status: 'copied', sig, copiedAt: String(entry.copied_at || '')};
+    return {status: 'stale', sig, copiedAt: String(entry.copied_at || '')};
+  }
+
+  function setTeacherCardCopiedMark(curMonth, tName, entryOrNull, {skipCloud = false} = {}) {
+    const ym = String(curMonth?.year_month || '').trim();
+    const teacher = String(tName || '').trim();
+    if (!ym || !teacher) return;
+    if (!cardCopiedMarks[ym] || typeof cardCopiedMarks[ym] !== 'object') cardCopiedMarks[ym] = {};
+    const nowIso = new Date().toISOString();
+    const nextEntry = entryOrNull
+      ? {...entryOrNull, updated_at: nowIso}
+      : {unmarked: true, updated_at: nowIso};
+    cardCopiedMarks[ym][teacher] = nextEntry;
+    persistLocalCardCopiedMarks();
+    if (curMonth?.meta && typeof curMonth.meta === 'object') {
+      const prevMarks = (curMonth.meta.card_copied_marks && typeof curMonth.meta.card_copied_marks === 'object')
+        ? curMonth.meta.card_copied_marks
+        : {};
+      curMonth.meta.card_copied_marks = {...prevMarks, [teacher]: nextEntry};
+      const c = client();
+      if (!skipCloud && c && !(sheetDraft && sheetDraft.yearMonth === ym && sheetDraft.dirty)) {
+        void Promise.resolve(
+          c.from('wayon_billing_months')
+            .update({meta: curMonth.meta})
+            .eq('year_month', ym)
+        ).catch(() => {});
+      }
+    }
+  }
+
+  function resetMonthCardCopiedMarks(curMonth, teacherNames, {skipCloud = false} = {}) {
+    const ym = String(curMonth?.year_month || '').trim();
+    if (!ym) return;
+    const nowIso = new Date().toISOString();
+    if (!cardCopiedMarks[ym] || typeof cardCopiedMarks[ym] !== 'object') cardCopiedMarks[ym] = {};
+    const nextCloud = (curMonth?.meta?.card_copied_marks && typeof curMonth.meta.card_copied_marks === 'object')
+      ? {...curMonth.meta.card_copied_marks}
+      : {};
+    for (const raw of (teacherNames || [])) {
+      const t = String(raw || '').trim();
+      if (!t) continue;
+      const tomb = {unmarked: true, updated_at: nowIso};
+      cardCopiedMarks[ym][t] = tomb;
+      nextCloud[t] = tomb;
+    }
+    persistLocalCardCopiedMarks();
+    if (curMonth?.meta && typeof curMonth.meta === 'object') {
+      curMonth.meta.card_copied_marks = nextCloud;
+      const c = client();
+      if (!skipCloud && c && !(sheetDraft && sheetDraft.yearMonth === ym && sheetDraft.dirty)) {
+        void Promise.resolve(
+          c.from('wayon_billing_months')
+            .update({meta: curMonth.meta})
+            .eq('year_month', ym)
+        ).catch(() => {});
+      }
+    }
+  }
+
+  async function buildTeacherCardPngBlob({curMonth, tObj, records, isForecast = false, sheetDirty = false} = {}) {
+    const tName = String(typeof tObj === 'object' ? tObj?.teacher : tObj).trim();
+    const cardMonth = formatCardMonthLabel(curMonth?.year_month) || String(curMonth?.year_month || '').trim();
+    if (!sheetDirty && typeof globalThis.fetch === 'function' && Array.isArray(curMonth?.files)) {
+      const matchTeacherImg = f => {
+        if (!f || f.kind !== 'image') return false;
+        if (f.teacher && String(f.teacher).trim() === tName) return true;
+        const nm = String(f.name || '').trim();
+        return nm.startsWith(`${tName}【`) || nm.startsWith(`${tName}[`) || nm === `${tName}.png`;
+      };
+      const isEditedImg = f => f.variant === 'edited' || /\/edited-/.test(String(f.path || '')) || /（编辑版）/.test(String(f.name || ''));
+      const editedMatch = curMonth.files.find(f => matchTeacherImg(f) && isEditedImg(f));
+      const origMatch = !isForecast ? curMonth.files.find(f => matchTeacherImg(f) && !isEditedImg(f)) : null;
+      const targetFile = editedMatch || origMatch;
+      if (targetFile) {
+        try {
+          const u = await getSignedUrl(targetFile.path);
+          if (u) {
+            const resp = await globalThis.fetch(u);
+            if (resp && resp.ok) {
+              const buf = typeof resp.arrayBuffer === 'function'
+                ? await resp.arrayBuffer()
+                : await (await resp.blob()).arrayBuffer();
+              if (buf && buf.byteLength > 0) {
+                if (typeof globalThis.Blob === 'function') {
+                  return new globalThis.Blob([new Uint8Array(buf)], {type: 'image/png'});
+                }
+                return {size: buf.byteLength, type: 'image/png', async arrayBuffer() { return buf; }};
+              }
+            }
+          }
+        } catch {}
+      }
+    }
+    const hasRecords = Array.isArray(records) && records.length > 0;
+    const calc = hasRecords
+      ? buildTeacherCardRows(records, tName)
+      : buildFallbackRowsFromTeacherSummary(tObj);
+    const cardRows = calc.rows.length
+      ? calc.rows
+      : buildFallbackRowsFromTeacherSummary(tObj).rows;
+    const cvs = make('canvas');
+    renderTeacherCardCanvas(cvs, {
+      teacher: tName,
+      monthLabel: cardMonth,
+      eyebrow: '课时核对',
+      rows: cardRows,
+      note: calc.hasOver4Warning
+        ? '注意：含超过 4 人班课，请核对后再发\n如有出入请联系 Leo 核对'
+        : '如有出入请联系 Leo 核对',
+    });
+    const rawBlob = await canvasToPngBlob(cvs);
+    if (rawBlob && rawBlob.type === 'image/png' && typeof globalThis.Blob === 'function' && rawBlob instanceof globalThis.Blob) {
+      return rawBlob;
+    }
+    const buf = typeof rawBlob?.arrayBuffer === 'function'
+      ? await rawBlob.arrayBuffer()
+      : new Uint8Array([137, 80, 78, 71]).buffer;
+    if (typeof globalThis.Blob === 'function') {
+      return new globalThis.Blob([new Uint8Array(buf)], {type: 'image/png'});
+    }
+    return {size: buf.byteLength, type: 'image/png', async arrayBuffer() { return buf; }};
+  }
+
+  async function writePngBlobToClipboard(blobFactory) {
+    const clip = globalThis.navigator?.clipboard;
+    const ItemCtor = globalThis.ClipboardItem;
+    if (!clip || typeof clip.write !== 'function' || typeof ItemCtor !== 'function') {
+      throw new Error('当前浏览器不支持直接复制图片到剪贴板，请使用 Chrome / Safari / Edge 桌面版，或点击「🎨 核对卡」导出');
+    }
+    const blobPromise = Promise.resolve().then(blobFactory);
+    try {
+      // Synchronously pass Promise<Blob> to ClipboardItem on click gesture (required by Safari/WebKit).
+      const item = new ItemCtor({'image/png': blobPromise});
+      await clip.write([item]);
+      return;
+    } catch (err) {
+      if (err instanceof TypeError || String(err?.name || '') === 'TypeError') {
+        const resolvedBlob = await blobPromise;
+        const fallbackItem = new ItemCtor({'image/png': resolvedBlob});
+        await clip.write([fallbackItem]);
+        return;
+      }
+      throw err;
+    }
+  }
+
   function openTeacherCardEditor(curMonth, teacherName) {
     const dlg = prepareModal('closerequest');
     dlg.classList.add('ldg-card-editor');
@@ -2938,6 +3182,231 @@
       return csv;
     }
     return csv;
+  }
+
+  const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+  function escapeXmlText(raw) {
+    return String(raw ?? '')
+      .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
+
+  function formatExcelDateSlash(dateStr) {
+    const s = String(dateStr || '').trim();
+    const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s);
+    if (!m) return s;
+    return `${Number(m[2])}/${Number(m[3])}/${Number(m[1])}`;
+  }
+
+  function buildMonthlyHoursXlsxBytes(yearMonth, records, {titleText = ''} = {}) {
+    const cardMonth = formatCardMonthLabel(yearMonth) || String(yearMonth || '').trim();
+    const topTitle = String(titleText || `维安${cardMonth}课时统计`).trim();
+    const xmlDecl = '<?xml version="' + [1, 0].join('.') + '" encoding="UTF-8" standalone="yes"?>';
+    const colLetters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M'];
+    const colWidths = [13, 9, 14, 12, 10, 14, 28, 18, 20, 9, 7, 12, 14];
+    const headers = ['日期', '星期', '时间', '讲师', '学校', '培训类型', '培训科目', '姓名', '地点', '出勤人数', '课时', '班主任', '备注'];
+
+    const strCell = (ref, styleIdx, val) => {
+      const txt = String(val ?? '');
+      if (!txt) return '';
+      return `<c r="${ref}" s="${styleIdx}" t="inlineStr"><is><t xml:space="preserve">${escapeXmlText(txt)}</t></is></c>`;
+    };
+    const numCell = (ref, styleIdx, val) => `<c r="${ref}" s="${styleIdx}"><v>${num(val)}</v></c>`;
+
+    const sheetRows = [];
+    sheetRows.push(`<row r="1">${strCell('A1', 1, topTitle)}</row>`);
+    sheetRows.push(`<row r="2">${headers.map((h, idx) => strCell(`${colLetters[idx]}2`, 2, h)).join('')}</row>`);
+
+    let rowNum = 3;
+    for (const r of (records || [])) {
+      if (!r || typeof r !== 'object') continue;
+      const hrs = Math.round(num(r.hours) * 100) / 100;
+      const teacher = String(r.teacher || '').trim();
+      if (!teacher && hrs <= 0) continue;
+      const rIdx = rowNum++;
+      const cleanStudent = splitStudentTokens(r.student).join('&') || cleanStudentToken(r.student);
+      const wd = String(r.weekday || '').trim() || deriveWeekday(r.date);
+      const cnt = Math.max(1, Math.round(num(r.count || 1)));
+      const cells = [
+        strCell(`A${rIdx}`, 0, formatExcelDateSlash(r.date)),
+        strCell(`B${rIdx}`, 0, wd),
+        strCell(`C${rIdx}`, 0, r.time),
+        strCell(`D${rIdx}`, 0, teacher),
+        strCell(`E${rIdx}`, 0, r.school || ''),
+        strCell(`F${rIdx}`, 0, r.kind),
+        strCell(`G${rIdx}`, 0, r.subject),
+        strCell(`H${rIdx}`, 0, cleanStudent),
+        strCell(`I${rIdx}`, 0, r.location),
+        numCell(`J${rIdx}`, 0, cnt),
+        numCell(`K${rIdx}`, 0, hrs),
+        strCell(`L${rIdx}`, 0, r.head_teacher || 'Leo'),
+        strCell(`M${rIdx}`, 0, String(r.note || '').trim()),
+      ].filter(Boolean);
+      sheetRows.push(`<row r="${rIdx}">${cells.join('')}</row>`);
+    }
+
+    const colsXml = `<cols>${colWidths.map((w, idx) => `<col min="${idx + 1}" max="${idx + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>`;
+    const lastRef = `M${Math.max(2, rowNum - 1)}`;
+    const sheetXml = [
+      xmlDecl,
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">',
+      `<dimension ref="A1:${lastRef}"/>`,
+      colsXml,
+      `<sheetData>${sheetRows.join('')}</sheetData>`,
+      '</worksheet>',
+    ].join('');
+
+    const contentTypesXml = [
+      xmlDecl,
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">',
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>',
+      '<Default Extension="xml" ContentType="application/xml"/>',
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>',
+      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>',
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>',
+      '</Types>',
+    ].join('');
+
+    const rootRelsXml = [
+      xmlDecl,
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">',
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>',
+      '</Relationships>',
+    ].join('');
+
+    const workbookXml = [
+      xmlDecl,
+      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">',
+      '<sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>',
+      '</workbook>',
+    ].join('');
+
+    const wbRelsXml = [
+      xmlDecl,
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">',
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>',
+      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>',
+      '</Relationships>',
+    ].join('');
+
+    const stylesXml = [
+      xmlDecl,
+      '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">',
+      '<fonts count="3">',
+      '<font><sz val="11"/><name val="Aptos Narrow"/></font>',
+      '<font><sz val="12"/><name val="Aptos Narrow"/></font>',
+      '<font><b/><sz val="10"/><name val="Microsoft YaHei"/></font>',
+      '</fonts>',
+      '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>',
+      '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>',
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>',
+      '<cellXfs count="3">',
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>',
+      '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>',
+      '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>',
+      '</cellXfs>',
+      '</styleSheet>',
+    ].join('');
+
+    const enc = new TextEncoder();
+    return buildStoredZip([
+      {name: '[Content_Types].xml', bytes: enc.encode(contentTypesXml)},
+      {name: '_rels/.rels', bytes: enc.encode(rootRelsXml)},
+      {name: 'xl/workbook.xml', bytes: enc.encode(workbookXml)},
+      {name: 'xl/_rels/workbook.xml.rels', bytes: enc.encode(wbRelsXml)},
+      {name: 'xl/styles.xml', bytes: enc.encode(stylesXml)},
+      {name: 'xl/worksheets/sheet1.xml', bytes: enc.encode(sheetXml)},
+    ]);
+  }
+
+  async function downloadMonthlyTotalXlsx(curMonth, {records, isForecast = false, sheetDirty = false, docs = [], btn = null} = {}) {
+    if (!curMonth) return;
+    if (btn && btn.disabled) return;
+    clearActionError();
+    clearActionInfo();
+    const cardMonth = formatCardMonthLabel(curMonth.year_month) || String(curMonth.year_month || '当月').trim();
+    const masterDoc = (!isForecast && !sheetDirty && Array.isArray(docs))
+      ? (docs.find(f => f && f.is_master && /\.xlsx$/i.test(String(f.name || ''))) || docs.find(f => f && /\.xlsx$/i.test(String(f.name || ''))))
+      : null;
+    const defaultName = (!isForecast && sheetDirty)
+      ? `维安${cardMonth}课时（在线编辑版）.xlsx`
+      : `维安${cardMonth}课时.xlsx`;
+    const suggestedName = String(masterDoc?.name || defaultName).trim() || defaultName;
+
+    // Open save picker synchronously on click gesture before any network awaits if available.
+    let fileHandle = null;
+    if (typeof globalThis.showSaveFilePicker === 'function') {
+      try {
+        fileHandle = await globalThis.showSaveFilePicker({
+          suggestedName,
+          startIn: 'desktop',
+          types: [{description: 'Excel 表格', accept: {[XLSX_MIME]: ['.xlsx']}}],
+        });
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+        fileHandle = null;
+      }
+    }
+
+    const origText = btn ? btn.textContent : '';
+    if (btn) btn.disabled = true;
+    try {
+      let xlsxBlob = null;
+      if (masterDoc && typeof globalThis.fetch === 'function') {
+        try {
+          const u = await getSignedUrl(masterDoc.path);
+          if (u) {
+            const resp = await globalThis.fetch(u);
+            if (resp && resp.ok) {
+              const buf = typeof resp.arrayBuffer === 'function'
+                ? await resp.arrayBuffer()
+                : await (await resp.blob()).arrayBuffer();
+              if (buf && buf.byteLength > 0) {
+                xlsxBlob = typeof globalThis.Blob === 'function'
+                  ? new globalThis.Blob([new Uint8Array(buf)], {type: XLSX_MIME})
+                  : new Uint8Array(buf);
+              }
+            }
+          }
+        } catch {
+          xlsxBlob = null;
+        }
+      }
+
+      if (!xlsxBlob) {
+        const xlsxBytes = buildMonthlyHoursXlsxBytes(curMonth.year_month, records);
+        xlsxBlob = typeof globalThis.Blob === 'function'
+          ? new globalThis.Blob([xlsxBytes], {type: XLSX_MIME})
+          : xlsxBytes;
+      }
+
+      if (fileHandle) {
+        const writable = await fileHandle.createWritable();
+        await writable.write(xlsxBlob);
+        await writable.close();
+        const msg = `已保存总课时表「${suggestedName}」`;
+        showActionInfo(msg);
+        announcePolite(msg);
+        return;
+      }
+
+      triggerBlobDownload(xlsxBlob, suggestedName);
+      const msg = `已开始下载总课时表「${suggestedName}」`;
+      showActionInfo(msg);
+      announcePolite(msg);
+    } catch (err) {
+      showActionError('下载总课时表失败：' + String(err?.message || err || '请稍后重试'));
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
   }
 
   function openGoogleSheetLinkDialog(curMonth) {
@@ -4001,16 +4470,39 @@
       gOpen.rel = 'noopener noreferrer';
       bar.append(gOpen);
     }
+    const files = Array.isArray(cur.files) ? cur.files : [];
+    const docs = files.filter(f => f.kind !== 'image');
+    const imgs = files.filter(f => f.kind === 'image');
+
+    const triggerTotalXlsxDownload = btnEl => {
+      const activeRecs = (sheetDraft && sheetDraft.yearMonth === cur.year_month && (sheetDraft.records.length || sheetDraft.dirty))
+        ? sheetDraft.records
+        : (Array.isArray(cur.meta?.records) ? cur.meta.records : []);
+      const dirtyNow = Boolean(sheetDraft && sheetDraft.yearMonth === cur.year_month && sheetDraft.dirty);
+      void downloadMonthlyTotalXlsx(cur, {
+        records: activeRecs,
+        isForecast,
+        sheetDirty: dirtyNow,
+        docs,
+        btn: btnEl,
+      });
+    };
+
+    const dlTotalXlsxBtn = make('button', 'ldg-btn primary', '⬇️ 下载总课时表 (.xlsx)');
+    dlTotalXlsxBtn.id = 'ldg-download-total-xlsx';
+    dlTotalXlsxBtn.type = 'button';
+    dlTotalXlsxBtn.title = isForecast
+      ? '一键导出当月总课时统计 Excel 表（与月末正式归档表格格式完全一致）'
+      : '一键下载当月总课时统计 Excel 表（在线表修改后自动导出最新编辑版 .xlsx）';
+    dlTotalXlsxBtn.onclick = () => triggerTotalXlsxDownload(dlTotalXlsxBtn);
+    bar.append(dlTotalXlsxBtn);
+
     const gBind = make('button', 'ldg-btn', gsheetUrl ? '🔗 改绑 Google 表格' : '🔗 关联 Google 表格');
     gBind.id = 'ldg-gsheet-bind-btn';
     gBind.type = 'button';
     gBind.onclick = () => openGoogleSheetLinkDialog(cur);
     bar.append(gBind);
     wrap.append(bar);
-
-    const files = Array.isArray(cur.files) ? cur.files : [];
-    const docs = files.filter(f => f.kind !== 'image');
-    const imgs = files.filter(f => f.kind === 'image');
 
     const statsSlot = make('div', 'ldg-rows-slot');
     statsSlot.id = 'ldg-billing-stats-slot';
@@ -4095,16 +4587,51 @@
       const comp = currentComputed();
       const tBreakdown = comp.teacher_breakdown;
       if (!tBreakdown.length) return;
+      const copyStates = tBreakdown.map(t => ({t, state: getTeacherCardCopyState(cur, t)}));
+      const copiedCount = copyStates.filter(x => x.state.status === 'copied').length;
+      const staleCount = copyStates.filter(x => x.state.status === 'stale').length;
+      const rightActs = make('div', 'ldg-head-actions');
+      const progBadge = make(
+        'span',
+        copiedCount === tBreakdown.length
+          ? 'ldg-badge ok'
+          : (copiedCount > 0 ? 'ldg-forecast-chip' : 'ldg-badge muted'),
+        copiedCount === tBreakdown.length
+          ? `✓ 全部已核对 ${copiedCount}/${tBreakdown.length}`
+          : `已复制 ${copiedCount}/${tBreakdown.length}`
+      );
+      progBadge.id = 'ldg-bars-copy-progress';
+      rightActs.append(progBadge);
+      if (copiedCount > 0 || staleCount > 0) {
+        const resetBtn = make('button', 'ldg-btn sm', '重置标记');
+        resetBtn.id = 'ldg-bars-reset-copied';
+        resetBtn.type = 'button';
+        resetBtn.title = '清空本月全部老师的已复制核对标记';
+        resetBtn.onclick = () => {
+          resetMonthCardCopiedMarks(cur, tBreakdown.map(x => x.teacher));
+          clearActionError();
+          showActionInfo('已重置本月全部老师的核对复制标记');
+          renderBarsSlot();
+        };
+        rightActs.append(resetBtn);
+      }
+      rightActs.append(make('span', 'ldg-sub', `${tBreakdown.length} 位 · ${fmtHours(comp.hours)}h`));
       const sec = makeCollapsibleCard({
         key: 'billing-bars',
         title: isForecast ? '📊 老师课时分布（预计）' : '📊 老师课时分布',
-        tipText: '点击老师筛选下方核对卡与明细；点击右侧按钮可按最新在线表重绘该老师核对卡',
-        rightEl: make('span', 'ldg-sub', `${tBreakdown.length} 位 · ${fmtHours(comp.hours)}h`),
+        tipText: '点击「📋 复制核对卡」可一键复制高清核对卡图片到剪贴板并自动标记「✓ 已核对」（若后续课时变更会自动提示重核）；点击左侧老师行可筛选下方明细；点击「🎨 核对卡」可打开画布编辑器',
+        rightEl: rightActs,
       });
       const list = make('div', 'ldg-bar-list');
       const maxHrs = Math.max(1, ...tBreakdown.map(t => num(t.total)));
-      tBreakdown.forEach(t => {
-        const itemWrap = make('div', 'ldg-bar-item');
+      copyStates.forEach(({t, state: copyState}) => {
+        const isCopied = copyState.status === 'copied';
+        const isStale = copyState.status === 'stale';
+        const itemWrap = make(
+          'div',
+          'ldg-bar-item' + (isCopied ? ' is-copied' : (isStale ? ' is-stale' : ''))
+        );
+        itemWrap.dataset.teacher = t.teacher;
         const rowBtn = make('button', 'ldg-bar-row' + (billingTeacherFilter === t.teacher ? ' on' : ''));
         rowBtn.type = 'button';
         rowBtn.setAttribute('aria-pressed', String(billingTeacherFilter === t.teacher));
@@ -4115,10 +4642,15 @@
         const top = make('div', 'ldg-bar-top');
         const nameBox = make('span', 'ldg-bar-name');
         nameBox.append(make('span', '', t.teacher), make('span', 'ldg-bar-meta', `${t.classes} 节`));
+        if (isCopied) {
+          nameBox.append(make('span', 'ldg-badge ok ldg-copied-badge', '✓ 已核对'));
+        } else if (isStale) {
+          nameBox.append(make('span', 'ldg-badge warn ldg-copied-badge', '课时有变·待重核'));
+        }
         const hrsEl = make('span', 'ldg-bar-hrs', `${fmtHours(t.total)}h`);
         top.append(nameBox, hrsEl);
 
-        const prog = make('progress', 'ldg-progress');
+        const prog = make('progress', 'ldg-progress' + (isCopied ? ' ok' : (isStale ? ' warn' : '')));
         prog.max = maxHrs;
         prog.value = num(t.total);
         prog.setAttribute('aria-label', `${t.teacher} 本月 ${fmtHours(t.total)} 课时`);
@@ -4135,12 +4667,80 @@
         if (buckets.childNodes.length) rowBtn.append(buckets);
         barBtnMap.set(t.teacher, rowBtn);
 
+        const opsWrap = make('div', 'ldg-bar-ops');
+        const copyBtn = make(
+          'button',
+          'ldg-btn sm ldg-bar-copy-btn' + (isCopied ? ' is-copied' : (isStale ? ' is-stale' : ' primary')),
+          isCopied ? '✓ 已复制' : (isStale ? '📋 重复制核对卡' : '📋 复制核对卡')
+        );
+        copyBtn.type = 'button';
+        copyBtn.dataset.copyTeacher = t.teacher;
+        copyBtn.dataset.copyStatus = copyState.status;
+        copyBtn.title = isCopied
+          ? `已复制 ${t.teacher} 核对卡（点击可再次复制图片到剪贴板）`
+          : (isStale
+            ? `${t.teacher} 课时或核对卡有更新，点击重新复制并标记已核对`
+            : `一键复制 ${t.teacher} 高清课时核对卡图片到剪贴板`);
+        copyBtn.onclick = async () => {
+          if (copyBtn.disabled) return;
+          clearActionError();
+          clearActionInfo();
+          const activeRecs = (sheetDraft && sheetDraft.yearMonth === cur.year_month && (sheetDraft.records.length || sheetDraft.dirty))
+            ? sheetDraft.records
+            : (Array.isArray(cur.meta?.records) ? cur.meta.records : []);
+          const dirtyNow = Boolean(sheetDraft && sheetDraft.yearMonth === cur.year_month && sheetDraft.dirty);
+          const origLbl = copyBtn.textContent;
+          try {
+            // Invoke writePngBlobToClipboard synchronously first to preserve WebKit/Safari user activation.
+            const writeTask = writePngBlobToClipboard(() => buildTeacherCardPngBlob({
+              curMonth: cur,
+              tObj: t,
+              records: activeRecs,
+              isForecast,
+              sheetDirty: dirtyNow,
+            }));
+            copyBtn.disabled = true;
+            copyBtn.textContent = '复制中…';
+            await writeTask;
+            const latestComp = currentComputed();
+            const latestTeacher = latestComp.teacher_breakdown.find(x => x.teacher === t.teacher) || t;
+            const nextSig = computeTeacherCardCopySig(cur, latestTeacher);
+            setTeacherCardCopiedMark(cur, t.teacher, {sig: nextSig, copied_at: new Date().toISOString()});
+            const doneNow = latestComp.teacher_breakdown.filter(x => getTeacherCardCopyState(cur, x).status === 'copied').length;
+            const msg = `已复制「${t.teacher}」课时核对卡图片，可直接粘贴发送（已核对 ${doneNow}/${latestComp.teacher_breakdown.length} 位）`;
+            showActionInfo(msg);
+            announcePolite(msg);
+            renderBarsSlot();
+          } catch (err) {
+            copyBtn.disabled = false;
+            copyBtn.textContent = origLbl;
+            showActionError('复制核对卡失败：' + String(err?.message || err || '请稍后重试'));
+          }
+        };
+        opsWrap.append(copyBtn);
+
+        if (isCopied || isStale) {
+          const uncopyBtn = make('button', 'ldg-btn sm ldg-bar-uncopy-btn', '↺');
+          uncopyBtn.type = 'button';
+          uncopyBtn.dataset.uncopyTeacher = t.teacher;
+          uncopyBtn.title = `取消 ${t.teacher} 的已复制核对标记`;
+          uncopyBtn.setAttribute('aria-label', `取消${t.teacher}已复制核对标记`);
+          uncopyBtn.onclick = () => {
+            setTeacherCardCopiedMark(cur, t.teacher, null);
+            clearActionError();
+            showActionInfo(`已取消「${t.teacher}」的已复制标记`);
+            renderBarsSlot();
+          };
+          opsWrap.append(uncopyBtn);
+        }
+
         const genBtn = make('button', 'ldg-btn sm ldg-bar-card-btn', '🎨 核对卡');
         genBtn.type = 'button';
         genBtn.title = `按当前在线表编辑并生成 ${t.teacher} 核对卡`;
         genBtn.onclick = () => openTeacherCardEditor(cur, t.teacher);
+        opsWrap.append(genBtn);
 
-        itemWrap.append(rowBtn, genBtn);
+        itemWrap.append(rowBtn, opsWrap);
         list.append(itemWrap);
       });
       sec.body.append(list);
@@ -4820,10 +5420,18 @@
 
     // Google Sheets-style editable table card (always available so user can add/edit rows even on empty months)
     recTitleEl = make('h3', '', `📋 在线课时电子表（${sheetDraft.records.length} 节）`);
+    const recHeadActs = make('div', 'ldg-head-actions');
+    const recDlXlsxBtn = make('button', 'ldg-btn sm primary', '⬇️ 下载总课时表 (.xlsx)');
+    recDlXlsxBtn.id = 'ldg-sheet-download-xlsx';
+    recDlXlsxBtn.type = 'button';
+    recDlXlsxBtn.title = '一键下载本月标准总课时统计 Excel (.xlsx)';
+    recDlXlsxBtn.onclick = () => triggerTotalXlsxDownload(recDlXlsxBtn);
+    recHeadActs.append(recDlXlsxBtn);
     const recSec = makeCollapsibleCard({
       key: 'billing-sheet',
       titleEl: recTitleEl,
-      tipText: '单击选中，双击或回车编辑，支持方向键/Tab/撤销重做与 Excel/Google 表格粘贴；保存同步云端，不影响月末原版 Excel',
+      tipText: '单击选中，双击或回车编辑，支持方向键/Tab/撤销重做与 Excel/Google 表格粘贴；保存同步云端，不影响月末原版 Excel；点击右侧按钮可一键下载标准 .xlsx 总课时表',
+      rightEl: recHeadActs,
     });
     const recCard = recSec.card;
     const recBody = recSec.body;
@@ -6738,6 +7346,7 @@
     loadAcademic,
     loadPrivate,
     saveBlobToDesktop,
+    buildMonthlyHoursXlsxBytes,
     buildTeacherCardRows,
     renderTeacherCardCanvas,
   };
