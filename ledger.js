@@ -487,13 +487,13 @@
     .ldg-lt-card{container:lt-card / inline-size;display:flex;flex-direction:column;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,rgba(24,24,27,.1));box-shadow:0 2px 10px rgba(24,24,27,.04);overflow:clip;min-width:0}
     .ldg-lt-card.danger{border-color:var(--bad-border,#f1c8c5)}
     .ldg-lt-card.warn{border-color:color-mix(in srgb,var(--warning-fg,#805300) 28%,var(--line,rgba(24,24,27,.1)))}
-    .ldg-lt-banner{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:15px 18px;background:var(--wayon-brand,#18181b);color:#fff}
+    .ldg-lt-banner{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:15px 18px;background:#2855a3;color:#fff}
     .ldg-lt-banner-main{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
     .ldg-lt-name{margin:0;font-size:21px;font-weight:700;letter-spacing:-.015em;line-height:1.2;color:#fff}
-    .ldg-lt-plan{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:11.5px;font-weight:550;background:rgba(255,255,255,.16);color:#fff;white-space:nowrap}
+    .ldg-lt-plan{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:11.5px;font-weight:550;background:rgba(255,255,255,.18);color:#fff;white-space:nowrap}
     .ldg-lt-banner-meta{display:flex;flex-direction:column;align-items:flex-end;gap:3px;margin-inline-start:auto;text-align:right}
-    .ldg-lt-eyebrow{font-size:11.5px;line-height:1.25;color:rgba(255,255,255,.78);white-space:nowrap}
-    .ldg-lt-date{font-size:11.5px;line-height:1.25;color:rgba(255,255,255,.68);font-variant-numeric:tabular-nums;white-space:nowrap}
+    .ldg-lt-eyebrow{font-size:11.5px;line-height:1.25;color:rgba(255,255,255,.88);white-space:nowrap}
+    .ldg-lt-date{font-size:11.5px;line-height:1.25;color:rgba(255,255,255,.80);font-variant-numeric:tabular-nums;white-space:nowrap}
     .ldg-lt-body{display:flex;flex-direction:column;gap:14px;padding:16px 18px 18px;flex:1 1 auto;min-width:0}
     .ldg-lt-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;min-width:0}
     .ldg-lt-hero-main{display:flex;flex-direction:column;gap:3px;min-width:0}
@@ -527,9 +527,9 @@
       .ldg-lt-rem{font-size:26px}
     }
     .ldg-lt-cutoff{max-width:100%;font-variant-numeric:tabular-nums}
-    .ldg-lt-forecast-cell{color:var(--fg,#18181b);font-weight:650;background:color-mix(in oklab,var(--wayon-brand,#18181b) 5%,transparent)}
-    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .ldg-lt-forecast-cell{color:#f4f4f5;background:color-mix(in oklab,#ffffff 8%,transparent)}}
-    :root[data-theme="dark"] .ldg-lt-forecast-cell{color:#f4f4f5;background:color-mix(in oklab,#ffffff 8%,transparent)}
+    .ldg-lt-forecast-cell{color:#2855a3;font-weight:650;background:color-mix(in oklab,#2855a3 8%,transparent)}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .ldg-lt-forecast-cell{color:#7ea8f8;background:color-mix(in oklab,#2855a3 22%,transparent)}}
+    :root[data-theme="dark"] .ldg-lt-forecast-cell{color:#7ea8f8;background:color-mix(in oklab,#2855a3 22%,transparent)}
     @media(max-width:520px){.ldg-lt-cutoff{white-space:normal;border-radius:12px;line-height:1.35}}
     .ldg-summary-details>summary{cursor:pointer;font-weight:620;font-size:15px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
     .ldg-summary-details>summary::-webkit-details-marker{display:none}
@@ -2342,9 +2342,9 @@
     ctx.fillStyle = '#f4f5f7';
     ctx.fillRect(0, 0, W, H);
 
-    // Card drop shadow (box-shadow: 0 4px 18px rgba(24,24,27,.10) scaled to physical backing pixels)
+    // Card drop shadow (box-shadow: 0 4px 18px rgba(25,50,95,.12) scaled to physical backing pixels)
     ctx.save();
-    ctx.shadowColor = 'rgba(24, 24, 27, 0.10)';
+    ctx.shadowColor = 'rgba(25, 50, 95, 0.12)';
     ctx.shadowBlur = 18 * SCALE;
     ctx.shadowOffsetX = 0;
     ctx.shadowOffsetY = 4 * SCALE;
@@ -2358,15 +2358,15 @@
     canvasRoundRectPath(ctx, PAD, PAD, CARD_W, cardH, RADIUS);
     ctx.clip();
 
-    // Wayon charcoal black header (#18181b, height 133, padding: 20px 24px 0)
-    ctx.fillStyle = '#18181b';
+    // Official Wayon blue header (#2855a3, height 133, padding: 20px 24px 0)
+    ctx.fillStyle = '#2855a3';
     ctx.fillRect(PAD, PAD, CARD_W, HEAD_H);
 
-    // Header left: .o (课时核对, 13px regular, opacity .72, letter-spacing 1px, line-height 20px at top 20px)
+    // Header left: .o (课时核对, 13px regular, opacity .82, letter-spacing 1px, line-height 20px at top 20px)
     ctx.save();
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
     ctx.font = `400 13px ${FONT}`;
     if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
     ctx.fillText(String(spec?.eyebrow || '课时核对'), PAD + 24, PAD + 30);
@@ -2390,7 +2390,7 @@
       const pillY = PAD + 92;
       const pillH = 27;
       canvasRoundRectPath(ctx, pillX, pillY, pillW, pillH, pillH / 2);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
       ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.textBaseline = 'middle';
@@ -2424,7 +2424,7 @@
     rows.forEach(r => {
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(PAD, curY, CARD_W, ROW_H);
-      ctx.fillStyle = '#ededf0';
+      ctx.fillStyle = '#eef0f4';
       ctx.fillRect(PAD, curY + ROW_H - 1, CARD_W, 1);
 
       ctx.textBaseline = 'middle';
@@ -2448,12 +2448,12 @@
       curY += ROW_H;
     });
 
-    // Total bar (.t: #f7f7f9, height 68, bold 16px #18181b label, bold 26px #18181b value + regular 13px #888 unit on shared alphabetic baseline)
-    ctx.fillStyle = '#f7f7f9';
+    // Total bar (.t: #f5f8fc, height 68, bold 16px #2855a3 label, bold 26px #2855a3 value + regular 13px #888 unit on shared alphabetic baseline)
+    ctx.fillStyle = '#f5f8fc';
     ctx.fillRect(PAD, curY, CARD_W, TOT_H);
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#18181b';
+    ctx.fillStyle = '#2855a3';
     ctx.font = `700 16px ${FONT}`;
     ctx.fillText('总课时（合计）', PAD + 24, curY + (TOT_H / 2));
 
@@ -2465,18 +2465,18 @@
     const totUnitW = ctx.measureText?.('课时')?.width || 26;
     ctx.fillText('课时', PAD + CARD_W - 24, totBaseY);
 
-    ctx.fillStyle = '#18181b';
+    ctx.fillStyle = '#2855a3';
     ctx.font = `700 26px ${FONT}`;
     ctx.fillText(total.toFixed(1), PAD + CARD_W - 24 - totUnitW - 4, totBaseY);
 
     curY += TOT_H;
 
-    // Footer note (#f7f7f9, adaptive height)
-    ctx.fillStyle = '#f7f7f9';
+    // Footer note (#f5f8fc, adaptive height)
+    ctx.fillStyle = '#f5f8fc';
     ctx.fillRect(PAD, curY, CARD_W, FOOT_H);
     ctx.textBaseline = 'top';
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#8e8e93';
+    ctx.fillStyle = '#8a94a6';
     ctx.font = `400 12px ${FONT}`;
     noteLines.forEach((line, idx) => {
       if (line) ctx.fillText(line, PAD + 24, curY + 8 + idx * 18);
@@ -2541,7 +2541,7 @@
     ctx.fillRect(0, 0, W, H);
 
     ctx.save();
-    ctx.shadowColor = 'rgba(24, 24, 27, 0.09)';
+    ctx.shadowColor = 'rgba(25, 50, 95, 0.12)';
     ctx.shadowBlur = 18 * SCALE;
     ctx.shadowOffsetX = 0;
     ctx.shadowOffsetY = 4 * SCALE;
@@ -2554,8 +2554,8 @@
     canvasRoundRectPath(ctx, PAD, PAD, CARD_W, cardH, RADIUS);
     ctx.clip();
 
-    // Wayon charcoal black header (#18181b)
-    ctx.fillStyle = '#18181b';
+    // Official Wayon blue header (#2855a3)
+    ctx.fillStyle = '#2855a3';
     ctx.fillRect(PAD, PAD, CARD_W, HEAD_H);
 
     // Official white Wayon logo (top-right, y = PAD + 22..50, center = PAD + 36)
@@ -2584,11 +2584,11 @@
     ctx.save();
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
     ctx.font = `400 12px ${FONT}`;
     ctx.fillText('课时消耗', PAD + CARD_W - 24, PAD + 64);
     if (cutoffDate) {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.68)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.80)';
       ctx.font = `400 11.5px ${FONT}`;
       ctx.fillText(`截至 ${cutoffDate}`, PAD + CARD_W - 24, PAD + 82);
     }
@@ -2610,7 +2610,7 @@
       const pillY = PAD + 62;
       const pillH = 26;
       canvasRoundRectPath(ctx, pillX, pillY, pillW, pillH, pillH / 2);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
       ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.textBaseline = 'middle';
@@ -2688,7 +2688,7 @@
     tiles.forEach((tile, idx) => {
       const tx = trackX + idx * (tileW + tileGap);
       canvasRoundRectPath(ctx, tx, tileY, tileW, TILE_H, 11);
-      ctx.fillStyle = '#f5f5f7';
+      ctx.fillStyle = '#f5f8fc';
       ctx.fill();
 
       ctx.textAlign = 'left';
