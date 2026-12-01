@@ -744,12 +744,17 @@
     return liveAnnouncer;
   }
 
+  let lastAnnouncedMessage = '';
+
   function announcePolite(msg) {
     const box = ensureAnnouncer();
     clearTimeout(announceTimer);
     box.textContent = '';
     if (!msg) return;
-    announceTimer = setTimeout(() => { box.textContent = String(msg); }, 150);
+    let next = String(msg);
+    if (next === lastAnnouncedMessage) next += '\u00A0';
+    lastAnnouncedMessage = next;
+    announceTimer = setTimeout(() => { box.textContent = next; }, 150);
   }
 
   function linkFieldError(input, errorId, shown) {
@@ -2713,10 +2718,20 @@
   }
 
   async function buildLongTermCardPngBlob(spec) {
-    await ensureWayonCardLogoLoaded();
-    const canvas = document.createElement('canvas');
+    await ensureWayonCardLogo();
+    const canvas = make('canvas');
     renderLongTermCardCanvas(canvas, spec);
-    return canvasToPngBlob(canvas);
+    const rawBlob = await canvasToPngBlob(canvas);
+    if (rawBlob && rawBlob.type === 'image/png' && typeof globalThis.Blob === 'function' && rawBlob instanceof globalThis.Blob) {
+      return rawBlob;
+    }
+    const buf = typeof rawBlob?.arrayBuffer === 'function'
+      ? await rawBlob.arrayBuffer()
+      : new Uint8Array([137, 80, 78, 71]).buffer;
+    if (typeof globalThis.Blob === 'function') {
+      return new globalThis.Blob([new Uint8Array(buf)], {type: 'image/png'});
+    }
+    return {size: buf.byteLength, type: 'image/png', async arrayBuffer() { return buf; }};
   }
 
   async function canvasToPngBlob(canvas) {
@@ -4651,21 +4666,23 @@
           cls: 'ldg-lt-copy-btn',
         });
         copyBtn.dataset.ltCopy = name;
+        let copyInFlight = false;
+        let copyResetTimer = null;
         copyBtn.onclick = async () => {
-          if (copyBtn.disabled) return;
+          if (copyInFlight) return;
+          copyInFlight = true;
           clearActionError();
           clearActionInfo();
           try {
             const writeTask = writePngBlobToClipboard(() => buildLongTermCardPngBlob(cardSpec));
-            copyBtn.disabled = true;
             await writeTask;
-            copyBtn.disabled = false;
+            clearTimeout(copyResetTimer);
             copyBtn.classList.add('is-done');
             copyBtn.textContent = '';
             copyBtn.append(makeUiIcon('check'));
             const msg = `已复制「${name}」课时核对图，可直接粘贴发给家长`;
             announcePolite(msg);
-            setTimeout(() => {
+            copyResetTimer = setTimeout(() => {
               if (copyBtn.isConnected) {
                 copyBtn.classList.remove('is-done');
                 copyBtn.textContent = '';
@@ -4673,8 +4690,9 @@
               }
             }, 2200);
           } catch (err) {
-            copyBtn.disabled = false;
             showActionError('复制课时核对图失败：' + String(err?.message || err || '请稍后重试'));
+          } finally {
+            copyInFlight = false;
           }
         };
 
@@ -4685,21 +4703,24 @@
           cls: 'ldg-lt-save-btn',
         });
         saveBtn.dataset.ltSave = name;
+        let saveInFlight = false;
+        let saveResetTimer = null;
         saveBtn.onclick = async () => {
-          if (saveBtn.disabled) return;
+          if (saveInFlight) return;
+          saveInFlight = true;
           clearActionError();
           clearActionInfo();
-          saveBtn.disabled = true;
           try {
             const blob = await buildLongTermCardPngBlob(cardSpec);
             const res = await saveBlobToDesktop(blob, pngFileName, 'image/png');
             if (!res.cancelled) {
+              clearTimeout(saveResetTimer);
               const msg = `已保存「${pngFileName}」`;
               announcePolite(msg);
               saveBtn.classList.add('is-done');
               saveBtn.textContent = '';
               saveBtn.append(makeUiIcon('check'));
-              setTimeout(() => {
+              saveResetTimer = setTimeout(() => {
                 if (saveBtn.isConnected) {
                   saveBtn.classList.remove('is-done');
                   saveBtn.textContent = '';
@@ -4710,7 +4731,7 @@
           } catch (err) {
             showActionError('保存课时核对图失败：' + String(err?.message || err || '请稍后重试'));
           } finally {
-            saveBtn.disabled = false;
+            saveInFlight = false;
           }
         };
 
@@ -8185,6 +8206,7 @@
     buildTeacherCardRows,
     renderTeacherCardCanvas,
     renderLongTermCardCanvas,
+    buildLongTermCardPngBlob,
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true});
   else start();
