@@ -100,8 +100,8 @@
   const SUB_LINE = /^\s*[-–•·]\s+/, NUMBERED = /^\s*(?:\d{1,3}[.、)）]|[一二三四五六七八九十百]+[、.．])\s*/;
   const WRONG = /❌\s*(拼写?|意思|发音|音)?/g;
   const SECTION_END = /^\s*(?:📌|📚|🙋|👨|🌟|⚠|💡|【用法】|【纠错】|【发音】|【句子|课后作业|\d️⃣|作业[:：]|📝课后)/u;
-  const SECTION_HEADER = /^(?:【|\[)?(词汇句子补充|词汇补充|核心词汇|重点词汇|核心生词|重点生词|重要词汇|课堂核心生词|课堂重点生词|课堂生词|其他重点词|其它重点词|重点单词|高频词汇|高频词|单词积累|词汇积累|单词短语背诵|词汇与表达|词汇|生词|单词|用法|固定搭配|同义替换|同意替换|同义词|近义词|一词多义|熟词生义|多义词|句子背诵|背诵句子|句型背诵|高分句型|方位词|Vocabulary\s*(?:&|and)\s*Expressions?|Key\s*Words?|Vocabulary|Words)(?:】|\])?\s*[:：]?$/i;
-  const STRICT_META_SECTION = /^(?:课后(?:作业|练习|任务)|今日作业|今天作业|本次(?:课后)?作业|作业与要求|作业和要求|作业|课堂内容|教学内容|课程内容|授课内容|结课报告.*|结课反馈|写作结课反馈|阅读结课反馈|听力结课反馈|口语结课反馈|考试复盘|高频语法避坑|语法重点|语法难点|语法知识|语法总结|句型语法知识点|语法|核心审题.*|审题|两段分工|段落训练|段落结构|考场时间.*|课堂要点|练习建议|写作技巧|写作原则|发音|听写|纠错|纠音)\s*[:：]?$/;
+  const SECTION_HEADER = /^(?:【|\[)?(词汇句子补充|词汇补充|核心词汇|重点词汇|核心生词|重点生词|重要词汇|课堂核心生词|课堂重点生词|课堂生词|其他重点词|其它重点词|重点单词|高频词汇|高频词|单词积累|词汇积累|单词短语背诵|词汇与表达|词汇|生词|单词|用法|固定搭配|同义替换|同意替换|同义词|近义词|一词多义|熟词生义|多义词|发音|纠音|句子背诵|背诵句子|句型背诵|高分句型|方位词|Vocabulary\s*(?:&|and)\s*Expressions?|Key\s*Words?|Vocabulary|Words)(?:】|\])?\s*[:：]?$/i;
+  const STRICT_META_SECTION = /^(?:课后(?:作业|练习|任务)|今日作业|今天作业|本次(?:课后)?作业|作业与要求|作业和要求|作业|课堂内容|教学内容|课程内容|授课内容|结课报告.*|结课反馈|写作结课反馈|阅读结课反馈|听力结课反馈|口语结课反馈|考试复盘|高频语法避坑|语法重点|语法难点|语法知识|语法总结|句型语法知识点|语法|核心审题.*|审题|两段分工|段落训练|段落结构|考场时间.*|课堂要点|练习建议|写作技巧|写作原则|听写|纠错)\s*[:：]?$/;
   const SOFT_META_SECTION = /^(?:课堂反馈|课堂状态|课堂表现|课堂评价|课堂建议|提升建议|学习建议|问题总结|目前问题|当前问题|描写技巧)\s*[:：]?$/;
   const ENTRY_QUIZ_HEAD = /^(?:入门考|课前测|词汇检测)\s*[:：]?$/;
   const DOC_META_TITLE = /结课报告|结课反馈|考试复盘/;
@@ -165,6 +165,7 @@
     if (/词汇|生词|单词|重点词|Vocabulary|Words/i.test(label)) return '词汇';
     if (/同[义意]|近义/.test(label)) return '同义替换';
     if (/多义|熟词/.test(label)) return '一词多义';
+    if (/^(?:发音|纠音)$/.test(label)) return '发音';
     if (/句/.test(label)) return '句子背诵';
     return '用法';
   }
@@ -425,7 +426,7 @@
   // Teachers sometimes list words with no heading and no Chinese (e.g. after 「课后：…词汇，句型」). A contiguous
   // block of 3+ bare/mixed English vocabulary lines outside recognised sections is read as a 词汇 section
   // (same rule as mark_bare_lists in Manager/vocab_import.py).
-  const HARD_META_HEAD = /发音|听写|纠错|纠音|结课|考试复盘|语法/;
+  const HARD_META_HEAD = /听写|纠错|结课|考试复盘|语法/;
   const HOMEWORK_INLINE = /^\s*(?:(?:课后|課後)(?:作业|作業|练习|練習|任务|任務)?|作业|作業)\s*[:：]\s*\S/;
   const BARE_WORD_BEFORE = /词|詞|生字|单字|單字|vocab|words/i;
   const BARE_LINE = /^\s*(?:[-–•·*]\s*|\d{1,3}[.、)）]\s*)?(?:(?:\.{2,}|…+)\s*)?[A-Za-z][A-Za-z0-9'‘’\-\s,./()&?!+=…–—]*$/;
@@ -479,7 +480,7 @@
     while (i < lines.length) {
       const line = lines[i], text = line.trim(), title = feedbackHeading(line);
       if (feedbackSection(line) || (/词汇|生词|单词/.test(line) && !NOT_VOCAB_HEAD.test(line) && (line.replace(/[^\w\u4e00-\u9fff]/g, '').length <= 12 || /比如|例如|以下|如下|[:：]\s*$/.test(line)) && !WORD_LINE.test(stripIpa(line)))) { inside = true; strict = false; hard = false; }
-      else if (/^\s*[【\[][^】\]]+[】\]]\s*[:：]?\s*$/.test(line)) { inside = true; strict = /发音|听写|纠错|纠音|结课|作业|语法/.test(line); hard = HARD_META_HEAD.test(line); }
+      else if (/^\s*[【\[][^】\]]+[】\]]\s*[:：]?\s*$/.test(line)) { inside = true; strict = /听写|纠错|结课|作业|语法/.test(line); hard = HARD_META_HEAD.test(line); }
       else if (STRICT_META_SECTION.test(title) || (text && /^课后(?:作业|练习|任务)\s*[:：]?$/.test(title))) { inside = true; strict = true; hard = docStrict || HARD_META_HEAD.test(title); }
       else if (SOFT_META_SECTION.test(title)) { inside = false; strict = false; hard = false; }
       else if (!docStrict && !hard && (HOMEWORK_INLINE.test(title) || (BARE_WORD_BEFORE.test(line) && /以下|如下/.test(line)))) { inside = false; strict = false; }
@@ -557,13 +558,12 @@
       let line = raw.replace(/\s+$/, '');
       if (!line.trim()) continue;
       const title = feedbackHeading(line), header = feedbackSection(line, inGrammar);
-      if (header) { section = header; heading = line.trim(); parent = null; inVocab = section === '词汇'; strictMeta = softMeta = inGrammar = inEntryQuiz = false; plain = 0; dashed = false; continue; }
-      if (opts?.allowPronunciation && /^(?:【|\[)?发音(?:】|\])?\s*[:：]?$/.test(line.trim())) { section = '发音'; heading = line.trim(); parent = null; inVocab = true; strictMeta = softMeta = inGrammar = inEntryQuiz = false; plain = 0; dashed = false; continue; }
+      if (header) { section = header; heading = line.trim(); parent = null; inVocab = section === '词汇' || section === '发音'; strictMeta = softMeta = inGrammar = inEntryQuiz = false; plain = 0; dashed = false; continue; }
       if (ENTRY_QUIZ_HEAD.test(title)) { inEntryQuiz = true; strictMeta = softMeta = false; continue; }
       if (inEntryQuiz && NUMBERED.test(line)) { inEntryQuiz = false; strictMeta = true; }
       if (STRICT_META_SECTION.test(title) || /^课后(?:作业|练习|任务)\s*[:：]?$/.test(title)) { section = ''; parent = null; inVocab = inEntryQuiz = softMeta = false; strictMeta = true; inGrammar = GRAMMAR_HEAD.test(title); continue; }
       if (SOFT_META_SECTION.test(title)) { section = ''; parent = null; inVocab = inEntryQuiz = strictMeta = inGrammar = false; softMeta = true; continue; }
-      if (/^\s*【[^】]+】\s*$/.test(line)) { section = ''; parent = null; inVocab = inEntryQuiz = false; strictMeta = /发音|听写|纠错|结课|作业|语法/.test(line); inGrammar = GRAMMAR_HEAD.test(line); continue; }
+      if (/^\s*【[^】]+】\s*$/.test(line)) { section = ''; parent = null; inVocab = inEntryQuiz = false; strictMeta = /听写|纠错|结课|作业|语法/.test(line); inGrammar = GRAMMAR_HEAD.test(line); continue; }
       if (SECTION_END.test(line) && !(section && /^[A-Za-z]/.test(line.replace(itemPrefix, '').trim()))) { section = ''; parent = null; inVocab = inEntryQuiz = false; softMeta = true; inGrammar = GRAMMAR_HEAD.test(title); continue; }
       if (/词汇|生词|单词/.test(line) && !NOT_VOCAB_HEAD.test(line) && (line.replace(/[^\w\u4e00-\u9fff]/g, '').length <= 12 || /比如|例如|以下|如下|[:：]\s*$/.test(line)) && !WORD_LINE.test(stripIpa(line))) { section = '词汇'; heading = line.trim(); inVocab = true; strictMeta = softMeta = inGrammar = inEntryQuiz = false; plain = 0; dashed = false; continue; }   // a heading, or a sentence that introduces a list — not one that merely mentions 单词
       // "-looking j.看上去…样的" in a list without dash bullets is a suffix, not a bullet: keep its hyphen.
@@ -596,7 +596,7 @@
           }
         }
         const candidate = stripIpa(piece);
-        const loose = inVocab && /^\s*(?:[-–•·*]\s*|\d{1,3}[.、)）]\s*)?(?:(?:\.{2,}|…+)\s*)?([A-Za-z].*)$/.exec(candidate);
+        const loose = inVocab && /^\s*(?:[-–•·*]\s*|\d{1,3}[.、)）]\s*)?(?:(?:\.{2,}|…+)\s*)?(['‘’ˈˌ]?[A-Za-z].*)$/.exec(candidate);
         if (loose && !(WORD_LINE.test(candidate) && /[\u4e00-\u9fff]/.test(candidate))) {
           // Inside a vocabulary section every English line is a word (same rule as vocab_import.py).
           let text = loose[1].replace(STRIP_MARKS_RE, ' ').trim();
@@ -1869,7 +1869,7 @@
     .vx-why{grid-column:2/-1;display:flex;gap:6px;flex-wrap:wrap}.vx-why:empty{display:none}
     .vx-why button{min-height:28px;padding:0 10px;border:1px solid var(--bad-border);border-radius:999px;background:var(--card);color:var(--bad-dark);font:inherit;font-size:12px;cursor:pointer}
     .vx-why button.on{background:var(--bad);color:#fff;border-color:var(--bad)}
-    .vx-list[data-hide="en"] .vx-q:not(.peek) .vx-en,.vx-list[data-hide="zh"] .vx-q:not(.peek) .vx-zh{filter:blur(7px);user-select:none}
+    .vx-list[data-hide="en"] .vx-q:not([data-kind="pronunciation"]):not(.peek) .vx-en,.vx-list[data-hide="zh"] .vx-q:not(.peek) .vx-zh{filter:blur(7px);user-select:none}
     .vx-quizov .vx-box{width:min(1120px,100%)}
     .vx-quizov .vx-head{padding:12px 16px;gap:12px}.vx-quizov .vx-head h3{font-size:16px;font-weight:650;margin-right:auto}
     .vx-quizov .vx-head .vx-allright{margin-left:0}.vx-quizov .vx-head .vx-close{margin-left:12px}
@@ -4757,6 +4757,7 @@
         const heading = entryHeading(it); if (heading && heading !== previousHeading) list.append(make('h4', 'vx-section', heading)); previousHeading = heading;
         const row = make('div', 'vx-q' + (it.wrong ? ' was-wrong' : ''));
         if (entrySection(it) === '句子背诵') row.dataset.kind = 'sentence';
+        else if (entrySection(it) === '发音' && !it.meaning) row.dataset.kind = 'pronunciation';
         const no = make('span', 'vx-no', String(displayNo));
         const text = make('div', 'vx-text');
         const en = make('div', 'vx-en'), zh = make('div', 'vx-zh');
