@@ -180,7 +180,12 @@
     return null;
   }
   const entrySection = w => entryMeta(w)?.section || '';
-  const entryHeading = w => { const m = entryMeta(w); return m?.section === '句子背诵' ? '句子背诵' : m?.heading || ''; };
+  const entryHeading = w => {
+    const m = entryMeta(w);
+    if (!m) return '';
+    if (m.custom_heading) return m.heading || '';
+    return m.section === '句子背诵' ? '句子背诵' : m.heading || '';
+  };
   const entryNotes = w => {
     const m = entryMeta(w);
     if (m) return m.notes;
@@ -188,6 +193,65 @@
     if (!ex || ex.startsWith(META_PREFIX)) return [];
     return [ex];
   };
+  function sectionFromHeading(heading, fallback = '') {
+    const t = String(heading || '').trim();
+    if (!t) return '';
+    const detected = feedbackSection(t);
+    if (detected) return detected;
+    const bare = feedbackHeading(t).replace(/^[【\[]|[】\]]?\s*[:：]?$/g, '').trim();
+    if (/发音|纠音/.test(bare)) return '发音';
+    if (/句/.test(bare)) return '句子背诵';
+    if (/同[义意]|近义/.test(bare)) return '同义替换';
+    if (/多义|熟词/.test(bare)) return '一词多义';
+    if (PHRASE_SECTION.test(bare) || /用法/.test(bare)) return '用法';
+    return fallback || '词汇';
+  }
+  function setEntryMeta(w, {heading, customHeading, notes} = {}) {
+    const cur = entryMeta(w);
+    const nextNotes = (notes !== undefined ? notes : entryNotes(w))
+      .map(x => String(x ?? '').replace(/\r\n?/g, '\n').trim())
+      .filter(Boolean);
+    const nextHeading = heading !== undefined ? String(heading || '').trim() : entryHeading(w);
+    const isCustom = customHeading !== undefined ? Boolean(customHeading) : Boolean(cur?.custom_heading || heading !== undefined);
+    const nextSection = nextHeading ? sectionFromHeading(nextHeading, cur?.section || '') : '';
+    const meta = {
+      section: nextSection,
+      heading: nextHeading,
+      line: cur ? cur.line : '',
+      word: cur ? cur.word : (w.word || ''),
+      pos: cur ? cur.pos : (w.pos || ''),
+      meaning: cur ? cur.meaning : (w.meaning || ''),
+      notes: nextNotes,
+      ...(isCustom ? {custom_heading: true} : {}),
+    };
+    return {...w, extra: META_PREFIX + JSON.stringify(meta)};
+  }
+  function dedupeEditedWords(ws) {
+    const unique = new Map();
+    for (const raw of (ws || [])) {
+      const word = capWord(raw?.word || '');
+      const k = wordKey(word);
+      if (!k) continue;
+      const item = {...raw, word, pos: raw.pos || '', meaning: raw.meaning || '', extra: raw.extra || ''};
+      const old = unique.get(k);
+      if (!old) { unique.set(k, item); continue; }
+      if (item.meaning && !old.meaning.includes(item.meaning)) old.meaning = [old.meaning, item.meaning].filter(Boolean).join('；');
+      old.pos = mergePos(old.pos, item.pos);
+      const mergedNotes = [...entryNotes(old)];
+      const seen = new Set(mergedNotes.map(normCopyCmp));
+      for (const n of entryNotes(item)) {
+        const t = String(n || '').trim(), cmp = normCopyCmp(t);
+        if (cmp && !seen.has(cmp)) { mergedNotes.push(t); seen.add(cmp); }
+      }
+      if (entryMeta(old) || entryMeta(item) || mergedNotes.length) {
+        const oldMeta = entryMeta(old);
+        const keepHeading = entryHeading(old) || entryHeading(item);
+        const keepCustom = Boolean(oldMeta?.custom_heading || (!entryHeading(old) && entryMeta(item)?.custom_heading));
+        Object.assign(old, setEntryMeta(old, {heading: keepHeading, customHeading: keepCustom, notes: mergedNotes}));
+      }
+    }
+    return [...unique.values()];
+  }
   function copyNotes(w, line) {
     const notes = entryNotes(w);
     if (!notes.length) return [];
@@ -327,7 +391,7 @@
   }
   function formatItemLine(it) {
     const meta = entryMeta(it);
-    const original = meta && meta.word === it.word && meta.pos === (it.pos || '') && meta.meaning === (it.meaning || '');
+    const original = meta && meta.line && meta.word === it.word && meta.pos === (it.pos || '') && meta.meaning === (it.meaning || '');
     if (original) return meta.line;
     const np = normPos(it.pos);
     return it.word + (np ? ' ' + np + '.' : '') + (it.meaning ? (np ? '' : ' ') + it.meaning : '');
@@ -390,7 +454,7 @@
   }
   // "听力L4", a blank line, then the headings and one word per line (the teacher's original line when the word is unchanged).
   function wordsCopyText(title, ws, opts = {}) {
-    const line = w => { const m = entryMeta(w); return m && m.word === w.word && m.pos === (w.pos || '') && m.meaning === (w.meaning || '') ? m.line : [w.word, (w.pos ? normPos(w.pos) + '.' : '') + (w.meaning || '')].filter(Boolean).join(' '); };
+    const line = w => { const m = entryMeta(w); return m && m.line && m.word === w.word && m.pos === (w.pos || '') && m.meaning === (w.meaning || '') ? m.line : [w.word, (w.pos ? normPos(w.pos) + '.' : '') + (w.meaning || '')].filter(Boolean).join(' '); };
     const lines = [title, ''];
     const {grouped, groups} = groupItemsByLesson(ws, opts);
     if (grouped) {
@@ -752,12 +816,14 @@
     }
     const ordered = new Map(await Promise.all([...groups].map(async ([id, rows]) => {
       const ranks = new Map(), words = await lessonWords(id), byLine = linesOf(words), byKey = new Map();
+      const hasCustom = Boolean(customWords.get(id));
       words.forEach((w, i) => { const k = wordKey(w.word); if (!ranks.has(k)) { ranks.set(k, i); byKey.set(k, w); } });
       rows.forEach(it => {
         const k = wordKey(it.word);
         if (ranks.has(k)) {
           const fresh = byKey.get(k);
-          if (fresh && isUneditedFrom(it, fresh) && (it.word !== fresh.word || (it.pos || '') !== (fresh.pos || '') || (it.meaning || '') !== (fresh.meaning || '') || (it.extra || '') !== (fresh.extra || ''))) {
+          const changed = fresh && (it.word !== fresh.word || (it.pos || '') !== (fresh.pos || '') || (it.meaning || '') !== (fresh.meaning || '') || (it.extra || '') !== (fresh.extra || ''));
+          if (changed && (hasCustom || isUneditedFrom(it, fresh))) {
             Object.assign(it, reread(fresh)); healVocab(it.vocab_id, fresh);
           }
           return;
@@ -778,7 +844,7 @@
   }
   async function rowsForLesson(lesson, lib) {
     const ownWords = new Map(lib.filter(r => r.learner === lesson.learner).map(r => [wordKey(r.word), r]));
-    const words = await lessonWords(lesson.id), keys = new Set(words.map(w => wordKey(w.word)));
+    const words = dedupeEditedWords(await lessonWords(lesson.id)), keys = new Set(words.map(w => wordKey(w.word)));
     const stale = linesOf(lib.filter(r => r.learner === lesson.learner && !keys.has(wordKey(r.word)) && sourceLine(r)));
     return words.map(w => {
       let stored = ownWords.get(wordKey(w.word));
@@ -938,6 +1004,18 @@
     if (lesson_date !== old.lesson_date) {
       if (mode === 'preview') preview.words.filter(w => w.lesson_id === id).forEach(w => { w.lesson_date = lesson_date; });
       else if (learner) { const {error} = await client().from('wayon_vocab').update({lesson_date}).eq('lesson_id', id).eq('learner', learner); if (error) throw error; }
+    }
+    if (learner && words.length) {
+      const byKey = new Map(words.map(w => [wordKey(w.word), w]));
+      const existing = (await vocabFor([learner])).filter(r => r.lesson_id === id);
+      for (const r of existing) {
+        const w = byKey.get(wordKey(r.word));
+        if (!w) continue;
+        const nextPos = w.pos || null, nextMeaning = w.meaning || '', nextExtra = w.extra || null;
+        if ((r.pos || null) !== nextPos || (r.meaning || '') !== nextMeaning || (r.extra || null) !== nextExtra) {
+          await updateVocab(r.id, {pos: nextPos, meaning: nextMeaning, extra: nextExtra});
+        }
+      }
     }
     const added = learner ? await insertNewWords(learner, words, {subject, lesson_date, lesson_id: id}) : 0;
     bodies.set(id, body); customWords.set(id, row.words); Object.assign(old, {title, subject, lesson_date}); if (learner) dropVocabCache(learner);
@@ -1652,8 +1730,32 @@
     .fb-wrow select.p.empty{color:var(--muted);font-weight:400;background-color:transparent;box-shadow:inset 0 0 0 1px var(--line)}
     .fb-wrow select.p:focus-visible{outline:2px solid var(--accent,#0a63d8);outline-offset:1px}
     .fb-wdel{flex:none;width:26px;height:26px;border:0;border-radius:6px;background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .15s}
-    .fb-wdel svg{width:15px;height:15px}.fb-wrow:hover .fb-wdel,.fb-wrow:focus-within .fb-wdel{opacity:1}.fb-wdel:hover{background:#fdecec;color:#d93036}
-    @media not ((hover:hover) and (pointer:fine)){.fb-wdel{opacity:1}}
+    .fb-wdel svg{width:15px;height:15px}.fb-wrow:hover .fb-wdel,.fb-wrow:focus-within .fb-wdel,.fb-wrow:hover .fb-wnote-add,.fb-wrow:focus-within .fb-wnote-add{opacity:1}.fb-wdel:hover{background:#fdecec;color:#d93036}
+    .fb-wnote-add{flex:none;height:24px;padding:0 7px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:11.5px;line-height:22px;cursor:pointer;opacity:0;transition:opacity .15s,border-color .15s,color .15s}
+    .fb-wnote-add:hover{border-color:var(--accent,#0a63d8);color:var(--accent,#0a63d8)}
+    .fb-sec-row{display:flex;align-items:center;gap:6px;margin:16px 0 4px;padding:0 2px 6px;border-bottom:1px solid var(--line)}
+    .fb-words-head+.fb-sec-row{margin-top:8px}
+    .fb-sec-row+.fb-wrow{border-top:0}
+    .fb-sec-input{flex:1;min-width:0;border:0;border-bottom:1px solid transparent;border-radius:0;background:transparent;padding:2px 0;font:inherit;font-size:12.5px;font-weight:600;color:var(--fg-secondary,var(--muted));letter-spacing:.01em;transition:border-color .15s,color .15s}
+    .fb-sec-input:hover{border-bottom-color:var(--line-strong,var(--line))}.fb-sec-input:focus{outline:none;border-bottom-color:var(--accent,#0a63d8);color:var(--fg)}
+    .fb-sec-input::placeholder{color:var(--muted);font-weight:450;opacity:.75}
+    .fb-sec-add{flex:none;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--accent,#0a63d8);font:inherit;font-size:11.5px;font-weight:550;padding:2px 9px;line-height:18px;cursor:pointer;transition:background .15s,border-color .15s}
+    .fb-sec-add:hover{border-color:var(--accent,#0a63d8);background:color-mix(in srgb,var(--accent,#0a63d8) 8%,transparent)}
+    .fb-sec-del{flex:none;width:22px;height:22px;border:0;border-radius:6px;background:transparent;color:var(--muted);font:inherit;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .15s,background .15s,color .15s}
+    .fb-sec-row:hover .fb-sec-del,.fb-sec-row:focus-within .fb-sec-del{opacity:1}.fb-sec-del:hover{background:#fdecec;color:#d93036}
+    .fb-sec-presets{display:flex;flex-wrap:wrap;gap:5px;padding:6px 0 4px}
+    .fb-sec-chip{border:1px solid var(--line);border-radius:999px;background:var(--code-bg);color:var(--fg-secondary,var(--muted));font:inherit;font-size:11.5px;padding:2px 9px;line-height:18px;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+    .fb-sec-chip:hover{border-color:var(--accent,#0a63d8);color:var(--accent,#0a63d8);background:color-mix(in srgb,var(--accent,#0a63d8) 8%,transparent)}
+    .fb-sec-empty{padding:6px 2px 8px;font-size:12px;color:var(--muted)}
+    .fb-note-row{display:flex;align-items:flex-start;gap:6px;margin-top:5px;padding:4px 6px 4px 8px;border-radius:7px;background:color-mix(in srgb,var(--line) 42%,transparent);border:1px solid transparent;transition:border-color .15s,background .15s}
+    .fb-note-row:focus-within{border-color:var(--accent,#0a63d8);background:var(--card)}
+    .fb-note-input{flex:1;min-width:0;border:0;background:transparent;padding:0;margin:0;resize:none;overflow:hidden;font:inherit;font-size:12px;line-height:1.5;color:var(--fg-secondary,var(--muted));white-space:pre-wrap;overflow-wrap:anywhere}
+    .fb-note-input:focus{outline:none;color:var(--fg)}.fb-note-input::placeholder{color:var(--muted);opacity:.7}
+    .fb-note-del{flex:none;width:20px;height:20px;border:0;border-radius:5px;background:transparent;color:var(--muted);font:inherit;font-size:14px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:.55;transition:opacity .15s,background .15s,color .15s}
+    .fb-note-row:hover .fb-note-del,.fb-note-row:focus-within .fb-note-del{opacity:1}.fb-note-del:hover{background:#fdecec;color:#d93036}
+    .fb-wfoot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:8px}.fb-wfoot .fb-wadd{margin-top:0}
+    .fb-row-note{display:block;width:100%;box-sizing:border-box;margin-top:6px;min-height:54px;font-size:12.5px;line-height:1.5;resize:vertical}
+    @media not ((hover:hover) and (pointer:fine)){.fb-wdel,.fb-wnote-add,.fb-sec-del,.fb-note-del{opacity:1}}
     .fb-wedit{position:relative;user-select:none;-webkit-user-select:none}.fb-wedit:focus{outline:none}.fb-wedit input,.fb-wedit textarea{user-select:text;-webkit-user-select:text}
     .fb-wrow{transition:background .12s}.fb-wrow.picked{background:color-mix(in srgb,var(--accent,#0a63d8) 12%,transparent);border-radius:8px;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent,#0a63d8) 12%,transparent)}
     .fb-marquee{position:absolute;z-index:3;border:1px solid var(--accent,#0a63d8);background:color-mix(in srgb,var(--accent,#0a63d8) 10%,transparent);border-radius:3px;pointer-events:none}
@@ -2919,23 +3021,44 @@
     ws.forEach(w => { const heading = entryHeading(w); if (heading && heading !== previous) box.append(make('h4', 'vx-section', heading)); previous = heading; const r = make('div', 'fb-word'), en = make('b', '', w.word); if (w.pos) en.append(make('small', '', ' ' + normPos(w.pos) + '.')); r.append(en, make('span', '', w.meaning || '')); entryNotes(w).forEach(t => r.append(make('div', 'fb-meta fb-entry-notes', t))); box.append(r);
       if (onEdit) { r.title = '双击修改'; r.ondblclick = e => { e.preventDefault(); getSelection()?.removeAllRanges(); editWordRow(r, w, patch => onEdit(ws.indexOf(w), patch)); }; } });
   }
-  // Double-click one word in a saved lesson: fix its spelling, part of speech or meaning in place (Enter saves, Esc cancels).
+  // Double-click one word in a saved lesson: fix its spelling, part of speech, meaning or notes in place (Enter saves, Esc cancels).
   function editWordRow(row, w, save) {
     if (row.classList.contains('editing')) return;
     const form = make('div', 'fb-word fb-word-edit editing'), word = make('input'), pos = make('input'), mean = make('input'), status = make('span', 'fb-meta');
     [[word, w.word, '单词'], [pos, normPos(w.pos), '词性'], [mean, w.meaning || '', '中文']].forEach(([i, v, label]) => { i.type = 'text'; i.value = v; i.placeholder = label; i.setAttribute('aria-label', label); i.className = 'fb-search'; });
     pos.classList.add('p');
+    const origNotes = entryNotes(w);
+    const noteTa = origNotes.length ? make('textarea', 'fb-search fb-row-note') : null;
+    if (noteTa) {
+      noteTa.rows = Math.min(Math.max(origNotes.join('\n\n').split('\n').length, 2), 6);
+      noteTa.value = origNotes.join('\n\n');
+      noteTa.placeholder = '补充说明（清空即删除）';
+      noteTa.setAttribute('aria-label', '补充说明');
+    }
     const cancel = () => form.replaceWith(row);
     const ok = btn('fb-btn pri', '保存', async () => {
+      const nextNotes = noteTa ? noteTa.value.replace(/\r\n?/g, '\n').split(/\n{2,}/).map(x => x.trim()).filter(Boolean) : origNotes;
+      const notesChanged = Boolean(noteTa) && (nextNotes.length !== origNotes.length || nextNotes.some((n, idx) => n !== origNotes[idx]));
       const patch = {word: word.value.trim(), pos: normPos(pos.value), meaning: mean.value.trim()};
+      if (notesChanged) patch.extra = setEntryMeta(w, {notes: nextNotes}).extra;
       if (!patch.word) { status.textContent = '单词不能为空'; return; }
-      if (patch.word === w.word && patch.pos === normPos(w.pos) && patch.meaning === (w.meaning || '')) { cancel(); return; }
+      if (patch.word === w.word && patch.pos === normPos(w.pos) && patch.meaning === (w.meaning || '') && !notesChanged) { cancel(); return; }
       ok.disabled = true; status.textContent = '保存中…';
       try { await save(patch); } catch (e) { status.textContent = '保存失败：' + (e.message || e); ok.disabled = false; }
     });
-    form.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); ok.click(); } else if (e.key === 'Escape') { e.preventDefault(); cancel(); } };
+    form.onkeydown = e => {
+      if (e.key === 'Escape') { e.preventDefault(); cancel(); return; }
+      if (e.key === 'Enter') {
+        if (e.target === noteTa) { if (e.metaKey || e.ctrlKey) { e.preventDefault(); ok.click(); } return; }
+        e.preventDefault();
+        if (e.isComposing || e.keyCode === 229) return;
+        ok.click();
+      }
+    };
     const line = make('div', 'fb-row'); line.append(word, pos, mean, ok, btn('fb-btn', '取消', cancel), status);
-    form.append(line); row.replaceWith(form); word.focus();
+    form.append(line);
+    if (noteTa) form.append(noteTa);
+    row.replaceWith(form); word.focus();
   }
   function stripSyntheticVocabMeta(w, rawInput) {
     const m = entryMeta(w);
@@ -2951,7 +3074,9 @@
     const lib = await vocabFor([l.learner]), row = lib.find(r => wordKey(r.word) === wordKey(before.word)), taken = lib.find(r => wordKey(r.word) === wordKey(cleanPatch.word));
     const archivedTaken = mode === 'preview' && row && preview.words.some(r => r.learner === l.learner && r.id !== row.id && wordKey(r.word) === wordKey(cleanPatch.word));
     if (row && (!taken || taken.id === row.id) && !archivedTaken) {
-      try { await updateVocab(row.id, {word: cleanPatch.word, pos: cleanPatch.pos || null, meaning: cleanPatch.meaning}); }
+      const vocabPatch = {word: cleanPatch.word, pos: cleanPatch.pos || null, meaning: cleanPatch.meaning};
+      if ('extra' in cleanPatch) vocabPatch.extra = cleanPatch.extra || null;
+      try { await updateVocab(row.id, vocabPatch); }
       catch (e) { if (!isDuplicatePgError(e)) throw e; }
       dropVocabCache(l.learner);
     }
@@ -2984,18 +3109,105 @@
   }
   // Editable word list beside a feedback text. It follows the text until you change a word or run AI parse; then your list is kept
   // (「按原文重新识别」 goes back to local program parsing). 「批量编辑」 turns it into one word per line: "word pos. 意思".
+  const SECTION_PRESETS = ['【词汇补充】', '【用法】', '【固定搭配】', '【同义替换】', '【一词多义】', '【发音】', '【句子背诵】'];
   function wordEditor(box, getText, initial) {
-    let list = initial ? slimWords(initial) : slimWords(parseFeedback(getText())), edited = !!initial, batch = false;
+    let gid = 0;
+    const toItem = w => ({
+      word: w.word || '', pos: w.pos || '', meaning: w.meaning || '', extra: w.extra || '',
+      _draftNotes: [...entryNotes(w)], _notesTouched: false,
+    });
+    const toGroups = ws => {
+      const gs = [];
+      for (const raw of (ws || [])) {
+        const w = toItem(raw);
+        const h = entryHeading(w);
+        const ch = Boolean(entryMeta(w)?.custom_heading);
+        const last = gs[gs.length - 1];
+        if (!last || last.heading !== h) {
+          gs.push({id: ++gid, heading: h, customHeading: ch, showHeader: Boolean(h), items: [w]});
+        } else {
+          if (ch) last.customHeading = true;
+          last.items.push(w);
+        }
+      }
+      return gs;
+    };
+    const snapshot = () => groups.map(g => ({
+      ...g,
+      items: g.items.map(w => ({...w, _draftNotes: [...(w._draftNotes || [])]})),
+    }));
+    let groups = toGroups(initial ? slimWords(initial) : slimWords(parseFeedback(getText())));
+    let edited = !!initial, batch = false;
     let sourceTag = initial ? 'manual' : 'auto', aiBusy = false, aiSeq = 0;
-    let picked = new Set(), undo = null;   // marquee selection (row indices) and the last bulk removal / pre-AI list
-    const line = w => [w.word, w.pos ? w.pos + '.' : '', w.meaning].filter(Boolean).join(' ');
-    const fromLine = raw => { let t = raw.replace(/^\s*(?:\d{1,3}[.、)）]|[①-⑳]|[-–•·*])\s*/u, '');
-      const lab = /^([\u4e00-\u9fff][^:：A-Za-z]{0,10})[:：]\s*([A-Za-z].*)$/u.exec(t); if (lab) return {word: capWord(lab[2]), pos: '', meaning: lab[1].trim(), extra: ''};
-      const parsed = parseFeedback('词汇\n' + t)[0];
-      const p = parsed && stripSyntheticVocabMeta(parsed, t);
-      if (p) return {...p, extra: list.find(w => wordKey(w.word) === wordKey(p.word))?.extra || p.extra || ''}; const cut = t.search(/[一-鿿]/), word = capWord(cut >= 0 ? t.slice(0, cut) : t); return {word, pos: '', meaning: cut >= 0 ? t.slice(cut).trim() : '', extra: list.find(w => wordKey(w.word) === wordKey(word))?.extra || ''}; };
+    let picked = new Set(), undo = null;   // marquee selection (flat row indices) and the last undoable snapshot
+    const totalCount = () => groups.reduce((n, g) => n + g.items.length, 0);
+    const materializeItem = (w, g) => {
+      const base = {word: String(w.word || '').trim(), pos: w.pos || '', meaning: String(w.meaning || '').trim(), extra: w.extra || ''};
+      if (!edited) return base;
+      const notes = Array.isArray(w._draftNotes) ? w._draftNotes : entryNotes(w);
+      const hasNotes = notes.some(x => String(x || '').trim());
+      if (g.heading || g.customHeading || w._notesTouched || entryMeta(base) || hasNotes) {
+        const updated = setEntryMeta(base, {heading: g.heading, customHeading: g.customHeading, notes});
+        return {word: updated.word, pos: updated.pos, meaning: updated.meaning, extra: updated.extra};
+      }
+      return base;
+    };
+    const materializeList = () => {
+      const out = [];
+      for (const g of groups) for (const w of g.items) out.push(materializeItem(w, g));
+      return out;
+    };
+    const line = w => [w.word, w.pos ? normPos(w.pos) + '.' : '', w.meaning].filter(Boolean).join(' ');
+    const fromLine = (raw, prevByKey, heading = '') => {
+      const t = raw.replace(/^\s*(?:\d{1,3}[.、)）]|[①-⑳]|[-–•·*])\s*/u, '');
+      const lab = /^([\u4e00-\u9fff][^:：A-Za-z]{0,10})[:：]\s*([A-Za-z].*)$/u.exec(t);
+      if (lab) {
+        const w = capWord(lab[2]), prev = prevByKey.get(wordKey(w));
+        return {word: w, pos: '', meaning: lab[1].trim(), extra: prev?.extra || ''};
+      }
+      const prefix = heading && feedbackSection(heading) ? heading : '词汇';
+      const parsed = parseFeedback(prefix + '\n' + t)[0];
+      const p = parsed && (prefix === '词汇' ? stripSyntheticVocabMeta(parsed, t) : parsed);
+      if (p) {
+        const prev = prevByKey.get(wordKey(p.word));
+        return {...p, extra: prev?.extra || p.extra || ''};
+      }
+      const cut = t.search(/[\u4e00-\u9fff]/), word = capWord(cut >= 0 ? t.slice(0, cut) : t);
+      const prev = prevByKey.get(wordKey(word));
+      return {word, pos: '', meaning: cut >= 0 ? t.slice(cut).trim() : '', extra: prev?.extra || ''};
+    };
+    const isBatchHeading = s => /^\s*[【\[][^】\]]{1,24}[】\]]\s*[:：]?\s*$/.test(s)
+      || (Boolean(feedbackSection(s)) && !WORD_LINE.test(stripIpa(s)));
     const notifyChange = () => { try { box.dispatchEvent(new Event('input', {bubbles: true})); } catch {} };
     const touch = () => { aiSeq++; edited = true; sourceTag = 'manual'; };
+    const updateHeadLabel = () => {
+      const h = box.querySelector('.fb-words-head')?.querySelector('b');
+      if (h) h.textContent = '生词（已手动修改）';
+    };
+    const addCategory = () => {
+      undo = snapshot();
+      const g = {id: ++gid, heading: '', customHeading: true, showHeader: true, items: []};
+      groups.push(g);
+      touch(); draw(); notifyChange();
+      const inputs = [...box.querySelectorAll('.fb-sec-input')];
+      const inp = inputs[inputs.length - 1];
+      inp?.scrollIntoView?.({block: 'nearest'});
+      inp?.focus?.();
+    };
+    const addWordInGroup = g => {
+      undo = snapshot();
+      let targetGroup = g;
+      if (!targetGroup) {
+        if (!groups.length) groups.push({id: ++gid, heading: '', customHeading: false, showHeader: false, items: []});
+        targetGroup = groups[groups.length - 1];
+      }
+      targetGroup.items.push({word: '', pos: '', meaning: '', extra: '', _draftNotes: [], _notesTouched: false});
+      touch(); draw(); notifyChange();
+      const rows = [...box.querySelectorAll('.fb-wrow')].filter(r => r.dataset.gid === String(targetGroup.id));
+      const target = rows[rows.length - 1]?.querySelector('.w');
+      target?.scrollIntoView?.({block: 'nearest'});
+      target?.focus?.();
+    };
     const runAiParse = async () => {
       if (aiBusy) return;
       const text = String(getText() || '').trim();
@@ -3005,70 +3217,239 @@
       try {
         const res = await aiParseFeedback(text);
         if (reqSeq !== aiSeq || !box.isConnected) return;
-        undo = list.slice();
-        list = slimWords(res.items);
+        undo = snapshot();
+        groups = toGroups(slimWords(res.items));
         edited = true; sourceTag = 'ai'; batch = false; picked.clear();
         aiBusy = false; draw(); notifyChange();
-        flash(list.length ? 'AI 识别完成：共 ' + list.length + ' 项' : 'AI 未在正文里发现需要背诵的生词');
+        const cnt = totalCount();
+        flash(cnt ? 'AI 识别完成：共 ' + cnt + ' 项' : 'AI 未在正文里发现需要背诵的生词');
       } catch (e) {
         if (reqSeq !== aiSeq) return;
         aiBusy = false; if (box.isConnected) draw();
         flash(e?.message || 'AI 识别失败，请稍后重试', true);
       }
     };
+    const datalistId = 'fb-sec-presets-' + uuid().slice(0, 8);
     const draw = () => {
       box.textContent = ''; box.classList.add('fb-wedit');
+      const cnt = totalCount();
       const head = make('div', 'fb-words-head'); head.title = '在空白处按住拖动可框选多个词，按 ⌫ 删除；⌘ 点一行可加选；⌘Z 撤销';
       const headLabel = sourceTag === 'ai' ? '识别到的生词（AI）' : edited ? '生词（已手动修改）' : '识别到的生词';
-      head.append(make('b', '', headLabel), make('span', 'fb-pill', picked.size ? '已选 ' + picked.size : list.length + ' 个'), make('span', 'fb-grow'));
+      head.append(make('b', '', headLabel), make('span', 'fb-pill', picked.size ? '已选 ' + picked.size : cnt + ' 个'), make('span', 'fb-grow'));
       if (picked.size && !batch) head.append(btn('fb-link danger', '删除所选 ' + picked.size, removePicked));
-      else if (undo && !batch) head.append(btn('fb-link', '撤销', () => { aiSeq++; list = undo; undo = null; draw(); notifyChange(); }));
-      if (edited && !batch) head.append(btn('fb-link', '按原文重新识别', () => { aiSeq++; list = slimWords(parseFeedback(getText())); edited = false; sourceTag = 'auto'; batch = false; picked.clear(); draw(); notifyChange(); }));
+      else if (undo && !batch) head.append(btn('fb-link', '撤销', () => { aiSeq++; groups = undo; undo = null; picked.clear(); draw(); notifyChange(); }));
+      if (edited && !batch) head.append(btn('fb-link', '按原文重新识别', () => { aiSeq++; groups = toGroups(slimWords(parseFeedback(getText()))); edited = false; sourceTag = 'auto'; batch = false; picked.clear(); draw(); notifyChange(); }));
       if (!batch) {
         const aiBtn = btn('fb-ai-btn', aiBusy ? 'AI 识别中…' : '✨ AI 识别', () => void runAiParse(), '调用 Gemini 免费 API 智能识别生词并补全空白释义（默认仍为本地程序识别）');
         aiBtn.disabled = aiBusy;
         head.append(aiBtn);
+        const addSecTop = btn('fb-link fb-add-sec', '＋ 添加分类', addCategory, '添加一个生词分类');
+        addSecTop.disabled = aiBusy;
+        head.append(addSecTop);
       }
-      const batchBtn = btn('fb-link', batch ? '完成' : '批量编辑', () => { if (batch) { list = ta.value.split('\n').map(x => x.trim()).filter(Boolean).map(fromLine).filter(w => w.word); touch(); notifyChange(); } batch = !batch; draw(); });
+      const batchBtn = btn('fb-link', batch ? '完成' : '批量编辑', () => {
+        if (batch) {
+          undo = snapshot();
+          const prevByKey = new Map(materializeList().map(w => [wordKey(w.word), w]));
+          const nextGroups = [];
+          let cur = null;
+          for (const rawLine of ta.value.split('\n').map(x => x.trim()).filter(Boolean)) {
+            if (isBatchHeading(rawLine)) {
+              cur = {id: ++gid, heading: rawLine, customHeading: true, showHeader: true, items: []};
+              nextGroups.push(cur);
+              continue;
+            }
+            const parsed = fromLine(rawLine, prevByKey, cur?.heading || '');
+            if (!parsed.word) continue;
+            if (!cur) {
+              cur = {id: ++gid, heading: '', customHeading: false, showHeader: false, items: []};
+              nextGroups.push(cur);
+            }
+            const prev = prevByKey.get(wordKey(parsed.word));
+            const item = toItem(parsed);
+            if (prev) { item._draftNotes = [...entryNotes(prev)]; item._notesTouched = true; }
+            cur.items.push(item);
+          }
+          groups = nextGroups;
+          picked.clear();
+          touch(); notifyChange();
+        }
+        batch = !batch; draw();
+      });
       batchBtn.disabled = aiBusy;
       head.append(batchBtn);
       box.append(head);
       let ta = null;
       if (batch) {
-        ta = make('textarea', 'fb-wedit-batch'); ta.value = list.map(line).join('\n'); ta.spellcheck = false;
-        ta.rows = Math.min(Math.max(list.length + 2, 8), 30);
-        box.append(ta, make('div', 'fb-meta', '一行一个：英文 词性. 中文，例如 vessel n. 船只。删掉一行就是去掉这个词，点「完成」保存这份清单。'));
+        const linesOut = [];
+        groups.forEach((g, gi) => {
+          if (g.heading) {
+            if (linesOut.length) linesOut.push('');
+            linesOut.push(g.heading);
+          } else if (gi > 0 && linesOut.length && g.items.length) {
+            linesOut.push('');
+          }
+          g.items.forEach(w => linesOut.push(line(w)));
+        });
+        ta = make('textarea', 'fb-wedit-batch'); ta.value = linesOut.join('\n'); ta.spellcheck = false;
+        ta.rows = Math.min(Math.max(linesOut.length + 2, 8), 30);
+        box.append(ta, make('div', 'fb-meta', '一行一个：英文 词性. 中文（如 vessel n. 船只）；支持【一词多义】等分类标题行。删掉一行就是去掉这个词，点「完成」保存这份清单。'));
         setTimeout(() => ta.focus(), 0); return;
       }
-      if (!list.length) box.append(make('div', 'fb-meta', '没有识别到生词，可点上方「✨ AI 识别」或在下面加'));
-      let previous = '';
-      list.forEach((w, i) => {
-        const heading = entryHeading(w); if (heading && heading !== previous) box.append(make('h4', 'vx-section', heading)); previous = heading;
-        const row = make('div', 'fb-wrow');
-        const word = make('textarea', 'w'); word.rows = 1; word.value = w.word; word.placeholder = '单词'; word.spellcheck = false;
-        word.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });   // one item per row
-        const pos = make('select', 'p'); pos.title = '词性'; pos.setAttribute('aria-label', '词性');
-        const cur = normPos(w.pos);
-        [['', '词性'], ...POS_OPTIONS.map(x => [x, x + '.'])].concat(cur && !POS_OPTIONS.includes(cur) ? [[cur, cur + '.']] : []).forEach(([v, t]) => { const o = make('option', '', t); o.value = v; pos.append(o); });
-        pos.value = cur; pos.classList.toggle('empty', !cur);
-        const mean = make('input', 'm'); mean.value = w.meaning; mean.placeholder = '中文意思'; mean.spellcheck = false;
-        const fitPos = () => { const ctx = (fitCanvas.c ||= document.createElement('canvas').getContext('2d')); ctx.font = getComputedStyle(pos).font; pos.style.width = Math.ceil(ctx.measureText(pos.options[pos.selectedIndex]?.text || '').width + 27) + 'px'; };
-        requestAnimationFrame(fitPos);
-        const sync = () => { list[i] = {...list[i], word: word.value.trim(), pos: pos.value, meaning: mean.value.trim()}; pos.classList.toggle('empty', !pos.value); fitPos(); touch(); const h = box.querySelector('.fb-words-head b'); if (h) h.textContent = '生词（已手动修改）'; };
-        word.oninput = sync; mean.oninput = sync; pos.onchange = sync;
-        const del = make('button', 'fb-wdel'); del.type = 'button'; del.innerHTML = ICON.trash; del.title = '去掉这个词'; del.setAttribute('aria-label', '去掉 ' + (w.word || '这个词'));
-        del.onclick = () => { list.splice(i, 1); touch(); draw(); };
-        const top = make('div', 'fb-wtop'); top.append(word, pos, del);
-        row.append(top, mean); entryNotes(w).forEach(t => row.append(make('div', 'fb-meta fb-entry-notes', t))); row.dataset.i = i; row.classList.toggle('picked', picked.has(i)); box.append(row);
-        row.addEventListener('mousedown', e => { if ((e.metaKey || e.ctrlKey) && !e.target.closest('input,textarea,select,button')) { e.preventDefault(); picked.has(i) ? picked.delete(i) : picked.add(i); box.focus({preventScroll: true}); draw(); } });
-        const fit = () => { const ctx = (fitCanvas.c ||= document.createElement('canvas').getContext('2d')); ctx.font = getComputedStyle(word).font; word.style.width = Math.ceil(Math.max(ctx.measureText(word.value || word.placeholder).width + 8, 40)) + 'px'; word.style.height = 'auto'; word.style.height = word.scrollHeight + 'px'; };
-        requestAnimationFrame(fit); word.addEventListener('input', fit);
+      const presetList = make('datalist'); presetList.id = datalistId;
+      SECTION_PRESETS.forEach(p => { const o = make('option'); o.value = p; presetList.append(o); });
+      box.append(presetList);
+      if (!groups.length || (cnt === 0 && !groups.some(g => g.showHeader || g.heading))) {
+        box.append(make('div', 'fb-meta', '没有识别到生词，可点上方「✨ AI 识别」或在下面加'));
+      }
+      const showAllHeaders = groups.length > 1 || groups.some(g => g.showHeader || g.heading);
+      let flatIdx = 0;
+      groups.forEach((g, gi) => {
+        if (showAllHeaders || g.showHeader || g.heading) {
+          const secRow = make('div', 'fb-sec-row');
+          secRow.dataset.gid = String(g.id);
+          const secInput = make('input', 'fb-sec-input');
+          secInput.type = 'text';
+          secInput.value = g.heading;
+          secInput.placeholder = g.items.length && !g.heading ? '未分类（可填分类名，如【用法】）' : '输入分类名，如【一词多义】';
+          secInput.setAttribute('aria-label', '分类名称');
+          secInput.setAttribute('list', datalistId);
+          secInput.oninput = () => {
+            g.heading = secInput.value.trim();
+            g.customHeading = true;
+            g.showHeader = true;
+            touch(); updateHeadLabel(); notifyChange();
+          };
+          secInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              if (e.isComposing || e.keyCode === 229) return;
+              if (!g.items.length) addWordInGroup(g);
+              else secInput.blur?.();
+            }
+          });
+          const secAdd = btn('fb-sec-add', '＋ 加词', () => addWordInGroup(g), '在此分类下添加单词');
+          const secDel = btn('fb-sec-del', '×', () => {
+            undo = snapshot();
+            if (!g.items.length) {
+              groups.splice(gi, 1);
+            } else {
+              g.heading = ''; g.customHeading = true; g.showHeader = false;
+              g.items.forEach(it => { it._notesTouched = true; });
+              if (gi > 0 && !groups[gi - 1].heading) {
+                groups[gi - 1].items.push(...g.items);
+                groups.splice(gi, 1);
+              }
+            }
+            picked.clear(); touch(); draw(); notifyChange();
+          }, g.items.length ? '移除此分类标题（保留下方单词）' : '删除此空分类');
+          secDel.title = g.items.length ? '移除分类标题（保留单词）' : '删除空分类';
+          secRow.append(secInput, secAdd, secDel);
+          box.append(secRow);
+          if (g.showHeader && !g.heading && !g.items.length) {
+            const presets = make('div', 'fb-sec-presets');
+            SECTION_PRESETS.forEach(p => {
+              presets.append(btn('fb-sec-chip', p, () => {
+                undo = snapshot();
+                g.heading = p; g.customHeading = true; g.showHeader = true;
+                g.items.push({word: '', pos: '', meaning: '', extra: '', _draftNotes: [], _notesTouched: false});
+                touch(); draw(); notifyChange();
+                const rows = [...box.querySelectorAll('.fb-wrow')].filter(r => r.dataset.gid === String(g.id));
+                const target = rows[rows.length - 1]?.querySelector('.w');
+                target?.scrollIntoView?.({block: 'nearest'});
+                target?.focus?.();
+              }));
+            });
+            box.append(presets);
+          } else if (!g.items.length) {
+            box.append(make('div', 'fb-sec-empty', '暂无单词，点右上「＋ 加词」添加'));
+          }
+        }
+        g.items.forEach((w, wi) => {
+          const idx = flatIdx++;
+          const row = make('div', 'fb-wrow');
+          row.dataset.i = idx;
+          row.dataset.gid = String(g.id);
+          const word = make('textarea', 'w'); word.rows = 1; word.value = w.word; word.placeholder = '单词'; word.spellcheck = false;
+          word.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });   // one item per row
+          const pos = make('select', 'p'); pos.title = '词性'; pos.setAttribute('aria-label', '词性');
+          const cur = normPos(w.pos);
+          [['', '词性'], ...POS_OPTIONS.map(x => [x, x + '.'])].concat(cur && !POS_OPTIONS.includes(cur) ? [[cur, cur + '.']] : []).forEach(([v, t]) => { const o = make('option', '', t); o.value = v; pos.append(o); });
+          pos.value = cur; pos.classList.toggle('empty', !cur);
+          const mean = make('input', 'm'); mean.value = w.meaning; mean.placeholder = '中文意思'; mean.spellcheck = false;
+          const fitPos = () => { const ctx = (fitCanvas.c ||= document.createElement('canvas').getContext('2d')); ctx.font = getComputedStyle(pos).font; pos.style.width = Math.ceil(ctx.measureText(pos.options[pos.selectedIndex]?.text || '').width + 27) + 'px'; };
+          requestAnimationFrame(fitPos);
+          const sync = () => {
+            w.word = word.value.trim(); w.pos = pos.value; w.meaning = mean.value.trim();
+            pos.classList.toggle('empty', !pos.value); fitPos(); touch(); updateHeadLabel(); notifyChange();
+          };
+          word.oninput = sync; mean.oninput = sync; pos.onchange = sync;
+          const addNoteBtn = btn('fb-wnote-add', '＋注', () => {
+            undo = snapshot();
+            w._draftNotes = [...(w._draftNotes || []), ''];
+            w._notesTouched = true;
+            touch(); draw(); notifyChange();
+            const targetRow = [...box.querySelectorAll('.fb-wrow')].find(r => r.dataset.i === String(idx));
+            const noteInputs = targetRow ? [...targetRow.querySelectorAll('.fb-note-input')] : [];
+            noteInputs[noteInputs.length - 1]?.focus?.();
+          }, '添加补充说明或例句');
+          addNoteBtn.title = '添加补充说明 / 例句';
+          const del = make('button', 'fb-wdel'); del.type = 'button'; del.innerHTML = ICON.trash; del.title = '去掉这个词'; del.setAttribute('aria-label', '去掉 ' + (w.word || '这个词'));
+          del.onclick = () => {
+            undo = snapshot();
+            g.items.splice(wi, 1);
+            if (!g.items.length && !g.showHeader && !g.heading) groups.splice(gi, 1);
+            picked.clear(); touch(); draw(); notifyChange();
+          };
+          const top = make('div', 'fb-wtop'); top.append(word, pos, addNoteBtn, del);
+          row.append(top, mean);
+          (w._draftNotes || []).forEach((noteText, ni) => {
+            const nRow = make('div', 'fb-note-row');
+            const nTa = make('textarea', 'fb-note-input');
+            nTa.rows = 1;
+            nTa.value = noteText;
+            nTa.placeholder = '补充说明（如例句、发音提示）';
+            nTa.setAttribute('aria-label', '补充说明');
+            nTa.spellcheck = false;
+            const fitNote = () => { nTa.style.height = 'auto'; if (nTa.scrollHeight) nTa.style.height = nTa.scrollHeight + 'px'; };
+            requestAnimationFrame(fitNote);
+            nTa.oninput = () => {
+              w._draftNotes[ni] = nTa.value;
+              w._notesTouched = true;
+              fitNote(); touch(); updateHeadLabel(); notifyChange();
+            };
+            const nDel = btn('fb-note-del', '×', () => {
+              undo = snapshot();
+              w._draftNotes.splice(ni, 1);
+              w._notesTouched = true;
+              touch(); draw(); notifyChange();
+            }, '删除补充说明');
+            nDel.title = '删除这条补充说明';
+            nRow.append(nTa, nDel);
+            row.append(nRow);
+          });
+          row.classList.toggle('picked', picked.has(idx)); box.append(row);
+          row.addEventListener('mousedown', e => { if ((e.metaKey || e.ctrlKey) && !e.target.closest('input,textarea,select,button')) { e.preventDefault(); picked.has(idx) ? picked.delete(idx) : picked.add(idx); box.focus({preventScroll: true}); draw(); } });
+          const fit = () => { const ctx = (fitCanvas.c ||= document.createElement('canvas').getContext('2d')); ctx.font = getComputedStyle(word).font; word.style.width = Math.ceil(Math.max(ctx.measureText(word.value || word.placeholder).width + 8, 40)) + 'px'; word.style.height = 'auto'; word.style.height = word.scrollHeight + 'px'; };
+          requestAnimationFrame(fit); word.addEventListener('input', fit);
+        });
       });
-      box.append(btn('fb-link fb-wadd', '＋ 加一个词', () => { list.push({word: '', pos: '', meaning: ''}); touch(); draw(); const ins = box.querySelectorAll('.fb-wrow textarea.w, .fb-wrow input.w'); ins[ins.length - 1]?.focus(); }));
+      const foot = make('div', 'fb-wfoot');
+      foot.append(
+        btn('fb-link fb-wadd', '＋ 加一个词', () => addWordInGroup(null)),
+        btn('fb-link fb-add-sec', '＋ 添加分类', addCategory)
+      );
+      box.append(foot);
     };
     function removePicked() {
       if (!picked.size) return;
-      undo = list.slice(); list = list.filter((_, i) => !picked.has(i)); picked.clear(); touch(); draw(); box.focus({preventScroll: true});
+      undo = snapshot();
+      let flat = 0;
+      groups.forEach(g => {
+        g.items = g.items.filter(() => !picked.has(flat++));
+      });
+      groups = groups.filter(g => g.items.length || g.showHeader || g.heading);
+      picked.clear(); touch(); draw(); notifyChange(); box.focus({preventScroll: true});
     }
     // Drag a box over the list (start on blank space, not in a field) to select words; Delete/⌫ removes them.
     box.tabIndex = -1;
@@ -3076,8 +3457,8 @@
       if (e.target !== box) return;
       if ((e.key === 'Delete' || e.key === 'Backspace') && picked.size) { e.preventDefault(); removePicked(); }
       if (e.key === 'Escape' && picked.size) { picked.clear(); draw(); }
-      if ((e.metaKey || e.ctrlKey) && e.key === 'a' && !batch) { e.preventDefault(); list.forEach((_, i) => picked.add(i)); draw(); }
-      if ((e.metaKey || e.ctrlKey) && e.key === 'z' && undo) { e.preventDefault(); list = undo; undo = null; draw(); }
+      if ((e.metaKey || e.ctrlKey) && e.key === 'a' && !batch) { e.preventDefault(); for (let i = 0; i < totalCount(); i++) picked.add(i); draw(); }
+      if ((e.metaKey || e.ctrlKey) && e.key === 'z' && undo) { e.preventDefault(); groups = undo; undo = null; picked.clear(); draw(); notifyChange(); }
     });
     box.addEventListener('pointerdown', e => {
       if (batch || e.button !== 0 || e.pointerType === 'touch' || e.metaKey || e.ctrlKey || e.target.closest('input,select,button,textarea,a')) return;
@@ -3094,15 +3475,15 @@
         const lo = Math.min(top0, top1), hi = Math.max(top0, top1);
         picked = new Set(base);
         box.querySelectorAll('.fb-wrow').forEach(row => { const t = row.offsetTop, b = t + row.offsetHeight; const i = Number(row.dataset.i); if (b > lo && t < hi) picked.add(i); row.classList.toggle('picked', picked.has(i)); });
-        const h = box.querySelector('.fb-words-head'); h.querySelector('.fb-pill').textContent = picked.size ? '已选 ' + picked.size : list.length + ' 个';
+        const h = box.querySelector('.fb-words-head'); h.querySelector('.fb-pill').textContent = picked.size ? '已选 ' + picked.size : totalCount() + ' 个';
       };
       const up = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); band.remove(); if (!moved) picked.clear(); draw(); box.focus({preventScroll: true}); };
       document.addEventListener('pointermove', move); document.addEventListener('pointerup', up);
     });
     draw();
     return {
-      refresh() { if (!edited) { list = slimWords(parseFeedback(getText())); picked.clear(); undo = null; draw(); } },   // the text changed
-      words: () => list.filter(w => w.word),
+      refresh() { if (!edited) { groups = toGroups(slimWords(parseFeedback(getText()))); picked.clear(); undo = null; draw(); } },   // the text changed
+      words: () => dedupeEditedWords(materializeList().filter(w => w.word)),
       get edited() { return edited; },
     };
   }
