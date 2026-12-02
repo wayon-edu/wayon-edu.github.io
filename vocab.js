@@ -276,7 +276,8 @@
   const WORD_LINE = new RegExp('^\\s*(?:[-–•·*]\\s*|\\d{1,3}[.、)）]\\s*|[‘\'’]\\s*)?(?<word>[A-Za-z][A-Za-z\'‘’\\-/().=,…&?!+＋\\s^]{0,95}?)\\s*(?<pos>' + POS +
     '(?=[\\s\\u4e00-\\u9fff,，;；(（\\[【《〈「『]|$))?' + GRAMMAR_TAG + '\\s*[,，:：]?\\s*(?<meaning>(?:[\\[【](?:U|C|T|I|pl|sing|cn|un|C/U|U/C|可数|不可数)[\\]】]\\s*)?(?:[\\u4e00-\\u9fff（(“"《〈「『]|…+(?=[\\u4e00-\\u9fff（(“"《〈「『])).*)$');
   const SUB_LINE = /^\s*[-–•·]\s+/, NUMBERED = /^\s*(?:\d{1,3}[.、)）]|[一二三四五六七八九十百]+[、.．])\s*/;
-  const WRONG = /❌\s*(拼写?|意思|发音|音)?/g;
+  const WRONG_REASON_PAT = '(?:\\s*(?:[（(]\\s*(?:拼写?|意思|发音|音)(?:\\s*[、,，+/＋]\\s*(?:拼写?|意思|发音|音))*\\s*[）)]|(?:拼写?|意思|发音|音))(?:\\s*[+＋/、]?\\s*(?:[（(]\\s*(?:拼写?|意思|发音|音)\\s*[）)]|(?:拼写?|意思|发音|音)))*)?';
+  const WRONG = new RegExp('❌' + WRONG_REASON_PAT, 'g');
   const SECTION_END = /^\s*(?:📌|📚|🙋|👨|🌟|⚠|💡|【用法】|【纠错】|【发音】|【句子|课后作业|\d️⃣|作业[:：]|📝课后)/u;
   const SECTION_HEADER = /^(?:【|\[)?(词汇句子补充|词汇补充|核心词汇|重点词汇|核心生词|重点生词|重要词汇|课堂核心生词|课堂重点生词|课堂生词|其他重点词|其它重点词|重点单词|高频词汇|高频词|单词积累|词汇积累|单词短语背诵|词汇与表达|词汇|生词|单词|用法|固定搭配|同义替换|同意替换|同义词|近义词|一词多义|熟词生义|多义词|发音|纠音|句子背诵|背诵句子|句型背诵|高分句型|方位词|Vocabulary\s*(?:&|and)\s*Expressions?|Key\s*Words?|Vocabulary|Words)(?:】|\])?\s*[:：]?$/i;
   const STRICT_META_SECTION = /^(?:课后(?:作业|练习|任务)|今日作业|今天作业|本次(?:课后)?作业|作业与要求|作业和要求|作业|课堂内容|教学内容|课程内容|授课内容|结课报告.*|结课反馈|写作结课反馈|阅读结课反馈|听力结课反馈|口语结课反馈|考试复盘|高频语法避坑|语法重点|语法难点|语法知识|语法总结|句型语法知识点|语法|核心审题.*|审题|两段分工|段落训练|段落结构|考场时间.*|课堂要点|练习建议|写作技巧|写作原则|听写|纠错)\s*[:：]?$/;
@@ -574,9 +575,37 @@
     const np = normPos(it.pos);
     return it.word + (np ? ' ' + np + '.' : '') + (it.meaning ? (np ? '' : ' ') + it.meaning : '');
   }
+  const QUIZ_REASON_ORDER = ['拼写', '意思', '发音'];
+  function normQuizReasons(m) {
+    if (!m || m.result !== 'wrong') return [];
+    const raw = Array.isArray(m.reasons)
+      ? m.reasons
+      : (typeof m.reason === 'string' && m.reason ? m.reason.split(/[、,，+/＋\s]+/) : []);
+    const mapShort = {拼: '拼写', 意: '意思', 音: '发音'};
+    const set = new Set();
+    for (const r of raw) {
+      const clean = String(r || '').replace(/^[（(]|[）)]$/g, '').trim();
+      const norm = mapShort[clean] || clean;
+      if (norm) set.add(norm);
+    }
+    const ordered = QUIZ_REASON_ORDER.filter(r => set.has(r));
+    for (const r of set) if (!QUIZ_REASON_ORDER.includes(r)) ordered.push(r);
+    return ordered;
+  }
+  function formatQuizMarkSuffix(mark) {
+    if (!mark) return '';
+    if (mark.result === 'right') return '✅';
+    if (mark.result === 'wrong') return '❌' + normQuizReasons(mark).map(r => '（' + r + '）').join('');
+    return '';
+  }
+  function quizAllEnglishText(list) {
+    return (Array.isArray(list) ? list : []).map(it => String(it?.word || '').trim()).filter(Boolean).join('\n');
+  }
+  function quizAllChineseText(list) {
+    return (Array.isArray(list) ? list : []).map(it => String(it?.meaning || '').trim()).filter(Boolean).join('\n');
+  }
   function quizCopyText(student, course, no, day, items, marks, opts = {}) {
     const name = displayStudent(student).replace(/^([A-Za-z][A-Za-z0-9 .’'-]*?)[\u4e00-\u9fff]+$/, '$1').trim();
-    const short = {拼写: '拼', 意思: '意', 发音: '音'};
     const dateTail = day.slice(5).replace('-', '') + '抽背情况👇';
     const {grouped, lessons, groups} = groupItemsByLesson(items, opts);
     if (grouped) {
@@ -604,7 +633,7 @@
           if (heading) previous = heading;
           const line = formatItemLine(it);
           const mark = marks.get(origIdx);
-          lines.push(line + (mark?.result === 'wrong' ? '❌' + (short[mark.reason] || '') : mark?.result === 'right' ? '✅' : ''), ...copyNotes(it, line));
+          lines.push(line + formatQuizMarkSuffix(mark), ...copyNotes(it, line));
         }
       }
       return lines.join('\n').trim();
@@ -618,7 +647,7 @@
       if (heading) previous = heading;
       const line = formatItemLine(it);
       const mark = marks.get(i);
-      lines.push(line + (mark?.result === 'wrong' ? '❌' + (short[mark.reason] || '') : mark?.result === 'right' ? '✅' : ''), ...copyNotes(it, line));
+      lines.push(line + formatQuizMarkSuffix(mark), ...copyNotes(it, line));
     });
     return lines.join('\n').trim();
   }
@@ -627,7 +656,10 @@
     if (!p || !Array.isArray(p.items) || !Array.isArray(p.marks) || !p.student || !p.day) return p?.text || '';
     try {
       const opts = {phase: p.phase, ...(Array.isArray(p.course_lessons) && p.course_lessons.length ? {lessons: p.course_lessons} : {})};
-      return quizCopyText(p.student, p.course || p.phase || '', p.course_no, p.day, p.items, new Map(p.marks.map(m => [m.index, {result: m.result, reason: m.reason || ''}])), opts);
+      return quizCopyText(p.student, p.course || p.phase || '', p.course_no, p.day, p.items, new Map(p.marks.map(m => {
+        const rs = normQuizReasons(m);
+        return [m.index, m.result === 'wrong' ? {result: 'wrong', reasons: rs, reason: rs[0] || ''} : {result: m.result}];
+      })), opts);
     } catch { return p.text || ''; }
   }
   // "听力L4", a blank line, then the headings and one word per line (the teacher's original line when the word is unchanged).
@@ -675,7 +707,7 @@
   const EG_LINE = /^(?:e\.?\s*g\.?|eg)(?:[:：,，]|\s+)(?!\s*[=＝/])/i;
   const INLINE_EG = /\s+(e\.?\s*g\.?(?:[:：,，]|\s+)(?!\s*[=＝/]).*)$/i;
   const ELLIPSIS_ZH_PATTERN = /^\s*(?:[-–•·*]\s*|\d{1,3}[.、)）]\s*)?(?:\.{2,}|…+)\s*[A-Za-z][A-Za-z'‘’\-/().=,…&?!+＋\s]{0,60}[\u4e00-\u9fff]/;
-  const STRIP_MARKS_RE = /❌\s*(?:(?:拼写?|意思|发音|音)(?:\s*[+＋/、]\s*(?:拼写?|意思|发音|音))*)?|✅|✔️|✔|⭕️?|◯|○/g;
+  const STRIP_MARKS_RE = new RegExp('❌' + WRONG_REASON_PAT + '|✅|✔️|✔|⭕️?|◯|○', 'g');
   const ITEM_PREFIX_RE = /^\s*(?:(?:\d\uFE0F?\u20E3|\d+[.、)）])\s*|[-–•·*]\s*)/u;
   const BARE_END = '\x00WAYON_BARE_END\x00';
   const stripTeacherMarks = line => String(line || '').replace(STRIP_MARKS_RE, '').trim();
@@ -2387,7 +2419,7 @@
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-result-actions button.fb-icon-btn.wayon-icon-btn.pri{background:var(--wayon-ink,#18181b)!important;color:var(--wayon-ink-fg,#fff)!important;box-shadow:0 2px 8px -2px rgba(15,23,42,.24)!important}
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-result-actions button.fb-icon-btn.wayon-icon-btn.pri:hover{background:var(--wayon-ink-hover,#27272a)!important}
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-result-actions button.fb-icon-btn.wayon-icon-btn.vq-retry-wrong{background:var(--bad-bg,#fdecec)!important;color:var(--bad-dark,#b42318)!important;box-shadow:inset 0 0 0 1px var(--bad-border,rgba(217,48,37,.22))!important}
-    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done)>.vq-clear.fb-icon-btn.wayon-icon-btn{width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;padding:0!important;border:0!important;border-radius:999px!important}
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done)>.vq-clear.fb-icon-btn.wayon-icon-btn{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;border:0!important;border-radius:999px!important;background:var(--wayon-panel-bg,#fff)!important;box-shadow:inset 0 0 0 1px var(--wayon-panel-border,rgba(24,24,27,.09))!important}
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-start.fb-icon-btn.wayon-icon-btn{background:var(--wayon-ink,#18181b)!important;color:var(--wayon-ink-fg,#fff)!important;font-size:inherit!important;line-height:1!important}
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-start.fb-icon-btn.wayon-icon-btn:hover{background:var(--wayon-ink-hover,#27272a)!important}
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-start.fb-icon-btn.wayon-icon-btn::before{content:none!important;display:none!important}
@@ -2418,6 +2450,11 @@
     .vx-list[data-hide="en"] .vx-q:not([data-kind="pronunciation"]):not(.peek) .vx-en,.vx-list[data-hide="zh"] .vx-q:not(.peek) .vx-zh{filter:blur(7px);user-select:none}
     .vx-quizov .vx-box{width:min(1120px,100%)}
     .vx-quizov .vx-head{padding:12px 16px;gap:10px}.vx-quizov .vx-head h3{font-size:16px;font-weight:650;margin-right:auto}
+    .vx-quizov .vx-head .vx-copy-pair{display:inline-flex;align-items:center;gap:6px}
+    .vx-quizov .vx-head .vx-copy-pair .fb-btn{min-height:30px;height:30px;padding:0 10px;border-radius:var(--wayon-r-pill,999px);font-size:12.5px;font-weight:550;gap:5px;display:inline-flex;align-items:center}
+    .vx-quizov .vx-head .vx-copy-pair .fb-btn .vx-copy-ic{display:inline-flex;align-items:center;justify-content:center}
+    .vx-quizov .vx-head .vx-copy-pair .fb-btn svg{width:13.5px;height:13.5px;flex:none;pointer-events:none}
+    .vx-quizov .vx-head .vx-copy-pair .fb-btn[data-copied="1"]{background:var(--done-bg,#edf7ef);border-color:var(--done-border,#cce6d2);color:var(--done-dark,#1f7a3a)}
     .vx-quizov .vx-head .vx-allright.fb-icon-btn{margin-left:0}.vx-quizov .vx-head .vx-close.fb-icon-btn{margin-left:4px}
     .vx-quizov .vx-body{padding:6px 16px 14px}
     .vx-quizov .vx-list{display:block;columns:2 420px;column-gap:28px}
@@ -2566,6 +2603,7 @@
       .vq-remove-extra.fb-icon-btn{width:34px;min-width:34px;height:34px;min-height:34px}
       body.wayon-workbench[data-mode=quiz] #list .quiz .vq-bar .vq-actions button.fb-icon-btn.wayon-icon-btn,
       body.wayon-workbench[data-mode=quiz] #list .quiz .vq-result-actions button.fb-icon-btn.wayon-icon-btn,
+      body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done)>.vq-clear.fb-icon-btn.wayon-icon-btn,
       body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-copy.fb-icon-btn.wayon-icon-btn,
       body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-start.fb-icon-btn.wayon-icon-btn{width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important}
     }
@@ -6453,7 +6491,10 @@
       phase,
       ...(Array.isArray(resume?.payload?.course_lessons) && resume.payload.course_lessons.length ? {lessons: resume.payload.course_lessons} : {}),
     });
-    const marks = new Map((resume?.payload?.marks || []).map(m => [m.index, {result: m.result, reason: m.reason || ''}]));
+    const marks = new Map((resume?.payload?.marks || []).map(m => {
+      const rs = normQuizReasons(m);
+      return [m.index, m.result === 'wrong' ? {result: 'wrong', reasons: rs, reason: rs[0] || ''} : {result: m.result}];
+    }));
     const sessionId = resume?.session_id || uuid(), listDay = resume?.payload?.list_day || curDay();
     let revision = resume?.revision || 0;
     let finishing = false, choosingFinish = false, summaryShown = false;
@@ -6466,6 +6507,43 @@
       }
     });
     o.ov.classList.add('vx-quizov');
+    const orderedItems = [];
+    for (const g of quizGrouping.groups) for (const {it} of g.entries) orderedItems.push(it);
+    const makeQuizCopyBtn = (cls, label, tip, getText, emptyMsg, unitLabel, fallbackTitle) => {
+      const b = make('button', 'fb-btn ' + cls);
+      b.type = 'button';
+      b.title = tip;
+      b.setAttribute('aria-label', tip);
+      b.setAttribute('data-tip', tip);
+      const ic = make('span', 'vx-copy-ic');
+      ic.innerHTML = SVG_ICON.copy;
+      ic.setAttribute('aria-hidden', 'true');
+      b.append(ic, make('span', '', label));
+      let resetTimer = 0;
+      b.onclick = async () => {
+        const txt = getText();
+        if (!txt) { flash(emptyMsg, true); return; }
+        const ok = await copyPlain(txt);
+        if (ok) {
+          flash('已复制 ' + txt.split('\n').length + ' ' + unitLabel);
+          ic.innerHTML = SVG_ICON.check;
+          b.dataset.copied = '1';
+          clearTimeout(resetTimer);
+          resetTimer = setTimeout(() => { if (b.isConnected) ic.innerHTML = SVG_ICON.copy; delete b.dataset.copied; }, 1200);
+          return;
+        }
+        const pop = overlay(fallbackTitle + ' · ' + displayStudent(student));
+        pop.body.append(make('pre', 'fb-body', txt));
+        pop.foot.append(btn('fb-btn', '关闭', pop.close));
+      };
+      return b;
+    };
+    const copyPair = make('div', 'vx-copy-pair');
+    copyPair.append(
+      makeQuizCopyBtn('vx-copy-en', '英文', '复制所有英文单词', () => quizAllEnglishText(orderedItems), '当前清单没有可复制的英文单词', '个英文单词', '复制所有英文单词'),
+      makeQuizCopyBtn('vx-copy-zh', '中文', '复制所有中文', () => quizAllChineseText(orderedItems), '当前清单没有可复制的中文', '条中文', '复制所有中文')
+    );
+    o.head.insertBefore(copyPair, o.head.querySelector('.vx-close'));
     const tools = make('div', 'fb-tabs vx-hide');
     const paintTools = () => { tools.textContent = ''; [['none', '都显示'], ['en', '遮英文'], ['zh', '遮中文']].forEach(([k, t]) => tools.append(btn(hide === k ? 'on' : '', t, () => { hide = k; try { localStorage.setItem('wayon-vocab-hide', k); } catch {} paintTools(); list.dataset.hide = k; }))); };
     o.head.insertBefore(tools, o.head.querySelector('.vx-close'));
@@ -6499,14 +6577,27 @@
         text.ondblclick = e => { e.preventDefault(); getSelection()?.removeAllRanges(); row.classList.remove('peek'); editItem(it, paintText, {day: listDay, student, phase}); };
         text.append(en, zh); entryNotes(it).forEach(t => text.append(make('div', 'vx-note', t)));
         const ok = btn('vx-ok', '✓', () => { if (marks.get(i)?.result === 'right') marks.delete(i); else marks.set(i, {result: 'right'}); paintRow(); recount(); }, '答对：' + it.word);
-        const x = btn('vx-x', '✗', () => { if (marks.get(i)?.result === 'wrong') marks.delete(i); else marks.set(i, {result: 'wrong', reason: ''}); paintRow(); recount(); }, '答错：' + it.word);
+        const x = btn('vx-x', '✗', () => { if (marks.get(i)?.result === 'wrong') marks.delete(i); else marks.set(i, {result: 'wrong', reasons: [], reason: ''}); paintRow(); recount(); }, '答错：' + it.word);
         const reasons = make('div', 'vx-why');
         const paintRow = () => {
           const m = marks.get(i);
           row.classList.toggle('wrong', m?.result === 'wrong'); row.classList.toggle('right', m?.result === 'right');
           ok.setAttribute('aria-pressed', String(m?.result === 'right')); x.setAttribute('aria-pressed', String(m?.result === 'wrong'));
           reasons.textContent = '';
-          if (m?.result === 'wrong') ['拼写', '意思', '发音'].forEach(r => reasons.append(btn(m.reason === r ? 'on' : '', r, () => { m.reason = m.reason === r ? '' : r; paintRow(); })));
+          if (m?.result === 'wrong') {
+            const cur = normQuizReasons(m);
+            QUIZ_REASON_ORDER.forEach(r => {
+              const active = cur.includes(r);
+              const b = btn(active ? 'on' : '', r, () => {
+                const next = active ? cur.filter(v => v !== r) : QUIZ_REASON_ORDER.filter(v => v === r || cur.includes(v));
+                m.reasons = next;
+                m.reason = next[0] || '';
+                paintRow();
+              });
+              b.setAttribute('aria-pressed', String(active));
+              reasons.append(b);
+            });
+          }
         };
         painters.push(paintRow);
         text.onclick = () => row.classList.toggle('peek');
@@ -6553,7 +6644,11 @@
       const courseNo = resume?.payload && 'course_no' in resume.payload ? resume.payload.course_no : lesson ? lessonNo(lesson.title) : null;
       const text = quizCopyText(student, course, courseNo, day, items, marks, {lessons: courseLessons, phase});
       const payload = {schema: 1, session_id: sessionId, state, student, phase, list_day: listDay, day, saved_at: savedAt,
-        items: JSON.parse(JSON.stringify(items)), marks: [...marks].map(([index, m]) => ({index, result: m.result, reason: m.result === 'wrong' ? m.reason || null : null})),
+        items: JSON.parse(JSON.stringify(items)), marks: [...marks].map(([index, m]) => {
+          if (m.result !== 'wrong') return {index, result: m.result, reason: null};
+          const rs = normQuizReasons(m);
+          return {index, result: 'wrong', reason: rs[0] || null, ...(rs.length ? {reasons: rs} : {})};
+        }),
         text, course, course_no: courseNo, ...(courseLessons.length ? {course_lessons: courseLessons} : {}),
         hide, direction: hide === 'zh' ? 'en-zh' : 'zh-en', scroll_top: o.body.scrollTop, ...(reQuiz ? {re_quiz: true} : {})};
       let snapshot;
@@ -6578,7 +6673,7 @@
       setTimeout(() => void flushVocabBackups(owner), 0);
       if (state === 'draft') { finishing = false; o.close(); flash('已暂存本机'); done(); return; }
       finishing = false; summaryShown = true;
-      allRight.remove(); tools.remove(); Object.assign(o.head.querySelector('.vx-close'), {disabled: false, onclick: () => o.requestClose()});
+      copyPair.remove(); allRight.remove(); tools.remove(); Object.assign(o.head.querySelector('.vx-close'), {disabled: false, onclick: () => o.requestClose()});
       marks.forEach((m, i) => { items[i].wrong = m.result === 'wrong'; });
       const totalCount = items.length;
       if (phase === '补充' && !reQuiz) {

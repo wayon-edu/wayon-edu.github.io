@@ -4366,9 +4366,15 @@
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done)>.vq-clear:not(.wayon-icon-btn):not(.fb-icon-btn):hover{
       color:var(--fg)!important;
     }
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done)>button:first-of-type{
+      margin-left:auto!important;
+    }
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done)>button+button{
+      margin-left:0!important;
+    }
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-copy{
       position:relative!important;
-      margin-left:auto!important;
+      margin-left:0!important;
       flex:0 0 auto!important;
       width:34px!important;
       min-width:34px!important;
@@ -4428,7 +4434,7 @@
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-start{
       position:relative!important;
-      margin-left:auto!important;
+      margin-left:0!important;
       flex:0 0 auto!important;
       width:34px!important;
       min-width:34px!important;

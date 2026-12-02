@@ -493,9 +493,7 @@
     .ldg-lt-card{container:lt-card / inline-size;display:flex;flex-direction:column;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,rgba(24,24,27,.1));box-shadow:0 2px 10px rgba(24,24,27,.04);overflow:clip;min-width:0}
     .ldg-lt-card.danger{border-color:var(--bad-border,#f1c8c5)}
     .ldg-lt-card.warn{border-color:color-mix(in srgb,var(--warning-fg,#805300) 28%,var(--line,rgba(24,24,27,.1)))}
-    .ldg-lt-banner{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:15px 18px;background:#18181b;color:#fff}
-    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .ldg-lt-banner{background:#242428;border-bottom:1px solid rgba(255,255,255,.1)}}
-    :root[data-theme="dark"] .ldg-lt-banner{background:#242428;border-bottom:1px solid rgba(255,255,255,.1)}
+    .ldg-lt-banner{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:15px 18px;background:#2855a3;color:#fff}
     .ldg-lt-banner-main{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
     .ldg-lt-name{margin:0;font-size:21px;font-weight:700;letter-spacing:-.015em;line-height:1.2;color:#fff}
     .ldg-lt-plan{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:11.5px;font-weight:550;background:rgba(255,255,255,.18);color:#fff;white-space:nowrap}
@@ -532,9 +530,9 @@
       .ldg-lt-rem{font-size:26px}
     }
     .ldg-lt-cutoff{max-width:100%;font-variant-numeric:tabular-nums}
-    .ldg-lt-forecast-cell{color:var(--wayon-ink,#18181b);font-weight:650;background:color-mix(in oklab,var(--wayon-ink,#18181b) 7%,transparent)}
-    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .ldg-lt-forecast-cell{color:var(--wayon-ink,#f5f5f7);background:color-mix(in oklab,var(--wayon-ink,#f5f5f7) 12%,transparent)}}
-    :root[data-theme="dark"] .ldg-lt-forecast-cell{color:var(--wayon-ink,#f5f5f7);background:color-mix(in oklab,var(--wayon-ink,#f5f5f7) 12%,transparent)}
+    .ldg-lt-forecast-cell{color:#2855a3;font-weight:650;background:color-mix(in oklab,#2855a3 8%,transparent)}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .ldg-lt-forecast-cell{color:#7ea8f8;background:color-mix(in oklab,#2855a3 22%,transparent)}}
+    :root[data-theme="dark"] .ldg-lt-forecast-cell{color:#7ea8f8;background:color-mix(in oklab,#2855a3 22%,transparent)}
     @media(max-width:520px){.ldg-lt-cutoff{white-space:normal;border-radius:12px;line-height:1.35}}
     .ldg-summary-details>summary{cursor:pointer;font-weight:620;font-size:15px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
     .ldg-summary-details>summary::-webkit-details-marker{display:none}
