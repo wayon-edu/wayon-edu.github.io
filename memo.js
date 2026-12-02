@@ -451,6 +451,7 @@
       const r = make('div', 'memo-tb-row');
       const ck = make('button', 'memo-tb-check', '');
       ck.type = 'button';
+      setTip(ck, '标为完成');
       ck.setAttribute('aria-label', '标为完成：' + m.text);
       ck.onclick = () => update(m.id, {done: true, done_at: new Date().toISOString()});
       const due = dueLabel(m.due_date, m.due_time);
@@ -469,6 +470,8 @@
   function itemRow(m) {
     const li = make('div', 'memo-item' + (m.done ? ' done' : ''));
     const check = make('button', 'memo-check', m.done ? '✓' : ''); check.type = 'button';
+    check.setAttribute('data-tip', m.done ? '标为未完成' : '标为完成');
+    check.title = m.done ? '标为未完成' : '标为完成';
     check.setAttribute('aria-label', (m.done ? '标为未完成：' : '标为完成：') + m.text);
     check.onclick = () => update(m.id, {done: !m.done, done_at: m.done ? null : new Date().toISOString()});
     const text = make('textarea', 'memo-text'); text.rows = 1; text.value = m.text; text.setAttribute('aria-label', '备忘内容');
@@ -483,7 +486,9 @@
     };
     text.onblur = () => { const v = text.value.trim(); if (!v) { text.value = m.text; grow(text); return; } if (v !== m.text) update(m.id, {text: v}, {deferRender: true}); };
     const due = dueLabel(m.due_date, m.due_time), badge = make('button', 'memo-due ' + due.cls, due.text); badge.type = 'button';
-    badge.title = m.due_date ? ('截止 ' + m.due_date + (m.due_time ? ' ' + m.due_time : '') + '（点一下修改）') : '设置截止日期';
+    const dueTip = m.due_date ? ('截止 ' + m.due_date + (m.due_time ? ' ' + m.due_time : '') + ' · 点击修改') : '设置截止日期与提醒时间';
+    badge.title = dueTip;
+    badge.setAttribute('data-tip', dueTip);
     badge.onclick = () => {
       const box = make('div', 'memo-dt-edit');
       const picker = make('input'); picker.type = 'date'; picker.value = parseDate(m.due_date) || ''; picker.setAttribute('aria-label', '截止日期');

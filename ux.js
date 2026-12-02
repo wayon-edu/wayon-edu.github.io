@@ -6769,6 +6769,7 @@
     };
     const onPointerEnter = e => {
       if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      if (e.type === 'pointerenter' && !resolveTip(e.target)) return;
       enterTarget(e.target);
     };
     const onPointerLeave = e => {
@@ -6777,6 +6778,7 @@
         if (e.target === activeEl && !activeEl.contains?.(e.relatedTarget)) hideTip();
         return;
       }
+      if (e.target && e.target !== activeEl && !activeEl.contains?.(e.target)) return;
       if (e.relatedTarget && activeEl.contains?.(e.relatedTarget)) return;
       const next = e.relatedTarget ? resolveTip(e.relatedTarget) : null;
       if (next && next.el === activeEl) return;
@@ -6797,7 +6799,7 @@
       enterTarget(target);
     }, true);
     document.addEventListener('focusout', e => {
-      if (activeEl && (e.target === activeEl || !activeEl.contains?.(e.relatedTarget))) hideTip();
+      if (activeEl && (e.target === activeEl || activeEl.contains?.(e.target)) && !activeEl.contains?.(e.relatedTarget)) hideTip();
     }, true);
     document.addEventListener('blur', e => {
       if (activeEl && (e.target === activeEl || e.target === document)) hideTip();

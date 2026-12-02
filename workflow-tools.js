@@ -194,9 +194,9 @@
     const bar=document.querySelector('.workspace-sub-bar')||document.querySelector('.workspace-top-bar');
     const ds=document.body.dataset||{};
     const rooms=ds.mode==='classroom'&&!ds.airconOpen&&!ds.memoOpen&&!ds.feedbackOpen&&!ds.mocksOpen&&!ds.ledgerOpen;
-    const target=rooms?(document.querySelector('.sidebar-footer')||document.querySelector('.sidebar')):bar;
-    tools.style.flexDirection=rooms?'column':'row';
-    if(target&&tools.parentNode!==target)target.append(tools);
+    tools.hidden=rooms;
+    tools.style.flexDirection='row';
+    if(bar&&tools.parentNode!==bar)bar.append(tools);
     checks.hidden=rooms;
     syncScheduleVisibility();
     const health=document.getElementById('schedule-health');

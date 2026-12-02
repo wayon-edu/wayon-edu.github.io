@@ -253,12 +253,22 @@
   .wayon-room .legend i{width:8px!important;height:8px!important;border-radius:999px!important;flex:none}
   .wayon-room .legend .lg-hall-note{margin-left:0;color:var(--rm-fg2);opacity:.92}
   .wayon-room .legend .lg-hall-swatch{width:10px!important;height:10px!important;border-radius:3px!important;border:1.5px dashed var(--rm-accent);background:transparent!important;box-sizing:border-box}
-  .wayon-room .top .tl-fullscreen{order:3;margin-left:auto;display:grid;place-items:center;width:32px;height:32px;padding:0;border-radius:999px;background:var(--rm-seg-track);border:0;color:var(--rm-fg2);text-decoration:none;flex:none;transition:background-color .18s ease,color .18s ease}
+  @keyframes tl-spin{to{transform:rotate(360deg)}}
+  .wayon-room .top .tl-refresh,
+  .wayon-room .top .tl-fullscreen{order:3;margin-left:auto;display:grid;place-items:center;width:32px;height:32px;padding:0;border-radius:999px;background:var(--rm-seg-track);border:0;color:var(--rm-fg2);text-decoration:none;cursor:pointer;flex:none;transition:background-color .18s ease,color .18s ease}
+  .wayon-room .top .tl-refresh svg,
   .wayon-room .top .tl-fullscreen svg{width:15px;height:15px;pointer-events:none}
+  .wayon-room .top .tl-refresh:hover:not(:disabled),
   .wayon-room .top .tl-fullscreen:hover{background:var(--rm-hairline);color:var(--rm-fg)}
+  .wayon-room .top .tl-refresh:disabled{opacity:.58;cursor:default}
+  .wayon-room .top .tl-refresh[aria-busy="true"] svg{animation:tl-spin .9s linear infinite}
+  .wayon-room .top .tl-refresh+.tl-fullscreen{margin-left:0}
   .wayon-room .top .tl-summary{order:3;margin-left:auto;font-size:12px;font-weight:450;color:var(--rm-fg2);font-variant-numeric:tabular-nums;letter-spacing:-.005em;white-space:nowrap}
-  .wayon-room .top .tl-fullscreen+.tl-summary{margin-left:0}
+  .wayon-room .top :is(.tl-refresh,.tl-fullscreen)+.tl-summary{margin-left:0}
   .wayon-room .top .tl-summary:empty{display:none}
+  #rm-hover-tip{position:fixed;top:0;left:0;z-index:2147483646;pointer-events:none;padding:5px 10px;border-radius:8px;font:500 12px/1.25 var(--rm-sans,sans-serif);white-space:nowrap;background:rgba(24,24,27,.92);color:#fff;box-shadow:0 8px 22px -6px rgba(0,0,0,.28);opacity:0;visibility:hidden;transition:opacity .12s ease}
+  #rm-hover-tip[data-show="1"]{opacity:1;visibility:visible}
+  @media(hover:none),(pointer:coarse){#rm-hover-tip{display:none!important}}
 
   /* Apple Cupertino physical-spring sliding segmented date control */
   .wayon-room .top .days{order:4;position:relative;margin-left:auto!important;display:inline-flex;align-items:center;gap:0!important;padding:3px;border-radius:999px;background:var(--rm-seg-track);border:0!important;box-shadow:inset 0 .5px 1.5px var(--rm-seg-inset),inset 0 -.5px 0 var(--rm-seg-lip);user-select:none;flex:none}
@@ -658,6 +668,38 @@
 
     // Quiet right-aligned summary (only shown in the single-row micro-bar; stays silent about conflict-free status).
     const inFrame = (() => { try { return typeof window !== 'undefined' && window.self !== window.top; } catch { return true; } })();
+    const REFRESH_WORKFLOW_URL = 'https://github.com/wjdeggzh0316-tech/Wayon/actions/workflows/wayon_completion_refresh.yml';
+    if (top && !top.querySelector('.tl-refresh')) {
+      const refBtn = el('button', 'tl-refresh');
+      refBtn.type = 'button';
+      refBtn.title = '刷新课表与状态';
+      refBtn.setAttribute('aria-label', '刷新课表与状态');
+      refBtn.setAttribute('data-tip', '刷新课表与状态');
+      refBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 6a8 8 0 0 1 13.2 3M4.7 15A8 8 0 0 0 18 18"/></svg>';
+      const getParentRefresh = () => { try { return inFrame && window.parent && window.parent !== window ? window.parent.document?.getElementById('completion-refresh') : null; } catch { return null; } };
+      const syncRefBusy = () => {
+        const pr = getParentRefresh();
+        const busy = pr?.getAttribute?.('aria-busy') === 'true';
+        if (busy) { refBtn.setAttribute('aria-busy', 'true'); refBtn.disabled = true; }
+        else { refBtn.removeAttribute('aria-busy'); refBtn.disabled = false; }
+      };
+      refBtn.onclick = () => {
+        const pr = getParentRefresh();
+        if (pr) {
+          if (pr.tagName === 'BUTTON') { pr.click(); setTimeout(syncRefBusy, 30); return; }
+          if (pr.href) { try { window.open(pr.href, '_blank', 'noopener,noreferrer'); return; } catch {} }
+        }
+        try { window.open(REFRESH_WORKFLOW_URL, '_blank', 'noopener,noreferrer'); } catch {}
+      };
+      try {
+        const pDoc = inFrame && window.parent && window.parent !== window ? window.parent.document : null;
+        if (pDoc && typeof MutationObserver === 'function') {
+          new MutationObserver(syncRefBusy).observe(pDoc.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['aria-busy', 'disabled']});
+          syncRefBusy();
+        }
+      } catch {}
+      top.append(refBtn);
+    }
     if (top && inFrame && !top.querySelector('.tl-fullscreen')) {
       const full = el('a', 'tl-fullscreen');
       full.href = (typeof window !== 'undefined' && window.location?.href) || './rooms.html';
@@ -668,6 +710,33 @@
       full.setAttribute('data-tip', '全屏打开');
       full.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
       top.append(full);
+    }
+    if (typeof document.addEventListener === 'function' && typeof window.matchMedia === 'function' && !document.getElementById('rm-hover-tip')) {
+      const rTip = el('div', ''); rTip.id = 'rm-hover-tip'; rTip.setAttribute('role', 'tooltip'); document.body.append(rTip);
+      let rActive = null, rTimer = 0;
+      const hideRTip = () => { if (rTimer) { clearTimeout(rTimer); rTimer = 0; } if (rActive?.dataset?.rmSavedTitle !== undefined) { rActive.title = rActive.dataset.rmSavedTitle; delete rActive.dataset.rmSavedTitle; } rActive = null; delete rTip.dataset.show; };
+      document.addEventListener('pointerover', e => {
+        if (!window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+        const t = e.target?.closest?.('[data-tip]');
+        if (!t) { if (rActive) hideRTip(); return; }
+        if (t === rActive) return;
+        hideRTip(); rActive = t;
+        if (t.title) { t.dataset.rmSavedTitle = t.title; t.removeAttribute('title'); }
+        rTimer = setTimeout(() => {
+          rTimer = 0; if (!rActive || !rActive.isConnected) return;
+          const txt = rActive.getAttribute('data-tip') || ''; if (!txt) return;
+          rTip.textContent = txt;
+          const rc = rActive.getBoundingClientRect(), tr = rTip.getBoundingClientRect();
+          const tw = tr.width || 64, th = tr.height || 26;
+          const topY = rc.top - th - 8 < 6 ? rc.bottom + 8 : rc.top - th - 8;
+          const leftX = Math.max(6, Math.min((window.innerWidth || 800) - tw - 6, rc.left + (rc.width - tw) / 2));
+          rTip.style.left = Math.round(leftX) + 'px'; rTip.style.top = Math.round(topY) + 'px';
+          rTip.dataset.show = '1';
+        }, 150);
+      }, true);
+      document.addEventListener('pointerout', e => { if (rActive && (e.target === rActive || rActive.contains?.(e.target)) && !rActive.contains?.(e.relatedTarget)) hideRTip(); }, true);
+      document.addEventListener('pointerdown', hideRTip, true);
+      window.addEventListener('scroll', hideRTip, {passive: true});
     }
     const summaryEl = el('span', 'tl-summary', '');
     if (top) {

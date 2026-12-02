@@ -5,8 +5,9 @@
 (() => {
   if (globalThis.wayonVocab || typeof document === 'undefined') return;
   const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
-  const btn = (cls, text, onclick, label) => { const b = make('button', cls, text); b.type = 'button'; if (onclick) b.onclick = onclick; if (label) b.setAttribute('aria-label', label); return b; };
-  const btnSpan = (cls, text, onclick, label) => { const b = make('button', cls); b.type = 'button'; b.append(make('span', '', text)); if (onclick) b.onclick = onclick; if (label) b.setAttribute('aria-label', label); return b; };
+  const btn = (cls, text, onclick, label, tip) => { const b = make('button', cls, text); b.type = 'button'; if (onclick) b.onclick = onclick; if (label) b.setAttribute('aria-label', label); if (tip) { b.dataset.tip = tip; b.title = tip; } return b; };
+  const btnSpan = (cls, text, onclick, label, tip) => { const b = make('button', cls); b.type = 'button'; b.append(make('span', '', text)); if (onclick) b.onclick = onclick; if (label) b.setAttribute('aria-label', label); if (tip) { b.dataset.tip = tip; b.title = tip; } return b; };
+  let isDragSelectingWords = false;
   const SVG_ICON = {
     plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
     import: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
@@ -1057,20 +1058,79 @@
     }
     return (mode = c ? 'signedout' : 'none');
   }
-  async function pageAll(build) {
-    const out = [];
-    for (let from = 0; ; from += 1000) {
-      const {data, error} = await build().range(from, from + 999);
-      if (error) throw error;
-      out.push(...data); if (data.length < 1000) return out;
+  function cloudDeadline(work, ms) {
+    const limitMs = Number(globalThis.__wayonCloudTimeoutMs) > 0 ? Number(globalThis.__wayonCloudTimeoutMs) : (ms || 12000);
+    return new Promise((resolve, reject) => {
+      let settled = false, armed = false;
+      const startedAt = Date.now();
+      const timer = setTimeout(() => {
+        if (!armed || settled) return;
+        if (limitMs >= 1000 && Date.now() - startedAt < limitMs * 0.5) return;
+        settled = true;
+        reject(new Error('云端连接超时，请点击重试'));
+      }, limitMs);
+      armed = true;
+      if (typeof timer === 'object' && timer?.unref) timer.unref();
+      Promise.resolve().then(work).then(
+        v => { if (!settled) { settled = true; clearTimeout(timer); resolve(v); } },
+        e => { if (!settled) { settled = true; clearTimeout(timer); reject(e); } }
+      );
+    });
+  }
+  async function cloudRetry(work, ms) {
+    try { return await cloudDeadline(work, ms); }
+    catch { return await cloudDeadline(work, ms); }
+  }
+  async function pageRange(build, from) {
+    return cloudRetry(async () => {
+      const res = await build().range(from, from + 999);
+      if (res?.error) throw res.error;
+      return res || {data: []};
+    });
+  }
+  async function pageAll(build, opts) {
+    const first = await pageRange(build, 0);
+    const firstData = Array.isArray(first.data) ? first.data : [];
+    const out = [...firstData];
+    if (firstData.length < 1000) return out;
+    if (opts?.parallel && typeof first.count === 'number' && first.count > 1000) {
+      const offsets = [];
+      for (let from = 1000; from < first.count; from += 1000) offsets.push(from);
+      for (let i = 0; i < offsets.length; i += 5) {
+        const batch = offsets.slice(i, i + 5);
+        const pages = await Promise.all(batch.map(off => pageRange(build, off)));
+        for (const p of pages) { if (Array.isArray(p.data)) out.push(...p.data); }
+      }
+      return out;
+    }
+    for (let from = 1000; ; from += 1000) {
+      const res = await pageRange(build, from);
+      const data = Array.isArray(res.data) ? res.data : [];
+      out.push(...data);
+      if (data.length < 1000) return out;
     }
   }
+  let lessonIndexLoading = null;
   async function lessonIndex(force) {
     if (index && !force) { await loadIgnored(); await loadKinds(); return index; }
-    await loadIgnored(!!force); await loadKinds(!!force);
-    if (mode === 'preview') index = preview.lessons.filter(l => !l.archived_at).map(({body, ...rest}) => rest);
-    else index = await pageAll(() => client().from('wayon_lessons').select('id,learner,subject,lesson_date,title,origin,created_at').is('archived_at', null).order('lesson_date', {ascending: false, nullsFirst: false}));
-    return index;
+    if (mode !== 'cloud') {
+      await loadIgnored(!!force); await loadKinds(!!force);
+      if (mode === 'preview') index = preview.lessons.filter(l => !l.archived_at).map(({body, ...rest}) => rest);
+      return index;
+    }
+    if (lessonIndexLoading && !force) return lessonIndexLoading;
+    const p = (async () => {
+      try {
+        await Promise.all([loadIgnored(!!force), loadKinds(!!force)]);
+        const rows = await pageAll(() => client().from('wayon_lessons').select('id,learner,subject,lesson_date,title,origin,created_at', {count: 'exact'}).is('archived_at', null).order('lesson_date', {ascending: false, nullsFirst: false}), {parallel: true});
+        if (mode === 'cloud') index = rows;
+        return rows;
+      } finally {
+        if (lessonIndexLoading === p) lessonIndexLoading = null;
+      }
+    })();
+    lessonIndexLoading = p;
+    return p;
   }
   async function lessonBody(id) {
     if (bodies.has(id)) return bodies.get(id);
@@ -1232,24 +1292,36 @@
       dropVocabCache(learner);
     }
   }
-  let allVocabCache = null;
+  let allVocabCache = null, allVocabLoading = null;
   async function loadAllVocab(force = false) {
     if (allVocabCache && !force) return allVocabCache;
-    let rows;
-    if (mode === 'preview') rows = (preview?.words || []).filter(w => !w.archived);
-    else rows = await pageAll(() => client().from('wayon_vocab').select('id,learner,word,pos,meaning,extra,subject,lesson_id,lesson_date,box,right_count,wrong_count,last_result,last_quizzed_at,due_date,archived').eq('archived', false).order('lesson_date', {ascending: false, nullsFirst: false}));
-    allVocabCache = rows;
-    return rows;
+    if (mode !== 'cloud') {
+      const rows = mode === 'preview' ? (preview?.words || []).filter(w => !w.archived) : [];
+      allVocabCache = rows;
+      return rows;
+    }
+    if (allVocabLoading && !force) return allVocabLoading;
+    const p = (async () => {
+      try {
+        const rows = await pageAll(() => client().from('wayon_vocab').select('id,learner,word,pos,meaning,extra,subject,lesson_id,lesson_date,box,right_count,wrong_count,last_result,last_quizzed_at,due_date,archived', {count: 'exact'}).eq('archived', false).order('lesson_date', {ascending: false, nullsFirst: false}), {parallel: true});
+        if (mode === 'cloud') allVocabCache = rows;
+        return rows;
+      } finally {
+        if (allVocabLoading === p) allVocabLoading = null;
+      }
+    })();
+    allVocabLoading = p;
+    return p;
   }
   async function vocabFor(learners) {
     const key = [...learners].sort().join('|');
     if (vocabCache.has(key)) return vocabCache.get(key);
     let rows;
     if (mode === 'preview') rows = preview.words.filter(w => !w.archived && learners.includes(w.learner));
-    else rows = learners.length ? await pageAll(() => client().from('wayon_vocab').select('*').in('learner', learners).eq('archived', false).order('lesson_date', {ascending: false, nullsFirst: false})) : [];
+    else rows = learners.length ? await pageAll(() => client().from('wayon_vocab').select('*', {count: 'exact'}).in('learner', learners).eq('archived', false).order('lesson_date', {ascending: false, nullsFirst: false}), {parallel: true}) : [];
     vocabCache.set(key, rows); return rows;
   }
-  const dropVocabCache = learner => { allVocabCache = null; for (const k of [...vocabCache.keys()]) if (!learner || k.split('|').includes(learner)) vocabCache.delete(k); };
+  const dropVocabCache = learner => { allVocabCache = null; allVocabLoading = null; for (const k of [...vocabCache.keys()]) if (!learner || k.split('|').includes(learner)) vocabCache.delete(k); };
   // New words for a learner's library: one row per word (the database key is lower(trim(word)) per learner, archived
   // rows included). Duplicates inside the list or against existing rows are skipped, never a reason to fail the save.
   async function insertNewWords(learner, words, base) {
@@ -1348,20 +1420,39 @@
   // 「不算缺课」：老师可能本来就跳过了某些课次编号；用户确认后记下，不再显示虚线缺课行。
   let ignored = null;
   const gapKey = (learner, subject, no) => learner + '|' + subject + '|' + no;
+  let ignoredLoading = null;
   async function loadIgnored(force = false) {
     if (ignored && !force) return ignored;
-    const next = new Set();
-    if (mode === 'preview') {
-      try { JSON.parse(localStorage.getItem('wayon-feedback-gaps') || '[]').forEach(k => next.add(k)); } catch {}
-      ignored = next;
-    } else if (client()) {
-      const {data, error} = await client().from('wayon_feedback_gaps').select('learner,subject,lesson_no');
-      if (!error && Array.isArray(data)) { data.forEach(r => next.add(gapKey(r.learner, r.subject, r.lesson_no))); ignored = next; }
-      else if (!ignored) ignored = next;
-    } else if (!ignored) {
-      ignored = next;
+    if (mode !== 'cloud') {
+      const next = new Set();
+      if (mode === 'preview') {
+        try { JSON.parse(localStorage.getItem('wayon-feedback-gaps') || '[]').forEach(k => next.add(k)); } catch {}
+        ignored = next;
+      } else if (!ignored) {
+        ignored = next;
+      }
+      return ignored;
     }
-    return ignored;
+    if (ignoredLoading && !force) return ignoredLoading;
+    const p = (async () => {
+      try {
+        const next = new Set();
+        if (client()) {
+          try {
+            const {data} = await cloudRetry(async () => { const res = await client().from('wayon_feedback_gaps').select('learner,subject,lesson_no'); if (res?.error) throw res.error; return res || {}; });
+            if (Array.isArray(data)) { data.forEach(r => next.add(gapKey(r.learner, r.subject, r.lesson_no))); ignored = next; }
+            else if (!ignored) ignored = next;
+          } catch { if (!ignored) ignored = next; }
+        } else if (!ignored) {
+          ignored = next;
+        }
+        return ignored;
+      } finally {
+        if (ignoredLoading === p) ignoredLoading = null;
+      }
+    })();
+    ignoredLoading = p;
+    return p;
   }
   async function setIgnored(learner, subject, nos, on) {
     if (mode === 'preview') {
@@ -1374,27 +1465,45 @@
     nos.forEach(n => on ? ignored.add(gapKey(learner, subject, n)) : ignored.delete(gapKey(learner, subject, n)));
   }
   // 课程类别（手动）：每个学生自己的类别名单，含还没有课的空类别。各节课属于哪个类别仍看 wayon_lessons.subject。
-  let kinds = null;   // learner -> [name]
+  let kinds = null, kindsLoading = null;   // learner -> [name]
   const KIND_LOCAL = 'wayon-feedback-kinds';
   const cleanKind = v => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 40);
   const kindsOf = learner => (kinds && kinds.get(learner)) || [];
   function rebuildKindNames() { kindNames.clear(); (kinds || new Map()).forEach(list => list.forEach(n => kindNames.add(n))); }
   async function loadKinds(force = false) {
     if (kinds && !force) return kinds;
-    const rows = [];
-    let ok = true;
-    if (mode === 'preview') { try { rows.push(...JSON.parse(localStorage.getItem(KIND_LOCAL) || '[]')); } catch {} }
-    else if (client()) {
-      const {data, error} = await client().from('wayon_feedback_kinds').select('learner,name').order('created_at');
-      if (!error && Array.isArray(data)) rows.push(...data);
-      else ok = false;
-    }
-    if (ok || !kinds) {
+    if (mode !== 'cloud') {
+      const rows = [];
+      if (mode === 'preview') { try { rows.push(...JSON.parse(localStorage.getItem(KIND_LOCAL) || '[]')); } catch {} }
       kinds = new Map();
       rows.forEach(r => { if (!kinds.has(r.learner)) kinds.set(r.learner, []); if (!kinds.get(r.learner).includes(r.name)) kinds.get(r.learner).push(r.name); });
       rebuildKindNames();
+      return kinds;
     }
-    return kinds;
+    if (kindsLoading && !force) return kindsLoading;
+    const p = (async () => {
+      try {
+        const rows = [];
+        let ok = true;
+        if (client()) {
+          try {
+            const {data} = await cloudRetry(async () => { const res = await client().from('wayon_feedback_kinds').select('learner,name').order('created_at'); if (res?.error) throw res.error; return res || {}; });
+            if (Array.isArray(data)) rows.push(...data);
+            else ok = false;
+          } catch { ok = false; }
+        }
+        if (ok || !kinds) {
+          kinds = new Map();
+          rows.forEach(r => { if (!kinds.has(r.learner)) kinds.set(r.learner, []); if (!kinds.get(r.learner).includes(r.name)) kinds.get(r.learner).push(r.name); });
+          rebuildKindNames();
+        }
+        return kinds;
+      } finally {
+        if (kindsLoading === p) kindsLoading = null;
+      }
+    })();
+    kindsLoading = p;
+    return p;
   }
   function saveLocalKinds() { const out = []; kinds.forEach((list, learner) => list.forEach(name => out.push({learner, name}))); try { localStorage.setItem(KIND_LOCAL, JSON.stringify(out)); } catch {} }
   async function addKind(learner, name) {
@@ -2650,8 +2759,10 @@
     .fb-vrow{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto auto;align-items:center;gap:6px 10px;padding:10px 14px;border-top:1px solid var(--line);transition:background-color .14s ease}
     .fb-vrow:first-child{border-top:0}.fb-vrow:hover{background:color-mix(in srgb,var(--code-bg) 55%,transparent)}
     .fb-vrow.is-picked{background:color-mix(in srgb,var(--wayon-ink,#18181b) 6%,transparent)}
-    .fb-vrow input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--wayon-ink,#18181b);cursor:pointer}
-    .fb-vrow-main{min-width:0;display:flex;flex-direction:column;gap:2px}
+    .fb-vrow input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--wayon-ink,#18181b);cursor:pointer;touch-action:none}
+    .vx-row input[type=checkbox]{touch-action:none}
+    .fb-vrow-main{min-width:0;display:flex;flex-direction:column;gap:2px;cursor:pointer}
+    .is-drag-selecting,.is-drag-selecting *{user-select:none!important;-webkit-user-select:none!important;cursor:ns-resize!important}
     .fb-vrow-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-width:0}
     .fb-vrow-head b{font-size:15px;font-weight:650;color:var(--fg);overflow-wrap:anywhere}
     .fb-vrow-pos{font-size:11px;font-weight:600;padding:1px 6px;border-radius:999px;background:var(--code-bg);color:var(--muted)}
@@ -2955,15 +3066,17 @@
     }
     billingMonthsLoading = (async () => {
       const map = new Map();
+      let ok = false;
       try {
-        const {data, error} = await client().from('wayon_billing_months').select('year_month,title,meta,verified_at').gte('year_month', FEEDBACK_AUDIT_EFFECTIVE_YM).order('year_month', {ascending: false});
-        if (!error && Array.isArray(data)) {
+        const {data} = await cloudRetry(async () => { const res = await client().from('wayon_billing_months').select('year_month,title,meta,verified_at').gte('year_month', FEEDBACK_AUDIT_EFFECTIVE_YM).order('year_month', {ascending: false}); if (res?.error) throw res.error; return res || {}; });
+        if (Array.isArray(data)) {
+          ok = true;
           data.forEach(r => { if (r?.year_month) map.set(String(r.year_month), r); });
         }
       } catch {}
-      billingMonthsCache = map;
+      if (ok || !billingMonthsCache) billingMonthsCache = map;
       billingMonthsLoading = null;
-      return map;
+      return billingMonthsCache;
     })();
     return billingMonthsLoading;
   }
@@ -3171,24 +3284,52 @@
     root.textContent = '';
     const head = make('div', 'fb-head fb-topbar');
     const tabs = make('div', 'fb-tabs');
+    const topTabTips = {today: '查看今日课堂反馈收集进度', all: '按学生查看历史课堂反馈', vocab: '查看学生生词本与词库管理'};
     [['today', '今日收集'], ['all', '全部反馈'], ['vocab', '词库']].forEach(([k, label]) => {
       const b = btn(view === k ? 'on' : '', label, () => {
         if (view !== k) { learnerQuery = ''; vocabQuery = ''; }
         calOpen = false; view = k; learnerOpen = null; vocabGroupOpen = null; renderPanel();
-      });
+      }, undefined, topTabTips[k]);
       tabs.append(b);
     });
-    if (!learnerOpen && !vocabGroupOpen) head.append(tabs);
+    if (!learnerOpen && !vocabGroupOpen) {
+      head.append(tabs);
+    } else if (view === 'vocab' && vocabGroupOpen) {
+      head.append(
+        iconBtn('fb-back-btn', SVG_ICON.back, () => { vocabGroupOpen = null; renderPanel(); }, '返回词库', '词库总览'),
+        make('span', 'fb-learner-name', formatLearnerDisplay(vocabGroupOpen))
+      );
+    } else if (learnerOpen) {
+      head.append(
+        iconBtn('fb-back-btn', SVG_ICON.back, () => { learnerOpen = null; renderPanel(); }, '返回学生列表', '返回学生列表'),
+        make('span', 'fb-learner-name', formatLearnerDisplay(learnerOpen))
+      );
+    }
     root.append(head);
+    const loadingCard = (!index || mode === 'pending') ? make('div', 'fb-card fb-meta', '加载中…') : null;
+    if (loadingCard) root.append(loadingCard);
     await ready();
     if (seq !== panelRenderSeq || !root) return;
     if (mode !== 'cloud' && mode !== 'preview') {
-      if (!head.contains?.(tabs) && !head.childElementCount) head.append(tabs);
-      head.append(make('span', 'fb-pill todo', stateWarnText()));
+      loadingCard?.remove();
+      head.textContent = '';
+      head.append(tabs, make('span', 'fb-pill todo', stateWarnText()));
       root.append(make('div', 'fb-card fb-meta', '请先登录工作台'));
       return;
     }
-    try { await Promise.all([lessonIndex(), loadBillingSchedules()]); } catch (e) { if (seq === panelRenderSeq && root) root.append(make('div', 'fb-card fb-meta', '读取失败：' + (e.message || e))); return; }
+    try {
+      await Promise.all([lessonIndex(), loadBillingSchedules()]);
+    } catch (e) {
+      loadingCard?.remove();
+      if (seq === panelRenderSeq && root) {
+        const errCard = make('div', 'fb-card fb-row');
+        errCard.style.justifyContent = 'space-between';
+        errCard.append(make('span', 'fb-meta', '读取失败：' + (e.message || e)), btn('fb-btn', '重试', () => { void Promise.all([lessonIndex(true), loadBillingSchedules(true)]).catch(() => {}); renderPanel(); }, '重新加载', '重新加载'));
+        root.append(errCard);
+      }
+      return;
+    }
+    loadingCard?.remove();
     if (seq !== panelRenderSeq || !root) return;
     if (view === 'today') renderToday(head);
     else if (view === 'vocab') await renderVocabCenter(head, wasSearchFocused, seq);
@@ -3253,8 +3394,8 @@
     const [yrStr, moStr] = activeYm.split('-');
     head.append(make('span', 'fb-cal-title', `${Number(yrStr)}年${Number(moStr)}月`));
     const nav = make('div', 'fb-cal-nav');
-    const prevBtn = btn('', '‹', e => { e.stopPropagation(); calMonth = shiftYm(activeYm, -1); renderPanel(); }, '上个月');
-    const nextBtn = btn('', '›', e => { e.stopPropagation(); calMonth = shiftYm(activeYm, 1); renderPanel(); }, '下个月');
+    const prevBtn = btn('', '‹', e => { e.stopPropagation(); calMonth = shiftYm(activeYm, -1); renderPanel(); }, '上个月', '上个月');
+    const nextBtn = btn('', '›', e => { e.stopPropagation(); calMonth = shiftYm(activeYm, 1); renderPanel(); }, '下个月', '下个月');
     nav.append(prevBtn, nextBtn);
     head.append(nav);
     pop.append(head);
@@ -4715,13 +4856,22 @@
     paint();
   }
   async function renderVocabCenter(headEl, restoreFocus, seq) {
-    const loading = make('div', 'fb-card fb-meta', '加载中…');
-    root.append(loading);
+    const loading = !allVocabCache ? make('div', 'fb-card fb-meta', '加载中…') : null;
+    if (loading) root.append(loading);
     let allWords = [];
     try { allWords = await loadAllVocab(); }
-    catch (e) { if (seq === panelRenderSeq) { loading.textContent = '读取词库失败：' + (e.message || e); } return; }
+    catch (e) {
+      loading?.remove();
+      if (seq === panelRenderSeq && root) {
+        const errCard = make('div', 'fb-card fb-row');
+        errCard.style.justifyContent = 'space-between';
+        errCard.append(make('span', 'fb-meta', '读取词库失败：' + (e.message || e)), btn('fb-btn', '重试', () => { void loadAllVocab(true).catch(() => {}); renderPanel(); }, '重新加载词库', '重新加载词库'));
+        root.append(errCard);
+      }
+      return;
+    }
     if (seq !== panelRenderSeq || !root) return;
-    loading.remove();
+    loading?.remove();
     const groups = buildVocabGroups(index || [], allWords);
     if (vocabGroupOpen) {
       const target = groups.find(g => g.sig === vocabGroupOpen);
@@ -4755,8 +4905,8 @@
     const paint = () => {
       vocabQuery = search.value;
       seg.textContent = '';
-      [['active', '在读'], ['all', '全部'], ['group', '班课']].forEach(([k, label]) => {
-        seg.append(btn(vocabScope === k ? 'on' : '', label, () => { vocabScopeTouched = true; vocabScope = k; paint(); }));
+      [['active', '在读', '仅看当前在读学生词库'], ['all', '全部', '查看全部学生与班课词库'], ['group', '班课', '仅看班课词库']].forEach(([k, label, tip]) => {
+        seg.append(btn(vocabScope === k ? 'on' : '', label, () => { vocabScopeTouched = true; vocabScope = k; paint(); }, undefined, tip));
       });
       const rawQ = search.value.trim();
       const scoped = groups.filter(g => {
@@ -4812,6 +4962,159 @@
       try { search.setSelectionRange?.(search.value.length, search.value.length); } catch {}
     }
   }
+  function bindDragWordSelect(container, {rowSelector, ignoreSelector, getRowChecked, setRowChecked, onFinish}) {
+    let active = null, lastAnchorRow = null, suppressClick = false, rafId = 0, syncGuard = false;
+    const getRows = () => [...(container.querySelectorAll?.(rowSelector) || [])];
+    const findRowFromTarget = t => t?.closest ? t.closest(rowSelector) : null;
+    const findRowAtPoint = (x, y, rows) => {
+      if (typeof document.elementFromPoint === 'function') {
+        const hit = document.elementFromPoint(x, y);
+        const r = findRowFromTarget(hit);
+        if (r && container.contains?.(r)) return r;
+      }
+      for (const r of rows) {
+        const rect = r.getBoundingClientRect?.();
+        if (rect && y >= rect.top && y <= rect.bottom) return r;
+      }
+      return null;
+    };
+    const applyRange = (rows, aIdx, bIdx, targetVal, snapshot) => {
+      const lo = Math.min(aIdx, bIdx), hi = Math.max(aIdx, bIdx);
+      let changed = false;
+      rows.forEach((r, idx) => {
+        const want = (idx >= lo && idx <= hi) ? targetVal : (snapshot ? snapshot.get(r) : getRowChecked(r));
+        if (getRowChecked(r) !== want) { setRowChecked(r, want); changed = true; }
+      });
+      if (changed) onFinish?.();
+    };
+    const stopAutoScroll = () => {
+      if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+      rafId = 0;
+    };
+    const runAutoScrollStep = () => {
+      if (!active || !active.moved) return false;
+      const scroller = container.closest?.('.vx-body') || document.scrollingElement || document.documentElement;
+      if (!scroller) return false;
+      const isRoot = scroller === document.scrollingElement || scroller === document.documentElement || scroller === document.body;
+      const viewTop = isRoot ? 0 : (scroller.getBoundingClientRect?.().top || 0);
+      const viewBottom = isRoot ? (globalThis.innerHeight || 800) : (scroller.getBoundingClientRect?.().bottom || 800);
+      const edge = 56;
+      let delta = 0;
+      if (active.lastY < viewTop + edge) delta = -Math.ceil(((viewTop + edge - active.lastY) / edge) * 12);
+      else if (active.lastY > viewBottom - edge) delta = Math.ceil(((active.lastY - (viewBottom - edge)) / edge) * 12);
+      if (!delta) return false;
+      scroller.scrollTop = (scroller.scrollTop || 0) + delta;
+      const rows = getRows();
+      const over = findRowAtPoint(active.lastX, active.lastY, rows);
+      if (over) {
+        const idx = rows.indexOf(over);
+        if (idx >= 0 && idx !== active.curIdx) {
+          active.curIdx = idx;
+          applyRange(rows, active.startIdx, idx, active.targetVal, active.snapshot);
+        }
+      }
+      return true;
+    };
+    const scheduleAutoScroll = () => {
+      if (rafId || syncGuard || typeof requestAnimationFrame !== 'function') return;
+      syncGuard = true;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        const keep = runAutoScrollStep();
+        if (keep && !syncGuard) scheduleAutoScroll();
+      });
+      syncGuard = false;
+    };
+    const onMove = e => {
+      if (!active || (e.pointerId !== undefined && active.pointerId !== undefined && e.pointerId !== active.pointerId)) return;
+      active.lastX = e.clientX || 0;
+      active.lastY = e.clientY || 0;
+      const rows = active.rows.length ? active.rows : getRows();
+      const over = findRowFromTarget(e.target) || findRowAtPoint(active.lastX, active.lastY, rows);
+      const idx = over ? rows.indexOf(over) : -1;
+      if (!active.moved && (idx >= 0 && idx !== active.startIdx || Math.abs(active.lastY - active.startY) > 5)) {
+        active.moved = true;
+        try { globalThis.getSelection?.()?.removeAllRanges?.(); } catch {}
+      }
+      if (idx >= 0 && idx !== active.curIdx) {
+        active.curIdx = idx;
+        applyRange(rows, active.startIdx, idx, active.targetVal, active.snapshot);
+      }
+      if (active.moved) scheduleAutoScroll();
+    };
+    const endDrag = e => {
+      if (!active || (e?.pointerId !== undefined && active.pointerId !== undefined && e.pointerId !== active.pointerId)) return;
+      const finished = active;
+      active = null;
+      stopAutoScroll();
+      isDragSelectingWords = false;
+      document.body?.classList?.remove('is-drag-selecting');
+      globalThis.window?.removeEventListener?.('pointermove', onMove, true);
+      globalThis.window?.removeEventListener?.('pointerup', endDrag, true);
+      globalThis.window?.removeEventListener?.('pointercancel', endDrag, true);
+      lastAnchorRow = finished.rows[finished.curIdx] || finished.startRow;
+      suppressClick = true;
+      Promise.resolve().then(() => { suppressClick = false; });
+    };
+    container.addEventListener?.('pointerdown', e => {
+      if (e.button !== undefined && e.button !== 0) return;
+      const t = e.target;
+      if (!t || (ignoreSelector && t.closest?.(ignoreSelector))) return;
+      const row = findRowFromTarget(t);
+      if (!row || !container.contains?.(row)) return;
+      const isCheckbox = t.tagName === 'INPUT' && t.type === 'checkbox';
+      if (e.pointerType === 'touch' && !isCheckbox) return;
+      const rows = getRows();
+      const startIdx = rows.indexOf(row);
+      if (startIdx < 0) return;
+      const targetVal = !getRowChecked(row);
+      if (e.shiftKey && lastAnchorRow) {
+        const anchorIdx = rows.indexOf(lastAnchorRow);
+        if (anchorIdx >= 0) {
+          e.preventDefault?.();
+          applyRange(rows, anchorIdx, startIdx, targetVal, null);
+          lastAnchorRow = row;
+          suppressClick = true;
+          Promise.resolve().then(() => { suppressClick = false; });
+          return;
+        }
+      }
+      e.preventDefault?.();
+      const snapshot = new Map(rows.map(r => [r, getRowChecked(r)]));
+      active = {
+        pointerId: e.pointerId,
+        rows,
+        startRow: row,
+        startIdx,
+        curIdx: startIdx,
+        targetVal,
+        snapshot,
+        startY: e.clientY || 0,
+        lastX: e.clientX || 0,
+        lastY: e.clientY || 0,
+        moved: false,
+      };
+      isDragSelectingWords = true;
+      document.body?.classList?.add('is-drag-selecting');
+      setRowChecked(row, targetVal);
+      onFinish?.();
+      globalThis.window?.addEventListener?.('pointermove', onMove, true);
+      globalThis.window?.addEventListener?.('pointerup', endDrag, true);
+      globalThis.window?.addEventListener?.('pointercancel', endDrag, true);
+    });
+    container.addEventListener?.('click', e => {
+      if (!suppressClick) return;
+      suppressClick = false;
+      const row = findRowFromTarget(e.target);
+      e.preventDefault?.();
+      e.stopPropagation?.();
+      if (row) {
+        const want = getRowChecked(row);
+        setRowChecked(row, want);
+        Promise.resolve().then(() => setRowChecked(row, want));
+      }
+    }, true);
+  }
   function renderVocabDetail(group, allGroups, headEl, allWords, restoreFocus) {
     // Find related group classes if this is a single-student view (e.g. Tiger personal + Tiger&王明泽)
     const sources = [{key: 'self', label: group.isGroup ? '班课' : '个人', group}];
@@ -4829,6 +5132,7 @@
     const lessonById = new Map((index || []).map(l => [l.id, l]));
     const selectedIds = new Set();
     const selectedRowById = new Map();
+    let lastVisibleRows = [];
     let addBarOpen = false;
     let editingWordId = '';
 
@@ -4871,18 +5175,61 @@
       return [...map.values()].sort((a, b) => String(b.lesson_date || '').localeCompare(String(a.lesson_date || '')) || (b.wrong_count || 0) - (a.wrong_count || 0));
     };
 
+    const syncAllVisibleDom = () => {
+      (listWrap.querySelectorAll?.('.fb-vrow') || []).forEach(el => {
+        const id = el.dataset?.wordId;
+        if (!id) return;
+        const on = selectedIds.has(id);
+        el.classList.toggle('is-picked', on);
+        const input = el.querySelector?.('input[type="checkbox"]');
+        if (input) input.checked = on;
+      });
+    };
+
     const paintSelectionBar = () => {
       selActs.textContent = '';
       if (!selectedIds.size) return;
       const rows = [...selectedIds].map(id => selectedRowById.get(id)).filter(Boolean);
+      const allVisPicked = lastVisibleRows.length > 0 && lastVisibleRows.every(r => selectedIds.has(r.id));
       selActs.append(
         iconBtn('pri fb-vocab-to-quiz', SVG_ICON.quizAdd, () => openAddToTodayQuizModal(group.display, group.primary, rows), '加入今日抽背', '加入今日抽背 (' + rows.length + ')'),
         iconBtn('fb-vocab-copy-sel', SVG_ICON.copy, async () => {
           const ok = await copyPlain(wordsCopyText(group.display + ' 选词', rows));
           flash(ok ? '已复制 ' + rows.length + ' 词' : '复制失败', !ok);
-        }, '复制所选', '复制所选 (' + rows.length + ')')
+        }, '复制所选', '复制所选 (' + rows.length + ')'),
+        iconBtn('fb-vocab-sel-all' + (allVisPicked ? ' on' : ''), SVG_ICON.checkAll, () => {
+          if (allVisPicked) {
+            lastVisibleRows.forEach(r => { selectedIds.delete(r.id); selectedRowById.delete(r.id); });
+          } else {
+            lastVisibleRows.forEach(r => { selectedIds.add(r.id); selectedRowById.set(r.id, r); });
+          }
+          syncAllVisibleDom();
+          paintSelectionBar();
+        }, allVisPicked ? '取消全选当前列表' : '全选当前列表', allVisPicked ? '取消全选当前列表' : '全选当前列表 (' + lastVisibleRows.length + ')'),
+        iconBtn('fb-vocab-clear-sel', SVG_ICON.close, () => {
+          selectedIds.clear();
+          selectedRowById.clear();
+          syncAllVisibleDom();
+          paintSelectionBar();
+        }, '清空已选', '清空已选 (' + rows.length + ')')
       );
     };
+
+    bindDragWordSelect(listWrap, {
+      rowSelector: '.fb-vrow',
+      ignoreSelector: '.fb-vrow-acts, .fb-vrow-src, .fb-vrow-edit, button, a, select, textarea, input:not([type="checkbox"])',
+      getRowChecked: rowEl => Boolean(rowEl?.dataset?.wordId && selectedIds.has(rowEl.dataset.wordId)),
+      setRowChecked: (rowEl, on) => {
+        const id = rowEl?.dataset?.wordId;
+        if (!id) return;
+        const dataRow = rowEl._vocabRow;
+        if (on) { selectedIds.add(id); if (dataRow) selectedRowById.set(id, dataRow); rowEl.classList.add('is-picked'); }
+        else { selectedIds.delete(id); selectedRowById.delete(id); rowEl.classList.remove('is-picked'); }
+        const cb = rowEl.querySelector?.('input[type="checkbox"]');
+        if (cb) cb.checked = on;
+      },
+      onFinish: paintSelectionBar,
+    });
 
     const paintAddBar = () => {
       addSlot.textContent = '';
@@ -4926,9 +5273,9 @@
       totalPill.textContent = baseRows.length + ' 词';
       if (multiSource) {
         sourceBar.textContent = '';
-        sourceBar.append(btn('fb-btn' + (vocabDetailSource === '__ALL__' ? ' on' : ''), '全部', () => { vocabDetailSource = '__ALL__'; vocabDetailLimit = 150; paint(); }));
+        sourceBar.append(btn('fb-btn' + (vocabDetailSource === '__ALL__' ? ' on' : ''), '全部', () => { vocabDetailSource = '__ALL__'; vocabDetailLimit = 150; paint(); }, undefined, '合并查看个人与班课生词'));
         sources.forEach(s => {
-          sourceBar.append(btn('fb-btn' + (vocabDetailSource === s.key ? ' on' : ''), s.label, () => { vocabDetailSource = s.key; vocabDetailLimit = 150; paint(); }));
+          sourceBar.append(btn('fb-btn' + (vocabDetailSource === s.key ? ' on' : ''), s.label, () => { vocabDetailSource = s.key; vocabDetailLimit = 150; paint(); }, undefined, '仅看「' + s.label + '」来源生词'));
         });
       }
       const dayStr = today();
@@ -4941,15 +5288,15 @@
 
       filterBar.textContent = '';
       [
-        ['all', '全部 ' + baseRows.length],
-        ['wrong', '错词 ' + cntWrong],
-        ['due', '到期 ' + cntDue],
-        ['unquizzed', '未抽 ' + cntUnq],
-        ['mastered', '已掌握 ' + cntMast],
-      ].forEach(([k, label]) => {
-        filterBar.append(btn('fb-btn' + (vocabDetailFilter === k ? ' on' : ''), label, () => { vocabDetailFilter = k; vocabDetailLimit = 150; paint(); }));
+        ['all', '全部 ' + baseRows.length, '显示全部生词'],
+        ['wrong', '错词 ' + cntWrong, '仅看历史答错过的生词'],
+        ['due', '到期 ' + cntDue, '仅看到期需复习的生词'],
+        ['unquizzed', '未抽 ' + cntUnq, '仅看尚未抽背过的新词'],
+        ['mastered', '已掌握 ' + cntMast, '仅看熟练度 ≥ 3 且最近未错的生词'],
+      ].forEach(([k, label, tip]) => {
+        filterBar.append(btn('fb-btn' + (vocabDetailFilter === k ? ' on' : ''), label, () => { vocabDetailFilter = k; vocabDetailLimit = 150; paint(); }, undefined, tip));
       });
-      const subjSel = make('select'); subjSel.className = 'fb-search'; subjSel.setAttribute('aria-label', '学科筛选');
+      const subjSel = make('select'); subjSel.className = 'fb-search'; subjSel.setAttribute('aria-label', '学科筛选'); subjSel.dataset.tip = '按学科筛选生词'; subjSel.title = '按学科筛选生词';
       [['', '全部学科'], ...subjects.map(s => [s, s])].forEach(([v, t]) => { const op = make('option', '', t); op.value = v; subjSel.append(op); });
       subjSel.value = vocabDetailSubject;
       subjSel.onchange = () => { vocabDetailSubject = subjSel.value; vocabDetailLimit = 150; paint(); };
@@ -4969,13 +5316,20 @@
       listWrap.textContent = '';
       moreWrap.textContent = '';
       if (!filtered.length) {
+        lastVisibleRows = [];
         listWrap.append(make('div', 'fb-card fb-meta', '暂无生词'));
+        paintSelectionBar();
         return;
       }
       const visible = filtered.slice(0, vocabDetailLimit);
+      lastVisibleRows = visible;
       visible.forEach(r => {
         const row = make('div', 'fb-vrow' + (selectedIds.has(r.id) ? ' is-picked' : ''));
+        row.dataset.wordId = r.id;
+        row._vocabRow = r;
         const cb = make('input'); cb.type = 'checkbox'; cb.checked = selectedIds.has(r.id); cb.setAttribute('aria-label', '选择 ' + r.word);
+        cb.dataset.tip = '点击或上下拖动连选（Shift 连选区间）';
+        cb.title = '点击或上下拖动连选（Shift 连选区间）';
         cb.onchange = () => {
           if (cb.checked) { selectedIds.add(r.id); selectedRowById.set(r.id, r); row.classList.add('is-picked'); }
           else { selectedIds.delete(r.id); selectedRowById.delete(r.id); row.classList.remove('is-picked'); }
@@ -5002,6 +5356,8 @@
         const rc = Number(r.right_count) || 0, wc = Number(r.wrong_count) || 0;
         if (rc || wc) {
           const cnt = make('span', 'fb-vrow-cnt');
+          cnt.dataset.tip = '历史抽背：对 ' + rc + ' 次 · 错 ' + wc + ' 次';
+          cnt.title = cnt.dataset.tip;
           if (rc) cnt.append(make('span', 'ok', '✓' + rc));
           if (wc) cnt.append(make('span', 'bad', '✗' + wc));
           prof.append(cnt);
@@ -5019,7 +5375,7 @@
             vocabGroupOpen = null;
             highlightLessonId = lessonObj.id;
             renderPanel();
-          }, '查看来源课 ' + srcLabel);
+          }, '查看来源课 ' + srcLabel, '跳转查看来源课堂反馈（' + srcLabel + '）');
         } else if (r.subject || r.lesson_date) {
           srcEl = make('span', 'fb-meta', [subjectOf(r.subject), r.lesson_date ? md(r.lesson_date) : ''].filter(Boolean).join(' '));
         }
@@ -5029,7 +5385,7 @@
         vSpeakBtn.setAttribute('aria-pressed', 'false');
         acts.append(
           vSpeakBtn,
-          iconBtn('fb-vrow-edit-btn', SVG_ICON.edit, () => { editingWordId = editingWordId === r.id ? '' : r.id; paint(); }, '编辑生词', '编辑'),
+          iconBtn('fb-vrow-edit-btn', SVG_ICON.edit, () => { editingWordId = editingWordId === r.id ? '' : r.id; paint(); }, '编辑生词', '编辑词条'),
           iconBtn('danger fb-vrow-del-btn', SVG_ICON.trash, async () => {
             if (!await askConfirm('归档生词？', '「' + r.word + '」将从词库隐藏，历史抽背记录保留。', '归档', true)) return;
             try {
@@ -5047,7 +5403,7 @@
               flash('已归档');
               paint();
             } catch (e) { flash('归档失败：' + (e.message || e), true); }
-          }, '归档生词', '归档')
+          }, '归档生词', '归档隐藏此词')
         );
 
         row.append(cb, main, prof, srcEl, acts);
@@ -5315,7 +5671,7 @@
     const day = curDay();
     const foldKey = day + '|' + student, folded = readFoldsFn();
     const fold = make('button', 'vq-fold'); fold.type = 'button'; fold.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-    const setFold = on => { g.classList.toggle('vq-collapsed', on); fold.setAttribute('aria-expanded', String(!on)); fold.title = on ? '展开' : '收起'; fold.setAttribute('aria-label', (on ? '展开 ' : '收起 ') + student); };
+    const setFold = on => { g.classList.toggle('vq-collapsed', on); fold.setAttribute('aria-expanded', String(!on)); const tip = on ? '展开抽背卡片' : '收起抽背卡片'; fold.title = tip; fold.dataset.tip = tip; fold.setAttribute('aria-label', (on ? '展开 ' : '收起 ') + student); };
     fold.onclick = e => {
       e.stopPropagation();
       const on = !g.classList.contains('vq-collapsed');
@@ -5870,7 +6226,7 @@
         for (const sib of tabs.children || []) sib.classList?.toggle('on', sib === tabBtn);
         vqTab.set(student, p);
         fillLists(vq, student, listsLoadFailed ? null : lists);
-      });
+      }, undefined, '切换至' + p + '抽背清单');
       tabs.append(tabBtn);
     });
     if (doneNow && !draft && phase !== '补充') {
@@ -6289,6 +6645,8 @@
     };
     const wordRow = (r, from) => {
       const row = make('label', 'vx-row'), cb = make('input'); cb.type = 'checkbox'; cb.checked = chosen.has(r.id); cb.dataset.id = r.id;
+      row.dataset.wordId = r.id; row._vocabRow = r; row._vocabFrom = from;
+      cb.dataset.tip = '点击或上下拖动连选（Shift 连选区间）'; cb.title = '点击或上下拖动连选（Shift 连选区间）';
       cb.onchange = () => { if (cb.checked) { chosen.add(r.id); chosenRow.set(r.id, r); if (from) chosenFrom.set(r.id, from); } else { chosen.delete(r.id); chosenRow.delete(r.id); chosenFrom.delete(r.id); } recount(); paintQuickPicks(); row.dispatchEvent(new Event('wordchange', {bubbles: true})); };
       const mid = make('div'), w = make('b', '', r.word), np = normPos(r.pos); if (np) w.append(make('small', 'pos', ' ' + np));
       const {sGroups} = activeScope();
@@ -6297,6 +6655,23 @@
       row.append(cb, mid, make('span', 'x' + ((r.wrong_count || 0) > 0 ? ' bad' : ''), (r.wrong_count || 0) > 0 ? '错 ' + r.wrong_count : ''));
       return row;
     };
+    bindDragWordSelect(list, {
+      rowSelector: '.vx-row',
+      ignoreSelector: 'button, a, select, textarea, input:not([type="checkbox"])',
+      getRowChecked: rowEl => Boolean(rowEl?.dataset?.wordId && chosen.has(rowEl.dataset.wordId)),
+      setRowChecked: (rowEl, on) => {
+        const id = rowEl?.dataset?.wordId;
+        if (!id) return;
+        const dataRow = rowEl._vocabRow;
+        const from = rowEl._vocabFrom;
+        if (on) { chosen.add(id); if (dataRow) chosenRow.set(id, dataRow); if (from) chosenFrom.set(id, from); }
+        else { chosen.delete(id); chosenRow.delete(id); chosenFrom.delete(id); }
+        const cb = rowEl.querySelector?.('input[type="checkbox"]');
+        if (cb) cb.checked = on;
+        rowEl.dispatchEvent?.(new Event('wordchange', {bubbles: true}));
+      },
+      onFinish: () => { recount(); paintQuickPicks(); },
+    });
     const lessonWordCache = new Map();
     async function wordsOf(l) {
       if (l.pseudo) return l.rows;
@@ -6518,8 +6893,9 @@
       sel.textContent = '';
       [['', '全部学科'], ...subjects.map(x => [x, x])].forEach(([v, t]) => { const op = make('option', '', t); op.value = v; sel.append(op); });
       sel.value = subject;
-      const fbtn = (k, label) => btn('fb-btn' + (filter === k ? ' on' : ''), label, () => { filter = k; pickerWordLimit = 150; paint(); });
-      filters.append(fbtn('all', '全部 ' + activeLib.length), fbtn('wrong', '错词'), fbtn('due', '到期'), sel);
+      const fbtn = (k, label, tip) => btn('fb-btn' + (filter === k ? ' on' : ''), label, () => { filter = k; pickerWordLimit = 150; paint(); }, undefined, tip);
+      sel.dataset.tip = '按学科筛选生词'; sel.title = '按学科筛选生词';
+      filters.append(fbtn('all', '全部 ' + activeLib.length, '显示全部生词'), fbtn('wrong', '错词', '仅看历史答错过的生词'), fbtn('due', '到期', '仅看到期需复习的生词'), sel);
       const rows = activeLib.filter(r => matchWordQuery(r, rawQ) && (!subject || subjectOf(r.subject) === subject)
         && (filter === 'all' || (filter === 'wrong' && (r.wrong_count || 0) > 0) || (filter === 'due' && r.due_date && r.due_date <= day)));
       rows.slice(0, pickerWordLimit).forEach(r => list.append(wordRow(r)));
@@ -6650,7 +7026,7 @@
     );
     o.head.insertBefore(copyPair, o.head.querySelector('.vx-close'));
     const tools = make('div', 'fb-tabs vx-hide');
-    const paintTools = () => { tools.textContent = ''; [['none', '都显示'], ['en', '遮英文'], ['zh', '遮中文']].forEach(([k, t]) => tools.append(btn(hide === k ? 'on' : '', t, () => { hide = k; try { localStorage.setItem('wayon-vocab-hide', k); } catch {} paintTools(); list.dataset.hide = k; }))); };
+    const paintTools = () => { tools.textContent = ''; [['none', '都显示', '同时显示中英文'], ['en', '遮英文', '隐藏英文（看中文默英文，点击单行可偷看）'], ['zh', '遮中文', '隐藏中文（看英文背释义，点击单行可偷看）']].forEach(([k, t, tip]) => tools.append(btn(hide === k ? 'on' : '', t, () => { hide = k; try { localStorage.setItem('wayon-vocab-hide', k); } catch {} paintTools(); list.dataset.hide = k; }, undefined, tip))); };
     o.head.insertBefore(tools, o.head.querySelector('.vx-close'));
     const allRight = iconBtn('vx-allright', SVG_ICON.checkAll, () => { items.forEach((_, i) => { if (!marks.has(i)) marks.set(i, {result: 'right'}); }); painters.forEach(p => p()); recount(); }, '全对', '全部标对');
     o.head.insertBefore(allRight, o.head.querySelector('.vx-close'));
@@ -6690,8 +7066,8 @@
         speak.setAttribute('aria-pressed', 'false');
         speak.onclick = e => { e.stopPropagation(); speakQuizItem(it, speak); };
         speak.ondblclick = e => { e.stopPropagation(); };
-        const ok = btn('vx-ok', '✓', () => { if (marks.get(i)?.result === 'right') marks.delete(i); else marks.set(i, {result: 'right'}); paintRow(); recount(); }, '答对：' + it.word);
-        const x = btn('vx-x', '✗', () => { if (marks.get(i)?.result === 'wrong') marks.delete(i); else marks.set(i, {result: 'wrong', reasons: [], reason: ''}); paintRow(); recount(); }, '答错：' + it.word);
+        const ok = btn('vx-ok', '✓', () => { if (marks.get(i)?.result === 'right') marks.delete(i); else marks.set(i, {result: 'right'}); paintRow(); recount(); }, '答对：' + it.word, '标为答对');
+        const x = btn('vx-x', '✗', () => { if (marks.get(i)?.result === 'wrong') marks.delete(i); else marks.set(i, {result: 'wrong', reasons: [], reason: ''}); paintRow(); recount(); }, '答错：' + it.word, '标为答错');
         const reasons = make('div', 'vx-why');
         const paintRow = () => {
           const m = marks.get(i);
@@ -6883,7 +7259,7 @@
           b = make('button', 'wayon-icon-control' + (open ? ' on' : '')); b.id = 'nav-feedback'; b.type = 'button'; b.title = '课堂反馈'; b.dataset.tip = '课堂反馈'; b.setAttribute('aria-label', '课堂反馈'); b.setAttribute('aria-pressed', String(open));
           if (lastBadgeTodo) b.dataset.todo = lastBadgeTodo;
           b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5 M8 8h8 M8 12h5"/></svg>';
-          b.onclick = () => { open = true; document.body.dataset.feedbackOpen = 'true'; root.hidden = false; b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); renderPanel(); if (mode === 'cloud' && index) void refreshCloudData({force: true, feedback: true}); };
+          b.onclick = () => { open = true; document.body.dataset.feedbackOpen = 'true'; root.hidden = false; b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); renderPanel(); if (mode === 'cloud' && index) void refreshCloudData({feedback: true}); };
           const memo = document.getElementById('nav-memo'); if (memo) memo.before(b); else tabs.append(b);
         } else {
           if (lastBadgeTodo && b.dataset.todo !== lastBadgeTodo) b.dataset.todo = lastBadgeTodo;
@@ -6923,7 +7299,7 @@
     window.addEventListener('online', () => { flushAllPendingSaves(); void flushVocabBackups(activeOwner); });
     window.addEventListener('pagehide', () => { stopQuizSpeech(); flushAllPendingSaves(); });
     let wait = 0;
-    const isEditingFeedback = () => open && root?.querySelector('.fb-edit, .fb-paste, .fb-word-edit, .fb-wedit, .fb-vrow-edit, .fb-vocab-addbar');
+    const isEditingFeedback = () => Boolean(isDragSelectingWords || (open && root?.querySelector('.fb-edit, .fb-paste, .fb-word-edit, .fb-wedit, .fb-vrow-edit, .fb-vocab-addbar, .fb-vrow.is-picked')));
     const refreshVocabLists = () => document.querySelectorAll('.vq').forEach(v => {
       if (!v.dataset.student || v.contains(document.activeElement)) return;
       const paste = v.querySelector('.vq-paste textarea');
@@ -6984,19 +7360,27 @@
     }, 1000);
   }
   let lastFeedbackRefreshAt = 0, lastQuizRefreshAt = 0, feedbackRefreshing = false, quizRefreshing = false;
+  const isInteractingFeedback = () => Boolean(
+    isDragSelectingWords ||
+    (open && root && (
+      root.querySelector?.('.fb-edit, .fb-paste, .fb-word-edit, .fb-wedit, .fb-vrow-edit, .fb-vocab-addbar, .fb-vrow.is-picked') ||
+      (document.activeElement && root.contains?.(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName || ''))
+    ))
+  );
   async function refreshCloudData({force = false, feedback = false, quiz = false} = {}) {
     if (mode !== 'cloud') return;
     const now = Date.now();
     if (feedback && !feedbackRefreshing && (force || now - lastFeedbackRefreshAt >= 15000)) {
-      const editing = open && root?.querySelector('.fb-edit, .fb-paste, .fb-word-edit, .fb-wedit, .fb-vrow-edit, .fb-vocab-addbar');
-      if (!editing) {
+      if (!isInteractingFeedback()) {
         feedbackRefreshing = true;
         lastFeedbackRefreshAt = now;
         try {
-          allVocabCache = null; bodies.clear(); customWords.clear(); vocabCache.clear();
-          await Promise.all([lessonIndex(true), loadBillingSchedules(true)]);
+          const tasks = [lessonIndex(true), loadBillingSchedules(true)];
+          if (allVocabCache || (open && view === 'vocab')) tasks.push(loadAllVocab(true));
+          await Promise.all(tasks);
+          bodies.clear(); customWords.clear(); vocabCache.clear();
           void updateBadge();
-          if (open && !(root?.querySelector('.fb-edit, .fb-paste, .fb-word-edit, .fb-wedit, .fb-vrow-edit, .fb-vocab-addbar'))) void renderPanel();
+          if (open && !isInteractingFeedback()) void renderPanel();
         } catch {}
         finally { feedbackRefreshing = false; }
       }
