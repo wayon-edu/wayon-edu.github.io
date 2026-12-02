@@ -837,7 +837,7 @@ export async function boot({config,capture,apply,status:report,currentDay,refres
       // Source renderers replace text when an action changes; reapply only to known action labels.
       const raw=e.textContent.trim();
       const quiz=/^(?:Before Class|After Class)(?: ✓)?$/.test(raw)?[raw.startsWith('Before')?'before':'after',raw]:null;
-      const action=byId[e.id]||actions.get(raw)||quiz;if(!action){if(e.getAttribute('aria-label')&&!e.title)e.title=e.getAttribute('aria-label');continue;}
+      const action=byId[e.id]||actions.get(raw)||quiz;if(!action){if(e.getAttribute('aria-label')&&!e.title&&!e.dataset?.wayonSavedTitle)e.title=e.getAttribute('aria-label');continue;}
       if(e.dataset.iconAction===action[1]&&e.querySelector(':scope > span[aria-hidden]'))continue;
       const [kind,label]=action;e.title=label;e.setAttribute('aria-label',label);
       const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');

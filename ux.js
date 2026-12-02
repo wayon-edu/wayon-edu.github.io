@@ -3467,11 +3467,16 @@
       margin-top:0!important;
     }
     body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task{
-      position:relative;
+      position:relative!important;
       padding:8px 2px!important;
       min-height:42px!important;
       border-bottom:1px solid var(--apple-hairline)!important;
-      column-gap:8px!important;
+      row-gap:0!important;
+      column-gap:6px!important;
+      align-items:center!important;
+    }
+    body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task .note-disclosure[open]{
+      margin-top:6px!important;
     }
     @media(hover:hover) and (pointer:fine){
       body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task:not(.study-task){
@@ -3483,30 +3488,62 @@
       body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task:not(.study-task)>.mark{
         grid-area:1/-2!important;
         justify-self:end!important;
+        align-self:center!important;
+        margin:0!important;
       }
       body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task:not(.study-task)>.note-disclosure:not([open]):has(>summary.has-note){
         grid-column:2!important;
         grid-row:1!important;
         position:static!important;
+        display:inline-flex!important;
+        align-items:center!important;
+        justify-content:center!important;
+        align-self:center!important;
+        margin:0!important;
+        line-height:1!important;
       }
       body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task:not(.study-task)>.note-disclosure:not([open]):not(:has(>summary.has-note)){
         position:absolute!important;
-        right:64px!important;
-        top:50%!important;
-        transform:translateY(-50%)!important;
+        grid-area:auto!important;
+        grid-row:auto!important;
+        grid-column:auto!important;
+        right:66px!important;
+        top:0!important;
+        bottom:0!important;
+        height:26px!important;
+        margin:auto 0!important;
+        transform:none!important;
+        display:inline-flex!important;
+        align-items:center!important;
+        justify-content:center!important;
+        line-height:1!important;
         z-index:2;
       }
       body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task:not(.study-task)>.del-btn{
         position:absolute!important;
+        grid-area:auto!important;
+        grid-row:auto!important;
+        grid-column:auto!important;
         right:34px!important;
-        top:50%!important;
-        transform:translateY(-50%)!important;
+        top:0!important;
+        bottom:0!important;
+        height:26px!important;
+        margin:auto 0!important;
+        transform:none!important;
+        display:inline-flex!important;
+        align-items:center!important;
+        justify-content:center!important;
+        line-height:1!important;
         z-index:2;
       }
       body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task:not(.study-task):hover>.note-disclosure:not([open]):not(:has(>summary.has-note))>summary,
       body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task:not(.study-task):focus-within>.note-disclosure:not([open]):not(:has(>summary.has-note))>summary,
       body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task:not(.study-task):hover>.del-btn,
-      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task:not(.study-task):focus-within>.del-btn{
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task:not(.study-task):focus-within>.del-btn,
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task.study-task:hover>.note-disclosure:not([open]):not(:has(>summary.has-note))>summary,
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task.study-task:focus-within>.note-disclosure:not([open]):not(:has(>summary.has-note))>summary,
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task.study-task:hover>.del-btn,
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task.study-task:focus-within>.del-btn{
         background:var(--apple-surface)!important;
         box-shadow:0 1px 6px rgba(0,0,0,.08),0 0 0 .5px var(--apple-hairline)!important;
       }
@@ -3519,19 +3556,52 @@
       body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task.study-task>.study-marks{
         grid-area:1/-2!important;
         justify-self:end!important;
+        align-self:center!important;
+        margin:0!important;
+      }
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task.study-task>.note-disclosure:not([open]):has(>summary.has-note){
+        grid-column:2!important;
+        grid-row:1!important;
+        position:static!important;
+        display:inline-flex!important;
+        align-items:center!important;
+        justify-content:center!important;
+        align-self:center!important;
+        margin:0!important;
+        line-height:1!important;
       }
       body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task.study-task>.note-disclosure:not([open]):not(:has(>summary.has-note)){
         position:absolute!important;
-        right:96px!important;
-        top:50%!important;
-        transform:translateY(-50%)!important;
+        grid-area:auto!important;
+        grid-row:auto!important;
+        grid-column:auto!important;
+        right:98px!important;
+        top:0!important;
+        bottom:0!important;
+        height:26px!important;
+        margin:auto 0!important;
+        transform:none!important;
+        display:inline-flex!important;
+        align-items:center!important;
+        justify-content:center!important;
+        line-height:1!important;
         z-index:2;
       }
       body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task.study-task>.del-btn{
         position:absolute!important;
+        grid-area:auto!important;
+        grid-row:auto!important;
+        grid-column:auto!important;
         right:66px!important;
-        top:50%!important;
-        transform:translateY(-50%)!important;
+        top:0!important;
+        bottom:0!important;
+        height:26px!important;
+        margin:auto 0!important;
+        transform:none!important;
+        display:inline-flex!important;
+        align-items:center!important;
+        justify-content:center!important;
+        line-height:1!important;
         z-index:2;
       }
     }
@@ -3654,13 +3724,20 @@
     body.wayon-workbench[data-mode=done] #list .study-marks{gap:6px!important}
     body.wayon-workbench[data-mode=done] #list .task .note-disclosure>summary.wayon-icon-control,
     body.wayon-workbench[data-mode=done] #list .task .del-btn{
-      width:28px!important;
-      min-width:28px!important;
-      height:28px!important;
-      min-height:28px!important;
+      width:26px!important;
+      min-width:26px!important;
+      height:26px!important;
+      min-height:26px!important;
+      margin:0!important;
+      padding:0!important;
+      line-height:1!important;
       border-radius:999px!important;
+      display:inline-flex!important;
+      align-items:center!important;
+      justify-content:center!important;
     }
-    body.wayon-workbench[data-mode=done] #list .task .note-disclosure>summary.wayon-icon-control svg{width:15px!important;height:15px!important}
+    body.wayon-workbench[data-mode=done] #list .task .note-disclosure>summary.wayon-icon-control svg,
+    body.wayon-workbench[data-mode=done] #list .task .del-btn svg{width:14.5px!important;height:14.5px!important;display:block!important}
     @media(hover:none){
       body.wayon-workbench[data-mode=done] #list .task .del-btn,
       body.wayon-workbench[data-mode=done] #list .task .note-disclosure:not([open])>summary[data-icon-action="Add Note"]{opacity:.65}
@@ -4167,7 +4244,7 @@
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-student-name{
       display:block!important;
-      padding-right:42px!important;
+      padding-right:48px!important;
       min-width:0!important;
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-meta{
@@ -4189,6 +4266,8 @@
       justify-content:flex-end!important;
       flex-wrap:wrap!important;
       width:100%!important;
+      margin:0!important;
+      padding:0!important;
       gap:6px!important;
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-session>span:first-child{
@@ -4201,6 +4280,14 @@
     body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-session>.vq-check,
     body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-session>.vq-remove-extra{
       flex:0 0 auto!important;
+    }
+    body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-session>.vq-remove-extra.fb-icon-btn{
+      width:34px!important;
+      min-width:34px!important;
+      height:34px!important;
+      min-height:34px!important;
+      padding:0!important;
+      border-radius:999px!important;
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-check{
       height:26px!important;
@@ -4217,12 +4304,12 @@
       color:var(--done)!important;
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-fold{
-      top:14px!important;
+      top:13px!important;
       right:20px!important;
-      width:32px!important;
-      min-width:32px!important;
-      height:32px!important;
-      min-height:32px!important;
+      width:34px!important;
+      min-width:34px!important;
+      height:34px!important;
+      min-height:34px!important;
       padding:0!important;
       border:0!important;
       border-radius:999px!important;
@@ -4318,17 +4405,60 @@
         body.wayon-workbench[data-mode=quiz] #list .quiz .vq-bar{flex-wrap:wrap!important;gap:8px!important}
       }
     }
-    /* Quiz ready row: list title + count + clear + two crisp 34x34px icon-only circle actions (copy & play) on ONE single row */
+    /* Supplemental paste row: lock textarea horizontal sizing and align + button onto exact card right rail */
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-paste{
+      display:flex!important;
+      align-items:center!important;
+      gap:8px!important;
+      width:100%!important;
+      min-width:0!important;
+      max-width:100%!important;
+      margin:0!important;
+      padding:0!important;
+      box-sizing:border-box!important;
+    }
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-paste textarea{
+      flex:1 1 0%!important;
+      width:auto!important;
+      min-width:0!important;
+      max-width:100%!important;
+      min-height:68px!important;
+      margin:0!important;
+      resize:vertical!important;
+    }
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-paste .vq-paste-add{
+      flex:0 0 auto!important;
+      margin:0!important;
+      width:34px!important;
+      min-width:34px!important;
+      height:34px!important;
+      min-height:34px!important;
+      padding:0!important;
+      border:0!important;
+      border-radius:999px!important;
+      background:var(--wayon-ink)!important;
+      color:var(--wayon-ink-fg)!important;
+      box-shadow:0 2px 8px -2px rgba(15,23,42,.24)!important;
+    }
+    @media(hover:hover){
+      body.wayon-workbench[data-mode=quiz] #list .quiz .vq-paste .vq-paste-add:hover{
+        background:var(--wayon-brand-cta-hover)!important;
+        box-shadow:0 4px 12px -2px rgba(15,23,42,.32)!important;
+      }
+    }
+    /* Quiz ready row: flush left/right card rails so title and 34x34 circle actions align to 0px with header, tabs, and paste rows */
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done){
       display:flex!important;
       align-items:center!important;
       flex-wrap:nowrap!important;
-      gap:8px!important;
-      margin-top:2px!important;
-      padding:9px 10px 9px 14px!important;
-      border-radius:var(--wayon-r-inner)!important;
-      background:var(--wayon-pre-bg)!important;
-      box-shadow:inset 0 0 0 .5px var(--wayon-panel-border)!important;
+      gap:6px!important;
+      width:100%!important;
+      margin:2px 0 0!important;
+      padding:10px 0 2px 0!important;
+      border-radius:0!important;
+      background:transparent!important;
+      box-shadow:none!important;
+      border-top:1px solid var(--apple-hairline)!important;
       min-width:0!important;
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done):has(.fb-meta){
@@ -4488,15 +4618,68 @@
       transform:scale(.93)!important;
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-done{
-      grid-template-columns:minmax(0,1fr)!important;
+      display:flex!important;
+      align-items:center!important;
+      justify-content:space-between!important;
+      flex-wrap:nowrap!important;
       gap:10px!important;
-      border-radius:var(--wayon-r-inner)!important;
-      padding:12px 14px!important;
+      width:100%!important;
+      margin:2px 0 0!important;
+      padding:10px 0 2px 0!important;
+      border-radius:0!important;
+      background:transparent!important;
+      box-shadow:none!important;
+      border-top:1px solid var(--apple-hairline)!important;
+      min-width:0!important;
+    }
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-done .vq-result-info{
+      flex:1 1 auto!important;
+      min-width:0!important;
+      display:flex!important;
+      align-items:center!important;
+      flex-wrap:wrap!important;
+      gap:6px 10px!important;
+    }
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-done .vq-done-mark{
+      display:inline-flex!important;
+      align-items:center!important;
+      height:24px!important;
+      padding:0 8px!important;
+      border-radius:999px!important;
+      background:var(--wayon-sage-bg)!important;
+      box-shadow:inset 0 0 0 1px var(--wayon-sage-ring)!important;
+      color:var(--wayon-sage)!important;
+      font-size:12px!important;
+      font-weight:650!important;
+      white-space:nowrap!important;
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-result-actions{
+      flex:0 0 auto!important;
+      display:inline-flex!important;
+      align-items:center!important;
       justify-content:flex-end!important;
-      flex-wrap:wrap!important;
+      flex-wrap:nowrap!important;
       gap:6px!important;
+      margin:0 0 0 auto!important;
+      padding:0!important;
+    }
+    @container (inline-size < 420px){
+      body.wayon-workbench[data-mode=quiz] #list .quiz .vq-done{
+        flex-wrap:wrap!important;
+      }
+      body.wayon-workbench[data-mode=quiz] #list .quiz .vq-done .vq-result-info{
+        flex-basis:100%!important;
+      }
+    }
+    @media(max-width:599px),(pointer:coarse){
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-fold,
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-session>.vq-remove-extra.fb-icon-btn,
+      body.wayon-workbench[data-mode=quiz] #list .quiz .vq-paste .vq-paste-add{
+        width:40px!important;
+        min-width:40px!important;
+        height:40px!important;
+        min-height:40px!important;
+      }
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz>.ux-quiz-rail{
       grid-column:2;
@@ -4780,9 +4963,15 @@
         padding:14px 16px 11px 16px!important;
         border-radius:var(--wayon-r-panel) var(--wayon-r-panel) 0 0!important;
       }
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-student-name{
+        padding-right:52px!important;
+      }
       body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-fold{
-        top:12px!important;
+        top:10px!important;
         right:16px!important;
+      }
+      body.wayon-workbench[data-mode=quiz] #list .quiz .vq-done{
+        flex-wrap:wrap!important;
       }
       body.wayon-workbench #list .ux-card-foot button.small.wayon-icon-control,
       body.wayon-workbench #list .ux-card-foot button.small{
@@ -6535,6 +6724,7 @@
       if (!rect || (!rect.width && !rect.height)) { hideTip(); return; }
       const tip = ensureTip();
       tip.textContent = text;
+      stashTitle(el);
       try {
         if (typeof tip.showPopover === 'function' && !tip.matches?.(':popover-open')) tip.showPopover();
       } catch {}
