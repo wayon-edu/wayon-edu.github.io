@@ -2,7 +2,7 @@
   if (window.wayonRulesEntryMounted) return;
   window.wayonRulesEntryMounted = true;
 
-  const svgIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>';
+  const svgIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>';
 
   // Style for rules buttons and toolbar integration
   const entryStyle = document.createElement('style');
@@ -29,9 +29,9 @@
       line-height: 1 !important;
     }
     .sidebar-rules-icon-btn:hover {
-      color: var(--accent, #0071e3) !important;
-      border-color: var(--accent, #0071e3) !important;
-      background: var(--accent-subtle, #eaf3ff) !important;
+      color: var(--wayon-ink, #18181B) !important;
+      border-color: var(--line-strong, rgba(24,24,27,.18)) !important;
+      background: var(--wayon-btn-hover, rgba(24,24,27,.06)) !important;
     }
     .sidebar-rules-icon-btn svg {
       width: 19px !important;
@@ -167,9 +167,9 @@
         dialog.innerHTML = `
           <div style="padding:40px 24px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif">
             <h3 style="margin:0 0 8px;color:var(--bad,#d93025)">无法载入任务规则</h3>
-            <p style="font-size:13px;color:var(--muted,#666);margin:0 0 16px">请检查网络或刷新页面后重试；当前页面数据保持原样。</p>
-            <button type="button" data-rules-retry style="min-height:40px;padding:8px 20px;margin:0 6px;border-radius:10px;border:0;background:#0071e3;color:#fff;font:inherit;cursor:pointer">重试</button>
-            <button type="button" data-rules-close style="min-height:40px;padding:8px 20px;margin:0 6px;border-radius:10px;border:1px solid #ddd;background:#fff;font:inherit;cursor:pointer">关闭</button>
+            <p style="font-size:13px;color:var(--muted,#666);margin:0 0 16px">请检查网络后重试；当前页面数据保持原样。</p>
+            <button type="button" data-rules-retry style="min-height:38px;padding:8px 20px;margin:0 6px;border-radius:999px;border:0;background:var(--wayon-ink,#18181b);color:var(--wayon-ink-fg,#fff);font:inherit;font-weight:600;cursor:pointer"><span>重试</span></button>
+            <button type="button" data-rules-close style="min-height:38px;padding:8px 20px;margin:0 6px;border-radius:999px;border:1px solid var(--line-strong,rgba(0,0,0,.14));background:var(--card,#fff);color:var(--fg,#18181b);font:inherit;cursor:pointer"><span>关闭</span></button>
           </div>
         `;
         isMounted = false;
@@ -196,8 +196,9 @@
       btn.type = 'button';
       btn.id = 'wayon-rules-btn';
       btn.className = 'sidebar-rules-icon-btn';
-      btn.title = '任务规则 · Task Rules';
-      btn.setAttribute('aria-label', '任务规则 · Task Rules');
+      btn.title = '任务规则';
+      btn.setAttribute('aria-label', '任务规则');
+      btn.setAttribute('data-tip', '任务规则');
       btn.innerHTML = svgIcon;
       btn.onclick = openRulesModal;
 

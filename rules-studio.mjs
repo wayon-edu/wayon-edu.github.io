@@ -1,14 +1,20 @@
-import { clone, clean, todayShanghai, isoDatePart, isFrequencyExpired, isOverrideExpired, inspectTask, taskLines, manualTask, setManual, validateDraft, publicData } from './rules-model.mjs?v=20261202-01';
+import { clone, clean, todayShanghai, isoDatePart, isFrequencyExpired, isOverrideExpired, inspectTask, taskLines, manualTask, setManual, validateDraft, publicData } from './rules-model.mjs?v=20261202-03';
 import { canonical, saveCatalog } from './rules-store.mjs?v=20261111-studio4';
-import { buildRuleEntities, entityStatus, setEntityStatus, activeFrequencyRows, expiredFrequencyRows, ruleEntityDisplayName } from './rules-entities.mjs?v=20261202-01';
+import { buildRuleEntities, entityStatus, setEntityStatus, activeFrequencyRows, expiredFrequencyRows, ruleEntityDisplayName } from './rules-entities.mjs?v=20261202-03';
 import { STYLE } from './rules-studio-style.mjs?v=20261119-02';
 import { parseTaskUnits, replaceTaskUnit, removeTaskUnit } from './rule-task-text.mjs?v=20261111-studio4';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const same = (a, b) => canonical(a) === canonical(b);
 const WEEKDAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
-const CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>';
-const EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5-12 12-6 1 1-6Z"/><path d="m14 5 5 5"/></svg>';
+const CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>';
+const EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5-12 12-6 1 1-6Z"/><path d="m14 5 5 5"/></svg>';
+const RELOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
+const SPECIALS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 4v4M16 10v4M10 16v4"/></svg>';
+const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>';
+const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+const TAG_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h5l8 8-6 6-8-8V7Z"/><path d="M8.5 8.5h.01"/><path d="M17 4v4M15 6h4"/></svg>';
+const RESTORE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
 const FILTERS = [['all', '全部'], ['on', '打卡中'], ['off', '打卡暂停']];
 const VIEWS = [['person', '按学员'], ['attendance', '全部随课'], ['checkin', '全部打卡'], ['archived', '已归档']];
 const ONE_TASK = '一项任务只填一条；多项任务请分别添加。';
@@ -22,8 +28,10 @@ const STUDIO_REFINED_STYLE = String.raw`
   from { opacity: 0; transform: translateY(3px); }
   to { opacity: 1; transform: translateY(0); }
 }
+@keyframes rs-spin {
+  to { transform: rotate(360deg); }
+}
 .rules-studio.app { padding: 14px 20px 0; }
-.rules-studio .topbar { gap: 12px; min-height: 36px; padding-bottom: 11px; }
 .rules-studio .studio-body { grid-template-columns: 248px minmax(0, 1fr); gap: 16px; }
 
 /* ---- Roster compact polish */
@@ -133,12 +141,13 @@ const STUDIO_REFINED_STYLE = String.raw`
   font-size: 11.5px; font-weight: 500; line-height: 1.5; min-width: 0;
 }
 .rules-studio .freq-gear-btn {
-  width: 28px; height: 28px; padding: 0; font-size: 16px; line-height: 1;
-  color: var(--muted); opacity: .72; border-radius: 999px; flex: none;
+  width: 30px; height: 30px; padding: 0;
+  color: var(--muted); opacity: .78; border-radius: 999px; flex: none;
 }
+.rules-studio .freq-gear-btn svg { width: 15px; height: 15px; }
 .rules-studio .freq-gear-btn:hover,
 .rules-studio .freq-gear-btn:focus-visible { opacity: 1; color: var(--ink); background: var(--hover); }
-.rules-studio .freq-gear-btn.is-open { opacity: 1; color: var(--blue); background: var(--blue-soft); }
+.rules-studio .freq-gear-btn.is-open { opacity: 1; color: var(--ink); background: var(--blue-soft); }
 .rules-studio .row-settings { gap: 8px 10px; margin: 6px 0 8px; padding: 12px; border-radius: 12px; }
 
 /* ---- Task rows: task text as visual hero */
@@ -152,7 +161,7 @@ const STUDIO_REFINED_STYLE = String.raw`
 .rules-studio .task-kind { font-size: 10.5px; padding: 2px 7px; }
 .rules-studio .handler-select { min-height: 27px; padding: 2px 20px 2px 9px; font-size: 11.5px; font-weight: 550; }
 .rules-studio .handler-fixed { font-size: 11.5px; padding: 4px 9px; }
-.rules-studio .task-row .delete-btn { width: 28px; height: 28px; padding: 6px; opacity: .38; }
+.rules-studio .task-row .delete-btn { width: 30px; height: 30px; padding: 0; opacity: .44; }
 .rules-studio .task-row:hover .delete-btn,
 .rules-studio .task-row:focus-within .delete-btn,
 .rules-studio .task-row.is-new .delete-btn { opacity: 1; }
@@ -160,10 +169,12 @@ const STUDIO_REFINED_STYLE = String.raw`
   .rules-studio .task-row .delete-btn { opacity: .74; }
 }
 .rules-studio .empty-line { margin: 2px 0; padding: 4px 9px; font-size: 12.5px; }
-.rules-studio .block-actions { padding: 6px 0 0; gap: 4px 14px; }
-.rules-studio .add-btn { font-size: 12.5px; min-height: 28px; padding: 4px 2px; }
-.rules-studio .add-inline { font-size: 12px; padding: 3px 9px; min-height: 26px; }
+.rules-studio .block-actions { padding: 8px 0 0; gap: 8px; }
+.rules-studio .add-icon-btn { width: 32px; height: 32px; padding: 0; }
+.rules-studio .add-inline-btn { width: 28px; height: 28px; padding: 0; margin-top: 4px; color: var(--secondary); background: var(--well); box-shadow: 0 0 0 .5px var(--line-strong); }
+.rules-studio .add-inline-btn:hover { background: var(--hover); color: var(--ink); }
 .rules-studio .special-note { margin: 5px 0; padding: 8px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.55; }
+.rules-studio .special-note .icon-btn { width: 30px; height: 30px; padding: 0; }
 
 /* ---- Read-only plan preview card at bottom */
 .rules-studio .plan-block {
@@ -176,13 +187,9 @@ const STUDIO_REFINED_STYLE = String.raw`
   flex-wrap: wrap; justify-content: flex-end;
 }
 .rules-studio .plan-stamp { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.rules-studio .rs-subtle-btn {
-  display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 999px;
-  background: var(--surface); color: var(--secondary); padding: 4px 10px; min-height: 26px;
-  font-size: 11.5px; font-weight: 550; box-shadow: 0 0 0 .5px var(--line-strong);
-  transition: background-color .15s ease, color .15s ease; white-space: nowrap;
-}
-.rules-studio .rs-subtle-btn:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
+.rules-studio .rs-plan-reload { width: 30px; height: 30px; padding: 0; }
+.rules-studio .rs-plan-reload svg { width: 14px; height: 14px; }
+.rules-studio .rs-plan-reload.is-loading svg { animation: rs-spin .8s linear infinite; }
 .rules-studio .plan-days { gap: 10px; padding: 4px 0 2px; }
 .rules-studio .plan-day { background: var(--surface); border-radius: 13px; padding: 10px 13px; box-shadow: 0 0 0 .5px var(--line); }
 .rules-studio .plan-day h4 { margin: 0 0 5px; font-size: 12.5px; font-weight: 650; color: var(--secondary); font-variant-numeric: tabular-nums; }
@@ -271,13 +278,13 @@ const STUDIO_REFINED_STYLE = String.raw`
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .rules-studio .archive-restore-btn {
-  display: inline-flex; align-items: center; border: 0; border-radius: 999px;
-  background: var(--surface); color: var(--blue); padding: 3px 9px; min-height: 26px;
-  font-size: 11.5px; font-weight: 550; box-shadow: 0 0 0 .5px var(--line-strong);
-  white-space: nowrap; transition: background-color .15s ease, color .15s ease;
+  width: 30px; height: 30px; padding: 0;
+  background: var(--surface); color: var(--ink);
+  box-shadow: 0 0 0 .5px var(--line-strong);
 }
+.rules-studio .archive-restore-btn svg { width: 15px; height: 15px; }
 .rules-studio .archive-restore-btn:hover,
-.rules-studio .archive-restore-btn:focus-visible { background: var(--blue-soft); color: var(--blue-ink); }
+.rules-studio .archive-restore-btn:focus-visible { background: var(--blue-soft); color: var(--ink); }
 .rules-studio .freq-group.is-archived .task-row { opacity: .82; transition: opacity .15s ease; }
 .rules-studio .freq-group.is-archived .task-row:hover,
 .rules-studio .freq-group.is-archived .task-row:focus-within { opacity: 1; }
@@ -285,19 +292,24 @@ const STUDIO_REFINED_STYLE = String.raw`
   background: var(--well); color: var(--secondary); box-shadow: 0 0 0 .5px var(--line);
 }
 .rules-studio .special-note.is-archived .archive-date-pill { margin-right: 6px; }
-.rules-studio .archive-intro {
-  margin: 0 0 12px; padding: 9px 13px; border-radius: 12px;
-  background: var(--well); color: var(--secondary); font-size: 12.5px; line-height: 1.5;
-}
 .rules-studio .archive-card .block-head { padding-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) {
   .rules-studio .archive-chevron { transition: none; }
+  .rules-studio .rs-plan-reload.is-loading svg { animation: none; }
 }
 
 @media (forced-colors: active) {
   .rules-studio .rs-tip-pop,
   .rules-studio .archive-disclosure,
   .rules-studio .archive-date-pill { border: 1px solid CanvasText; }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .rules-studio .freq-gear-btn,
+  .rules-studio .archive-restore-btn,
+  .rules-studio .rs-plan-reload,
+  .rules-studio .add-icon-btn,
+  .rules-studio .add-inline-btn { width: 38px; height: 38px; padding: 0; }
+  .rules-studio .task-row .delete-btn { width: 38px; height: 38px; padding: 0; opacity: .76; }
 }
 @media (max-width: 760px) {
   .rules-studio.app { padding: 12px 14px 0; }
@@ -312,8 +324,6 @@ const STUDIO_REFINED_STYLE = String.raw`
   .rules-studio .archive-summary { padding: 9px 12px; }
   .rules-studio .archive-body { padding: 8px 12px 10px; }
   .rules-studio .freq-head { flex-wrap: wrap; }
-  .rules-studio .freq-gear-btn { width: 34px; height: 34px; }
-  .rules-studio .task-row .delete-btn { width: 36px; height: 36px; padding: 9px; opacity: .76; }
   .rules-studio .plan-head-meta { gap: 6px; }
   .rules-studio .footer-status { width: 100%; }
 }
@@ -698,7 +708,7 @@ export async function mountRules({ document, client, container, onClose, getToda
         if (status === 'off' || status === 'mixed') badge = `<span class="roster-status">${status === 'off' ? '打卡暂停' : '部分暂停'}</span>`;
       }
       return `<li><button type="button" class="roster-item ${active ? 'active' : ''}" data-action="select" data-person="${escape(entity.key)}" aria-current="${active}"><span class="roster-name">${escape(entity.name)}</span><span class="roster-meta">${badge}<span class="system-pill">${escape(entity.systemLabel)}</span></span></button></li>`;
-    }).join('') : `<li class="empty-state">${state.view === 'archived' ? '没有已归档的学员或班级' : '没有找到符合条件的学员或班级'}</li>`;
+    }).join('') : `<li class="empty-state">${state.view === 'archived' ? '暂无归档' : '无匹配学员'}</li>`;
     const count = q('.roster-count');
     if (count) {
       if (state.view === 'archived') count.textContent = visible.length + ' 位有归档';
@@ -735,14 +745,14 @@ export async function mountRules({ document, client, container, onClose, getToda
     const hint = pending?.message || (window ? (item.window.tasks[item.index].weekend ? '老师安排 · 周末完成并汇总' : '老师安排 · 按当天课程') : problem ? inspected.label : '');
     return `<div class="task-row ${pending ? 'has-error' : ''}" data-task="${escape(item.ref)}" data-scope="${scope}" data-person="${escape(entity.key)}">
       <div class="task-main"><textarea class="task-input" data-field="task-text" rows="${inputRows(text)}" aria-label="任务内容" spellcheck="false">${escape(text)}</textarea>${hint ? `<div class="task-hint ${pending || problem ? 'warn' : ''}">${escape(hint)}</div>` : ''}</div>
-      <div class="task-actions">${item.kind === 'vocab' ? '<span class="task-kind">单词</span>' : ''}${handler(text, item.rule.system || entity.system, manual, window)}<button type="button" class="icon-btn delete-btn" data-action="delete-task" aria-label="删除${escape(item.text)}" title="删除这项任务">${CLOSE}</button></div></div>`;
+      <div class="task-actions">${item.kind === 'vocab' ? '<span class="task-kind">单词</span>' : ''}${handler(text, item.rule.system || entity.system, manual, window)}<button type="button" class="icon-btn delete-btn" data-action="delete-task" aria-label="删除${escape(item.text)}" data-tip="删除任务" title="删除任务">${CLOSE}</button></div></div>`;
   }
   function pendingRow(entity, scope, subject) {
     const pending = state.pending;
     if (!pending || pending.choosingSubject || pending.entityKey !== entity.key || pending.scope !== scope || (scope === 'attendance' && pending.subject !== subject)) return '';
     const inspected = pending.text.trim() ? inspectTask(pending.text, entity.system, pending.manual) : null;
     const hint = pending.message || (inspected && ['unknown', 'invalid'].includes(inspected.mode) ? inspected.label : '');
-    return `<div class="task-row is-new ${pending.message ? 'has-error' : ''}" data-task="new" data-scope="${scope}" data-person="${escape(entity.key)}"><div class="task-main"><textarea class="task-input" data-field="task-text" rows="${inputRows(pending.text)}" aria-label="新任务内容" placeholder="写清具体任务与数量，回车确认，Esc 取消" spellcheck="false">${escape(pending.text)}</textarea>${hint ? `<div class="task-hint warn">${escape(hint)}</div>` : ''}</div><div class="task-actions">${handler(pending.text, entity.system, pending.manual)}<button type="button" class="icon-btn delete-btn" data-action="cancel-new" aria-label="取消新任务" title="取消">${CLOSE}</button></div></div>`;
+    return `<div class="task-row is-new ${pending.message ? 'has-error' : ''}" data-task="new" data-scope="${scope}" data-person="${escape(entity.key)}"><div class="task-main"><textarea class="task-input" data-field="task-text" rows="${inputRows(pending.text)}" aria-label="新任务内容" placeholder="任务内容与数量，回车确认" spellcheck="false">${escape(pending.text)}</textarea>${hint ? `<div class="task-hint warn">${escape(hint)}</div>` : ''}</div><div class="task-actions">${handler(pending.text, entity.system, pending.manual)}<button type="button" class="icon-btn delete-btn" data-action="cancel-new" aria-label="取消新任务" data-tip="取消" title="取消">${CLOSE}</button></div></div>`;
   }
   function attendanceBlock(entity, head = `<div class="block-title-row"><h3>随课任务</h3>${infoTip('有课当天，课后布置', '随课任务说明')}</div>`) {
     const list = items(entity, 'attendance');
@@ -752,10 +762,11 @@ export async function mountRules({ document, client, container, onClose, getToda
       const rows = list.filter(item => item.subject === subject).map(item => taskRow(entity, 'attendance', item)).join('') + pendingRow(entity, 'attendance', subject);
       if (!rows && subject !== '通用') return '';
       const isWindow = list.some(item => item.subject === subject && item.kind === 'window');
-      return `<div class="task-group" data-subject="${escape(subject)}"><h4 class="group-caption">${subject === '通用' ? '每节课' : escape(subject) + (isWindow ? '' : '课')}</h4>${rows || '<p class="empty-line">还没有随课任务</p>'}${subject !== '通用' && !isWindow ? `<button type="button" class="add-inline" data-action="add-task" data-scope="attendance" data-subject="${escape(subject)}">＋ 添加${escape(subject)}课任务</button>` : ''}</div>`;
+      const addSubLabel = `添加${subject}课任务`;
+      return `<div class="task-group" data-subject="${escape(subject)}"><h4 class="group-caption">${subject === '通用' ? '每节课' : escape(subject) + (isWindow ? '' : '课')}</h4>${rows || '<p class="empty-line">暂无随课任务</p>'}${subject !== '通用' && !isWindow ? `<button type="button" class="icon-btn add-inline-btn" data-action="add-task" data-scope="attendance" data-subject="${escape(subject)}" aria-label="${escape(addSubLabel)}" data-tip="${escape(addSubLabel)}" title="${escape(addSubLabel)}">${PLUS}</button>` : ''}</div>`;
     }).join('');
     const choosing = state.pending?.entityKey === entity.key && state.pending.choosingSubject;
-    return `<section class="rule-block" data-scope="attendance" data-person="${escape(entity.key)}"><header class="block-head">${head}</header>${groups}<div class="block-actions"><button type="button" class="add-btn" data-action="add-task" data-scope="attendance" data-subject="通用">＋ 添加任务</button>${choosing ? `<span class="subject-picker"><input data-field="new-subject" aria-label="科目名称" list="rules-subjects" placeholder="科目，如 听力"><datalist id="rules-subjects">${['听力', '阅读', '写作', '口语', '语法'].map(subject => `<option value="${subject}">`).join('')}</datalist><button type="button" class="button small primary" data-action="confirm-subject">确定</button><button type="button" class="button small ghost" data-action="cancel-subject">取消</button></span>` : '<button type="button" class="add-btn" data-action="choose-subject">＋ 按科目加任务</button>'}</div></section>`;
+    return `<section class="rule-block" data-scope="attendance" data-person="${escape(entity.key)}"><header class="block-head">${head}</header>${groups}<div class="block-actions"><button type="button" class="icon-btn add-icon-btn" data-action="add-task" data-scope="attendance" data-subject="通用" aria-label="添加随课任务" data-tip="添加随课任务" title="添加随课任务">${PLUS}</button>${choosing ? `<span class="subject-picker"><input data-field="new-subject" aria-label="科目名称" list="rules-subjects" placeholder="科目，如 听力"><datalist id="rules-subjects">${['听力', '阅读', '写作', '口语', '语法'].map(subject => `<option value="${subject}">`).join('')}</datalist><button type="button" class="button small primary" data-action="confirm-subject"><span>确定</span></button><button type="button" class="button small ghost" data-action="cancel-subject"><span>取消</span></button></span>` : `<button type="button" class="icon-btn add-icon-btn" data-action="choose-subject" aria-label="按科目添加" data-tip="按科目添加" title="按科目添加">${TAG_PLUS}</button>`}</div></section>`;
   }
   const options = (values, current) => {
     const rows = values.map(value => Array.isArray(value) ? value : [value, value]);
@@ -784,30 +795,30 @@ export async function mountRules({ document, client, container, onClose, getToda
       const open = state.settings.has(String(row.id));
       const units = list.filter(item => item.rowId === row.id).map(item => taskRow(entity, 'checkin', item)).join('');
       const own = mixed ? ` · <span class="${row['状态'] === '进行中' ? 'on' : 'off'}">${row['状态'] === '进行中' ? '本安排进行中' : '本安排暂停'}</span>` : '';
-      const gearTip = open ? '收起设置' : '频率与更多设置';
-      return `<div class="freq-group" data-row="${escape(row.id)}"><div class="freq-head"><span class="freq-summary">${escape(rowSummary(row))}${own}</span><span class="rs-tip-wrap rs-gear-wrap"><button type="button" class="icon-btn freq-gear-btn ${open ? 'is-open' : ''}" data-action="toggle-settings" data-row="${escape(row.id)}" aria-expanded="${open}" aria-label="${gearTip}" title="${gearTip}"><span aria-hidden="true">⚙&#xFE0E;</span></button><span class="rs-tip-pop" role="tooltip">${gearTip}</span></span></div>${open ? rowSettings(row) : ''}${units}</div>`;
+      const gearTip = open ? '收起设置' : '频率与设置';
+      return `<div class="freq-group" data-row="${escape(row.id)}"><div class="freq-head"><span class="freq-summary">${escape(rowSummary(row))}${own}</span><span class="rs-tip-wrap rs-gear-wrap"><button type="button" class="icon-btn freq-gear-btn ${open ? 'is-open' : ''}" data-action="toggle-settings" data-row="${escape(row.id)}" aria-expanded="${open}" aria-label="${gearTip}" data-tip="${gearTip}" title="${gearTip}">${GEAR}</button><span class="rs-tip-pop" role="tooltip">${gearTip}</span></span></div>${open ? rowSettings(row) : ''}${units}</div>`;
     }).join('');
     const pendingHere = state.pending?.scope === 'checkin' && state.pending.entityKey === entity.key;
-    return `<section class="rule-block" data-scope="checkin" data-person="${escape(entity.key)}"><header class="block-head">${head}${statusSwitch(entity)}</header>${groups || (pendingHere ? '' : '<p class="empty-line">还没有打卡任务</p>')}${pendingRow(entity, 'checkin')}<div class="block-actions"><button type="button" class="add-btn" data-action="add-task" data-scope="checkin">＋ 添加打卡任务</button></div></section>`;
+    return `<section class="rule-block" data-scope="checkin" data-person="${escape(entity.key)}"><header class="block-head">${head}${statusSwitch(entity)}</header>${groups || (pendingHere ? '' : '<p class="empty-line">暂无打卡任务</p>')}${pendingRow(entity, 'checkin')}<div class="block-actions"><button type="button" class="icon-btn add-icon-btn" data-action="add-task" data-scope="checkin" aria-label="添加打卡任务" data-tip="添加打卡任务" title="添加打卡任务">${PLUS}</button></div></section>`;
   }
   function overrideSummaryText(rule) {
     return (rule.subject || (rule.kind === 'vocab' ? '单词' : '自动任务')) + ' · ' + (rule.action === 'pause' ? '暂停' : '交老师处理') + ' · ' + (rule.start || '立即') + ' 至 ' + (rule.end || '另行恢复');
   }
   function specialsBlock(entity) {
     const list = activeOverrides(entity);
-    return `<section class="rule-block specials" data-scope="specials"><header class="block-head"><div class="block-title-row"><h3>特殊安排${list.length ? `<span class="count-badge">${list.length}</span>` : ''}</h3>${infoTip('某段时间暂停或改交老师处理', '特殊安排说明')}</div></header>${list.map(({ rule, index }) => `<div class="special-note"><span>${escape(overrideSummaryText(rule))}${rule.reason ? '<br>' + escape(rule.reason) : ''}</span><button type="button" class="icon-btn" data-action="edit-override" data-index="${index}" aria-label="编辑特殊安排">${EDIT}</button></div>`).join('')}<div class="block-actions"><button type="button" class="add-btn" data-action="new-override" data-person="${escape(entity.key)}">＋ 添加特殊安排</button></div></section>`;
+    return `<section class="rule-block specials" data-scope="specials"><header class="block-head"><div class="block-title-row"><h3>特殊安排${list.length ? `<span class="count-badge">${list.length}</span>` : ''}</h3>${infoTip('某段时间暂停或改交老师处理', '特殊安排说明')}</div></header>${list.map(({ rule, index }) => `<div class="special-note"><span>${escape(overrideSummaryText(rule))}${rule.reason ? '<br>' + escape(rule.reason) : ''}</span><button type="button" class="icon-btn" data-action="edit-override" data-index="${index}" aria-label="编辑特殊安排" data-tip="编辑特殊安排" title="编辑特殊安排">${EDIT}</button></div>`).join('')}<div class="block-actions"><button type="button" class="icon-btn add-icon-btn" data-action="new-override" data-person="${escape(entity.key)}" aria-label="添加特殊安排" data-tip="添加特殊安排" title="添加特殊安排">${PLUS}</button></div></section>`;
   }
   function expiredFreqGroupHtml(entity, row) {
     const id = escape(row.id);
     const open = state.settings.has(String(row.id));
     const units = archivedCheckinItems(entity).filter(item => item.rowId === row.id).map(item => taskRow(entity, 'checkin', item)).join('');
     const endTag = dateLabel(row['date:重复截止:start']);
-    const gearTip = open ? '收起设置' : '修改日期或设置';
-    return `<div class="freq-group is-archived" data-row="${id}" data-archived="true"><div class="freq-head"><span class="archive-head-left"><span class="archive-date-pill">已于 ${escape(endTag)} 到期</span><span class="freq-summary">${escape(rowSummary(row))}</span></span><span class="archive-head-actions"><button type="button" class="archive-restore-btn" data-action="restore-row" data-row="${id}" data-person="${escape(entity.key)}" title="修改或清除结束日期即可移回日常视图">延期恢复</button><span class="rs-tip-wrap rs-gear-wrap"><button type="button" class="icon-btn freq-gear-btn ${open ? 'is-open' : ''}" data-action="toggle-settings" data-row="${id}" aria-expanded="${open}" aria-label="${gearTip}" title="${gearTip}"><span aria-hidden="true">⚙&#xFE0E;</span></button><span class="rs-tip-pop" role="tooltip">${gearTip}</span></span></span></div>${open ? rowSettings(row) : ''}${units}</div>`;
+    const gearTip = open ? '收起设置' : '日期与设置';
+    return `<div class="freq-group is-archived" data-row="${id}" data-archived="true"><div class="freq-head"><span class="archive-head-left"><span class="archive-date-pill">已于 ${escape(endTag)} 到期</span><span class="freq-summary">${escape(rowSummary(row))}</span></span><span class="archive-head-actions"><button type="button" class="icon-btn archive-restore-btn" data-action="restore-row" data-row="${id}" data-person="${escape(entity.key)}" aria-label="延期恢复" data-tip="延期恢复" title="延期恢复">${RESTORE}</button><span class="rs-tip-wrap rs-gear-wrap"><button type="button" class="icon-btn freq-gear-btn ${open ? 'is-open' : ''}" data-action="toggle-settings" data-row="${id}" aria-expanded="${open}" aria-label="${gearTip}" data-tip="${gearTip}" title="${gearTip}">${GEAR}</button><span class="rs-tip-pop" role="tooltip">${gearTip}</span></span></span></div>${open ? rowSettings(row) : ''}${units}</div>`;
   }
   function expiredOverrideHtml({ rule, index }) {
     const endTag = dateLabel(rule.end);
-    return `<div class="special-note is-archived" data-archived="true"><span><span class="archive-date-pill">已于 ${escape(endTag)} 到期</span>${escape(overrideSummaryText(rule))}${rule.reason ? '<br>' + escape(rule.reason) : ''}</span><button type="button" class="icon-btn" data-action="edit-override" data-index="${index}" aria-label="编辑或删除已过期特殊安排" title="延期恢复或删除">${EDIT}</button></div>`;
+    return `<div class="special-note is-archived" data-archived="true"><span><span class="archive-date-pill">已于 ${escape(endTag)} 到期</span>${escape(overrideSummaryText(rule))}${rule.reason ? '<br>' + escape(rule.reason) : ''}</span><button type="button" class="icon-btn" data-action="edit-override" data-index="${index}" aria-label="编辑或删除已过期特殊安排" data-tip="延期恢复或删除" title="延期恢复或删除">${EDIT}</button></div>`;
   }
   function archivedItemsHtml(entity) {
     const rows = archivedRows(entity), overrides = archivedOverrides(entity);
@@ -824,29 +835,29 @@ export async function mountRules({ document, client, container, onClose, getToda
     const count = entityArchivedCount(entity);
     if (!count) return '';
     const open = state.archiveOpen.has(entity.key);
-    return `<details class="archive-disclosure" data-scope="archived" data-person="${escape(entity.key)}" ${open ? 'open' : ''}><summary class="archive-summary"><span class="archive-summary-main"><span class="archive-chevron" aria-hidden="true">▸</span><span>已过期归档</span><span class="count-badge">${count}</span><span class="archive-subtitle">已过截止日期，不参与日常布置</span></span><span class="archive-toggle-hint"><span class="archive-toggle-open">展开查看</span><span class="archive-toggle-close">收起</span></span></summary><div class="archive-body">${archivedItemsHtml(entity)}</div></details>`;
+    return `<details class="archive-disclosure" data-scope="archived" data-person="${escape(entity.key)}" ${open ? 'open' : ''}><summary class="archive-summary"><span class="archive-summary-main"><span class="archive-chevron" aria-hidden="true">▸</span><span>已过期归档</span><span class="count-badge">${count}</span></span><span class="archive-toggle-hint"><span class="archive-toggle-open">展开</span><span class="archive-toggle-close">收起</span></span></summary><div class="archive-body">${archivedItemsHtml(entity)}</div></details>`;
   }
   const dayLabel = day => { const date = new Date(day + 'T12:00:00Z'); return (date.getUTCMonth() + 1) + '月' + date.getUTCDate() + '日 ' + ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][date.getUTCDay()]; };
   const timeLabel = value => { const date = new Date(value); return Number.isFinite(date.valueOf()) ? date.toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) : ''; };
   function planDay(entity, day, title) {
     const { known, rows, assign } = planFor(state.plan.data, entity, day);
-    const visits = rows.map(row => `<div class="plan-visit"><div class="plan-when">${escape(row.time === '自习' ? '来校自习' : row.time + ' 有课')}${planKey(row.label) !== planKey(entity.name) ? ` <span class="plan-source">（${escape(ruleEntityDisplayName(row.label))}）</span>` : ''}</div><ul>${row.tasks.map(task => '<li>' + escape(task) + '</li>').join('') || '<li class="muted">没有列出任务</li>'}</ul></div>`).join('');
+    const visits = rows.map(row => `<div class="plan-visit"><div class="plan-when">${escape(row.time === '自习' ? '来校自习' : row.time + ' 有课')}${planKey(row.label) !== planKey(entity.name) ? ` <span class="plan-source">（${escape(ruleEntityDisplayName(row.label))}）</span>` : ''}</div><ul>${row.tasks.map(task => '<li>' + escape(task) + '</li>').join('') || '<li class="muted">无任务</li>'}</ul></div>`).join('');
     const system = assign === null ? '' : assign.length ? `<div class="plan-visit"><div class="plan-when">系统作业</div><ul>${assign.map(item => `<li><span>${escape(item.text)}</span><span class="assign-state state-${escape(item.state)}">${escape(ASSIGN_LABELS[item.state] || item.state)}</span></li>`).join('')}</ul></div>` : '';
-    const empty = !known ? '这天的计划还没生成。' : !rows.length && !system ? (assign === null ? '这天不来校。线上作业当天早班才编排，这里暂时看不到。' : '这天没有安排。') : '';
+    const empty = !known ? '计划未生成' : !rows.length && !system ? (assign === null ? '无到校课，线上作业早班编排' : '暂无安排') : '';
     return `<div class="plan-day"><h4>${escape(title)} · ${escape(dayLabel(day))}</h4>${visits}${system}${empty ? `<p class="empty-line">${escape(empty)}</p>` : ''}</div>`;
   }
   function planBlock(entity) {
     const plan = state.plan, today = currentDay();
     let body;
-    if (plan.status === 'loading' && !plan.data) body = '<p class="empty-line">正在读取工作台计划…</p>';
-    else if (plan.status === 'error' && !plan.data) body = '<p class="empty-line">工作台计划没读到。<button type="button" class="link-btn" data-action="reload-plan">重试</button></p>';
+    if (plan.status === 'loading' && !plan.data) body = '<p class="empty-line">读取中…</p>';
+    else if (plan.status === 'error' && !plan.data) body = '<p class="empty-line">计划未读到 <button type="button" class="link-btn" data-action="reload-plan"><span>重试</span></button></p>';
     else if (!plan.data) body = '';
     else body = `<div class="plan-days">${planDay(entity, today, '今天')}${planDay(entity, addDays(today, 1), '明天')}</div>`;
     const notes = [];
-    if (plan.rebuilding) notes.push('<p class="plan-note is-rebuilding">规则已保存，正在按新规则重编…</p>');
-    else if (dirty()) notes.push('<p class="plan-note">下面是修改前的计划，保存后将按新规则重编。</p>');
+    if (plan.rebuilding) notes.push('<p class="plan-note is-rebuilding">重编中…</p>');
+    else if (dirty()) notes.push('<p class="plan-note">保存后自动重编</p>');
     const stamp = plan.modified ? timeLabel(plan.modified) + ' 更新' : '';
-    return `<section class="rule-block plan-block" data-scope="plan"><header class="block-head"><div class="block-title-row"><h3>今天和明天的计划</h3>${infoTip('按规则排出的结果，计划不等于已布置', '计划说明')}</div><div class="plan-head-meta">${stamp ? `<span class="plan-stamp">${escape(stamp)}</span>` : ''}<button type="button" class="rs-subtle-btn" data-action="reload-plan" ${plan.status === 'loading' ? 'disabled' : ''}>${plan.status === 'loading' ? '读取中…' : '↻ 重新读取'}</button></div></header>${notes.join('')}${body}</section>`;
+    return `<section class="rule-block plan-block" data-scope="plan"><header class="block-head"><div class="block-title-row"><h3>今天和明天的计划</h3>${infoTip('按规则排出的结果，计划不等于已布置', '计划说明')}</div><div class="plan-head-meta">${stamp ? `<span class="plan-stamp">${escape(stamp)}</span>` : ''}<button type="button" class="icon-btn rs-plan-reload ${plan.status === 'loading' ? 'is-loading' : ''}" data-action="reload-plan" aria-label="重新读取计划" data-tip="重新读取计划" title="重新读取计划" ${plan.status === 'loading' ? 'disabled' : ''}>${RELOAD}</button></div></header>${notes.join('')}${body}</section>`;
   }
   async function loadPlan() {
     if (state.plan.status === 'loading') return;
@@ -888,8 +899,8 @@ export async function mountRules({ document, client, container, onClose, getToda
     const itemCount = visible.reduce((sum, entity) => sum + entityArchivedCount(entity), 0) + orphan.length;
     const head = entity => `<div class="ov-name"><button type="button" class="ov-open" data-action="open-person" data-person="${escape(entity.key)}" title="查看${escape(entity.name)}的全部规则">${escape(entity.name)} ›</button><span class="system-pill">${escape(entity.systemLabel)}</span></div><span class="detail-stat">已归档 ${entityArchivedCount(entity)}</span>`;
     const cards = visible.map(entity => `<article class="ov-card archive-card ${entity.key === state.selected ? 'is-current' : ''}" data-entity="${escape(entity.key)}"><section class="rule-block" data-scope="archived" data-person="${escape(entity.key)}"><header class="block-head">${head(entity)}</header>${archivedItemsHtml(entity)}</section></article>`).join('');
-    const orphanCard = orphan.length ? `<article class="ov-card archive-card" data-entity="orphan-overrides"><section class="rule-block" data-scope="archived"><header class="block-head"><div class="ov-name"><strong>其他已过期特殊安排</strong></div><span class="detail-stat">已归档 ${orphan.length}</span></header>${orphan.map(({ rule, index }) => `<div class="special-note is-archived" data-archived="true"><span><span class="archive-date-pill">已于 ${escape(dateLabel(rule.end))} 到期</span><strong>${escape(rule.student)}</strong> · ${escape(overrideSummaryText(rule))}${rule.reason ? '<br>' + escape(rule.reason) : ''}</span><button type="button" class="icon-btn" data-action="edit-override" data-index="${index}" aria-label="编辑或删除已过期特殊安排" title="延期恢复或删除">${EDIT}</button></div>`).join('')}</section></article>` : '';
-    return `<div class="detail-head"><button type="button" class="back-btn" data-action="back">‹ 名单</button><h2 class="detail-title">已过期归档<span class="system-pill">${itemCount} 项</span></h2></div><p class="archive-intro">截止日期早于今日（${escape(dayLabel(currentDay()))}）的打卡任务与特殊安排会自动归档到这里，不再占用日常视图；点「延期恢复」修改结束日期即可移回日常视图，或按需删除。</p>${cards}${orphanCard}${!cards && !orphanCard ? `<div class="empty-state">${query ? '没有符合条件的已归档任务' : '当前没有已过期的任务或特殊安排'}</div>` : ''}`;
+    const orphanCard = orphan.length ? `<article class="ov-card archive-card" data-entity="orphan-overrides"><section class="rule-block" data-scope="archived"><header class="block-head"><div class="ov-name"><strong>其他已过期特殊安排</strong></div><span class="detail-stat">已归档 ${orphan.length}</span></header>${orphan.map(({ rule, index }) => `<div class="special-note is-archived" data-archived="true"><span><span class="archive-date-pill">已于 ${escape(dateLabel(rule.end))} 到期</span><strong>${escape(rule.student)}</strong> · ${escape(overrideSummaryText(rule))}${rule.reason ? '<br>' + escape(rule.reason) : ''}</span><button type="button" class="icon-btn" data-action="edit-override" data-index="${index}" aria-label="编辑或删除已过期特殊安排" data-tip="延期恢复或删除" title="延期恢复或删除">${EDIT}</button></div>`).join('')}</section></article>` : '';
+    return `<div class="detail-head"><button type="button" class="back-btn" data-action="back">‹ 名单</button><h2 class="detail-title">已过期归档<span class="system-pill">${itemCount} 项</span></h2></div>${cards}${orphanCard}${!cards && !orphanCard ? '<div class="empty-state">暂无归档</div>' : ''}`;
   }
   function overviewHtml(scope) {
     if (scope === 'archived') return archivedOverviewHtml();
@@ -900,7 +911,7 @@ export async function mountRules({ document, client, container, onClose, getToda
     const kind = scope === 'attendance' ? '随课' : '打卡';
     const archivedCheckins = scope === 'checkin' ? (state.draft?.frequency_rows || []).filter(row => isFrequencyExpired(row, currentDay())).length : 0;
     const archivedHint = archivedCheckins > 0 ? `<p class="ov-hidden">另有 ${archivedCheckins} 条已过期打卡任务已自动归档，<button type="button" class="link-btn" data-action="view" data-view="archived">查看已归档 ›</button></p>` : '';
-    return `<div class="detail-head"><button type="button" class="back-btn" data-action="back">‹ 名单</button><h2 class="detail-title">全部${kind}任务<span class="system-pill">${shown.length} 个</span></h2></div>${cards || `<div class="empty-state">没有符合条件的${kind}任务</div>`}${hidden > 0 ? `<p class="ov-hidden">另有 ${hidden} 个学员或班级没有${kind}任务，未列出；在「按学员」里可以为他们添加。</p>` : ''}${archivedHint}`;
+    return `<div class="detail-head"><button type="button" class="back-btn" data-action="back">‹ 名单</button><h2 class="detail-title">全部${kind}任务<span class="system-pill">${shown.length} 个</span></h2></div>${cards || `<div class="empty-state">暂无${kind}任务</div>`}${hidden > 0 ? `<p class="ov-hidden">另有 ${hidden} 人无${kind}任务</p>` : ''}${archivedHint}`;
   }
   function detailSummary(entity) {
     const attCount = items(entity, 'attendance').length;
@@ -929,7 +940,7 @@ export async function mountRules({ document, client, container, onClose, getToda
       return;
     }
     const entity = state.selected && selectedEntity(state.selected);
-    if (!entity) { pane.innerHTML = '<div class="empty-state">在左侧选择一个学员或班级</div>'; return; }
+    if (!entity) { pane.innerHTML = '<div class="empty-state">选择学员</div>'; return; }
     pane.innerHTML = `<div class="detail-head"><div class="detail-head-main"><button type="button" class="back-btn" data-action="back">‹ 名单</button><h2 class="detail-title">${escape(entity.name)}<span class="system-pill">${escape(entity.systemLabel)}</span></h2></div>${detailSummary(entity)}</div>${attendanceBlock(entity)}${checkinBlock(entity)}${specialsBlock(entity)}${planBlock(entity)}${archivedBlock(entity)}`;
     pane.scrollTop = scroll;
     restoreFocus(focus);
@@ -972,18 +983,18 @@ export async function mountRules({ document, client, container, onClose, getToda
     const ready = !!state.owner && !!state.draft;
     if (ready && !(state.selected && selectedEntity(state.selected))) state.selected = visibleEntities()[0]?.key || entities()[0]?.key || null;
     const archCount = ready ? totalArchivedCount() : 0;
-    root.innerHTML = `<header class="topbar"><span class="brand">Wayon</span><h1 class="page-title">任务规则</h1>${ready ? `<div class="view-seg" role="group" aria-label="视图">${VIEWS.map(([key, text]) => `<button type="button" class="${state.view === key ? 'active' : ''}" data-action="view" data-view="${key}" aria-pressed="${state.view === key}">${text}${key === 'archived' && archCount > 0 ? `<span class="tab-count">${archCount}</span>` : ''}</button>`).join('')}</div>` : ''}<div class="header-actions"><button type="button" class="icon-btn" data-action="reload" title="重新读取规则" aria-label="重新读取规则">↻</button>${ready ? '<button type="button" class="icon-btn" data-action="specials" title="全部特殊安排" aria-label="管理全部特殊安排">⋯</button>' : ''}<button type="button" class="icon-btn" data-action="close" aria-label="关闭任务规则">${CLOSE}</button></div></header>
-      ${ready ? `<div class="studio-body ${state.showDetail ? 'show-detail' : ''}"><aside class="roster-pane" aria-label="学员和班级"><label class="search"><span class="sr-only">搜索</span><input type="search" data-field="search" aria-label="搜索姓名或任务" placeholder="搜索姓名、拼音或任务" autocorrect="off" autocapitalize="none" autocomplete="off" spellcheck="false" value="${escape(state.query)}"></label><div class="filter-chips" role="group" aria-label="筛选">${FILTERS.map(([key, text]) => `<button type="button" class="chip ${state.filter === key ? 'active' : ''}" data-action="filter" data-filter="${key}" aria-pressed="${state.filter === key}">${text}</button>`).join('')}</div><div class="roster-bar"><div class="roster-count" aria-live="polite"></div><button type="button" class="roster-archive-link" data-action="view" data-view="archived" hidden></button></div><ul class="roster-list"></ul></aside><main class="detail-pane content" aria-label="规则内容"></main></div>`
-        : `<main class="content" aria-label="规则内容">${state.owner ? `<div class="empty-state"><p>${state.nonOwner ? `当前账号${state.email ? '（' + escape(state.email) + '）' : ''}没有本人规则库权限，请退出后用本人账号登录。` : '规则未能读取。'}</p><div style="display:inline-flex;gap:8px;margin-top:8px;justify-content:center"><button type="button" class="button" data-action="reload">重试读取</button><button type="button" class="button ghost" data-action="signout">退出登录</button></div></div>` : '<form class="login-form"><h2>登录后查看任务规则</h2><label class="field">邮箱<input name="email" type="email" autocomplete="username" required></label><label class="field">密码<input name="password" type="password" autocomplete="current-password" required></label><button type="submit" class="button primary">登录</button></form>'}</main>`}
-      <footer class="footer"><div class="footer-status"><span class="save-state" role="status" aria-live="polite"></span><span class="rs-tip-wrap footer-tip-wrap" ${ready ? '' : 'hidden'}><button type="button" class="rs-info-tip" data-role="footer-tip-btn" aria-label="保存说明" title="${escape(DEFAULT_SAVE_HINT)}"><span aria-hidden="true">ⓘ</span></button><span class="rs-tip-pop" data-role="footer-tip-pop" role="tooltip">${escape(DEFAULT_SAVE_HINT)}</span></span></div><div class="footer-actions">${ready ? '<button type="button" class="button ghost" data-action="diff">查看变更</button><button type="button" class="button ghost" data-action="discard">放弃</button><button type="button" class="button primary" data-action="save">保存修改</button>' : ''}</div></footer><dialog class="drawer-backdrop" aria-labelledby="rules-drawer-title"></dialog><div class="toast" role="status" aria-live="polite" hidden></div>`;
+    root.innerHTML = `<header class="topbar"><span class="brand">Wayon</span>${ready ? `<div class="view-seg" role="group" aria-label="视图">${VIEWS.map(([key, text]) => `<button type="button" class="${state.view === key ? 'active' : ''}" data-action="view" data-view="${key}" aria-pressed="${state.view === key}">${text}${key === 'archived' && archCount > 0 ? `<span class="tab-count">${archCount}</span>` : ''}</button>`).join('')}</div>` : ''}<div class="header-actions"><button type="button" class="icon-btn" data-action="reload" title="重新读取规则" data-tip="重新读取规则" aria-label="重新读取规则">${RELOAD}</button>${ready ? `<button type="button" class="icon-btn" data-action="specials" title="全部特殊安排" data-tip="全部特殊安排" aria-label="管理全部特殊安排">${SPECIALS}</button>` : ''}<button type="button" class="icon-btn" data-action="close" title="关闭" data-tip="关闭" aria-label="关闭任务规则">${CLOSE}</button></div></header>
+      ${ready ? `<div class="studio-body ${state.showDetail ? 'show-detail' : ''}"><aside class="roster-pane" aria-label="学员和班级"><search class="roster-search"><label class="search"><span class="sr-only">搜索</span><input type="search" data-field="search" aria-label="搜索姓名或任务" placeholder="搜索姓名、拼音或任务" autocorrect="off" autocapitalize="none" autocomplete="off" spellcheck="false" value="${escape(state.query)}"></label></search><div class="filter-chips" role="group" aria-label="筛选">${FILTERS.map(([key, text]) => `<button type="button" class="chip ${state.filter === key ? 'active' : ''}" data-action="filter" data-filter="${key}" aria-pressed="${state.filter === key}">${text}</button>`).join('')}</div><div class="roster-bar"><div class="roster-count" aria-live="polite"></div><button type="button" class="roster-archive-link" data-action="view" data-view="archived" hidden></button></div><ul class="roster-list"></ul></aside><main class="detail-pane content" aria-label="规则内容"></main></div>`
+        : `<main class="content" aria-label="规则内容">${state.owner ? `<div class="empty-state"><p>${state.nonOwner ? `当前账号${state.email ? '（' + escape(state.email) + '）' : ''}无权限，请切换本人账号。` : '规则未能读取。'}</p><div style="display:inline-flex;gap:8px;margin-top:8px;justify-content:center"><button type="button" class="button" data-action="reload"><span>重试</span></button><button type="button" class="button ghost" data-action="signout"><span>退出</span></button></div></div>` : '<form class="login-form"><h2>登录</h2><label class="field">邮箱<input name="email" type="email" autocomplete="username" required></label><label class="field">密码<input name="password" type="password" autocomplete="current-password" required></label><button type="submit" class="button primary"><span>登录</span></button></form>'}</main>`}
+      <footer class="footer"><div class="footer-status"><span class="save-state" role="status" aria-live="polite"></span><span class="rs-tip-wrap footer-tip-wrap" ${ready ? '' : 'hidden'}><button type="button" class="rs-info-tip" data-role="footer-tip-btn" aria-label="保存说明" title="${escape(DEFAULT_SAVE_HINT)}"><span aria-hidden="true">ⓘ</span></button><span class="rs-tip-pop" data-role="footer-tip-pop" role="tooltip">${escape(DEFAULT_SAVE_HINT)}</span></span></div><div class="footer-actions">${ready ? '<button type="button" class="button ghost" data-action="diff" aria-label="查看变更" title="查看变更"><span>变更</span></button><button type="button" class="button ghost" data-action="discard"><span>放弃</span></button><button type="button" class="button primary" data-action="save"><span>保存</span></button>' : ''}</div></footer><dialog class="drawer-backdrop" aria-labelledby="rules-drawer-title"></dialog><div class="toast" role="status" aria-live="polite" hidden></div>`;
     dialog = q('dialog');
     dialog.addEventListener('close', () => { state.editor = null; });
     dialog.addEventListener('click', event => { if (event.target === dialog) closeDrawer(); });
     if (ready) renderAll(); else footer();
   }
   function closeDrawer() { if (dialog?.open) dialog.close(); state.editor = null; }
-  function showDrawer(title, body, buttons = '<button type="button" class="button primary" data-action="close-drawer">知道了</button>') {
-    dialog.innerHTML = `<section class="drawer"><header class="drawer-head"><h2 id="rules-drawer-title">${escape(title)}</h2><button type="button" class="icon-btn" data-action="close-drawer" aria-label="关闭">${CLOSE}</button></header><div class="drawer-body">${body}</div><footer class="drawer-foot">${buttons}</footer></section>`;
+  function showDrawer(title, body, buttons = '<button type="button" class="button primary" data-action="close-drawer"><span>关闭</span></button>') {
+    dialog.innerHTML = `<section class="drawer"><header class="drawer-head"><h2 id="rules-drawer-title">${escape(title)}</h2><button type="button" class="icon-btn" data-action="close-drawer" aria-label="关闭" data-tip="关闭" title="关闭">${CLOSE}</button></header><div class="drawer-body">${body}</div><footer class="drawer-foot">${buttons}</footer></section>`;
     if (!dialog.open) dialog.showModal();
   }
   const field = (label, control, full = false) => `<label class="field ${full ? 'full' : ''}"><span>${label}</span>${control}</label>`;
@@ -1108,24 +1119,24 @@ export async function mountRules({ document, client, container, onClose, getToda
 
   function diff() {
     const groups = describeChanges(state.base.payload, state.draft);
-    showDrawer('查看变更', groups.length ? `<div class="diff-list">${groups.map(group => `<article class="diff-item"><h4>${escape(group.name)}</h4><ul>${group.lines.map(line => '<li>' + escape(line) + '</li>').join('')}</ul></article>`).join('')}</div>` : '<p class="small-note">没有未保存的修改。</p>', '<button type="button" class="button primary" data-action="close-drawer">继续编辑</button>');
+    showDrawer('查看变更', groups.length ? `<div class="diff-list">${groups.map(group => `<article class="diff-item"><h4>${escape(group.name)}</h4><ul>${group.lines.map(line => '<li>' + escape(line) + '</li>').join('')}</ul></article>`).join('')}</div>` : '<p class="small-note">暂无修改</p>', '<button type="button" class="button primary" data-action="close-drawer"><span>关闭</span></button>');
   }
   function listOverrides() {
     const day = currentDay();
     const all = (state.draft.overrides || []).map((rule, index) => ({ rule, index }));
     const active = all.filter(({ rule }) => !isOverrideExpired(rule, day));
     const expired = all.filter(({ rule }) => isOverrideExpired(rule, day)).sort((a, b) => isoDatePart(b.rule.end).localeCompare(isoDatePart(a.rule.end)));
-    const card = ({ rule, index }, archived = false) => `<article class="diff-item"><strong>${escape(rule.student)}</strong>${archived ? ` <span class="archive-date-pill">已于 ${escape(dateLabel(rule.end))} 到期</span>` : ''}<p>${escape((rule.subject || rule.kind || '自动任务') + ' · ' + (rule.action === 'pause' ? '暂停' : '交老师处理'))}</p><p class="small-note">${escape((rule.start || '立即') + ' 至 ' + (rule.end || '另行恢复'))}${rule.reason ? ' · ' + escape(rule.reason) : ''}</p><button type="button" class="button" data-action="edit-override" data-index="${index}">${archived ? '延期恢复或删除' : '编辑安排'}</button></article>`;
+    const card = ({ rule, index }, archived = false) => `<article class="diff-item"><strong>${escape(rule.student)}</strong>${archived ? ` <span class="archive-date-pill">已于 ${escape(dateLabel(rule.end))} 到期</span>` : ''}<p>${escape((rule.subject || rule.kind || '自动任务') + ' · ' + (rule.action === 'pause' ? '暂停' : '交老师处理'))}</p><p class="small-note">${escape((rule.start || '立即') + ' 至 ' + (rule.end || '另行恢复'))}${rule.reason ? ' · ' + escape(rule.reason) : ''}</p><button type="button" class="button small" data-action="edit-override" data-index="${index}"><span>编辑</span></button></article>`;
     const archivedSection = expired.length
-      ? `<details class="archive-disclosure drawer-archive"><summary class="archive-summary"><span class="archive-summary-main"><span class="archive-chevron" aria-hidden="true">▸</span><span>已过期特殊安排</span><span class="count-badge">${expired.length}</span></span><span class="archive-toggle-hint"><span class="archive-toggle-open">展开查看</span><span class="archive-toggle-close">收起</span></span></summary><div class="archive-body"><div class="diff-list">${expired.map(entry => card(entry, true)).join('')}</div></div></details>`
+      ? `<details class="archive-disclosure drawer-archive"><summary class="archive-summary"><span class="archive-summary-main"><span class="archive-chevron" aria-hidden="true">▸</span><span>已过期特殊安排</span><span class="count-badge">${expired.length}</span></span><span class="archive-toggle-hint"><span class="archive-toggle-open">展开</span><span class="archive-toggle-close">收起</span></span></summary><div class="archive-body"><div class="diff-list">${expired.map(entry => card(entry, true)).join('')}</div></div></details>`
       : '';
-    showDrawer('全部特殊安排', `<div class="diff-list">${active.map(entry => card(entry, false)).join('') || '<p class="small-note">暂无生效中的特殊安排。</p>'}</div>${archivedSection}`, '<button type="button" class="button" data-action="close-drawer">关闭</button><button type="button" class="button primary" data-action="new-override">添加安排</button>');
+    showDrawer('全部特殊安排', `<div class="diff-list">${active.map(entry => card(entry, false)).join('') || '<p class="small-note">暂无特殊安排</p>'}</div>${archivedSection}`, '<button type="button" class="button" data-action="close-drawer"><span>关闭</span></button><button type="button" class="button primary" data-action="new-override"><span>添加</span></button>');
   }
   function editOverride(index, student = '') {
     const rule = state.draft.overrides?.[index] || { student, kind: 'automatic', action: 'pause', start: currentDay(), end: '', reason: '' };
     const scope = rule.kind === 'suite' ? rule.subject : rule.kind || 'automatic';
     state.editor = { type: 'override', index, originalScope: scope };
-    showDrawer(index === undefined ? '添加特殊安排' : '编辑特殊安排', `<form id="rules-override-form"><div class="field-grid">${field('确切学员／班级', `<input data-field="override-student" required ${index !== undefined ? 'readonly' : ''} value="${escape(rule.student)}">`, true)}${field('任务范围', `<select data-field="override-scope">${options([['automatic', '自动任务'], ['vocab', '单词'], ...['听力', '口语', '阅读', '写作'].map(subject => [subject, subject])], scope)}</select>`)}${field('处理方式', `<select data-field="override-action">${options([['pause', '暂停'], ['teacher', '交老师处理']], rule.action)}</select>`)}${field('开始日期', `<input type="date" data-field="override-start" value="${escape(String(rule.start || '').slice(0, 10))}">`)}${field('结束日期（含当天）', `<input type="date" data-field="override-end" value="${escape(String(rule.end || '').slice(0, 10))}">`)}${field('说明', `<textarea data-field="override-reason">${escape(rule.reason || '')}</textarea>`, true)}</div><p class="small-note">按现有任务范围生效，可能同时适用于随课与打卡任务。</p><p class="editor-error" role="alert" hidden></p></form>`, `${index !== undefined ? '<button type="button" class="button danger delete-task-button" data-action="delete-override">恢复原规则</button>' : ''}<button type="button" class="button" data-action="close-drawer">取消</button><button type="submit" form="rules-override-form" class="button primary">完成</button>`);
+    showDrawer(index === undefined ? '添加特殊安排' : '编辑特殊安排', `<form id="rules-override-form"><div class="field-grid">${field('确切学员／班级', `<input data-field="override-student" required ${index !== undefined ? 'readonly' : ''} value="${escape(rule.student)}">`, true)}${field('任务范围', `<select data-field="override-scope">${options([['automatic', '自动任务'], ['vocab', '单词'], ...['听力', '口语', '阅读', '写作'].map(subject => [subject, subject])], scope)}</select>`)}${field('处理方式', `<select data-field="override-action">${options([['pause', '暂停'], ['teacher', '交老师处理']], rule.action)}</select>`)}${field('开始日期', `<input type="date" data-field="override-start" value="${escape(String(rule.start || '').slice(0, 10))}">`)}${field('结束日期（含当天）', `<input type="date" data-field="override-end" value="${escape(String(rule.end || '').slice(0, 10))}">`)}${field('说明', `<textarea data-field="override-reason">${escape(rule.reason || '')}</textarea>`, true)}</div><p class="editor-error" role="alert" hidden></p></form>`, `${index !== undefined ? '<button type="button" class="button danger delete-task-button" data-action="delete-override"><span>删除</span></button>' : ''}<button type="button" class="button" data-action="close-drawer"><span>取消</span></button><button type="submit" form="rules-override-form" class="button primary"><span>确定</span></button>`);
   }
   function submitOverride(event) {
     event.preventDefault(); const editor = state.editor; if (editor?.type !== 'override') return;
@@ -1289,7 +1300,7 @@ export async function mountRules({ document, client, container, onClose, getToda
         setBusy(false); render();
       })();
     }
-    else if (action === 'reload') { if (dirty()) showDrawer('重新读取规则', '<p>重新读取会放弃本页未保存的修改。可以先查看变更，或继续保留当前修改。</p>', '<button type="button" class="button" data-action="close-drawer">保留修改</button><button type="button" class="button primary" data-action="confirm-reload">放弃并重新读取</button>'); else void load(); }
+    else if (action === 'reload') { if (dirty()) showDrawer('重新读取规则', '<p>未保存的修改将会丢失，确认重新读取？</p>', '<button type="button" class="button" data-action="close-drawer"><span>取消</span></button><button type="button" class="button primary" data-action="confirm-reload"><span>重载</span></button>'); else void load(); }
     else if (action === 'confirm-reload') { closeDrawer(); void load(); }
     else if (action === 'specials') listOverrides();
     else if (action === 'edit-override') editOverride(Number(button.dataset.index));

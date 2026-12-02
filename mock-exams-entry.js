@@ -6,9 +6,9 @@
   const IFRAME_SRC = './mock-exams.html?embed=1&v=' + STAMP;
   const MIN_FRAME_HEIGHT = 360;
   const MAX_FRAME_HEIGHT = 50000;
-  const OPEN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>';
-  const COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
-  const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="mocks-check-path" d="M5 13l4 4L19 7"/></svg>';
+  const OPEN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>';
+  const COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="mocks-check-path" d="M5 13l4 4L19 7"/></svg>';
   const NAV_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z M6 12v5c0 1.6 2.7 3 6 3s6-1.4 6-3v-5 M22 10v5"/></svg>';
   const make = (tag, cls, text) => {
     const el = document.createElement(tag);
@@ -45,7 +45,6 @@
     .mocks-bar{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;min-width:0;padding:8px 8px 8px 16px;border-radius:var(--wayon-r-bar,26px);background:var(--wayon-panel-bg,var(--mocks-panel));border:1px solid var(--wayon-panel-border,var(--mocks-panel-border));box-shadow:var(--wayon-panel-shadow,var(--mocks-panel-shadow))}
     .mocks-bar-head{display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap}
     .mocks-bar-title{font:650 14px/1.2 var(--sans,-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif);color:var(--fg,#18181b);letter-spacing:-.01em;white-space:nowrap}
-    .mocks-bar-sub{font:450 12.5px/1.2 var(--sans,-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif);color:var(--muted,#6e6e73);white-space:nowrap}
     .mocks-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-left:auto;min-width:0}
     .mocks-link{display:inline-flex;align-items:center;justify-content:center;width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border:1px solid var(--wayon-panel-border,var(--mocks-panel-border));border-radius:999px;background:var(--wayon-btn-surface,var(--mocks-pill-bg));color:var(--fg,#18181b);text-decoration:none;cursor:pointer;flex:none;transition:background-color .18s cubic-bezier(.28,.11,.32,1),border-color .18s cubic-bezier(.28,.11,.32,1),color .18s cubic-bezier(.28,.11,.32,1)}
     .mocks-link-ico{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex:none;pointer-events:none}
@@ -79,9 +78,8 @@
     .mocks-frame{display:block;width:calc(100% + 12px);margin-inline:-6px;height:600px;min-height:360px;border:0;border-radius:0;background:transparent;overflow:hidden;overflow:clip}
     @media(pointer:coarse),(max-width:599px){
       .mocks-bar{padding:8px 8px 8px 14px;border-radius:var(--wayon-r-bar,20px)}
-      .mocks-bar-sub{display:none}
       .mocks-actions{gap:8px}
-      .mocks-link,.mocks-btn{width:36px;min-width:36px;height:36px;min-height:36px;padding:0}
+      .mocks-link,.mocks-btn{width:40px;min-width:40px;height:40px;min-height:40px;padding:0}
       .mocks-fallback input{min-block-size:44px;font-size:16px}
       .mocks-frame{min-height:360px;border-radius:0}
     }
@@ -122,12 +120,14 @@
       iconEl.innerHTML = CHECK_ICON;
       labelEl.textContent = '已复制';
       button.title = '已复制同事链接';
+      button.setAttribute('data-tip', '已复制');
       if (fallbackBox) fallbackBox.hidden = true;
     } else {
       button.setAttribute('data-failed', '');
       iconEl.innerHTML = COPY_ICON;
       labelEl.textContent = '复制失败';
       button.title = '复制失败，请手动复制下方链接';
+      button.setAttribute('data-tip', '复制失败');
       if (fallbackBox && fallbackInput) {
         fallbackInput.value = url;
         fallbackBox.hidden = false;
@@ -144,6 +144,7 @@
       iconEl.innerHTML = COPY_ICON;
       labelEl.textContent = '复制同事链接';
       button.title = '复制同事链接';
+      button.setAttribute('data-tip', '复制同事链接');
       liveEl.textContent = '';
     }, 2200);
   }
@@ -271,7 +272,7 @@
 
     const bar = make('div', 'mocks-bar');
     const barHead = make('div', 'mocks-bar-head');
-    barHead.append(make('b', 'mocks-bar-title', '入学模考'), make('span', 'mocks-bar-sub', '选好试卷一键复制文案发给学生'));
+    barHead.append(make('b', 'mocks-bar-title', '入学模考'));
     const actions = make('div', 'mocks-actions');
 
     const openLink = make('a', 'mocks-link');
@@ -281,6 +282,7 @@
     openLink.rel = 'noopener noreferrer';
     openLink.title = '新窗口打开';
     openLink.setAttribute('aria-label', '新窗口打开');
+    openLink.setAttribute('data-tip', '新窗口打开');
     const openIco = make('span', 'mocks-link-ico');
     openIco.setAttribute('aria-hidden', 'true');
     openIco.innerHTML = OPEN_ICON;
@@ -292,6 +294,7 @@
     copyBtn.type = 'button';
     copyBtn.title = '复制同事链接';
     copyBtn.setAttribute('aria-label', '复制同事链接');
+    copyBtn.setAttribute('data-tip', '复制同事链接');
     const iconEl = make('span', 'mocks-btn-ico');
     iconEl.setAttribute('aria-hidden', 'true');
     iconEl.innerHTML = COPY_ICON;

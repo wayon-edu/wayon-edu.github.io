@@ -136,25 +136,98 @@
   globalThis.wayonAircon={buildRequest,capture,apply,currentDay:()=>isOpen?selected:null,open:day=>openPanel(day),close:()=>closePanel(),copy:(day,ok,fail)=>copyDay(day,ok,fail)};
   if(typeof document==='undefined')return;
   const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
+  const iconSvg=path=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
+  const ICON_BACK=iconSvg('<path d="M15 18l-6-6 6-6"/>');
+  const ICON_COPY=iconSvg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>');
+  const ICON_UNDO=iconSvg('<path d="M9 5 4 10l5 5"/><path d="M4 10h9a7 7 0 0 1 7 7"/>');
+  const ICON_RESET=iconSvg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>');
+  const ICON_CHEVRON=iconSvg('<path d="M6 9l6 6 6-6"/>');
   const style=make('style');style.textContent=`
     #nav-aircon:before{display:none!important}#nav-aircon svg{width:19px;height:19px;flex:none}
     body[data-aircon-open] #tabs button:not(#nav-aircon){background:transparent!important;color:var(--fg-secondary)!important}
     body[data-aircon-open] #list,body[data-aircon-open] .workspace-top-bar,body[data-aircon-open] .workspace-sub-bar,body[data-aircon-open] #memo-panel,body[data-aircon-open] #feedback-panel,body[data-aircon-open] #mocks-panel,body[data-aircon-open] #ledger-panel,body[data-aircon-open] .sidebar-footer .bar{display:none!important}
     #aircon-panel{width:100%}#aircon-panel[hidden]{display:none!important}
-    .aircon-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
-    .aircon-heading-main{display:inline-flex;align-items:center;gap:12px;min-width:0}
-    .aircon-back{display:inline-flex;align-items:center;justify-content:center;min-inline-size:36px;min-block-size:36px;width:36px;height:36px;padding:0;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;flex:none;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:background-color .16s ease,border-color .16s ease,transform .16s ease}
-    .aircon-back svg{width:17px;height:17px;pointer-events:none}
-    @media(hover:hover){.aircon-back:hover{background:var(--code-bg);border-color:var(--line-strong)}}
-    .aircon-back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-    @media(prefers-reduced-motion:reduce){.aircon-back{transition:none}}
-    .aircon-heading h2{font-size:24px;letter-spacing:-.025em;margin:0}.aircon-heading select{max-width:100%;min-height:44px;border:1px solid var(--line-strong);border-radius:10px;background:var(--card) url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%236e6e73%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E") no-repeat right 12px center/11px 11px;color:var(--fg);padding:8px 34px 8px 12px;font:inherit;appearance:none;-webkit-appearance:none}
-    .aircon-hint{font-size:12px;color:var(--muted);line-height:1.6;margin:0 0 16px}.aircon-empty{padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--muted)}
-    #aircon-panel pre,#aircon-panel .aircon-editor{box-sizing:border-box;width:100%;margin:16px 0 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--code-bg);color:var(--fg);font:15px/1.8 var(--sans);white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical}
+    body.wayon-workbench section#aircon-panel .aircon-heading,#aircon-panel .aircon-heading{
+      display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;
+      margin:0 0 14px;padding:8px;box-sizing:border-box;
+      border-radius:var(--wayon-r-bar,26px);
+      background:var(--wayon-panel-bg,var(--card,#fff));
+      border:1px solid var(--wayon-panel-border,var(--line,rgba(0,0,0,.08)));
+      box-shadow:var(--wayon-panel-shadow,0 2px 12px rgba(0,0,0,.05))
+    }
+    .aircon-heading-main{display:inline-flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
+    .aircon-heading-actions{display:inline-flex;align-items:center;gap:6px;flex:none;margin-left:auto}
+    .aircon-pill-status{font-size:12.5px;font-weight:550;color:var(--muted,#6e6e73);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;padding:0 4px}
+    .aircon-pill-status[data-copied]{color:var(--done,#248a3d)}
+    .aircon-heading select{
+      max-width:100%;min-height:36px;height:36px;border:1px solid var(--line-strong,rgba(0,0,0,.12));
+      border-radius:var(--wayon-r-pill,999px);
+      background:var(--apple-surface,var(--card,#fff)) url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%236e6e73%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E") no-repeat right 12px center/11px 11px;
+      color:var(--fg);padding:0 30px 0 12px;font:500 13.5px/1 var(--sans,inherit);appearance:none;-webkit-appearance:none
+    }
+    body.wayon-workbench section#aircon-panel .aircon-icon-btn,#aircon-panel .aircon-icon-btn{
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;
+      padding:0!important;border:0!important;border-radius:var(--wayon-r-pill,999px)!important;
+      background:var(--apple-surface,var(--card,#fff))!important;color:var(--fg,#1d1d1f)!important;
+      cursor:pointer;flex:none;
+      box-shadow:inset 0 1px 0 var(--apple-card-rim,rgba(255,255,255,.85)),0 1px 3px var(--apple-glass-shadow-tight,rgba(0,0,0,.06)),0 0 0 .5px var(--apple-input-ring,rgba(0,0,0,.09))!important;
+      transition:background-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease
+    }
+    body.wayon-workbench section#aircon-panel .aircon-icon-btn[hidden],#aircon-panel .aircon-icon-btn[hidden]{display:none!important}
+    body.wayon-workbench section#aircon-panel .aircon-icon-btn svg,#aircon-panel .aircon-icon-btn svg{width:17px!important;height:17px!important;stroke-width:1.75!important;pointer-events:none;flex:none}
+    @media(hover:hover){
+      body.wayon-workbench section#aircon-panel .aircon-icon-btn:hover,#aircon-panel .aircon-icon-btn:hover{
+        background:var(--wayon-btn-hover,var(--code-bg,#f2f2f7))!important;
+        box-shadow:inset 0 0 0 1px var(--wayon-brand-ring,rgba(24,24,27,.14))!important
+      }
+    }
+    body.wayon-workbench section#aircon-panel #aircon-copy.aircon-icon-btn,#aircon-panel #aircon-copy.aircon-icon-btn{
+      background:var(--wayon-ink,#18181b)!important;color:var(--wayon-ink-fg,#fff)!important;
+      box-shadow:0 2px 8px -2px rgba(15,23,42,.22)!important
+    }
+    @media(hover:hover){
+      body.wayon-workbench section#aircon-panel #aircon-copy.aircon-icon-btn:hover,#aircon-panel #aircon-copy.aircon-icon-btn:hover{
+        background:var(--wayon-ink-hover,#27272a)!important;color:var(--wayon-ink-fg,#fff)!important
+      }
+    }
+    body.wayon-workbench section#aircon-panel #aircon-copy.aircon-icon-btn[data-state="error"],#aircon-panel #aircon-copy.aircon-icon-btn[data-state="error"]{
+      background:var(--bad,#d93025)!important;color:#fff!important
+    }
+    body.wayon-workbench section#aircon-panel .aircon-icon-btn:focus-visible,#aircon-panel .aircon-icon-btn:focus-visible{outline:2px solid var(--wayon-ink,#18181b);outline-offset:2px}
+    body.wayon-workbench .ux-aircon{border-radius:var(--wayon-r-card,18px)!important}
+    body.wayon-workbench .ux-aircon .ux-aircon-copy{
+      border-radius:var(--wayon-r-pill,999px)!important;
+      background:var(--wayon-ink,#18181b)!important;color:var(--wayon-ink-fg,#fff)!important
+    }
+    body.wayon-workbench .ux-aircon .ux-aircon-copy svg{stroke-width:1.75!important}
+    @media(hover:hover){
+      body.wayon-workbench .ux-aircon .ux-aircon-copy:hover{background:var(--wayon-ink-hover,#27272a)!important}
+    }
+    body.wayon-workbench .ux-aircon[data-copied]:not([data-multi]) .ux-aircon-copy,
+    body.wayon-workbench .ux-aircon-item[data-copied] .ux-aircon-copy{
+      background:var(--wayon-btn-surface,var(--code-bg,#f2f2f7))!important;color:var(--done,#248a3d)!important
+    }
+    @media(prefers-reduced-motion:reduce){#aircon-panel .aircon-icon-btn,#aircon-panel .aircon-expand svg{transition:none}}
+    @media(max-width:599px),(pointer:coarse){
+      body.wayon-workbench section#aircon-panel .aircon-icon-btn,#aircon-panel .aircon-icon-btn{width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important}
+    }
+    body.wayon-workbench section#aircon-panel .aircon-card:not(.folded),
+    body.wayon-workbench section#aircon-panel .aircon-card.folded,
+    body.wayon-workbench section#aircon-panel .aircon-empty,
+    #aircon-panel .aircon-card,
+    #aircon-panel .aircon-empty{border-radius:var(--wayon-r-card,18px)!important}
+    .aircon-empty{padding:24px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:14px;text-align:center}
+    #aircon-panel pre,#aircon-panel .aircon-editor{box-sizing:border-box;width:100%;margin:12px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:var(--wayon-r-inner,12px)!important;background:var(--code-bg);color:var(--fg);font:15px/1.8 var(--sans);white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical}
     #aircon-panel .aircon-editor{field-sizing:content;height:auto;min-block-size:5lh;max-block-size:24lh}
-    #aircon-panel .aircon-editor:focus{outline:none;border-color:var(--line-strong)}
-    #aircon-panel .aircon-card.folded{padding:0!important;display:block!important;height:auto;min-height:44px}
-    #aircon-panel summary{cursor:pointer;padding:12px 16px;min-height:44px;list-style:none;font-size:14px}
+    #aircon-panel .aircon-editor:focus{outline:none;border-color:var(--wayon-ink,#18181b)}
+    #aircon-panel .aircon-card .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    #aircon-panel .aircon-card.folded{padding:0!important;display:block!important;height:auto;min-height:48px}
+    #aircon-panel summary.aircon-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;padding:10px 14px 10px 16px;min-height:48px;list-style:none;font-size:14px;font-weight:500;color:var(--fg)}
+    #aircon-panel summary.aircon-summary::-webkit-details-marker{display:none}
+    #aircon-panel .aircon-expand{width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;pointer-events:none}
+    #aircon-panel .aircon-expand svg{transition:transform .18s ease}
+    #aircon-panel details[open] .aircon-expand svg{transform:rotate(180deg)}
     #aircon-panel .aircon-detail{padding:0 16px 16px}#aircon-panel .aircon-feedback{font-size:13px;color:var(--bad);margin:10px 0 0}
     #aircon-panel .aircon-feedback:empty{display:none}
   `;document.head.append(style);
@@ -165,39 +238,53 @@
     area.remove();
     try{Promise.resolve(navigator.clipboard.writeText(text)).then(ok,fail);}catch{fail();}
   }
+  const syncNoticeAirconTips=()=>{
+    const buttons=document.querySelectorAll?.('.ux-aircon button.ux-aircon-copy')||[];
+    for(const btn of buttons){
+      const tip=btn.getAttribute?.('aria-label')||btn.title||'复制';
+      if(btn.dataset&&!btn.dataset.tip&&tip)btn.dataset.tip=tip;
+      const svgEl=btn.querySelector?.('svg');
+      if(svgEl&&svgEl.getAttribute?.('stroke-width')!=='1.75')svgEl.setAttribute('stroke-width','1.75');
+    }
+  };
   function render() {
     if(!root || !isOpen)return;
     const snapshot=data();lastSnapshot=JSON.stringify([snapshot._sess,snapshot._schedule_status,snapshot._aircon_schedule]);
     root.replaceChildren();watch(selected);
+    const request=buildRequest(snapshot,selected);
+    const saved=request.status==='ready'?read(selected)[request.id]:null;
+    const copied=request.status==='ready'&&saved?.signature===request.text&&saved.copied_at;
+
     const heading=make('div','aircon-heading');
     const headingMain=make('div','aircon-heading-main');
-    const backBtn=make('button','aircon-back');
+    const backBtn=make('button','aircon-back aircon-icon-btn wayon-icon-btn');
     backBtn.type='button';backBtn.id='aircon-back';
-    backBtn.title='返回通知';backBtn.setAttribute('aria-label','返回通知');
-    backBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+    backBtn.title='返回通知';backBtn.setAttribute('aria-label','返回通知');backBtn.setAttribute('data-tip','返回通知');
+    backBtn.innerHTML=ICON_BACK;
     backBtn.onclick=()=>closePanel();
-    headingMain.append(backBtn,make('h2','','空调加时'));
-    heading.append(headingMain);
     const picker=make('select');picker.id='aircon-day-picker';picker.setAttribute('aria-label','空调开启日期');
     const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Shanghai'});
     const dates=[...new Set([today,shift(today,1),selected,...Object.keys(snapshot._sess||{}),...Object.keys(snapshot._aircon_schedule||{})])].filter(iso).sort();
     for(const day of dates){const o=make('option','',(day===today?'今天 · ':day===shift(today,1)?'明天 · ':'')+label(day));o.value=day;o.selected=day===selected;picker.append(o);}
-    picker.onchange=()=>{flushDraftSync(selected);selected=picker.value;watch(selected,true);render();};heading.append(picker);root.append(heading);
-    root.append(make('p','aircon-hint','复制后自动收纳，可展开查看或撤销。周末申请合并周六、周日；已复制仅表示复制过申请文本。'));
-    const request=buildRequest(snapshot,selected);
+    picker.onchange=()=>{flushDraftSync(selected);selected=picker.value;watch(selected,true);render();};
+    headingMain.append(backBtn,picker);
+    if(request.status==='ready'){
+      const pillStatus=make('span','aircon-pill-status',copied?'✓ '+copied:'C1108');
+      if(copied)pillStatus.setAttribute('data-copied','');
+      headingMain.append(pillStatus);
+    }
+    heading.append(headingMain);
     if(request.status!=='ready') {
-      const text=request.status==='none'?'这天空调无需加时。':'课表尚未核实，暂时无法生成加时申请。请先刷新课表；周末需要周六、周日两天的核对结果。';
+      root.append(heading);
+      const text=request.status==='none'?'无需加时':'课表待刷新';
       const empty=make('div','aircon-empty',text);empty.setAttribute('role','status');root.append(empty);return;
     }
-    const saved=read(selected)[request.id];const copied=saved?.signature===request.text && saved.copied_at;
-    const card=make(copied?'details':'div','item aircon-card'+(copied?' copied folded':''));
-    if(copied){const summary=make('summary','','空调加时 · '+request.days.map(label).join('/')+' · ✓ 已复制 '+copied+' · 展开');card.append(summary);}
-    const content=make('div',copied?'aircon-detail':'');const head=make('div','head');
-    head.append(make('div','name','C1108 · 空调加时'),make('div','meta',request.days.map(label).join('/')));
+
     const feedback=make('p','aircon-feedback');feedback.setAttribute('role','status');
     const currentText=activeText(selected,request);
     const editor=make('textarea','aircon-editor',currentText);editor.value=currentText;editor.rows=Math.max(5,currentText.split('\n').length+1);editor.setAttribute('aria-label','空调加时申请文本');
-    const resetBtn=make('button','small','恢复默认');resetBtn.type='button';resetBtn.id='aircon-reset';resetBtn.hidden=currentText===request.text;
+    const resetBtn=make('button','small aircon-icon-btn wayon-icon-btn');resetBtn.type='button';resetBtn.id='aircon-reset';resetBtn.hidden=currentText===request.text;
+    resetBtn.title='重置';resetBtn.setAttribute('aria-label','重置');resetBtn.setAttribute('data-tip','重置');resetBtn.innerHTML=ICON_RESET;
     const draftDay=selected;
     let editorDirty=false;
     const syncDraft=(immediate=false)=>{
@@ -214,18 +301,42 @@
       if(deferredRender){deferredRender=false;if(isOpen&&selected===draftDay)render();}
     };
     resetBtn.onclick=()=>{editorDirty=false;editor.value=request.text;editor.textContent=request.text;syncDraft(true);};
-    const button=make('button','copy',copied?'再次复制':'复制');button.type='button';button.id='aircon-copy';button.setAttribute('aria-label',copied?'再次复制空调加时申请':'复制空调加时申请');
+    const copyLabel=copied?'再次复制':'复制';
+    const button=make('button','copy aircon-icon-btn wayon-icon-btn pri');button.type='button';button.id='aircon-copy';
+    button.title=copyLabel;button.setAttribute('aria-label',copyLabel);button.setAttribute('data-tip',copyLabel);
+    button.innerHTML=ICON_COPY;
     button.onclick=()=>{const copyTarget=selected;const payload=editor.value||request.text;copyText(payload,()=>{
       // A schedule refresh during the permission prompt must not mark a different version as copied.
       flushDraftSync(copyTarget);
       mutateMarks(copyTarget,marks=>{marks[request.id]={signature:request.text,copied_at:new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false,hour:'2-digit',minute:'2-digit'})};});
       render();
-    },()=>{button.textContent='复制失败，请重试';feedback.textContent='复制未成功，请重试，或手动选中下方文字复制。';});};
-    head.append(resetBtn,button);
-    if(copied){const undo=make('button','small','撤销');undo.type='button';undo.id='aircon-undo';undo.onclick=()=>{mutateMarks(selected,marks=>{delete marks[request.id];});render();};head.append(undo);}
+    },()=>{button.setAttribute('data-state','error');button.title='重试复制';button.setAttribute('aria-label','重试复制');button.setAttribute('data-tip','重试复制');feedback.textContent='请手动复制';});};
+
+    const headingActions=make('div','aircon-heading-actions');
+    headingActions.append(resetBtn);
+    if(copied){
+      const undo=make('button','small aircon-icon-btn wayon-icon-btn');undo.type='button';undo.id='aircon-undo';
+      undo.title='撤销';undo.setAttribute('aria-label','撤销');undo.setAttribute('data-tip','撤销');
+      undo.innerHTML=ICON_UNDO;
+      undo.onclick=()=>{mutateMarks(selected,marks=>{delete marks[request.id];});render();};
+      headingActions.append(undo);
+    }
+    headingActions.append(button);
+    heading.append(headingActions);
+    root.append(heading);
+
+    const card=make(copied?'details':'div','item aircon-card'+(copied?' copied folded':''));
+    if(copied){
+      const summary=make('summary','aircon-summary');
+      summary.title='展开';summary.setAttribute('aria-label','展开');summary.setAttribute('data-tip','展开');
+      const sumText=make('span','','C1108 · '+request.days.map(label).join('/')+' · ✓ '+copied);
+      const expandIcon=make('span','aircon-expand aircon-icon-btn');expandIcon.setAttribute('aria-hidden','true');expandIcon.innerHTML=ICON_CHEVRON;
+      summary.append(sumText,expandIcon);
+      card.append(summary);
+    }
+    const content=make('div',copied?'aircon-detail':'');const head=make('div','head');
+    head.append(make('div','name','C1108 · 空调加时'),make('div','meta',request.days.map(label).join('/')));
     content.append(head,editor,feedback);card.append(content);root.append(card);
-    const verified=request.days.map(day=>{const c=snapshot._aircon_schedule?.[day]?.checked_at,s=snapshot._schedule_status?.[day]?.checked_at;return c&&s?(Date.parse(s)>Date.parse(c)?s:c):(c||s);}).filter(Boolean);
-    if(verified.length)root.append(make('p','aircon-hint','课表核对时间：'+verified.map(t=>new Date(t).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})).join(' / ')));
   }
   openPanel=day=>{
     mount();
@@ -237,14 +348,15 @@
     render();
   };
   function mount() {
+    syncNoticeAirconTips();
     const tabs=document.getElementById('tabs'),list=document.getElementById('list');if(!tabs || !list)return;
     if(!root){root=make('section');root.id='aircon-panel';root.hidden=true;root.setAttribute('aria-label','空调加时');list.before(root);}
     // Keep the cloud notice above the panel, matching the other views.
     const notice=list.parentNode&&[...list.parentNode.children].find(e=>e.classList.contains('wayon-sync-notice'));
     if(notice&&root.compareDocumentPosition(notice)&Node.DOCUMENT_POSITION_FOLLOWING)notice.after(root);
     if(!document.getElementById('nav-aircon')) {
-      const button=make('button','wayon-icon-control'+(isOpen?' on':''));button.id='nav-aircon';button.type='button';button.title='空调加时';button.setAttribute('aria-label','空调加时');button.setAttribute('aria-pressed',String(isOpen));
-      button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20 M3.34 7l17.32 10 M3.34 17L20.66 7 M8 4l4 4 4-4 M8 20l4-4 4 4 M3 11l5-1-1-5 M17 19l-1-5 5-1 M3 13l5 1-1 5 M17 5l-1 5 5 1"/></svg>';
+      const button=make('button','wayon-icon-control'+(isOpen?' on':''));button.id='nav-aircon';button.type='button';button.title='空调加时';button.setAttribute('aria-label','空调加时');button.setAttribute('data-tip','空调加时');button.setAttribute('aria-pressed',String(isOpen));
+      button.innerHTML=iconSvg('<path d="M12 2v20 M3.34 7l17.32 10 M3.34 17L20.66 7 M8 4l4 4 4-4 M8 20l4-4 4 4 M3 11l5-1-1-5 M17 19l-1-5 5-1 M3 13l5 1-1 5 M17 5l-1 5 5 1"/>');
       button.onclick=()=>openPanel();tabs.append(button);
     }
     if(isOpen){watch(selected);if(lastSnapshot!==JSON.stringify([data()._sess,data()._schedule_status,data()._aircon_schedule]))render();}

@@ -18,10 +18,12 @@
       --fg-dark: #F5F5F7;
       --fg2-light: #6E6E73;
       --fg2-dark: #98989D;
-      --accent-light: #0071E3;
-      --accent-dark: #2997FF;
-      --accent-hover-light: #0077ED;
-      --accent-hover-dark: #4CA8FF;
+      --accent-light: #18181B;
+      --accent-dark: #F5F5F7;
+      --accent-hover-light: #27272A;
+      --accent-hover-dark: #E5E5EA;
+      --accent-fg-light: #FFFFFF;
+      --accent-fg-dark: #18181B;
       --danger-light: #D70015;
       --danger-dark: #FF6961;
       --glass-top-light: rgba(255, 255, 255, 0.78);
@@ -37,9 +39,9 @@
       --card-shadow-light: rgba(0, 0, 0, 0.055);
       --card-shadow-dark: rgba(0, 0, 0, 0.56);
       --glow-key-light: rgba(255, 255, 255, 0.96);
-      --glow-key-dark: rgba(41, 151, 255, 0.085);
-      --glow-sky-light: rgba(212, 229, 252, 0.38);
-      --glow-sky-dark: rgba(255, 255, 255, 0.035);
+      --glow-key-dark: rgba(255, 255, 255, 0.055);
+      --glow-sky-light: rgba(24, 24, 27, 0.03);
+      --glow-sky-dark: rgba(255, 255, 255, 0.025);
       --sb-thumb-light: rgba(29, 29, 31, 0.24);
       --sb-thumb-dark: rgba(245, 245, 247, 0.28);
 
@@ -49,6 +51,7 @@
       --fg2: var(--fg2-light);
       --accent: var(--accent-light);
       --accent-hover: var(--accent-hover-light);
+      --accent-fg: var(--accent-fg-light);
       --danger: var(--danger-light);
       --glass-top: var(--glass-top-light);
       --glass-bot: var(--glass-bot-light);
@@ -75,6 +78,7 @@
         --fg2: var(--fg2-dark);
         --accent: var(--accent-dark);
         --accent-hover: var(--accent-hover-dark);
+        --accent-fg: var(--accent-fg-dark);
         --danger: var(--danger-dark);
         --glass-top: var(--glass-top-dark);
         --glass-bot: var(--glass-bot-dark);
@@ -94,6 +98,7 @@
       --fg2: var(--fg2-dark);
       --accent: var(--accent-dark);
       --accent-hover: var(--accent-hover-dark);
+      --accent-fg: var(--accent-fg-dark);
       --danger: var(--danger-dark);
       --glass-top: var(--glass-top-dark);
       --glass-bot: var(--glass-bot-dark);
@@ -113,6 +118,7 @@
         --fg2: light-dark(var(--fg2-light), var(--fg2-dark));
         --accent: light-dark(var(--accent-light), var(--accent-dark));
         --accent-hover: light-dark(var(--accent-hover-light), var(--accent-hover-dark));
+        --accent-fg: light-dark(var(--accent-fg-light), var(--accent-fg-dark));
         --danger: light-dark(var(--danger-light), var(--danger-dark));
         --glass-top: light-dark(var(--glass-top-light), var(--glass-top-dark));
         --glass-bot: light-dark(var(--glass-bot-light), var(--glass-bot-dark));
@@ -190,7 +196,7 @@
       display: flex;
       flex-direction: column;
       min-height: 0;
-      max-width: 1520px;
+      max-width: none;
       width: 100%;
       margin: 12px auto 16px;
       padding: 0 18px;
@@ -236,7 +242,7 @@
       border: 0;
       border-radius: 999px;
       background: var(--accent);
-      color: #FFFFFF;
+      color: var(--accent-fg);
       font: 550 13.5px/1 var(--font-sans);
       cursor: pointer;
       transition: background-color 0.18s ease;
@@ -318,7 +324,7 @@
       showLoading();
       try {
         const [{ mountRules }, sdk, response] = await Promise.all([
-          within(import('./rules-editor.mjs?v=20261202-01'), 15000),
+          within(import('./rules-editor.mjs?v=20261202-03'), 15000),
           loadSdk(),
           within(fetch('./checks-public-config.json', { cache: 'no-store' }), 15000)
         ]);

@@ -45,7 +45,7 @@
     #subtabs .ux-label{white-space:nowrap}
     .ux-badge[data-zero]{display:none}
     #nav-aircon,#tab-assigned{display:none!important}
-    body[data-aircon-open] #nav-notice{background:var(--accent-soft,rgba(0,113,227,.12))!important;color:var(--accent,#0071e3)!important}
+    body[data-aircon-open] #nav-notice{background:var(--wayon-brand-soft,rgba(24,24,27,.08))!important;color:var(--wayon-ink,#18181B)!important}
     .wayon-workbench .item .head .meta{font-size:12px}
     .ux-assign{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 10px}
     .ux-chip{display:inline-flex;align-items:center;gap:4px;min-height:26px;padding:2px 10px;border-radius:13px;border:1px solid var(--line,#d2d2d7);background:transparent;font:500 12px/1.3 inherit;color:var(--fg-secondary,#555);cursor:pointer}
@@ -69,15 +69,15 @@
     body.wayon-workbench[data-mode=chasing] #list .task>.mark{grid-area:1/2!important;width:auto!important;padding:5px 10px}
     body.wayon-workbench[data-mode=chasing] #list .task>button.small,.wayon-workbench[data-mode=chasing] .task.no>button.small{grid-column:-2/-1;grid-row:1;width:auto;min-width:44px;justify-self:end}
     .wayon-workbench[data-mode=done] .del-btn{opacity:.45}.wayon-workbench[data-mode=done] .del-btn:hover,.wayon-workbench[data-mode=done] .del-btn:focus-visible{opacity:1}
-    #ux-student{width:min(720px,calc(100vw - 24px));max-height:min(86vh,900px);padding:0;border:1px solid var(--line,#d2d2d7);border-radius:18px;background:var(--card,#fff);color:inherit;box-shadow:0 20px 60px #0003}
-    #ux-student::backdrop{background:#0006}
-    .ux-st-head{position:sticky;top:0;display:flex;align-items:center;gap:12px;padding:16px 20px;background:var(--card,#fff);border-bottom:1px solid var(--line,#d2d2d7)}
-    .ux-st-head h2{margin:0;font-size:20px;letter-spacing:-.02em}.ux-st-head button{margin-left:auto;min-width:44px;min-height:44px;border:0;background:transparent;font-size:20px;cursor:pointer;color:inherit}
+    #ux-student{width:min(720px,calc(100vw - 24px));max-height:min(86vh,900px);padding:0;border:1px solid var(--line,#d2d2d7);border-radius:var(--wayon-r-panel,24px);background:var(--card,#fff);color:inherit;box-shadow:0 20px 60px #0003;overscroll-behavior:contain}
+    #ux-student::backdrop{background:#0006;overscroll-behavior:contain}
+    .ux-st-head{position:sticky;top:0;display:flex;align-items:center;gap:12px;padding:16px 20px;background:var(--card,#fff);border-bottom:1px solid var(--line,#d2d2d7);z-index:1}
+    .ux-st-head h2{margin:0;font-size:20px;letter-spacing:-.02em}.ux-st-head .ux-st-close{margin-left:auto}
     .ux-st-body{padding:8px 20px 20px}.ux-st-body h3{margin:18px 0 8px;font-size:13px;font-weight:600;color:var(--muted,#888)}
     .ux-st-row{display:flex;gap:10px;align-items:baseline;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line,#eee);font-size:14px;line-height:1.5}
     .ux-st-row:last-child{border-bottom:0}.ux-st-row small{color:var(--muted,#888);white-space:nowrap}.ux-st-row em{font-style:normal;white-space:nowrap}
     .ux-st-row em[data-kind=ok]{color:#1a7f37}.ux-st-row em[data-kind=todo]{color:#b35900}.ux-st-row em[data-kind=wait]{color:#8a6100}.ux-st-row em[data-kind=bad]{color:var(--bad,#d93025)}
-    .ux-st-empty{color:var(--muted,#888);font-size:13.5px;padding:6px 0}.ux-st-note{margin-top:16px;font-size:12px;color:var(--muted,#888)}
+    .ux-st-empty{color:var(--muted,#888);font-size:13.5px;padding:6px 0}
     @media(min-width:1024px){
       .wayon-workbench .sidebar{padding-bottom:150px}
       .wayon-workbench .main-content{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;column-gap:10px}
@@ -192,8 +192,20 @@
       --apple-fg-light:#1D1D1F;--apple-fg-dark:#F5F5F7;
       --apple-fg2-light:#515154;--apple-fg2-dark:#AEAEB2;
       --apple-muted-light:#6E6E73;--apple-muted-dark:#A1A1A6;
-      --apple-accent-light:#0071E3;--apple-accent-dark:#2997FF;
-      --apple-accent-hover-light:#0077ED;--apple-accent-hover-dark:#4CA8FF;
+      --wayon-ink-light:#18181B;--wayon-ink-dark:#F5F5F7;
+      --wayon-ink-hover-light:#27272A;--wayon-ink-hover-dark:#E5E5EA;
+      --wayon-ink-fg-light:#FFFFFF;--wayon-ink-fg-dark:#18181B;
+      --wayon-ink:var(--wayon-ink-light);
+      --wayon-ink-hover:var(--wayon-ink-hover-light);
+      --wayon-ink-fg:var(--wayon-ink-fg-light);
+      --wayon-r-bar:26px;
+      --wayon-r-panel:24px;
+      --wayon-r-card:18px;
+      --wayon-r-nav:16px;
+      --wayon-r-inner:12px;
+      --wayon-r-pill:999px;
+      --apple-accent-light:#18181B;--apple-accent-dark:#F5F5F7;
+      --apple-accent-hover-light:#27272A;--apple-accent-hover-dark:#E5E5EA;
       --apple-canvas:var(--apple-canvas-light);
       --apple-surface:var(--apple-surface-light);
       --apple-elevated:var(--apple-elevated-light);
@@ -211,10 +223,10 @@
       --apple-glass-shadow:rgba(0,0,0,.095);
       --apple-glass-shadow-tight:rgba(0,0,0,.04);
       --apple-lens-top:rgba(255,255,255,.98);
-      --apple-lens-bot:rgba(235,244,255,.88);
+      --apple-lens-bot:rgba(244,244,247,.9);
       --apple-lens-rim:rgba(255,255,255,1);
-      --apple-lens-hairline:rgba(0,113,227,.2);
-      --apple-lens-glow:rgba(0,113,227,.16);
+      --apple-lens-hairline:rgba(24,24,27,.14);
+      --apple-lens-glow:rgba(24,24,27,.1);
       --apple-rail-hover:rgba(29,29,31,.05);
       --apple-seg-track:rgba(118,118,128,.12);
       --apple-seg-track-inset:rgba(0,0,0,.065);
@@ -243,10 +255,10 @@
       --muted:var(--apple-muted-light);
       --line:rgba(29,29,31,.08);
       --line-strong:rgba(29,29,31,.15);
-      --accent:var(--apple-accent-light);
-      --accent-hover:var(--apple-accent-hover-light);
-      --accent-subtle:rgba(0,113,227,.11);
-      --accent-soft:rgba(0,113,227,.11);
+      --accent:var(--wayon-ink-light);
+      --accent-hover:var(--wayon-ink-hover-light);
+      --accent-subtle:rgba(24,24,27,.08);
+      --accent-soft:rgba(24,24,27,.08);
       --code-bg:#F5F5F7;
       --bg-secondary:rgba(118,118,128,.08);
       --done:#1B7F37;
@@ -258,7 +270,7 @@
       --bad-bg:rgba(255,59,48,.11);
       --bad-border:rgba(255,59,48,.26);
       --shadow-card:inset 0 1px 0 var(--apple-card-rim),0 4px 20px -4px var(--apple-card-shadow-1),0 1px 2px var(--apple-card-shadow-2),0 0 0 .5px var(--apple-card-ring);
-      accent-color:var(--accent);
+      accent-color:var(--wayon-ink);
     }
     @supports (color: light-dark(white, black)){
       :root{
@@ -271,17 +283,23 @@
         --fg:light-dark(#1D1D1F,#F5F5F7);
         --fg-secondary:light-dark(#515154,#AEAEB2);
         --muted:light-dark(#6E6E73,#A1A1A6);
-        --accent:light-dark(#0071E3,#2997FF);
-        --accent-hover:light-dark(#0077ED,#4CA8FF);
+        --wayon-ink:light-dark(#18181B,#F5F5F7);
+        --wayon-ink-hover:light-dark(#27272A,#E5E5EA);
+        --wayon-ink-fg:light-dark(#FFFFFF,#18181B);
+        --accent:light-dark(#18181B,#F5F5F7);
+        --accent-hover:light-dark(#27272A,#E5E5EA);
       }
     }
     @media(prefers-color-scheme:dark){
       :root:not([data-theme="light"]){
         color-scheme:dark;
+        --wayon-ink:var(--wayon-ink-dark);
+        --wayon-ink-hover:var(--wayon-ink-hover-dark);
+        --wayon-ink-fg:var(--wayon-ink-fg-dark);
         --apple-canvas:var(--apple-canvas-dark);
         --apple-surface:var(--apple-surface-dark);
         --apple-elevated:var(--apple-elevated-dark);
-        --apple-glow-key:rgba(41,151,255,.09);
+        --apple-glow-key:rgba(255,255,255,.05);
         --apple-glow-sky:rgba(255,255,255,.035);
         --apple-glow-warm:rgba(216,119,86,.08);
         --apple-glass-rail-top:rgba(46,46,52,.74);
@@ -294,10 +312,10 @@
         --apple-glass-hairline:rgba(255,255,255,.14);
         --apple-glass-shadow:rgba(0,0,0,.72);
         --apple-glass-shadow-tight:rgba(0,0,0,.45);
-        --apple-lens-top:rgba(255,255,255,.2);
-        --apple-lens-bot:rgba(41,151,255,.2);
-        --apple-lens-rim:rgba(255,255,255,.28);
-        --apple-lens-hairline:rgba(100,180,255,.26);
+        --apple-lens-top:rgba(255,255,255,.16);
+        --apple-lens-bot:rgba(255,255,255,.09);
+        --apple-lens-rim:rgba(255,255,255,.24);
+        --apple-lens-hairline:rgba(255,255,255,.18);
         --apple-lens-glow:rgba(0,0,0,.52);
         --apple-rail-hover:rgba(255,255,255,.08);
         --apple-seg-track:rgba(118,118,128,.26);
@@ -327,10 +345,10 @@
         --muted:var(--apple-muted-dark);
         --line:rgba(255,255,255,.1);
         --line-strong:rgba(255,255,255,.18);
-        --accent:var(--apple-accent-dark);
-        --accent-hover:var(--apple-accent-hover-dark);
-        --accent-subtle:rgba(41,151,255,.18);
-        --accent-soft:rgba(41,151,255,.18);
+        --accent:var(--wayon-ink-dark);
+        --accent-hover:var(--wayon-ink-hover-dark);
+        --accent-subtle:rgba(255,255,255,.1);
+        --accent-soft:rgba(255,255,255,.1);
         --code-bg:#242426;
         --bg-secondary:rgba(255,255,255,.07);
         --done:#32D74B;
@@ -345,10 +363,13 @@
     }
     :root[data-theme="dark"]{
       color-scheme:dark;
+      --wayon-ink:var(--wayon-ink-dark);
+      --wayon-ink-hover:var(--wayon-ink-hover-dark);
+      --wayon-ink-fg:var(--wayon-ink-fg-dark);
       --apple-canvas:var(--apple-canvas-dark);
       --apple-surface:var(--apple-surface-dark);
       --apple-elevated:var(--apple-elevated-dark);
-      --apple-glow-key:rgba(41,151,255,.09);
+      --apple-glow-key:rgba(255,255,255,.05);
       --apple-glow-sky:rgba(255,255,255,.035);
       --apple-glow-warm:rgba(216,119,86,.08);
       --apple-glass-rail-top:rgba(46,46,52,.74);
@@ -361,10 +382,10 @@
       --apple-glass-hairline:rgba(255,255,255,.14);
       --apple-glass-shadow:rgba(0,0,0,.72);
       --apple-glass-shadow-tight:rgba(0,0,0,.45);
-      --apple-lens-top:rgba(255,255,255,.2);
-      --apple-lens-bot:rgba(41,151,255,.2);
-      --apple-lens-rim:rgba(255,255,255,.28);
-      --apple-lens-hairline:rgba(100,180,255,.26);
+      --apple-lens-top:rgba(255,255,255,.16);
+      --apple-lens-bot:rgba(255,255,255,.09);
+      --apple-lens-rim:rgba(255,255,255,.24);
+      --apple-lens-hairline:rgba(255,255,255,.18);
       --apple-lens-glow:rgba(0,0,0,.52);
       --apple-rail-hover:rgba(255,255,255,.08);
       --apple-seg-track:rgba(118,118,128,.26);
@@ -394,10 +415,10 @@
       --muted:var(--apple-muted-dark);
       --line:rgba(255,255,255,.1);
       --line-strong:rgba(255,255,255,.18);
-      --accent:var(--apple-accent-dark);
-      --accent-hover:var(--apple-accent-hover-dark);
-      --accent-subtle:rgba(41,151,255,.18);
-      --accent-soft:rgba(41,151,255,.18);
+      --accent:var(--wayon-ink-dark);
+      --accent-hover:var(--wayon-ink-hover-dark);
+      --accent-subtle:rgba(255,255,255,.1);
+      --accent-soft:rgba(255,255,255,.1);
       --code-bg:#242426;
       --bg-secondary:rgba(255,255,255,.07);
       --done:#32D74B;
@@ -408,6 +429,16 @@
       --bad-dark:#FF6961;
       --bad-bg:rgba(255,69,58,.2);
       --bad-border:rgba(255,69,58,.36);
+    }
+    :root[data-theme="light"]{
+      color-scheme:light;
+      --wayon-ink:var(--wayon-ink-light);
+      --wayon-ink-hover:var(--wayon-ink-hover-light);
+      --wayon-ink-fg:var(--wayon-ink-fg-light);
+      --accent:var(--wayon-ink-light);
+      --accent-hover:var(--wayon-ink-hover-light);
+      --accent-subtle:rgba(24,24,27,.08);
+      --accent-soft:rgba(24,24,27,.08);
     }
     html{scroll-padding-top:76px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
     body.wayon-workbench{
@@ -515,11 +546,11 @@
       body.wayon-workbench[data-mocks-open] #tabs #nav-mocks,
       body.wayon-workbench[data-aircon-open] #tabs #nav-notice{
         background:linear-gradient(180deg,var(--apple-lens-top) 0%,var(--apple-lens-bot) 100%)!important;
-        color:var(--accent)!important;
+        color:var(--wayon-ink)!important;
         font-weight:600!important;
         box-shadow:
           inset 0 1px .5px var(--apple-lens-rim),
-          inset 0 -.5px 0 rgba(0,113,227,.08),
+          inset 0 -.5px 0 var(--apple-glass-rim-bot),
           0 4px 14px -3px var(--apple-lens-glow),
           0 1px 2px var(--apple-glass-shadow-tight),
           0 0 0 .5px var(--apple-lens-hairline)!important;
@@ -618,11 +649,11 @@
       body.wayon-workbench[data-ledger-open]:not([data-ledger-space="private"]) .sidebar #nav-ledger,
       body.wayon-workbench[data-ledger-open]:not([data-ledger-space="private"]) .sidebar #nav-ledger.ux-labelled{
         background:linear-gradient(180deg,var(--apple-lens-top) 0%,var(--apple-lens-bot) 100%)!important;
-        color:var(--accent)!important;
+        color:var(--wayon-ink)!important;
         font-weight:600!important;
         box-shadow:
           inset 0 1px .5px var(--apple-lens-rim),
-          inset 0 -.5px 0 rgba(0,113,227,.08),
+          inset 0 -.5px 0 var(--apple-glass-rim-bot),
           0 4px 14px -3px var(--apple-lens-glow),
           0 1px 2px var(--apple-glass-shadow-tight),
           0 0 0 .5px var(--apple-lens-hairline)!important;
@@ -803,6 +834,7 @@
       }
       body.wayon-workbench .main-content{
         padding:92px clamp(20px,3vw,40px) 64px!important;
+        width:100%!important;
         max-width:none!important;
       }
       body.wayon-workbench[data-mode="classroom"]:not([data-mocks-open]):not([data-feedback-open]):not([data-memo-open]):not([data-ledger-open]):not([data-aircon-open]):has(#classroom-frame) .main-content{
@@ -888,8 +920,8 @@
         border-radius:var(--wayon-r-nav)!important;
       }
       body.wayon-workbench[data-ledger-open]:not([data-ledger-space="private"]) .sidebar #nav-ledger{
-        background:var(--accent-subtle)!important;
-        color:var(--accent)!important;
+        background:var(--wayon-brand-soft)!important;
+        color:var(--wayon-ink)!important;
         border-radius:var(--wayon-r-nav)!important;
       }
       body.wayon-workbench .sidebar #nav-ledger svg{width:18px!important;height:18px!important;flex:none}
@@ -1205,7 +1237,7 @@
       box-shadow:none!important;
     }
     body.wayon-workbench .ux-aircon button svg{width:15px!important;height:15px!important;pointer-events:none}
-    body.wayon-workbench .ux-aircon button:focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px!important}
+    body.wayon-workbench .ux-aircon button:focus-visible{outline:2px solid var(--wayon-ink)!important;outline-offset:2px!important}
     @media(hover:hover){
       body.wayon-workbench .ux-aircon button:hover{background:var(--wayon-brand-cta-hover)!important}
     }
@@ -1235,14 +1267,14 @@
     body.wayon-workbench #aircon-panel .aircon-empty{
       background:var(--wayon-panel-bg)!important;
       border:1px solid var(--wayon-panel-border)!important;
-      border-radius:var(--wayon-r-panel,24px)!important;
+      border-radius:var(--wayon-r-card,18px)!important;
       box-shadow:var(--wayon-panel-shadow)!important;
     }
     body.wayon-workbench #aircon-panel .aircon-card:not(.folded){padding:22px 24px!important}
     body.wayon-workbench #aircon-panel .aircon-editor{
       background:var(--wayon-pre-bg)!important;
       border:1px solid var(--wayon-panel-border)!important;
-      border-radius:var(--wayon-r-inner,14px)!important;
+      border-radius:var(--wayon-r-inner,12px)!important;
       color:var(--fg)!important;
       field-sizing:content!important;
       width:100%!important;
@@ -1268,7 +1300,7 @@
       padding:0!important;
       border-radius:999px!important;
     }
-    body.wayon-workbench #aircon-panel #aircon-copy svg{width:15px!important;height:15px!important;stroke-width:1.95!important}
+    body.wayon-workbench #aircon-panel #aircon-copy svg{width:15px!important;height:15px!important;stroke-width:1.75!important}
     body.wayon-workbench #aircon-panel #aircon-undo,
     body.wayon-workbench #aircon-panel #aircon-undo.wayon-icon-control,
     body.wayon-workbench #aircon-panel #aircon-reset{
@@ -1282,9 +1314,12 @@
       color:var(--fg)!important;
       border:0!important;
     }
-    body.wayon-workbench #aircon-panel #aircon-reset{width:auto!important;padding:0 12px!important;font-size:12.5px!important;font-weight:500!important}
+    body.wayon-workbench #aircon-panel #aircon-reset:not(.wayon-icon-btn){width:auto!important;padding:0 12px!important;font-size:12.5px!important;font-weight:500!important}
     body.wayon-workbench #aircon-panel #aircon-undo svg{width:15px!important;height:15px!important}
+    body.wayon-workbench .main-content{width:100%!important;max-width:none!important}
+    body.wayon-workbench .study-form,
     body.wayon-workbench #study-form.study-form{
+      width:100%!important;
       max-width:none!important;
       padding:22px 26px!important;
       background:var(--wayon-panel-bg)!important;
@@ -1426,10 +1461,15 @@
       background:linear-gradient(180deg,var(--apple-seg-thumb-top) 0%,var(--apple-seg-thumb-bot) 100%)!important;
       box-shadow:inset 0 1px .5px var(--apple-seg-thumb-rim),0 2px 8px -1px var(--apple-seg-thumb-shadow)!important;
     }
-    body.wayon-workbench #feedback-panel .fb-card,
+    body.wayon-workbench #feedback-panel .fb-card:not(.fb-today-bar):not(.fb-topbar),
     body.wayon-workbench #feedback-panel .fb-collect,
     body.wayon-workbench #feedback-panel .fb-learner,
-    body.wayon-workbench #feedback-panel .fb-lesson,
+    body.wayon-workbench #feedback-panel .fb-lesson{
+      border:0!important;
+      border-radius:var(--wayon-r-card,18px)!important;
+      background:var(--apple-surface)!important;
+      box-shadow:var(--shadow-card)!important;
+    }
     body.wayon-workbench #ledger-panel .ldg-card,
     body.wayon-workbench #ledger-panel .ldg-lock{
       border:0!important;
@@ -1446,9 +1486,9 @@
     body.wayon-workbench #ledger-panel .ldg-stat,
     body.wayon-workbench #ledger-panel .ldg-table-wrap,
     body.wayon-workbench .ux-assign-detail{
-      border-radius:var(--wayon-r-inner,14px)!important;
+      border-radius:var(--wayon-r-inner,12px)!important;
     }
-    body.wayon-workbench #feedback-panel .fb-btn{border-radius:999px!important}
+    body.wayon-workbench #feedback-panel .fb-btn{border-radius:var(--wayon-r-pill,999px)!important}
     body.wayon-workbench #ux-student,
     body.wayon-workbench #workflow-guide,
     body.wayon-workbench .vx-box{
@@ -1475,10 +1515,12 @@
     /* ---- 2026-11-22 Architectural White Panels, Unified Monochrome Ink Palette & Focus Workbench ---- */
     :root{
       --wayon-name-font:ui-serif,"New York","Songti SC","STSong","Noto Serif SC","Source Han Serif SC",Georgia,serif;
-      --wayon-r-panel:24px;
       --wayon-r-bar:26px;
+      --wayon-r-panel:24px;
+      --wayon-r-card:18px;
       --wayon-r-nav:16px;
-      --wayon-r-inner:14px;
+      --wayon-r-inner:12px;
+      --wayon-r-pill:999px;
       --wayon-icon-check:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%2012.5l4.5%204.5L19%207.5%22%2F%3E%3C%2Fsvg%3E");
       --wayon-icon-play:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22black%22%3E%3Cpath%20d%3D%22M7.5%205.25a1.25%201.25%200%200%201%201.9-1.06l10.25%206.75a1.25%201.25%200%200%201%200%202.12L9.4%2019.81a1.25%201.25%200%200%201-1.9-1.06V5.25z%22%2F%3E%3C%2Fsvg%3E");
       --wayon-icon-x:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%207l10%2010M17%207L7%2017%22%2F%3E%3C%2Fsvg%3E");
@@ -1499,10 +1541,10 @@
       --wayon-btn-ring:rgba(15,23,42,.06);
       --wayon-ring-idle:rgba(24,24,27,.24);
       --wayon-ring-bg:transparent;
-      --wayon-brand:#18181B;
-      --wayon-brand-cta:#18181B;
-      --wayon-brand-cta-fg:#FFFFFF;
-      --wayon-brand-cta-hover:#2E2E34;
+      --wayon-brand:var(--wayon-ink,#18181B);
+      --wayon-brand-cta:var(--wayon-ink,#18181B);
+      --wayon-brand-cta-fg:var(--wayon-ink-fg,#FFFFFF);
+      --wayon-brand-cta-hover:var(--wayon-ink-hover,#27272A);
       --wayon-brand-soft:#F2F3F6;
       --wayon-brand-ring:rgba(24,24,27,.16);
       --wayon-card-head-bg:transparent;
@@ -1524,6 +1566,7 @@
       :root{
         --wayon-r-panel:20px;
         --wayon-r-bar:20px;
+        --wayon-r-card:16px;
         --wayon-r-nav:14px;
         --wayon-r-inner:12px;
       }
@@ -1542,10 +1585,10 @@
         --wayon-btn-ring:rgba(255,255,255,.09);
         --wayon-ring-idle:rgba(255,255,255,.26);
         --wayon-ring-bg:transparent;
-        --wayon-brand:#F4F4F5;
-        --wayon-brand-cta:#F4F4F5;
-        --wayon-brand-cta-fg:#111113;
-        --wayon-brand-cta-hover:#FFFFFF;
+        --wayon-brand:var(--wayon-ink,#F5F5F7);
+        --wayon-brand-cta:var(--wayon-ink,#F5F5F7);
+        --wayon-brand-cta-fg:var(--wayon-ink-fg,#18181B);
+        --wayon-brand-cta-hover:var(--wayon-ink-hover,#E5E5EA);
         --wayon-brand-soft:rgba(255,255,255,.08);
         --wayon-brand-ring:rgba(255,255,255,.18);
         --wayon-card-head-bg:transparent;
@@ -1577,10 +1620,10 @@
       --wayon-btn-ring:rgba(255,255,255,.09);
       --wayon-ring-idle:rgba(255,255,255,.26);
       --wayon-ring-bg:transparent;
-      --wayon-brand:#F4F4F5;
-      --wayon-brand-cta:#F4F4F5;
-      --wayon-brand-cta-fg:#111113;
-      --wayon-brand-cta-hover:#FFFFFF;
+      --wayon-brand:var(--wayon-ink,#F5F5F7);
+      --wayon-brand-cta:var(--wayon-ink,#F5F5F7);
+      --wayon-brand-cta-fg:var(--wayon-ink-fg,#18181B);
+      --wayon-brand-cta-hover:var(--wayon-ink-hover,#E5E5EA);
       --wayon-brand-soft:rgba(255,255,255,.08);
       --wayon-brand-ring:rgba(255,255,255,.18);
       --wayon-card-head-bg:transparent;
@@ -1597,6 +1640,16 @@
       --wayon-urgent-soft:rgba(248,113,113,.14);
       --wayon-card-head-urgent:transparent;
       --wayon-card-head-urgent-line:rgba(255,255,255,.08);
+    }
+    :root[data-theme="light"]{
+      --wayon-canvas:#F2F3F6;
+      --apple-canvas:#F2F3F6;
+      --wayon-panel-bg:#FFFFFF;
+      --wayon-subtab-active:#FFFFFF;
+      --wayon-brand:var(--wayon-ink,#18181B);
+      --wayon-brand-cta:var(--wayon-ink,#18181B);
+      --wayon-brand-cta-fg:var(--wayon-ink-fg,#FFFFFF);
+      --wayon-brand-cta-hover:var(--wayon-ink-hover,#27272A);
     }
 
     /* Instant zero-flash Light <-> Dark theme transitions */
@@ -2373,23 +2426,301 @@
     }
     body.wayon-workbench #feedback-panel .fb-tabs button.on{
       background:var(--wayon-subtab-active)!important;
-      color:var(--wayon-brand)!important;
+      color:var(--wayon-ink)!important;
       box-shadow:0 1px 3px rgba(15,23,42,.08),0 0 0 .5px var(--wayon-panel-border)!important;
     }
+    /* Unified 26px floating liquid-glass single-row pill topbar for 反馈 (#feedback-panel .fb-topbar) */
+    body.wayon-workbench #feedback-panel .fb-topbar{
+      display:flex!important;
+      align-items:center!important;
+      justify-content:flex-start!important;
+      gap:8px!important;
+      flex-wrap:nowrap!important;
+      width:100%!important;
+      min-height:52px!important;
+      padding:8px!important;
+      margin:0 0 14px!important;
+      border:1px solid var(--wayon-panel-border)!important;
+      border-radius:var(--wayon-r-bar,26px)!important;
+      background:linear-gradient(180deg,var(--apple-glass-bar-top,var(--wayon-panel-bg)) 0%,var(--apple-glass-bar-bot,var(--wayon-panel-bg)) 100%)!important;
+      backdrop-filter:blur(24px) saturate(190%)!important;
+      -webkit-backdrop-filter:blur(24px) saturate(190%)!important;
+      box-shadow:inset 0 1px .5px var(--apple-glass-rim-top),var(--wayon-panel-shadow)!important;
+      box-sizing:border-box!important;
+    }
+    body.wayon-workbench #feedback-panel .fb-topbar .fb-tabs{
+      flex:0 0 auto!important;
+      display:inline-flex!important;
+      align-items:center!important;
+      height:36px!important;
+      min-height:36px!important;
+      gap:2px!important;
+      padding:3px!important;
+      border:0!important;
+      border-radius:var(--wayon-r-pill,999px)!important;
+      background:var(--wayon-canvas)!important;
+      box-shadow:none!important;
+      box-sizing:border-box!important;
+    }
+    body.wayon-workbench #feedback-panel .fb-topbar .fb-tabs button{
+      height:30px!important;
+      min-height:30px!important;
+      padding:0 14px!important;
+      border:0!important;
+      border-radius:var(--wayon-r-pill,999px)!important;
+      font-size:13px!important;
+      white-space:nowrap!important;
+    }
+    body.wayon-workbench #feedback-panel .fb-topbar .fb-search:not(button){
+      height:36px!important;
+      min-height:36px!important;
+      padding:0 14px!important;
+      border:1px solid var(--wayon-panel-border)!important;
+      border-radius:var(--wayon-r-pill,999px)!important;
+      background:var(--wayon-canvas)!important;
+      color:var(--fg)!important;
+      font-size:13.5px!important;
+      min-width:0!important;
+      box-sizing:border-box!important;
+    }
+    body.wayon-workbench #feedback-panel .fb-topbar .fb-search:not(button):focus{
+      outline:none!important;
+      border-color:var(--wayon-brand-ring)!important;
+      box-shadow:0 0 0 2.5px var(--wayon-brand-soft)!important;
+    }
+    body.wayon-workbench #feedback-panel .fb-topbar .fb-date-pill{
+      height:36px!important;
+      min-height:36px!important;
+      border:0!important;
+      border-radius:var(--wayon-r-pill,999px)!important;
+      background:var(--apple-surface)!important;
+      color:var(--fg)!important;
+      box-shadow:inset 0 1px 0 var(--apple-card-rim),0 1px 3px var(--apple-glass-shadow-tight),0 0 0 .5px var(--apple-input-ring)!important;
+    }
+    body.wayon-workbench #feedback-panel .fb-topbar .fb-date-pill:hover{
+      background:var(--wayon-btn-hover)!important;
+      box-shadow:inset 0 0 0 1px var(--wayon-brand-ring)!important;
+    }
+    @media(max-width:739px){
+      body.wayon-workbench #feedback-panel .fb-topbar{
+        flex-wrap:wrap!important;
+        gap:8px!important;
+        padding:8px!important;
+        border-radius:var(--wayon-r-panel,20px)!important;
+      }
+      body.wayon-workbench #feedback-panel .fb-topbar .fb-tabs{
+        flex:1 0 100%!important;
+        width:100%!important;
+        height:38px!important;
+        min-height:38px!important;
+      }
+      body.wayon-workbench #feedback-panel .fb-topbar .fb-tabs button{
+        flex:1 1 0!important;
+        justify-content:center!important;
+        height:32px!important;
+        min-height:32px!important;
+      }
+    }
+
+    /* Shared Apple circular glass icon-button system (.wayon-icon-btn) matching .workflow-icon */
+    :where(.wayon-icon-btn){margin:0}
+    .wayon-icon-btn,
+    body.wayon-workbench .wayon-icon-btn{
+      position:relative;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      flex:none;
+      width:36px;
+      min-width:36px;
+      height:36px;
+      min-height:36px;
+      padding:0;
+      border:0;
+      border-radius:var(--wayon-r-pill,999px);
+      background:var(--apple-surface,var(--card,#fff));
+      color:var(--fg-secondary,var(--muted,#6e6e73));
+      box-shadow:inset 0 1px 0 var(--apple-card-rim,rgba(255,255,255,.96)),0 1px 3px var(--apple-glass-shadow-tight,rgba(0,0,0,.04)),0 0 0 .5px var(--apple-input-ring,rgba(0,0,0,.085));
+      cursor:pointer;
+      line-height:1;
+      vertical-align:middle;
+      text-decoration:none;
+      box-sizing:border-box;
+      -webkit-tap-highlight-color:transparent;
+      transition:color .16s var(--apple-ease,ease),background-color .16s var(--apple-ease,ease),box-shadow .16s var(--apple-ease,ease),transform .12s var(--apple-ease,ease);
+    }
+    .wayon-icon-btn svg{
+      display:block;
+      width:17px;
+      height:17px;
+      flex:none;
+      stroke-width:1.75;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+      pointer-events:none;
+    }
+    @media(hover:hover){
+      .wayon-icon-btn:hover:not(:disabled),
+      body.wayon-workbench .wayon-icon-btn:hover:not(:disabled){
+        background:var(--wayon-btn-hover,rgba(15,23,42,.08));
+        color:var(--fg,#18181B);
+        box-shadow:inset 0 0 0 1px var(--wayon-brand-ring,rgba(24,24,27,.16));
+      }
+    }
+    .wayon-icon-btn:active:not(:disabled){transform:scale(.94)}
+    .wayon-icon-btn:disabled{opacity:.45;cursor:default}
+    .wayon-icon-btn:focus-visible{outline:2px solid var(--wayon-ink,#18181B);outline-offset:2px}
+    .wayon-icon-btn.pri,
+    body.wayon-workbench .wayon-icon-btn.pri{
+      background:var(--wayon-ink,#18181B);
+      color:var(--wayon-ink-fg,#FFFFFF);
+      box-shadow:0 2px 8px -2px rgba(15,23,42,.24);
+    }
+    @media(hover:hover){
+      .wayon-icon-btn.pri:hover:not(:disabled),
+      body.wayon-workbench .wayon-icon-btn.pri:hover:not(:disabled){
+        background:var(--wayon-ink-hover,#27272A);
+        color:var(--wayon-ink-fg,#FFFFFF);
+        box-shadow:0 4px 12px -2px rgba(15,23,42,.32);
+      }
+    }
+    .wayon-icon-btn.danger,
+    body.wayon-workbench .wayon-icon-btn.danger{
+      background:var(--apple-surface,var(--card,#fff));
+      color:var(--muted,#6e6e73);
+    }
+    @media(hover:hover){
+      .wayon-icon-btn.danger:hover:not(:disabled),
+      body.wayon-workbench .wayon-icon-btn.danger:hover:not(:disabled){
+        background:var(--wayon-urgent-soft,rgba(220,38,38,.12));
+        color:var(--wayon-urgent,#DC2626);
+        box-shadow:inset 0 0 0 1px var(--bad-border,rgba(220,38,38,.26));
+      }
+    }
+    .wayon-icon-btn.danger:focus-visible{outline-color:var(--wayon-urgent,#DC2626)}
+    .wayon-icon-btn[aria-expanded="true"],
+    .wayon-icon-btn.on{
+      background:var(--wayon-btn-hover,rgba(15,23,42,.08));
+      color:var(--wayon-ink,#18181B);
+      box-shadow:inset 0 0 0 1px var(--wayon-brand-ring,rgba(24,24,27,.16));
+    }
+    .wayon-icon-btn[data-copied="1"]{
+      background:var(--wayon-sage-pill,#F0FDF4);
+      color:var(--wayon-sage,#15803D);
+      box-shadow:inset 0 0 0 1px var(--done-border,rgba(52,199,89,.28));
+    }
+    @media(max-width:599px), (pointer:coarse){
+      .wayon-icon-btn,
+      body.wayon-workbench .wayon-icon-btn{
+        width:40px;
+        min-width:40px;
+        height:40px;
+        min-height:40px;
+      }
+      .wayon-icon-btn::after{
+        content:'';
+        position:absolute;
+        inset:-2px;
+        border-radius:var(--wayon-r-pill,999px);
+      }
+    }
+    @media(forced-colors:active){
+      .wayon-icon-btn{border:1px solid ButtonBorder}
+      .wayon-icon-btn.pri{background:ButtonText;color:ButtonFace}
+    }
+
+    /* Global 150ms Apple hover tooltip pill (#wayon-hover-tip) */
+    #wayon-hover-tip{
+      position:fixed;
+      inset:auto;
+      right:auto;
+      bottom:auto;
+      top:0;
+      left:0;
+      margin:0;
+      border:0;
+      z-index:2147483646;
+      pointer-events:none;
+      max-width:min(260px,calc(100vw - 16px));
+      padding:5px 10px;
+      border-radius:8px;
+      font:500 12px/1.25 var(--sans,var(--apple-sans,-apple-system,BlinkMacSystemFont,sans-serif));
+      letter-spacing:-.005em;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      background:rgba(24,24,27,.92);
+      color:#FFFFFF;
+      backdrop-filter:blur(14px) saturate(180%);
+      -webkit-backdrop-filter:blur(14px) saturate(180%);
+      box-shadow:0 8px 22px -6px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.12),0 0 0 .5px rgba(255,255,255,.12);
+      opacity:0;
+      visibility:hidden;
+      transform:translate3d(0,3px,0) scale(.97);
+      transition:opacity .12s var(--apple-ease,ease-out),transform .14s var(--apple-ease-out,ease-out),visibility 0s linear .12s;
+    }
+    #wayon-hover-tip[data-place="bottom"]{transform:translate3d(0,-3px,0) scale(.97)}
+    #wayon-hover-tip[data-show="1"]{
+      opacity:1;
+      visibility:visible;
+      transform:translate3d(0,0,0) scale(1);
+      transition:opacity .12s var(--apple-ease,ease-out),transform .14s var(--apple-ease-out,ease-out),visibility 0s;
+    }
+    @media(prefers-color-scheme:dark){
+      :root:not([data-theme="light"]) #wayon-hover-tip{
+        background:rgba(44,44,48,.94);
+        color:#F5F5F7;
+        box-shadow:inset 0 .5px 0 rgba(255,255,255,.18),0 10px 26px -6px rgba(0,0,0,.62),0 0 0 .5px rgba(255,255,255,.14);
+      }
+    }
+    :root[data-theme="dark"] #wayon-hover-tip{
+      background:rgba(44,44,48,.94);
+      color:#F5F5F7;
+      box-shadow:inset 0 .5px 0 rgba(255,255,255,.18),0 10px 26px -6px rgba(0,0,0,.62),0 0 0 .5px rgba(255,255,255,.14);
+    }
+    :root[data-theme="light"] #wayon-hover-tip{
+      background:rgba(24,24,27,.92);
+      color:#FFFFFF;
+      box-shadow:0 8px 22px -6px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.12),0 0 0 .5px rgba(255,255,255,.12);
+    }
+    @media(prefers-reduced-motion:reduce){
+      #wayon-hover-tip{transition:none!important;transform:none!important}
+    }
+    @media(hover:none), (pointer:coarse){
+      #wayon-hover-tip{display:none!important}
+    }
+    @media(forced-colors:active){
+      #wayon-hover-tip{background:Canvas;color:CanvasText;border:1px solid CanvasText;box-shadow:none}
+    }
+
+    /* Unified Monochrome Apple Ink primary CTAs & keyboard focus rings */
+    body.wayon-workbench :is(button,input,select,textarea,summary,[tabindex]):focus-visible{
+      outline:2px solid var(--wayon-ink,#18181B);
+      outline-offset:2px;
+    }
+    body.wayon-workbench .fill{background:var(--wayon-ink)!important}
+    body.wayon-workbench .task .txt:focus,
+    body.wayon-workbench .note:focus{border-color:var(--wayon-brand-ring)!important}
     body.wayon-workbench #memo-panel .memo-add button,
+    body.wayon-workbench .memo-dt-ok,
+    body.wayon-workbench .memo-ics-primary,
     body.wayon-workbench #ledger-panel .ldg-btn.primary,
     body.wayon-workbench .ldg-dialog .ldg-btn.primary,
+    body.wayon-workbench #ux-student button.pri,
     body.wayon-workbench .fb-btn.pri{
-      border-radius:999px!important;
-      background:var(--wayon-brand-cta)!important;
+      border-radius:var(--wayon-r-pill,999px)!important;
+      background:var(--wayon-ink)!important;
       border-color:transparent!important;
-      color:var(--wayon-brand-cta-fg)!important;
+      color:var(--wayon-ink-fg)!important;
     }
     body.wayon-workbench #memo-panel .memo-add button:hover:not(:disabled),
+    body.wayon-workbench .memo-dt-ok:hover:not(:disabled),
+    body.wayon-workbench .memo-ics-primary:hover:not(:disabled),
     body.wayon-workbench #ledger-panel .ldg-btn.primary:hover:not(:disabled),
     body.wayon-workbench .ldg-dialog .ldg-btn.primary:hover:not(:disabled),
+    body.wayon-workbench #ux-student button.pri:hover:not(:disabled),
     body.wayon-workbench .fb-btn.pri:hover:not(:disabled){
-      background:var(--wayon-brand-cta-hover)!important;
+      background:var(--wayon-ink-hover)!important;
     }
     body.wayon-workbench #ledger-panel .ldg-state p{
       text-wrap:balance;
@@ -2528,13 +2859,13 @@
     body.wayon-workbench[data-mode=done] #list,
     body.wayon-workbench[data-mode=notice] #list{
       display:grid!important;
-      grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))!important;
+      grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))!important;
       gap:16px!important;
       align-items:stretch!important;
     }
     body.wayon-workbench[data-mode=chasing] #list{
       display:grid!important;
-      grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr))!important;
+      grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))!important;
       gap:16px!important;
       align-items:stretch!important;
     }
@@ -2553,7 +2884,7 @@
     body.wayon-workbench #list>.ux-active-grid{
       grid-column:1;
       display:grid;
-      grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));
+      grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));
       gap:16px;
       align-items:stretch;
       min-width:0;
@@ -3722,7 +4053,7 @@
     /* Quiz (单词抽背): portrait multi-column card grid + editorial serif names + right vertical folded rail (mobile top strip) */
     body.wayon-workbench[data-mode=quiz] #list .quiz{
       display:grid!important;
-      grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr))!important;
+      grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))!important;
       gap:18px!important;
       align-items:stretch!important;
     }
@@ -3794,7 +4125,7 @@
     body.wayon-workbench[data-mode=quiz] #list .quiz>.ux-quiz-grid{
       grid-column:1;
       display:grid;
-      grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));
+      grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));
       gap:18px;
       align-items:stretch;
       min-width:0;
@@ -3964,8 +4295,8 @@
       gap:5px!important;
       margin-left:auto!important;
     }
-    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-bar .vq-actions button,
-    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-result-actions .fb-btn{
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-bar .vq-actions button:not(.wayon-icon-btn):not(.fb-icon-btn),
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-result-actions .fb-btn:not(.wayon-icon-btn):not(.fb-icon-btn){
       height:28px!important;
       min-height:28px!important;
       border-radius:999px!important;
@@ -4024,7 +4355,7 @@
       font-size:12.5px!important;
       color:var(--muted)!important;
     }
-    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done)>.vq-clear{
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done)>.vq-clear:not(.wayon-icon-btn):not(.fb-icon-btn){
       flex:0 0 auto!important;
       white-space:nowrap!important;
       padding:0 4px!important;
@@ -4032,7 +4363,7 @@
       min-height:28px!important;
       color:var(--muted)!important;
     }
-    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done)>.vq-clear:hover{
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done)>.vq-clear:not(.wayon-icon-btn):not(.fb-icon-btn):hover{
       color:var(--fg)!important;
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-copy{
@@ -4106,20 +4437,30 @@
       padding:0!important;
       border:0!important;
       border-radius:999px!important;
-      background:var(--wayon-brand-cta)!important;
-      color:transparent!important;
-      font-size:0!important;
-      line-height:0!important;
+      background:var(--wayon-ink)!important;
+      color:var(--wayon-ink-fg)!important;
       box-shadow:0 2px 8px -2px rgba(15,23,42,.24)!important;
       display:inline-flex!important;
       align-items:center!important;
       justify-content:center!important;
       transition:background-color .16s var(--apple-ease),box-shadow .16s ease,transform .12s var(--apple-ease)!important;
     }
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-start:not(:has(svg)){
+      color:transparent!important;
+      font-size:0!important;
+      line-height:0!important;
+    }
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-start svg{
+      width:15px!important;
+      height:15px!important;
+      display:block!important;
+      flex:none!important;
+      pointer-events:none!important;
+    }
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-copy+.vq-start{
       margin-left:0!important;
     }
-    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-start::before{
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-start:not(:has(svg))::before{
       content:'';
       width:13px;
       height:13px;
@@ -5441,6 +5782,7 @@
       const label = isReady ? (air.copied ? '再次复制 ' + dLabel + ' 空调加时申请' : '一键复制 ' + dLabel + ' 空调加时申请') : '查看空调加时';
       act.title = label;
       act.setAttribute('aria-label', label);
+      act.setAttribute('data-tip', label);
       act.innerHTML = isReady ? (air.copied ? CHECK_SVG : COPY_SVG) : CHEVRON_SVG;
       act.onclick = () => {
         if (isReady && typeof globalThis.wayonAircon?.copy === 'function') {
@@ -5567,7 +5909,7 @@
         + '.ux-mark[data-leo] .ux-mark-wayon{opacity:0;transform:translateX(-60px)}'
         + '.ux-mark[data-leo] .ux-mark-leo{opacity:1;transform:none}'
         + '.ux-mark .ux-mark-hit{cursor:default;outline:none;-webkit-tap-highlight-color:transparent}'
-        + '.ux-mark .ux-mark-hit:focus-visible{stroke:var(--accent,#0071e3);stroke-width:6}'
+        + '.ux-mark .ux-mark-hit:focus-visible{stroke:var(--wayon-ink,#18181B);stroke-width:6}'
         + '@media (prefers-reduced-motion:reduce){.ux-mark *{transition:none!important}}'
         + '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ux-mark{color:#f5f5f7}}'
         + ':root[data-theme="dark"] .ux-mark{color:#f5f5f7}';
@@ -5660,7 +6002,10 @@
     for (const day of Object.keys(data._sess || {}).sort()) for (const s of data._sess[day] || [])
       if (mine(s[0])) lessons.push([(day === page.today ? '今天' : day === page.tomorrow ? '明天' : md(day)) + ' ' + s[1] + ' · ' + (s[2] || '') + (s[3] ? ' · ' + s[3] : ''), s[4] || '', '']);
     dialog.replaceChildren();
-    const head = make('div', 'ux-st-head'), close = make('button', '', '×'); close.type = 'button'; close.setAttribute('aria-label', '关闭'); close.onclick = () => dialog.close();
+    const head = make('div', 'ux-st-head'), close = make('button', 'wayon-icon-btn ux-st-close');
+    close.type = 'button'; close.setAttribute('aria-label', '关闭'); close.setAttribute('data-tip', '关闭');
+    close.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    close.onclick = () => dialog.close();
     head.append(make('h2', '', names.join(' & ')), close);
     const body = make('div', 'ux-st-body');
     const section = (title, rows, empty) => {
@@ -5668,11 +6013,10 @@
       if (!rows.length) { body.append(make('div', 'ux-st-empty', empty)); return; }
       for (const [main, side, kind] of rows) { const r = make('div', 'ux-st-row'); r.append(make('span', '', main)); if (side) { const e = make(kind ? 'em' : 'small', '', side); if (kind) e.dataset.kind = kind; r.append(e); } body.append(r); }
     };
-    section('任务与完成情况', tasks, '页面里这几天没有这位学生的任务。');
-    section('系统作业布置', system, '这几天没有需要系统布置的作业。');
-    section('欠交作业', owed, '没有欠交。');
-    section('近期课程', lessons.reverse(), '近期课表里没有这位学生的课。');
-    body.append(make('div', 'ux-st-note', '只汇总本页面已有的数据：任务为昨天到明天，课程为最近一周；完成标记取自本机记录。'));
+    section('任务与完成情况', tasks, '暂无任务');
+    section('系统作业布置', system, '暂无作业');
+    section('欠交作业', owed, '暂无欠交');
+    section('近期课程', lessons.reverse(), '暂无课程');
     dialog.append(head, body);
     if (!dialog.open) dialog.showModal();
   }
@@ -5969,7 +6313,8 @@
     const homeBtn = $('#days .home-btn');
     if (homeBtn) {
       const tip = page.mode === 'notice' ? '点击回到明天' : '点击回到今天';
-      if (homeBtn.title !== tip) homeBtn.title = tip;
+      if (homeBtn.title !== tip && !homeBtn.dataset?.wayonSavedTitle) homeBtn.title = tip;
+      if (homeBtn.getAttribute?.('data-tip') !== tip) homeBtn.setAttribute?.('data-tip', tip);
     }
     const topBar = $('.workspace-top-bar');
     let wrap = topBar?.parentElement?.classList?.contains('ux-topbar-panel') ? topBar.parentElement : null;
@@ -5995,6 +6340,7 @@
         proxy.type = 'button';
         proxy.title = '添加抽背学生';
         proxy.setAttribute('aria-label', '添加抽背学生');
+        proxy.setAttribute('data-tip', '添加抽背学生');
         proxy.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg>';
         proxy.onclick = () => { $('#list #vq-add-student')?.click(); };
         wrap.append(proxy);
@@ -6023,6 +6369,7 @@
       const closeBtn = make('button', 'ux-sync-close', '×');
       closeBtn.type = 'button';
       closeBtn.setAttribute('aria-label', '稍后再说');
+      closeBtn.setAttribute('data-tip', '稍后再说');
       closeBtn.title = '稍后再说';
       closeBtn.onclick = dismiss;
       head.append(titleWrap, closeBtn);
@@ -6088,10 +6435,188 @@
       timer = setTimeout(() => { docEl.removeAttribute?.('data-ux-theme-switching'); }, 60);
     }).observe(docEl, {attributes: true, attributeFilter: ['data-theme']});
   }
+  // ---- Global 150ms Apple hover tooltip pill (#wayon-hover-tip) ----------------------
+  const TIP_ZH = {
+    'Copy': '复制', 'Copy Again': '再次复制', 'Copy Reminder': '复制催交', 'Copy Manually': '手动复制',
+    'Retry Copy': '重试复制', 'All Done': '全部完成', 'All Not Done': '全部未完成',
+    'Add Task': '添加任务', 'Add Self-study Task': '新增自习任务', 'Add Note': '添加备注', 'Edit Note': '编辑备注',
+    'Edit Tasks': '编辑任务', 'Collapse': '收起', 'Remove': '移除', 'Stop Reminders': '停止催缴',
+    'Resume Reminders': '恢复催缴', 'Undo': '撤销', 'Reset Copy': '撤销复制', 'Save': '保存',
+    'Cancel': '取消', 'Clear': '清空', 'Restore Default': '恢复默认', 'Unmarked': '标为完成',
+    'Done': '已完成', 'Not Done': '未完成', 'Settings & Account': '设置与账户'
+  };
+  const TIP_SR_HIDDEN = new Set(['sr-only', 'mocks-btn-txt', 'vq-copy-label', 'schedule-refresh-label']);
+  function visibleTextOf(node) {
+    if (!node) return '';
+    if (node.nodeType === 3) return String(node.textContent || '').trim();
+    if (node.nodeType !== 1) return '';
+    if (node.tagName === 'SVG' || node.tagName === 'STYLE' || node.tagName === 'SCRIPT') return '';
+    if (node.hidden || node.getAttribute?.('aria-hidden') === 'true') return '';
+    const cls = String(node.className || '').split(/\s+/);
+    if (cls.some(c => TIP_SR_HIDDEN.has(c))) return '';
+    if (node.style?.display === 'none' || node.style?.visibility === 'hidden') return '';
+    let out = '';
+    if (node.childNodes && node.childNodes.length) {
+      for (const child of node.childNodes) out += visibleTextOf(child);
+    } else if (node.textContent && !node.children?.length) {
+      out += String(node.textContent || '').trim();
+    }
+    return out.trim();
+  }
+  function initHoverTooltip() {
+    if (typeof document === 'undefined' || typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const fineHover = () => Boolean(window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+    const TIP_SEL = '[data-tip], button, summary, [role="button"], a[aria-label], a[title]';
+    let tipEl = null, activeEl = null, showTimer = 0, lastPointerDownAt = 0;
+
+    const ensureTip = () => {
+      if (tipEl && tipEl.isConnected !== false) return tipEl;
+      tipEl = $('#wayon-hover-tip') || make('div');
+      tipEl.id = 'wayon-hover-tip';
+      tipEl.setAttribute('role', 'tooltip');
+      tipEl.setAttribute('aria-hidden', 'true');
+      if (typeof tipEl.showPopover === 'function' && !tipEl.hasAttribute?.('popover')) {
+        try { tipEl.setAttribute('popover', 'manual'); } catch {}
+      }
+      if (!tipEl.parentElement && document.body) document.body.append(tipEl);
+      return tipEl;
+    };
+    const stashTitle = el => {
+      if (!el) return;
+      const hasAttr = Boolean(el.hasAttribute?.('title'));
+      const t = hasAttr ? el.getAttribute('title') : (el.title || null);
+      if (!t || !el.dataset) return;
+      el.dataset.wayonSavedTitle = t;
+      if (hasAttr) el.removeAttribute('title');
+      if (el.title) el.title = '';
+    };
+    const restoreTitle = el => {
+      if (!el?.dataset || !Object.hasOwn(el.dataset, 'wayonSavedTitle')) return;
+      const saved = el.dataset.wayonSavedTitle;
+      delete el.dataset.wayonSavedTitle;
+      if (!el.hasAttribute?.('title') && !el.title && saved !== undefined) {
+        el.setAttribute?.('title', saved);
+        try { if (el.title !== saved) el.title = saved; } catch {}
+      }
+    };
+    const resolveTip = raw => {
+      const node = raw?.nodeType === 1 ? raw : raw?.parentElement;
+      const el = node?.closest?.(TIP_SEL);
+      if (!el || el.id === 'wayon-hover-tip') return null;
+      const explicit = (el.getAttribute?.('data-tip') || '').trim();
+      if (explicit) return {el, text: explicit};
+      const tag = el.tagName;
+      const isCtrl = tag === 'BUTTON' || tag === 'SUMMARY' || el.getAttribute?.('role') === 'button' || tag === 'A';
+      if (!isCtrl) return null;
+      const rawLabel = (el.getAttribute?.('aria-label') || el.dataset?.wayonSavedTitle || el.getAttribute?.('title') || el.title || '').trim();
+      if (!rawLabel || visibleTextOf(el)) return null;
+      const mapped = (el.dataset?.iconAction && TIP_ZH[el.dataset.iconAction]) || rawLabel;
+      return {el, text: mapped};
+    };
+    const hideTip = () => {
+      if (showTimer) { clearTimeout(showTimer); showTimer = 0; }
+      if (activeEl) { restoreTitle(activeEl); activeEl = null; }
+      if (tipEl) {
+        if (tipEl.dataset) delete tipEl.dataset.show;
+        try {
+          if (typeof tipEl.hidePopover === 'function' && tipEl.matches?.(':popover-open')) tipEl.hidePopover();
+        } catch {}
+      }
+    };
+    const positionAndShow = (el, text) => {
+      if (!fineHover() || el !== activeEl || el.isConnected === false) { hideTip(); return; }
+      const rect = el.getBoundingClientRect?.();
+      if (!rect || (!rect.width && !rect.height)) { hideTip(); return; }
+      const tip = ensureTip();
+      tip.textContent = text;
+      try {
+        if (typeof tip.showPopover === 'function' && !tip.matches?.(':popover-open')) tip.showPopover();
+      } catch {}
+      const GAP = 8, PAD = 8;
+      const vw = window.innerWidth || document.documentElement?.clientWidth || 1024;
+      const vh = window.innerHeight || document.documentElement?.clientHeight || 768;
+      const tr = tip.getBoundingClientRect?.() || {width: tip.offsetWidth || 64, height: tip.offsetHeight || 26};
+      const tw = tr.width || 64, th = tr.height || 26;
+      let place = 'top';
+      let top = rect.top - th - GAP;
+      if (top < PAD) {
+        place = 'bottom';
+        top = rect.bottom + GAP;
+      }
+      top = Math.max(PAD, Math.min(vh - th - PAD, top));
+      let left = rect.left + (rect.width - tw) / 2;
+      left = Math.max(PAD, Math.min(vw - tw - PAD, left));
+      if (tip.dataset) tip.dataset.place = place;
+      if (tip.style) {
+        tip.style.left = Math.round(left) + 'px';
+        tip.style.top = Math.round(top) + 'px';
+      }
+      if (tip.dataset) tip.dataset.show = '1';
+    };
+    const enterTarget = raw => {
+      if (!fineHover()) return;
+      const resolved = resolveTip(raw);
+      if (!resolved) { if (activeEl) hideTip(); return; }
+      const {el, text} = resolved;
+      if (el === activeEl) {
+        if (tipEl?.dataset?.show === '1' && tipEl.textContent !== text) positionAndShow(el, text);
+        return;
+      }
+      hideTip();
+      activeEl = el;
+      stashTitle(el);
+      showTimer = setTimeout(() => {
+        showTimer = 0;
+        const latest = resolveTip(el);
+        positionAndShow(el, latest ? latest.text : text);
+      }, 150);
+    };
+    const onPointerEnter = e => {
+      if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      enterTarget(e.target);
+    };
+    const onPointerLeave = e => {
+      if (!activeEl) return;
+      if (e.type === 'pointerleave') {
+        if (e.target === activeEl && !activeEl.contains?.(e.relatedTarget)) hideTip();
+        return;
+      }
+      if (e.relatedTarget && activeEl.contains?.(e.relatedTarget)) return;
+      const next = e.relatedTarget ? resolveTip(e.relatedTarget) : null;
+      if (next && next.el === activeEl) return;
+      hideTip();
+    };
+    document.addEventListener('pointerover', onPointerEnter, true);
+    document.addEventListener('pointerenter', onPointerEnter, true);
+    document.addEventListener('pointerout', onPointerLeave, true);
+    document.addEventListener('pointerleave', onPointerLeave, true);
+    document.documentElement?.addEventListener?.('pointerleave', hideTip);
+    document.addEventListener('focusin', e => {
+      if (!fineHover()) return;
+      if (Date.now() - lastPointerDownAt < 250) return;
+      const target = e.target;
+      if (typeof target?.matches === 'function') {
+        try { if (!target.matches(':focus-visible')) return; } catch {}
+      }
+      enterTarget(target);
+    }, true);
+    document.addEventListener('focusout', e => {
+      if (activeEl && (e.target === activeEl || !activeEl.contains?.(e.relatedTarget))) hideTip();
+    }, true);
+    document.addEventListener('blur', e => {
+      if (activeEl && (e.target === activeEl || e.target === document)) hideTip();
+    }, true);
+    document.addEventListener('pointerdown', () => { lastPointerDownAt = Date.now(); hideTip(); }, true);
+    document.addEventListener('scroll', hideTip, {capture: true, passive: true});
+    window.addEventListener('scroll', hideTip, {passive: true});
+    window.addEventListener('blur', hideTip);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); }, true);
+  }
   const schedule = () => { if (!queued && !probing) { queued = true; requestAnimationFrame(apply); } };
   function start() {
     initScrollDock();
     initThemeSync();
+    initHoverTooltip();
     // A count read for a view you are not on goes stale when marks change underneath it — the cloud copy arriving
     // after the first count, or another device. When the list redraws on its own (not right after a tap or a key),
     // count every view again once it has settled.

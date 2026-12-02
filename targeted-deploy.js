@@ -9,8 +9,8 @@
     style.id = STYLE_ID;
     style.textContent = `
       .wayon-workbench #targeted-deploy-open[hidden]{display:none!important}
-      .wayon-workbench .targeted-deploy-trigger{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border:1px solid var(--line,rgba(30,30,40,.09));border-radius:999px;background:var(--card,#fff);color:var(--muted,#6e6e73);cursor:pointer;transition:border-color .15s ease,color .15s ease,background .15s ease}
-      .wayon-workbench .targeted-deploy-trigger:hover:not(:disabled){color:var(--accent,#0071e3);border-color:var(--accent,#0071e3);background:var(--accent-subtle,#eaf3ff)}
+      .wayon-workbench .targeted-deploy-trigger{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border:1px solid var(--line,rgba(30,30,40,.09));border-radius:var(--wayon-r-pill,999px);background:var(--card,#fff);color:var(--muted,#6e6e73);cursor:pointer;transition:border-color .15s ease,color .15s ease,background .15s ease}
+      .wayon-workbench .targeted-deploy-trigger:hover:not(:disabled){color:var(--wayon-ink,#18181b);border-color:var(--wayon-ink,#18181b);background:var(--wayon-btn-hover,rgba(24,24,27,.06))}
       .wayon-workbench .targeted-deploy-trigger svg{width:18px;height:18px;flex:none;pointer-events:none}
       body.wayon-workbench:not([data-mode="plan"]):not([data-mode="done"]) #targeted-deploy-open,
       body.wayon-workbench[data-aircon-open] #targeted-deploy-open,
@@ -19,52 +19,60 @@
       body.wayon-workbench[data-mocks-open] #targeted-deploy-open,
       body.wayon-workbench[data-ledger-open] #targeted-deploy-open{display:none!important}
       dialog#wayon-targeted-dialog:not([open]){display:none}
-      dialog#wayon-targeted-dialog[open]{display:flex;flex-direction:column;gap:14px;box-sizing:border-box;width:min(560px,calc(100vw - 28px));max-height:86vh;margin:auto;padding:22px;border:1px solid var(--line-strong,rgba(30,30,40,.18));border-radius:18px;background:var(--card,#fff);color:var(--fg,#1d1d1f);box-shadow:0 24px 80px rgba(0,0,0,.28);font:inherit;overflow:auto}
+      dialog#wayon-targeted-dialog[open]{display:flex;flex-direction:column;gap:14px;box-sizing:border-box;width:min(540px,calc(100vw - 28px));max-height:86vh;margin:auto;padding:22px;border:1px solid var(--line-strong,rgba(30,30,40,.14));border-radius:var(--wayon-r-panel,24px);background:var(--card,#fff);color:var(--fg,#1d1d1f);box-shadow:0 24px 80px rgba(0,0,0,.28);font:inherit;overflow:auto}
       dialog#wayon-targeted-dialog:modal{overscroll-behavior:contain}
-      dialog#wayon-targeted-dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(6px);overflow:hidden;overscroll-behavior:contain}
+      dialog#wayon-targeted-dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden;overscroll-behavior:contain}
+      dialog#wayon-targeted-dialog .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
       dialog#wayon-targeted-dialog .td-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
       dialog#wayon-targeted-dialog h1{margin:0;font-size:20px;line-height:1.3;letter-spacing:-.02em;font-weight:650}
-      dialog#wayon-targeted-dialog .td-close{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;background:var(--code-bg,#f5f5f7);color:var(--muted,#6e6e73);font-size:20px;cursor:pointer}
-      dialog#wayon-targeted-dialog .td-lead{margin:0;font-size:13px;line-height:1.6;color:var(--muted,#6e6e73)}
+      dialog#wayon-targeted-dialog .td-close{width:36px;height:36px;min-width:36px;min-height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:var(--code-bg,#f5f5f7);color:var(--muted,#6e6e73);cursor:pointer;flex:none;transition:background-color .15s ease,color .15s ease}
+      dialog#wayon-targeted-dialog .td-close svg{width:17px;height:17px;stroke-width:1.75;pointer-events:none;flex:none}
+      dialog#wayon-targeted-dialog .td-close:hover{background:var(--wayon-btn-hover,rgba(24,24,27,.1));color:var(--fg,#1d1d1f)}
+      dialog#wayon-targeted-dialog .td-close:focus-visible{outline:2px solid var(--wayon-ink,#18181b);outline-offset:2px}
       dialog#wayon-targeted-dialog form{display:flex;flex-direction:column;gap:14px}
-      dialog#wayon-targeted-dialog fieldset{margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg,#f5f5f7)}
+      dialog#wayon-targeted-dialog fieldset{margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:var(--wayon-r-inner,12px);background:var(--bg,#f5f5f7)}
       dialog#wayon-targeted-dialog legend{padding:0 6px;font-size:12px;font-weight:600;color:var(--fg-secondary,#515156)}
       dialog#wayon-targeted-dialog .td-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;max-height:200px;overflow:auto;padding-top:4px}
-      dialog#wayon-targeted-dialog .td-choice{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:var(--card,#fff)}
-      dialog#wayon-targeted-dialog .td-choice input[type="checkbox"]{width:20px;height:20px;min-width:20px;min-height:20px;margin:0;accent-color:var(--accent,#0071e3);cursor:pointer}
+      dialog#wayon-targeted-dialog .td-choice{display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--wayon-r-inner,12px);background:var(--card,#fff)}
+      dialog#wayon-targeted-dialog .td-choice input[type="checkbox"]{width:18px;height:18px;min-width:18px;min-height:18px;margin:0;accent-color:var(--wayon-ink,#18181b);cursor:pointer}
       dialog#wayon-targeted-dialog .td-choice label{flex:1;min-width:0;font-size:14px;line-height:1.35;cursor:pointer;overflow-wrap:anywhere}
       dialog#wayon-targeted-dialog .td-field{display:flex;flex-direction:column;gap:6px}
       dialog#wayon-targeted-dialog .td-field label{font-size:12.5px;font-weight:600;color:var(--fg-secondary,#515156)}
       dialog#wayon-targeted-dialog .td-hint{font-size:12px;color:var(--muted,#6e6e73);margin:0}
-      dialog#wayon-targeted-dialog input[type="text"]{font:inherit;font-size:max(1rem,1em);min-height:48px;padding:10px 12px;border:1px solid var(--line-strong,#767676);border-radius:10px;background:var(--card,#fff);color:var(--fg,#1d1d1f);width:100%;box-sizing:border-box}
+      dialog#wayon-targeted-dialog input[type="text"]{font:inherit;font-size:max(1rem,1em);min-height:44px;padding:8px 12px;border:1px solid var(--line-strong,rgba(30,30,40,.18));border-radius:var(--wayon-r-inner,12px);background:var(--card,#fff);color:var(--fg,#1d1d1f);width:100%;box-sizing:border-box}
+      dialog#wayon-targeted-dialog input[type="text"]:focus{outline:2px solid var(--wayon-ink,#18181b);outline-offset:0}
       dialog#wayon-targeted-dialog input[aria-invalid="true"]{border-color:var(--bad,#d93025)}
       dialog#wayon-targeted-dialog .td-error{min-height:20px;margin:0;font-size:12.5px;color:var(--bad,#d93025)}
       dialog#wayon-targeted-dialog .td-error.is-empty{visibility:hidden}
       dialog#wayon-targeted-dialog .td-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-      dialog#wayon-targeted-dialog .td-btn{min-height:48px;padding:0 16px;border-radius:10px;border:1px solid var(--line-strong);background:var(--card,#fff);color:var(--fg,#1d1d1f);font:550 14px/1.2 var(--sans,inherit);cursor:pointer}
-      dialog#wayon-targeted-dialog .td-btn.primary{background:var(--accent,#0071e3);border-color:var(--accent,#0071e3);color:#fff}
+      dialog#wayon-targeted-dialog .td-btn{min-height:40px;padding:0 18px;border-radius:var(--wayon-r-pill,999px);border:1px solid var(--line-strong,rgba(30,30,40,.16));background:var(--card,#fff);color:var(--fg,#1d1d1f);font:550 14px/1.2 var(--sans,inherit);cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
+      dialog#wayon-targeted-dialog .td-btn:hover:not(:disabled){background:var(--wayon-btn-hover,var(--code-bg,#f2f2f7))}
+      dialog#wayon-targeted-dialog .td-btn.primary{background:var(--wayon-ink,#18181b);border-color:var(--wayon-ink,#18181b);color:var(--wayon-ink-fg,#fff)}
+      dialog#wayon-targeted-dialog .td-btn.primary:hover:not(:disabled){background:var(--wayon-ink-hover,#27272a);border-color:var(--wayon-ink-hover,#27272a)}
       dialog#wayon-targeted-dialog .td-btn.danger{background:var(--bad,#d93025);border-color:var(--bad,#d93025);color:#fff}
-      dialog#wayon-targeted-dialog .td-confirm{min-height:92px;padding:12px 14px;border:1px solid var(--warning-fg,#9a6700);border-radius:12px;background:var(--warning-bg,#fff8e8);color:var(--fg,#1d1d1f);display:flex;flex-direction:column;gap:10px}
+      dialog#wayon-targeted-dialog .td-confirm{min-height:84px;padding:12px 14px;border:1px solid var(--warning-fg,#9a6700);border-radius:var(--wayon-r-inner,12px);background:var(--warning-bg,#fff8e8);color:var(--fg,#1d1d1f);display:flex;flex-direction:column;gap:10px}
       dialog#wayon-targeted-dialog .td-confirm[hidden]{display:flex;visibility:hidden;pointer-events:none;border-color:transparent;background:transparent}
       dialog#wayon-targeted-dialog .td-confirm-text{margin:0;font-size:13px;line-height:1.5;font-weight:500}
       dialog#wayon-targeted-dialog .td-confirm-row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
       dialog#wayon-targeted-dialog .td-status{margin:0;font-size:13px;line-height:1.55;color:var(--fg-secondary,#515156)}
       dialog#wayon-targeted-dialog progress{width:100%;height:8px}
-      dialog#wayon-targeted-dialog pre#wayon-targeted-result{margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--code-bg,#f5f5f7);color:var(--fg,#1d1d1f);font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}
-      @media(pointer:coarse){dialog#wayon-targeted-dialog input[type="text"],dialog#wayon-targeted-dialog .td-btn{min-height:52px}}
-      @media(max-width:599px){.wayon-workbench .targeted-deploy-trigger{width:44px;height:44px;min-width:44px;min-height:44px;padding:0}}
+      dialog#wayon-targeted-dialog pre#wayon-targeted-result{margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:var(--wayon-r-inner,12px);background:var(--code-bg,#f5f5f7);color:var(--fg,#1d1d1f);font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}
+      @media(pointer:coarse){dialog#wayon-targeted-dialog input[type="text"],dialog#wayon-targeted-dialog .td-btn{min-height:44px}dialog#wayon-targeted-dialog .td-close{width:40px;height:40px;min-width:40px;min-height:40px}}
+      @media(max-width:599px){.wayon-workbench .targeted-deploy-trigger{width:40px;height:40px;min-width:40px;min-height:40px;padding:0}}
     `;
     (document.head || document.documentElement).append(style);
   }
 
-  const targetIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
+  const targetIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
+  const closeIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   const openBtn = document.createElement('button');
   openBtn.type = 'button';
   openBtn.id = 'targeted-deploy-open';
   openBtn.className = 'workflow-icon targeted-deploy-trigger';
   openBtn.hidden = true;
-  openBtn.title = '定向补发（管理员专属：指定学员只读预演或正式补布置）';
+  openBtn.title = '定向补发';
   openBtn.setAttribute('aria-label', '定向补发');
+  openBtn.setAttribute('data-tip', '定向补发');
   openBtn.innerHTML = targetIcon;
 
   const dialog = document.createElement('dialog');
@@ -76,18 +84,16 @@
   header.className = 'td-header';
   const title = document.createElement('h1');
   title.id = 'wayon-targeted-title';
-  title.textContent = '定向补布置（仅处理所选学员）';
+  title.textContent = '定向补发';
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
   closeBtn.className = 'td-close';
-  closeBtn.setAttribute('aria-label', '关闭定向补布置');
-  closeBtn.textContent = '×';
+  closeBtn.title = '关闭';
+  closeBtn.setAttribute('aria-label', '关闭');
+  closeBtn.setAttribute('data-tip', '关闭');
+  closeBtn.innerHTML = closeIcon;
   closeBtn.onclick = () => dialog.close();
   header.append(title, closeBtn);
-
-  const lead = document.createElement('p');
-  lead.className = 'td-lead';
-  lead.textContent = '仅对勾选或输入的学员执行计划校验与补布置，不触碰其余学员，不重发早报；建议先「只读预演」。';
 
   const form = document.createElement('form');
   form.id = 'wayon-targeted-form';
@@ -96,7 +102,7 @@
 
   const fieldset = document.createElement('fieldset');
   const legend = document.createElement('legend');
-  legend.textContent = '选择今日在计划内的学员';
+  legend.textContent = '今日学员';
   const checksBox = document.createElement('div');
   checksBox.className = 'td-checks';
   checksBox.id = 'wayon-targeted-choices';
@@ -106,15 +112,17 @@
   field.className = 'td-field';
   const extraLabel = document.createElement('label');
   extraLabel.setAttribute('for', 'wayon-targeted-extra');
-  extraLabel.textContent = '或手动输入学员姓名（逗号分隔，须与工作台姓名一致）';
+  extraLabel.textContent = '手动输入';
   const extraHint = document.createElement('p');
   extraHint.id = 'wayon-targeted-extra-hint';
-  extraHint.className = 'td-hint';
-  extraHint.textContent = '例：Leo, Iven（不能填 all）';
+  extraHint.className = 'td-hint sr-only';
+  extraHint.textContent = '输入姓名（逗号分隔），不能填 all';
   const extraInput = document.createElement('input');
   extraInput.type = 'text';
   extraInput.id = 'wayon-targeted-extra';
   extraInput.name = 'extra_students';
+  extraInput.placeholder = '输入姓名（逗号分隔）';
+  extraInput.setAttribute('placeholder', '输入姓名（逗号分隔）');
   extraInput.setAttribute('autocomplete', 'off');
   extraInput.setAttribute('autocorrect', 'off');
   extraInput.setAttribute('autocapitalize', 'none');
@@ -135,12 +143,16 @@
   previewBtn.type = 'button';
   previewBtn.id = 'wayon-targeted-preview';
   previewBtn.className = 'td-btn primary';
-  previewBtn.textContent = '🔍 只读预演 (~30秒)';
+  previewBtn.textContent = '预演';
+  previewBtn.setAttribute('aria-label', '只读预演');
+  previewBtn.setAttribute('data-tip', '只读预演');
   const deployBtn = document.createElement('button');
   deployBtn.type = 'button';
   deployBtn.id = 'wayon-targeted-deploy';
   deployBtn.className = 'td-btn';
-  deployBtn.textContent = '🚀 正式补布置';
+  deployBtn.textContent = '补发';
+  deployBtn.setAttribute('aria-label', '正式补发');
+  deployBtn.setAttribute('data-tip', '正式补发');
   actions.append(previewBtn, deployBtn);
 
   const confirmBox = document.createElement('div');
@@ -156,12 +168,15 @@
   confirmGo.type = 'button';
   confirmGo.id = 'wayon-targeted-confirm-go';
   confirmGo.className = 'td-btn danger';
-  confirmGo.textContent = '确认正式下发';
+  confirmGo.textContent = '确认';
+  confirmGo.setAttribute('aria-label', '确认正式补发');
   const confirmCancel = document.createElement('button');
   confirmCancel.type = 'button';
   confirmCancel.id = 'wayon-targeted-confirm-cancel';
   confirmCancel.className = 'td-btn';
-  confirmCancel.textContent = '取消';
+  const confirmCancelLabel = document.createElement('span');
+  confirmCancelLabel.textContent = '取消';
+  confirmCancel.append(confirmCancelLabel);
   confirmRow.append(confirmGo, confirmCancel);
   confirmBox.append(confirmText, confirmRow);
 
@@ -179,7 +194,7 @@
   resultPre.id = 'wayon-targeted-result';
   resultPre.hidden = true;
 
-  dialog.append(header, lead, form, progress, statusEl, resultPre);
+  dialog.append(header, form, progress, statusEl, resultPre);
   document.body.append(dialog);
 
   // Fallback light-dismiss only for browsers lacking <dialog closedby>.
@@ -241,7 +256,7 @@
     if (!roster.length) {
       const empty = document.createElement('p');
       empty.className = 'td-hint';
-      empty.textContent = '今日计划列表暂无单人选项，请在下方手动输入学员姓名。';
+      empty.textContent = '暂无单人计划';
       checksBox.append(empty);
       return;
     }
@@ -421,7 +436,7 @@
       return;
     }
     clearValidation();
-    confirmText.textContent = `确认仅对「${names.join('、')}」执行正式补布置？仍受门禁与防重校验，不触碰其余学员。`;
+    confirmText.textContent = `确认补发：${names.join('、')}？`;
     confirmBox.hidden = false;
     confirmCancel.focus();
   };

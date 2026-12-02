@@ -54,8 +54,8 @@
       --accent-subtle-light: rgba(24, 24, 27, 0.08);
 
       --glow-key-light: rgba(255, 255, 255, 0.96);
-      --glow-sky-light: rgba(212, 229, 252, 0.40);
-      --glow-warm-light: rgba(216, 119, 86, 0.06);
+      --glow-sky-light: rgba(24, 24, 27, 0.03);
+      --glow-warm-light: rgba(216, 119, 86, 0.04);
 
       --glass-bar-top-light: rgba(255, 255, 255, 0.78);
       --glass-bar-bot-light: rgba(248, 249, 252, 0.66);
@@ -117,9 +117,9 @@
       --accent-fg-dark: #111113;
       --accent-subtle-dark: rgba(255, 255, 255, 0.12);
 
-      --glow-key-dark: rgba(41, 151, 255, 0.085);
-      --glow-sky-dark: rgba(255, 255, 255, 0.035);
-      --glow-warm-dark: rgba(216, 119, 86, 0.07);
+      --glow-key-dark: rgba(255, 255, 255, 0.055);
+      --glow-sky-dark: rgba(255, 255, 255, 0.025);
+      --glow-warm-dark: rgba(255, 255, 255, 0.02);
 
       --glass-bar-top-dark: rgba(36, 36, 40, 0.76);
       --glass-bar-bot-dark: rgba(20, 20, 24, 0.66);
@@ -592,7 +592,7 @@
     }
 
     .header-inner {
-      max-inline-size: 1680px;
+      max-inline-size: none;
       margin-inline: auto;
       display: flex;
       align-items: center;
@@ -761,8 +761,11 @@
 
     html[data-embed="1"] .embed-only-actions .btn-glass,
     html[data-embed="1"] .embed-only-actions .apple-link {
-      min-block-size: max(38px, var(--target-size));
-      padding: 0 13px;
+      inline-size: 36px;
+      min-inline-size: 36px;
+      block-size: 36px;
+      min-block-size: 36px;
+      padding: 0;
       border-radius: 999px;
       border: 1px solid var(--hairline);
       background: var(--pill-idle-bg);
@@ -785,6 +788,7 @@
     html[data-embed="1"] .embed-only-actions {
       display: flex;
       gap: 8px;
+      flex: none;
     }
 
     html[data-embed="1"] .filter-rows {
@@ -808,9 +812,7 @@
     }
 
     html[data-embed="1"] .site-footer {
-      margin-top: 0;
-      padding-block: 12px 14px;
-      padding-inline: 6px;
+      display: none;
     }
 
     .embed-only-actions {
@@ -1006,7 +1008,7 @@
       flex: 1 0 auto;
       inline-size: 100%;
       min-inline-size: 0;
-      max-inline-size: 1680px;
+      max-inline-size: none;
       margin-inline: auto;
       padding-top: 18px;
       padding-bottom: max(36px, env(safe-area-inset-bottom, 0px));
@@ -1490,7 +1492,7 @@
       inline-size: 100%;
       min-inline-size: 0;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
       gap: 18px;
       align-items: stretch;
     }
@@ -1717,7 +1719,7 @@
     }
 
     .footer-inner {
-      max-inline-size: 1680px;
+      max-inline-size: none;
       margin-inline: auto;
       display: flex;
       align-items: center;
@@ -1831,8 +1833,8 @@
       flex: 0 0 auto;
       display: grid;
       place-items: center;
-      background: rgba(41, 151, 255, 0.24);
-      color: #64B5FF;
+      background: rgba(255, 255, 255, 0.16);
+      color: #F5F5F7;
     }
 
     .toast-badge svg {
@@ -2072,11 +2074,15 @@
       }
 
       .embed-only-actions {
-        inline-size: 100%;
+        inline-size: auto;
       }
 
-      .embed-only-actions > .btn-glass {
-        flex: 1 1 auto;
+      html[data-embed="1"] .embed-only-actions .btn-glass,
+      html[data-embed="1"] .embed-only-actions .apple-link {
+        inline-size: 40px;
+        min-inline-size: 40px;
+        block-size: 40px;
+        min-block-size: 40px;
       }
 
       .exam-card {
@@ -2136,13 +2142,13 @@
             <h1 class="hero-title">Wayon-edu · 入学模考</h1>
             <span class="hero-count-pill" id="hero-total-badge">55 套模考</span>
           </div>
-          <p class="hero-subtitle">一键复制发送文案发给学生；学生请在电脑端浏览器完成测试</p>
+          <p class="hero-subtitle">选好试卷一键复制发送文案</p>
         </div>
       </div>
 
       <div class="hero-actions">
         <button type="button" class="btn-cta" id="btn-share-page">
-          <svg class="icon-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="icon-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M8.5 11.5 11.5 8.5"></path>
             <path d="M10.5 6.5 12 5a3 3 0 1 1 4.2 4.2l-1.5 1.5"></path>
             <path d="M9.5 13.5 8 15a3 3 0 1 1-4.2-4.2l1.5-1.5"></path>
@@ -2150,7 +2156,7 @@
           <span>复制本页发同事</span>
         </button>
         <button type="button" class="btn-glass" id="btn-sync-header" data-sync-btn="1">
-          <svg class="icon-svg icon-spin" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="icon-svg icon-spin" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6"></path>
             <path d="M16.5 3.8v3.6h-3.6"></path>
           </svg>
@@ -2164,34 +2170,38 @@
   </header>
 
   <main class="page-shell">
-    <div class="controls-panel">
+    <search class="controls-panel" aria-label="筛选模考试卷">
       <div class="utility-row">
         <div class="search-field">
           <label for="search-input" class="visually-hidden">搜索模考试卷</label>
-          <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="9" cy="9" r="5.8"></circle>
             <path d="m13.5 13.5 3.3 3.3"></path>
           </svg>
-          <input id="search-input" class="search-input" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="搜索试卷名、科目或考试结构（如 雅思、托福、SAT、C14、口语）">
+          <input id="search-input" class="search-input" type="search" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="搜索试卷、科目或题型…">
           <button type="button" id="search-clear" class="input-clear" aria-label="清空搜索" hidden>✕</button>
         </div>
 
         <div class="inviter-field">
           <label for="inviter-input" class="inviter-label">邀请人</label>
-          <input id="inviter-input" class="inviter-input" type="text" autocomplete="name" maxlength="24" placeholder="选填，默认维安教育">
+          <input id="inviter-input" class="inviter-input" type="text" autocomplete="name" maxlength="24" placeholder="默认维安教育">
           <button type="button" id="inviter-clear" class="input-clear" aria-label="清空邀请人" hidden>✕</button>
         </div>
 
         <div class="embed-only-actions">
-          <button type="button" class="btn-glass" id="btn-sync-embed" data-sync-btn="1">
-            <svg class="icon-svg icon-spin" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <button type="button" class="btn-glass" id="btn-sync-embed" data-sync-btn="1" title="同步最新" aria-label="同步最新">
+            <svg class="icon-svg icon-spin" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6"></path>
               <path d="M16.5 3.8v3.6h-3.6"></path>
             </svg>
-            <span data-sync-label="1">同步最新</span>
+            <span class="visually-hidden" data-sync-label="1">同步最新</span>
           </button>
-          <a class="apple-link" href="https://wayon.xiaosaas.com/org/entrance_examination.html?domain=wayon" target="_blank" rel="noopener noreferrer">
-            官方总入口 ↗
+          <a class="apple-link" href="https://wayon.xiaosaas.com/org/entrance_examination.html?domain=wayon" target="_blank" rel="noopener noreferrer" title="官方总入口" aria-label="官方总入口">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 3h6v6"></path>
+              <path d="M10 14 21 3"></path>
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            </svg>
           </a>
         </div>
       </div>
@@ -2216,7 +2226,7 @@
           </span>
         </div>
       </div>
-    </div>
+    </search>
 
     <section>
       <h2 id="results-heading" class="visually-hidden" tabindex="-1">模考试卷列表</h2>
@@ -2242,7 +2252,7 @@
       <button type="button" class="dialog-close" id="copy-dialog-x" aria-label="关闭弹窗">✕</button>
     </div>
     <div class="dialog-body">
-      <p class="dialog-hint" id="copy-dialog-hint">当前浏览器限制了自动剪贴板写入，请点击下方按钮重试，或全选文本后手动复制：</p>
+      <p class="dialog-hint" id="copy-dialog-hint">请点击重试或全选手动复制：</p>
       <label for="copy-dialog-text" class="visually-hidden">待复制文本</label>
       <textarea id="copy-dialog-text" class="dialog-textarea" readonly rows="6"></textarea>
       <form method="dialog" class="dialog-actions">
@@ -3355,7 +3365,7 @@
 
           const d = document.createElement('p');
           d.className = 'empty-desc';
-          d.textContent = '可以换个关键词（如 雅思、托福、SAT、C14、口语），或重置当前筛选条件。';
+          d.textContent = '换个关键词或重置筛选';
 
           const btn = document.createElement('button');
           btn.type = 'button';

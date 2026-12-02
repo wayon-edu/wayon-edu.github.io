@@ -174,8 +174,8 @@
     : {compare: (a, b) => String(a).localeCompare(String(b))};
 
   const ACADEMIC_TABS = [
-    {id: 'billing', label: '课时汇总'},
-    {id: 'profiles', label: '学员与校历'},
+    {id: 'billing', label: '月度课时'},
+    {id: 'profiles', label: '学员档案'},
   ];
   const PRIVATE_TABS = [
     {id: 'salary', label: '工资记录'},
@@ -251,28 +251,36 @@
     docs: [],
   };
 
+  const ICON_STROKE_W = '1.75';
+
   const style = make('style');
   style.id = 'wayon-ledger-style';
   style.textContent = `
-    :root{--ldg-accent-bg:#0066cc;--ldg-accent-bg-hover:#0055b3;--ldg-accent-fg:#fff}
-    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ldg-accent-bg:#0a66d6;--ldg-accent-bg-hover:#1774e8;--ldg-accent-fg:#fff}}
-    :root[data-theme="light"]{--ldg-accent-bg:#0066cc;--ldg-accent-bg-hover:#0055b3;--ldg-accent-fg:#fff}
-    :root[data-theme="dark"]{--ldg-accent-bg:#0a66d6;--ldg-accent-bg-hover:#1774e8;--ldg-accent-fg:#fff}
+    :root{--ldg-accent-bg:var(--wayon-ink,#18181b);--ldg-accent-bg-hover:var(--wayon-ink-hover,#27272a);--ldg-accent-fg:var(--wayon-ink-fg,#fff)}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ldg-accent-bg:var(--wayon-ink,#f5f5f7);--ldg-accent-bg-hover:var(--wayon-ink-hover,#e5e5ea);--ldg-accent-fg:var(--wayon-ink-fg,#18181b)}}
+    :root[data-theme="light"]{--ldg-accent-bg:var(--wayon-ink,#18181b);--ldg-accent-bg-hover:var(--wayon-ink-hover,#27272a);--ldg-accent-fg:var(--wayon-ink-fg,#fff)}
+    :root[data-theme="dark"]{--ldg-accent-bg:var(--wayon-ink,#f5f5f7);--ldg-accent-bg-hover:var(--wayon-ink-hover,#e5e5ea);--ldg-accent-fg:var(--wayon-ink-fg,#18181b)}
     #nav-ledger{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;color:var(--muted,#6e6e73);cursor:pointer;border-radius:12px;padding:4px 6px}
     #nav-ledger svg{width:17px;height:17px;flex:none}
-    #nav-ledger.on{color:var(--accent,#0071e3);background:var(--accent-subtle,rgba(0,113,227,.11))}
+    #nav-ledger.on{color:var(--wayon-ink,#18181b);background:var(--wayon-brand-soft,rgba(24,24,27,.08))}
     body[data-ledger-open] #tabs button:not(#nav-ledger){background:transparent!important;color:var(--fg-secondary)!important}
     body[data-ledger-open] #list,body[data-ledger-open] .workspace-top-bar,body[data-ledger-open] .workspace-sub-bar,body[data-ledger-open] #aircon-panel,body[data-ledger-open] #memo-panel,body[data-ledger-open] #feedback-panel,body[data-ledger-open] #mocks-panel,body[data-ledger-open] .sidebar-footer .bar{display:none!important}
     body[data-aircon-open] #ledger-panel,body[data-memo-open] #ledger-panel,body[data-feedback-open] #ledger-panel,body[data-mocks-open] #ledger-panel{display:none!important}
     #ledger-panel{display:flex;flex-direction:column;gap:14px;width:100%;min-width:0;padding-bottom:32px}
     #ledger-panel[hidden]{display:none!important}
     #ledger-panel [hidden]:not([hidden="until-found"]),.ldg-dialog [hidden]:not([hidden="until-found"]),.ldg-btn[hidden],.ldg-lightbox-stage img[hidden]{display:none!important}
+    .ldg-icon-btn[hidden]{display:none!important}
     .ldg-visually-hidden{position:absolute!important;clip-path:inset(50%)!important;overflow:hidden!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;border:0!important;white-space:nowrap!important}
     .ldg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-    .ldg-head.ldg-topbar{padding:2px 4px 2px 2px;border-radius:0;background:transparent;box-shadow:none}
-    .ldg-head.ldg-topbar h2{font-size:20px;font-weight:680;letter-spacing:-.025em}
-    .ldg-head.ldg-topbar .ldg-btn.sm{background:transparent;border-color:var(--line,rgba(24,24,27,.13));color:var(--fg-secondary,#52525b);border-radius:999px}
-    @media(hover:hover){.ldg-head.ldg-topbar .ldg-btn.sm:hover:not(:disabled){background:var(--card,#fff);color:var(--fg,#18181b);border-color:var(--line-strong,rgba(24,24,27,.22))}}
+    .ldg-head.ldg-topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;width:100%;min-height:52px;padding:8px 12px;border:1px solid var(--wayon-panel-border,var(--line,rgba(24,24,27,.09)));border-radius:var(--wayon-r-bar,26px);background:linear-gradient(180deg,var(--apple-glass-bar-top,var(--wayon-panel-bg,var(--card,#fff))) 0%,var(--apple-glass-bar-bot,var(--wayon-panel-bg,var(--card,#fff))) 100%);backdrop-filter:blur(24px) saturate(190%);-webkit-backdrop-filter:blur(24px) saturate(190%);box-shadow:inset 0 1px .5px var(--apple-glass-rim-top,rgba(255,255,255,.7)),var(--wayon-panel-shadow,0 2px 12px rgba(15,23,42,.05));box-sizing:border-box}
+    .ldg-head.ldg-topbar .ldg-head-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto;flex-wrap:nowrap}
+    .ldg-head.ldg-topbar .ldg-head-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto;flex-wrap:nowrap}
+    .ldg-head.ldg-topbar .ldg-tab-slot{display:inline-flex;align-items:center;min-width:0;max-width:100%}
+    .ldg-head.ldg-topbar .ldg-tablist{margin-inline-start:0;height:36px;min-height:36px;padding:3px;border-radius:var(--wayon-r-pill,999px);background:var(--wayon-canvas,var(--apple-seg-track,rgba(118,118,128,.1)));box-sizing:border-box}
+    .ldg-head.ldg-topbar .ldg-tab{height:30px;min-height:30px;padding:0 14px;border-radius:var(--wayon-r-pill,999px);font-size:13px;white-space:nowrap}
+    .ldg-space-chip{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:var(--wayon-r-pill,999px);background:var(--wayon-canvas,var(--code-bg,#f4f4f6));border:1px solid var(--wayon-panel-border,var(--line,rgba(24,24,27,.09)));color:var(--fg,#18181b);font-size:12.5px;font-weight:600;white-space:nowrap;flex:none}
+    .ldg-space-chip svg{width:14px;height:14px;flex:none}
+    @media(max-width:739px){.ldg-head.ldg-topbar{flex-wrap:wrap;border-radius:var(--wayon-r-panel,20px)}.ldg-head.ldg-topbar .ldg-head-left{flex-wrap:wrap}}
     .ldg-head-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .ldg-head-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
     .ldg-head h2{margin:0;font-size:17px;font-weight:650;letter-spacing:-.02em}
@@ -307,7 +315,7 @@
     .ldg-field-err{margin:2px 0 0;font-size:12.5px;line-height:1.4;color:var(--bad,#d93025)}
     .ldg-field-err[hidden]{display:none!important}
     .ldg-field input:is(:user-invalid,.ldg-user-invalid),.ldg-field select:is(:user-invalid,.ldg-user-invalid),.ldg-field textarea:is(:user-invalid,.ldg-user-invalid){border-color:var(--bad,#d93025);background:var(--bad-bg,#fff1f0)}
-    .ldg-field input:focus-visible,.ldg-field select:focus-visible,.ldg-field textarea:focus-visible,.ldg-btn:focus-visible,.ldg-pw-toggle:focus-visible,.ldg-link-btn:focus-visible{outline:2px solid var(--accent,#0071e3);outline-offset:2px}
+    .ldg-field input:focus-visible,.ldg-field select:focus-visible,.ldg-field textarea:focus-visible,.ldg-btn:focus-visible,.ldg-pw-toggle:focus-visible,.ldg-link-btn:focus-visible{outline:2px solid var(--wayon-ink,#18181b);outline-offset:2px}
     .ldg-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
     .ldg-stat{padding:14px 16px;border-radius:14px;background:var(--card,#fff);border:1px solid var(--line,rgba(30,30,40,.09));display:flex;flex-direction:column;gap:4px}
     .ldg-stat-label{font-size:12px;color:var(--muted,#6e6e73)}
@@ -318,33 +326,37 @@
     .ldg-pills{display:flex;gap:6px;flex-wrap:wrap}
     .ldg-pill{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line-strong,rgba(30,30,40,.18));background:var(--card,#fff);color:var(--fg-secondary,#515156);font-size:13px;font-weight:500;cursor:pointer}
     .ldg-pill.forecast{border-style:dashed;border-color:rgba(24,24,27,.22);color:var(--fg,#18181b);background:var(--code-bg,#f4f4f6)}
-    .ldg-pill.on,.ldg-pill.forecast.on{border-style:solid;background:var(--fg,#18181b);border-color:var(--fg,#18181b);color:var(--card,#fff)}
+    .ldg-pill.on,.ldg-pill.forecast.on{border-style:solid;background:var(--ldg-accent-bg);border-color:var(--ldg-accent-bg);color:var(--ldg-accent-fg)}
     .ldg-seg-pills{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:var(--apple-seg-track,rgba(118,118,128,.1))}
     .ldg-seg-pills .ldg-pill{min-height:30px;padding:0 13px;border:0;border-radius:999px;background:transparent;color:var(--fg-secondary,#52525b);font-size:13px;font-weight:550}
     .ldg-seg-pills .ldg-pill:hover{color:var(--fg,#18181b)}
     .ldg-seg-pills .ldg-pill.on{background:var(--wayon-subtab-active,var(--card,#fff));color:var(--fg,#18181b);font-weight:620;box-shadow:0 1px 3px rgba(15,23,42,.08)}
     .ldg-forecast-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:550;background:var(--code-bg,#f4f4f6);color:var(--fg-secondary,#52525b);border:1px solid var(--line,rgba(24,24,27,.09));font-variant-numeric:tabular-nums;white-space:nowrap}
     .ldg-phase-tag{display:inline-flex;align-items:center;margin-left:5px;padding:0 5px;border-radius:999px;font-size:10.5px;font-weight:600;background:var(--warning-bg,#fff8e8);color:var(--warning-fg,#805300);vertical-align:middle}
-    .ldg-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 13px;border-radius:10px;border:1px solid var(--line-strong,rgba(30,30,40,.16));background:var(--card,#fff);color:var(--fg,#1d1d1f);font-size:13px;font-weight:500;cursor:pointer;text-decoration:none;white-space:nowrap}
+    .ldg-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 14px;border-radius:var(--wayon-r-pill,999px);border:1px solid var(--line-strong,rgba(30,30,40,.16));background:var(--card,#fff);color:var(--fg,#1d1d1f);font-size:13px;font-weight:500;cursor:pointer;text-decoration:none;white-space:nowrap}
     .ldg-btn:disabled{opacity:.55;cursor:default}
     .ldg-btn.primary{background:var(--ldg-accent-bg);border-color:transparent;color:var(--ldg-accent-fg)}
     .ldg-btn.primary:hover:not(:disabled){background:var(--ldg-accent-bg-hover)}
     .ldg-btn.ldg-btn-tonal{background:var(--code-bg,#f4f4f6);border-color:var(--line,rgba(24,24,27,.1));color:var(--fg,#18181b);border-radius:999px;font-weight:560}
     .ldg-btn.ldg-btn-tonal:hover:not(:disabled){background:rgba(24,24,27,.08)}
-    .ldg-icon-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-inline-size:32px;min-block-size:32px;padding:0;border-radius:10px;border:1px solid var(--line,rgba(24,24,27,.12));background:var(--card,#fff);color:var(--fg-secondary,#52525b);cursor:pointer;text-decoration:none;flex:none;transition:background .15s,color .15s,border-color .15s,transform .12s}
-    .ldg-icon-btn.sm{min-inline-size:28px;min-block-size:28px;border-radius:8px}
-    .ldg-icon-btn svg{width:15px;height:15px;flex:none;pointer-events:none}
-    .ldg-icon-btn.sm svg{width:14px;height:14px}
-    .ldg-icon-btn:disabled{opacity:.48;cursor:default}
-    .ldg-icon-btn:focus-visible{outline:2px solid var(--accent,#0071e3);outline-offset:2px}
+    .ldg-icon-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-inline-size:36px;min-block-size:36px;padding:0;border-radius:var(--wayon-r-pill,999px);border:1px solid var(--line,rgba(24,24,27,.12));background:var(--card,#fff);color:var(--fg-secondary,#52525b);cursor:pointer;text-decoration:none;flex:none;box-sizing:border-box;transition:background .15s,color .15s,border-color .15s,transform .12s}
+    .ldg-icon-btn.sm{width:32px;height:32px;min-inline-size:32px;min-block-size:32px;border-radius:var(--wayon-r-pill,999px)}
+    .ldg-icon-btn svg{width:17px;height:17px;flex:none;pointer-events:none}
+    .ldg-icon-btn.sm svg{width:15px;height:15px}
+    .ldg-icon-btn:disabled{opacity:.42;cursor:default}
+    .ldg-icon-btn:focus-visible{outline:2px solid var(--wayon-ink,#18181b);outline-offset:2px}
     @media(hover:hover){.ldg-icon-btn:hover:not(:disabled){background:var(--code-bg,#f4f4f6);color:var(--fg,#18181b);border-color:var(--line-strong,rgba(24,24,27,.24))}}
-    .ldg-icon-btn:active:not(:disabled){transform:scale(.95)}
+    .ldg-icon-btn:active:not(:disabled){transform:scale(.94)}
     .ldg-icon-btn.ghost{background:transparent;border-color:transparent;color:var(--muted,#6e6e73)}
     @media(hover:hover){.ldg-icon-btn.ghost:hover:not(:disabled){background:var(--code-bg,rgba(24,24,27,.06));color:var(--fg,#18181b);border-color:transparent}}
     .ldg-icon-btn.sync{background:var(--wayon-brand-soft,#f2f3f6);border-color:var(--line,rgba(24,24,27,.14));color:var(--fg,#18181b)}
     @media(hover:hover){.ldg-icon-btn.sync:hover:not(:disabled){background:var(--wayon-btn-hover,#e8eaee);border-color:var(--line-strong,rgba(24,24,27,.24));color:var(--fg,#18181b)}}
-    .ldg-icon-btn.ink{background:var(--fg,#18181b);border-color:transparent;color:var(--card,#fff)}
-    @media(hover:hover){.ldg-icon-btn.ink:hover:not(:disabled){background:#27272a;color:#fff;border-color:transparent}}
+    .ldg-icon-btn.ink,.ldg-icon-btn.primary{background:var(--ldg-accent-bg);border-color:transparent;color:var(--ldg-accent-fg)}
+    @media(hover:hover){.ldg-icon-btn.ink:hover:not(:disabled),.ldg-icon-btn.primary:hover:not(:disabled){background:var(--ldg-accent-bg-hover);color:var(--ldg-accent-fg);border-color:transparent}}
+    .ldg-icon-btn.danger{color:var(--bad,#d93025);border-color:var(--bad-border,#f1c8c5);background:var(--bad-bg,#fff1f0)}
+    @media(hover:hover){.ldg-icon-btn.danger:hover:not(:disabled){background:color-mix(in srgb,var(--bad,#d93025) 14%,var(--card,#fff));color:var(--bad,#d93025);border-color:var(--bad-border,#f1c8c5)}}
+    .ldg-icon-btn.ghost.danger{background:transparent;border-color:transparent;color:var(--muted,#6e6e73)}
+    @media(hover:hover){.ldg-icon-btn.ghost.danger:hover:not(:disabled){background:var(--bad-bg,#fff1f0);color:var(--bad,#d93025);border-color:transparent}}
     .ldg-icon-btn.is-done,.ldg-icon-btn.is-copied{background:var(--done-bg,#edf7ef);border-color:var(--done-border,#cce6d2);color:var(--done,#15803d)}
     @media(hover:hover){.ldg-icon-btn.is-done:hover:not(:disabled),.ldg-icon-btn.is-copied:hover:not(:disabled){background:color-mix(in srgb,var(--done,#15803d) 14%,var(--card,#fff));color:var(--done,#15803d)}}
     .ldg-icon-btn.is-stale{background:var(--warning-bg,#fff8e8);border-color:color-mix(in srgb,var(--warning-fg,#805300) 32%,transparent);color:var(--warning-fg,#805300)}
@@ -353,8 +365,8 @@
     @keyframes ldg-spin{to{transform:rotate(360deg)}}
     @media(prefers-reduced-motion:no-preference){.ldg-icon-btn.is-syncing svg{animation:ldg-spin .9s linear infinite}}
     .ldg-btn.danger{color:var(--bad,#d93025);border-color:var(--bad-border,#f1c8c5);background:var(--bad-bg,#fff1f0)}
-    .ldg-btn.sm{min-height:28px;padding:0 9px;font-size:12px;border-radius:8px}
-    .ldg-search{flex:1 1 200px;min-width:0;min-height:36px;padding:6px 12px;border-radius:10px;border:1px solid var(--line-strong,rgba(30,30,40,.18));background:var(--card,#fff);color:var(--fg,#1d1d1f);font-size:14px}
+    .ldg-btn.sm{min-height:28px;padding:0 11px;font-size:12px;border-radius:var(--wayon-r-pill,999px)}
+    .ldg-search{flex:1 1 200px;min-width:0;min-height:36px;padding:6px 14px;border-radius:var(--wayon-r-pill,999px);border:1px solid var(--line-strong,rgba(30,30,40,.18));background:var(--card,#fff);color:var(--fg,#1d1d1f);font-size:14px}
     .ldg-card{padding:16px 18px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,rgba(30,30,40,.09));display:flex;flex-direction:column;gap:12px;min-width:0}
     .ldg-card h3{margin:0;font-size:16px;font-weight:620}
     .ldg-table-wrap{overflow:auto;max-inline-size:100%;max-block-size:min(620px,72vh);container-type:inline-size;border-radius:12px;border:1px solid var(--line,rgba(30,30,40,.09));background:var(--card,#fff)}
@@ -365,7 +377,7 @@
     .ldg-table thead th{font-size:12px;font-weight:600;color:var(--muted,#6e6e73);white-space:nowrap}
     .ldg-table tbody th{position:sticky;inset-inline-start:0;z-index:1;background:var(--card,#fff);font-weight:600;white-space:nowrap}
     .ldg-table .num{text-align:right;white-space:nowrap}
-    .ldg-table .ops{white-space:nowrap;display:flex;gap:6px;flex-wrap:wrap}
+    .ldg-table .ops{white-space:nowrap;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
     .ldg-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
     .ldg-badge.ok{background:var(--done-bg,#edf7ef);color:var(--done,#248a3d)}
     .ldg-badge.warn{background:var(--warning-bg,#fff8e8);color:var(--warning-fg,#805300)}
@@ -380,8 +392,7 @@
     .ldg-bar-list{display:flex;flex-direction:column;gap:8px}
     .ldg-bars-workbench{display:flex;flex-direction:column;gap:12px;min-width:0}
     .ldg-teacher-stage{min-width:0;display:flex;flex-direction:column;gap:10px}
-    .ldg-teacher-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-    @media(max-width:859px){.ldg-teacher-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .ldg-teacher-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
     @media(max-width:559px){.ldg-teacher-grid{grid-template-columns:1fr}}
     .ldg-bar-item{display:flex;align-items:stretch;gap:8px}
     .ldg-bar-item .ldg-bar-row{flex:1 1 auto;min-width:0}
@@ -408,7 +419,7 @@
     .ldg-copied-rail-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 2px 8px;border-bottom:1px solid color-mix(in srgb,var(--done,#15803d) 14%,transparent)}
     .ldg-copied-rail-title{font-size:12.5px;font-weight:650;color:var(--done,#15803d);letter-spacing:.01em}
     .ldg-copied-rail-sub{font-size:11.5px;color:var(--muted,#6e6e73);font-variant-numeric:tabular-nums}
-    .ldg-copied-rail-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+    .ldg-copied-rail-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
     .ldg-bar-item.ldg-copied-item{flex-direction:column;gap:6px;padding:8px 10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--done,#15803d) 20%,transparent);background:var(--card,#fff);transition:border-color .15s,box-shadow .15s}
     .ldg-bar-item.ldg-copied-item:has(.ldg-bar-row.on){border-color:var(--fg,#18181b);box-shadow:0 0 0 1px var(--fg,#18181b)}
     .ldg-copied-item .ldg-bar-row{padding:0;border:0;background:transparent;gap:5px}
@@ -418,13 +429,8 @@
     .ldg-copied-item .ldg-bar-hrs{font-size:13px;font-weight:650;color:var(--done,#15803d)}
     .ldg-copied-item progress.ldg-progress{height:3px}
     .ldg-copied-ops{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;align-self:stretch}
-    .ldg-copied-ops .ldg-btn.sm{min-height:24px;padding:0 7px;font-size:11.5px;border-radius:999px}
     .ldg-bar-item.is-copied .ldg-bar-row{border-color:var(--done-border,#cce6d2)}
     .ldg-bar-item.is-stale .ldg-bar-row{border-color:color-mix(in srgb,var(--warning-fg,#805300) 28%,transparent)}
-    .ldg-btn.ldg-bar-copy-btn.is-copied{background:var(--done-bg,#edf7ef);border-color:var(--done-border,#cce6d2);color:var(--done,#15803d);font-weight:600}
-    .ldg-btn.ldg-bar-copy-btn.is-copied:hover:not(:disabled){background:color-mix(in srgb,var(--done,#15803d) 14%,var(--card,#fff))}
-    .ldg-btn.ldg-bar-copy-btn.is-stale{background:var(--warning-bg,#fff8e8);border-color:color-mix(in srgb,var(--warning-fg,#805300) 32%,transparent);color:var(--warning-fg,#805300);font-weight:600}
-    .ldg-btn.ldg-bar-uncopy-btn{padding:0 7px;color:var(--muted,#6e6e73);border-radius:999px}
     .ldg-bar-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
     .ldg-bar-name{font-size:14px;font-weight:620;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
     .ldg-bar-meta{font-size:12px;color:var(--muted,#6e6e73);font-weight:450}
@@ -440,16 +446,16 @@
     progress.ldg-progress::-webkit-progress-value{background:var(--progress-bar-fill);border-radius:var(--progress-bar-radius);transition:inline-size .25s}
     progress.ldg-progress::-moz-progress-bar{background:var(--progress-bar-fill);border-radius:var(--progress-bar-radius);transition:inline-size .25s}
     .ldg-files{display:flex;gap:8px;flex-wrap:wrap}
-    .ldg-cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+    .ldg-cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
     .ldg-card-img{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:12px;border:1px solid var(--line,rgba(30,30,40,.09));background:var(--code-bg,#f5f5f7)}
     .ldg-card-thumb{padding:0;border:0;background:var(--card,#fff);border-radius:8px;overflow:hidden;cursor:zoom-in;width:100%;aspect-ratio:4 / 3;display:flex;align-items:center;justify-content:center}
     .ldg-card-thumb img{width:100%;height:100%;object-fit:contain;display:block}
     .ldg-card-cap{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;flex-wrap:wrap}
     .ldg-card-fname{font-size:12px;color:var(--fg-secondary,#515156);word-break:break-all;line-height:1.35;flex:1 1 120px}
-    .ldg-card-ops{display:flex;gap:6px;flex-wrap:wrap}
+    .ldg-card-ops{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
     .ldg-tip-wrap{position:relative;display:inline-flex;align-items:center;vertical-align:middle}
     .ldg-info-tip{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--muted,#6e6e73);opacity:.45;font-size:13px;line-height:1;cursor:help;font-family:inherit;transition:opacity .15s,color .15s,background .15s}
-    .ldg-info-tip:hover,.ldg-info-tip:focus-visible{opacity:1;color:var(--accent,#0071e3);background:var(--code-bg,rgba(118,118,128,.12));outline:none}
+    .ldg-info-tip:hover,.ldg-info-tip:focus-visible{opacity:1;color:var(--wayon-ink,#18181b);background:var(--code-bg,rgba(118,118,128,.12));outline:none}
     .ldg-tip-pop{display:none;position:absolute;left:0;bottom:calc(100% + 6px);transform:none;z-index:70;width:max-content;max-width:min(280px,calc(100vw - 32px));padding:7px 10px;border-radius:10px;background:var(--fg,#1d1d1f);color:var(--card,#fff);font-size:12px;font-weight:450;line-height:1.45;white-space:normal;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.22);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s}
     .ldg-tip-wrap.right .ldg-tip-pop{left:auto;right:0}
     .ldg-tip-wrap.below .ldg-tip-pop{top:calc(100% + 6px);bottom:auto}
@@ -457,19 +463,19 @@
     .ldg-title-row{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
     .ldg-sec-toggle{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:inherit;padding:2px 6px 2px 2px;margin:-2px 0 -2px -2px;border-radius:8px;cursor:pointer;font:inherit;text-align:left}
     .ldg-sec-toggle:hover{background:var(--code-bg,rgba(118,118,128,.1))}
-    .ldg-sec-toggle:focus-visible{outline:2px solid var(--accent,#0071e3);outline-offset:2px}
+    .ldg-sec-toggle:focus-visible{outline:2px solid var(--wayon-ink,#18181b);outline-offset:2px}
     .ldg-sec-toggle h3{margin:0;font-size:16px;font-weight:620}
     .ldg-sec-chev{display:inline-block;width:14px;text-align:center;font-size:12px;color:var(--muted,#6e6e73);transition:transform .16s ease;flex:none}
     .ldg-sec-toggle[aria-expanded="false"] .ldg-sec-chev{transform:rotate(-90deg)}
     .ldg-sec-body{display:flex;flex-direction:column;gap:12px;min-width:0}
     .ldg-card.collapsed{gap:0;padding-block:12px}
     .ldg-ed-cell{cursor:cell;transition:background .12s}
-    .ldg-ed-cell:hover{background:color-mix(in srgb,#1a73e8 6%,var(--card,#fff))}
+    .ldg-ed-cell:hover{background:color-mix(in srgb,var(--wayon-ink,#18181b) 6%,var(--card,#fff))}
     .ldg-ed-cell.readonly{cursor:default}
     .ldg-ed-cell.readonly:hover{background:transparent}
     .ldg-ed-cell.editing{padding:2px 4px!important;background:var(--card,#fff)}
     .ldg-ed-cell.saving{opacity:.6}
-    .ldg-inline-input{width:100%;min-width:64px;box-sizing:border-box;padding:4px 7px;border-radius:6px;border:1.5px solid #1a73e8;background:var(--card,#fff);color:var(--fg,#1d1d1f);font:inherit;text-align:inherit;outline:none}
+    .ldg-inline-input{width:100%;min-width:64px;box-sizing:border-box;padding:4px 7px;border-radius:6px;border:1.5px solid var(--wayon-ink,#18181b);background:var(--card,#fff);color:var(--fg,#1d1d1f);font:inherit;text-align:inherit;outline:none}
     dialog.ldg-dialog.ldg-card-editor{max-width:min(960px,calc(100vw - 24px));max-height:min(94dvh,880px)}
     .ldg-ce-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:16px;align-items:start}
     .ldg-ce-form{display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -487,7 +493,9 @@
     .ldg-lt-card{container:lt-card / inline-size;display:flex;flex-direction:column;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,rgba(24,24,27,.1));box-shadow:0 2px 10px rgba(24,24,27,.04);overflow:clip;min-width:0}
     .ldg-lt-card.danger{border-color:var(--bad-border,#f1c8c5)}
     .ldg-lt-card.warn{border-color:color-mix(in srgb,var(--warning-fg,#805300) 28%,var(--line,rgba(24,24,27,.1)))}
-    .ldg-lt-banner{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:15px 18px;background:#2855a3;color:#fff}
+    .ldg-lt-banner{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:15px 18px;background:#18181b;color:#fff}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .ldg-lt-banner{background:#242428;border-bottom:1px solid rgba(255,255,255,.1)}}
+    :root[data-theme="dark"] .ldg-lt-banner{background:#242428;border-bottom:1px solid rgba(255,255,255,.1)}
     .ldg-lt-banner-main{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
     .ldg-lt-name{margin:0;font-size:21px;font-weight:700;letter-spacing:-.015em;line-height:1.2;color:#fff}
     .ldg-lt-plan{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:11.5px;font-weight:550;background:rgba(255,255,255,.18);color:#fff;white-space:nowrap}
@@ -517,9 +525,6 @@
     .ldg-lt-num strong{font-size:17px;font-weight:680;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--fg,#18181b)}
     .ldg-lt-num-sub{font-size:10.5px;color:var(--muted,#6e6e73);line-height:1.3;font-variant-numeric:tabular-nums}
     .ldg-lt-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding-inline:2px}
-    .ldg-lt-actions .ldg-btn.sm{background:transparent;border-color:var(--line,rgba(24,24,27,.11));color:var(--fg-secondary,#52525b);border-radius:999px;font-size:12px}
-    @media(hover:hover){.ldg-lt-actions .ldg-btn.sm:hover:not(:disabled){background:var(--card,#fff);color:var(--fg,#18181b);border-color:var(--line-strong,rgba(24,24,27,.22))}}
-    .ldg-lt-actions .ldg-btn.sm.is-done{background:var(--done-bg,#edf7ef);border-color:var(--done-border,#cce6d2);color:var(--done,#15803d);font-weight:600}
     @container lt-card (inline-size < 330px){
       .ldg-lt-hero{flex-direction:column;align-items:flex-start;gap:10px}
       .ldg-lt-group-row{align-items:flex-start;text-align:left;padding-inline-start:0;padding-block-start:10px;border-inline-start:0;border-block-start:1px solid var(--line,rgba(24,24,27,.09));width:100%}
@@ -527,16 +532,16 @@
       .ldg-lt-rem{font-size:26px}
     }
     .ldg-lt-cutoff{max-width:100%;font-variant-numeric:tabular-nums}
-    .ldg-lt-forecast-cell{color:#2855a3;font-weight:650;background:color-mix(in oklab,#2855a3 8%,transparent)}
-    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .ldg-lt-forecast-cell{color:#7ea8f8;background:color-mix(in oklab,#2855a3 22%,transparent)}}
-    :root[data-theme="dark"] .ldg-lt-forecast-cell{color:#7ea8f8;background:color-mix(in oklab,#2855a3 22%,transparent)}
+    .ldg-lt-forecast-cell{color:var(--wayon-ink,#18181b);font-weight:650;background:color-mix(in oklab,var(--wayon-ink,#18181b) 7%,transparent)}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .ldg-lt-forecast-cell{color:var(--wayon-ink,#f5f5f7);background:color-mix(in oklab,var(--wayon-ink,#f5f5f7) 12%,transparent)}}
+    :root[data-theme="dark"] .ldg-lt-forecast-cell{color:var(--wayon-ink,#f5f5f7);background:color-mix(in oklab,var(--wayon-ink,#f5f5f7) 12%,transparent)}
     @media(max-width:520px){.ldg-lt-cutoff{white-space:normal;border-radius:12px;line-height:1.35}}
     .ldg-summary-details>summary{cursor:pointer;font-weight:620;font-size:15px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
     .ldg-summary-details>summary::-webkit-details-marker{display:none}
     .ldg-summary-details>summary::after{content:"展开 ▾";font-size:12px;font-weight:500;color:var(--muted,#6e6e73)}
     .ldg-summary-details[open]>summary::after{content:"收起 ▴"}
     dialog.ldg-dialog.ldg-lightbox{max-width:min(940px,calc(100vw - 24px));max-height:min(94dvh,920px)}
-    .ldg-lightbox-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .ldg-lightbox-head,.ldg-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
     .ldg-lightbox-stage{display:flex;align-items:center;justify-content:center;min-height:220px;background:var(--code-bg,#f5f5f7);border-radius:12px;padding:10px;overflow:auto}
     .ldg-lightbox-stage img{max-width:100%;max-height:70dvh;width:auto;height:auto;object-fit:contain;border-radius:6px;display:block}
     .ldg-btn.gsheet{background:#188038;border-color:#188038;color:#fff}
@@ -547,7 +552,7 @@
     .ldg-fx-ref{min-width:86px;padding:3px 8px;border-radius:6px;background:var(--card,#fff);border:1px solid var(--line,rgba(30,30,40,.12));font-size:12px;font-weight:600;color:var(--fg-secondary,#515156);text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
     .ldg-fx-sym{font-style:italic;font-weight:700;color:var(--muted,#6e6e73);font-family:ui-serif,Georgia,serif;user-select:none}
     .ldg-fx-input{flex:1 1 220px;min-width:0;min-height:30px;padding:4px 8px;border-radius:6px;border:1px solid transparent;background:var(--card,#fff);color:var(--fg,#1d1d1f);font-size:13.5px;font-family:inherit}
-    .ldg-fx-input:focus{outline:2px solid #1a73e8;border-color:transparent}
+    .ldg-fx-input:focus{outline:2px solid var(--wayon-ink,#18181b);border-color:transparent}
     .ldg-fx-state{font-size:12px;white-space:nowrap;padding:2px 8px;border-radius:999px;font-weight:550}
     .ldg-fx-state.clean{color:var(--muted,#6e6e73);background:var(--card,#fff)}
     .ldg-fx-state.dirty{color:var(--warning-fg,#805300);background:var(--warning-bg,#fff8e8)}
@@ -560,25 +565,25 @@
     .ldg-sheet thead th.ldg-rownum-col{inset-inline-start:0;z-index:4;width:42px;min-width:42px}
     .ldg-sort-btn{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;min-height:32px;padding:6px 8px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left;white-space:nowrap}
     .ldg-sort-btn:hover{background:var(--line,rgba(30,30,40,.06));color:var(--fg,#1d1d1f)}
-    .ldg-sort-btn:focus-visible{outline:2px solid #1a73e8;outline-offset:-2px}
+    .ldg-sort-btn:focus-visible{outline:2px solid var(--wayon-ink,#18181b);outline-offset:-2px}
     .ldg-col-letter{font-size:10.5px;font-weight:700;color:var(--muted,#6e6e73);margin-right:4px}
     .ldg-sort-icon{font-size:10px;opacity:.35}
     .ldg-sort-icon::before{content:"⇅"}
-    .ldg-sheet thead th[aria-sort="ascending"] .ldg-sort-icon{opacity:1;color:#1a73e8}
+    .ldg-sheet thead th[aria-sort="ascending"] .ldg-sort-icon{opacity:1;color:var(--wayon-ink,#18181b)}
     .ldg-sheet thead th[aria-sort="ascending"] .ldg-sort-icon::before{content:"▲"}
-    .ldg-sheet thead th[aria-sort="descending"] .ldg-sort-icon{opacity:1;color:#1a73e8}
+    .ldg-sheet thead th[aria-sort="descending"] .ldg-sort-icon{opacity:1;color:var(--wayon-ink,#18181b)}
     .ldg-sheet thead th[aria-sort="descending"] .ldg-sort-icon::before{content:"▼"}
     .ldg-sheet tbody th.ldg-rownum{position:sticky;inset-inline-start:0;z-index:2;background:var(--code-bg,#f8f9fa);border-right:1px solid var(--line-strong,rgba(30,30,40,.16));border-bottom:1px solid var(--line,rgba(30,30,40,.1));padding:6px 4px;text-align:center;font-size:11.5px;font-weight:500;color:var(--muted,#6e6e73);white-space:nowrap;user-select:none}
-    .ldg-sheet tbody tr:hover td{background:color-mix(in srgb,#1a73e8 4%,var(--card,#fff))}
+    .ldg-sheet tbody tr:hover td{background:color-mix(in srgb,var(--wayon-ink,#18181b) 4%,var(--card,#fff))}
     .ldg-sheet tbody td.ldg-cell{position:relative;padding:6px 8px;border-right:1px solid var(--line,rgba(30,30,40,.1));border-bottom:1px solid var(--line,rgba(30,30,40,.1));background:var(--card,#fff);color:var(--fg,#1d1d1f);vertical-align:middle;cursor:cell;line-height:1.4;max-width:320px;overflow-wrap:anywhere}
     .ldg-sheet tbody td.ldg-cell.nowrap{white-space:nowrap}
     .ldg-sheet tbody td.ldg-cell.center{text-align:center}
     .ldg-sheet tbody td.ldg-cell.num{text-align:right;font-variant-numeric:tabular-nums}
-    .ldg-sheet tbody td.ldg-cell.sel{outline:2px solid #1a73e8;outline-offset:-2px;background:color-mix(in srgb,#1a73e8 7%,var(--card,#fff));z-index:1}
-    .ldg-sheet tbody td.ldg-cell.editing{padding:0;outline:2px solid #1a73e8;outline-offset:-2px;z-index:2}
+    .ldg-sheet tbody td.ldg-cell.sel{outline:2px solid var(--wayon-ink,#18181b);outline-offset:-2px;background:color-mix(in srgb,var(--wayon-ink,#18181b) 7%,var(--card,#fff));z-index:1}
+    .ldg-sheet tbody td.ldg-cell.editing{padding:0;outline:2px solid var(--wayon-ink,#18181b);outline-offset:-2px;z-index:2}
     .ldg-cell-input{display:block;width:100%;height:100%;min-height:31px;box-sizing:border-box;border:0;padding:5px 7px;background:var(--card,#fff);color:var(--fg,#1d1d1f);font:inherit;text-align:inherit;outline:none}
     .ldg-sheet tbody td.ldg-row-ops{padding:3px 6px;border-bottom:1px solid var(--line,rgba(30,30,40,.1));background:var(--card,#fff);white-space:nowrap;text-align:center}
-    .ldg-row-op-btn{border:0;background:transparent;color:var(--muted,#6e6e73);width:24px;height:24px;border-radius:6px;cursor:pointer;font-size:13px;line-height:1;padding:0;display:inline-flex;align-items:center;justify-content:center}
+    .ldg-row-op-btn{border:0;background:transparent;color:var(--muted,#6e6e73);width:24px;height:24px;border-radius:999px;cursor:pointer;font-size:13px;line-height:1;padding:0;display:inline-flex;align-items:center;justify-content:center}
     .ldg-row-op-btn:hover{background:var(--code-bg,#ebebf0);color:var(--fg,#1d1d1f)}
     .ldg-row-op-btn.del:hover{background:var(--bad-bg,#fff1f0);color:var(--bad,#d93025)}
     .ldg-sheet tfoot td{position:sticky;inset-block-end:0;z-index:3;background:var(--code-bg,#f8f9fa);border-top:2px solid var(--line-strong,rgba(30,30,40,.18));border-right:1px solid var(--line,rgba(30,30,40,.1));padding:7px 8px;font-weight:650;font-size:12.5px;white-space:nowrap}
@@ -590,23 +595,24 @@
     .ldg-md p{margin:0}.ldg-md ul,.ldg-md ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
     .ldg-md li>ul,.ldg-md li>ol{margin-top:4px}
     .ldg-md code{padding:1px 5px;border-radius:5px;background:var(--code-bg,#f5f5f7);font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-    .ldg-md a{color:var(--accent,#0071e3);text-decoration:underline;text-underline-offset:2px}
+    .ldg-md a{color:var(--wayon-ink,#18181b);text-decoration:underline;text-underline-offset:2px}
     .ldg-md hr,.ldg-hr{border:0;border-top:1px solid var(--line,rgba(30,30,40,.12));margin:6px 0}
-    .ldg-md blockquote{margin:0;padding:8px 12px;border-left:3px solid var(--accent,#0071e3);background:var(--code-bg,#f5f5f7);border-radius:0 8px 8px 0;color:var(--fg-secondary,#515156)}
+    .ldg-md blockquote{margin:0;padding:8px 12px;border-left:3px solid var(--wayon-ink,#18181b);background:var(--code-bg,#f5f5f7);border-radius:0 8px 8px 0;color:var(--fg-secondary,#515156)}
     .ldg-empty{padding:24px;text-align:center;color:var(--muted,#6e6e73);font-size:13.5px;display:flex;flex-direction:column;align-items:center;gap:10px;border-radius:12px;border:1px dashed var(--line-strong,rgba(30,30,40,.18));background:var(--card,#fff)}
-    dialog.ldg-dialog{max-width:min(520px,calc(100vw - 24px));max-height:min(90dvh,720px);width:100%;padding:0;overflow:auto;border:1px solid var(--line-strong,rgba(30,30,40,.18));border-radius:18px;background:var(--card,#fff);color:var(--fg,#1d1d1f);box-shadow:0 24px 64px rgba(0,0,0,.22)}
+    dialog.ldg-dialog{max-width:min(520px,calc(100vw - 24px));max-height:min(90dvh,720px);width:100%;padding:0;overflow:auto;border:1px solid var(--wayon-panel-border,var(--line-strong,rgba(30,30,40,.14)));border-radius:var(--wayon-r-panel,24px);background:var(--wayon-panel-bg,var(--card,#fff));backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);color:var(--fg,#1d1d1f);box-shadow:inset 0 1px .5px var(--apple-glass-rim-top,rgba(255,255,255,.7)),0 24px 64px rgba(0,0,0,.22)}
     dialog.ldg-dialog[open]{display:flex;flex-direction:column}
     dialog.ldg-dialog:modal{overscroll-behavior:contain}
-    dialog.ldg-dialog::backdrop{background:rgba(0,0,0,.38);backdrop-filter:blur(4px);overflow:hidden;overscroll-behavior:contain}
+    dialog.ldg-dialog::backdrop{background:rgba(0,0,0,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);overflow:hidden;overscroll-behavior:contain}
     .ldg-dialog-body{padding:20px;display:flex;flex-direction:column;gap:12px}
-    .ldg-dialog-body h3{margin:0;font-size:17px;font-weight:650}
+    .ldg-dialog-body h3{margin:0;font-size:17px;font-weight:650;letter-spacing:-.015em}
     .ldg-form-err{margin:0;padding:8px 10px;border-radius:8px;background:var(--bad-bg,#fff1f0);border:1px solid var(--bad-border,#f1c8c5);color:var(--bad,#d93025);font-size:12.5px;line-height:1.45}
     .ldg-form-err:empty{display:none}
     .ldg-field{display:flex;flex-direction:column;gap:4px;font-size:13px}
     .ldg-field label{color:var(--fg-secondary,#515156);font-weight:500}
     .ldg-field input,.ldg-field select,.ldg-field textarea{box-sizing:border-box;width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line-strong,rgba(30,30,40,.18));background:var(--code-bg,#f5f5f7);color:var(--fg,#1d1d1f);font-size:14px;font-family:inherit}
     .ldg-field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .ldg-dialog-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+    .ldg-dialog-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:4px}
+    .ldg-dialog-foot .ldg-btn{border-radius:var(--wayon-r-pill,999px);min-height:38px;padding:0 18px}
     @container (width < 600px){
       .ldg-table,.ldg-table thead,.ldg-table tbody,.ldg-table tr,.ldg-table th,.ldg-table td{display:block}
       .ldg-table thead{display:none}
@@ -620,7 +626,7 @@
     }
     @media(pointer:coarse),(max-width:599px){
       .ldg-btn,.ldg-btn.sm,.ldg-pill,.ldg-tab{min-height:44px}
-      .ldg-icon-btn,.ldg-icon-btn.sm{min-inline-size:44px;min-block-size:44px}
+      .ldg-icon-btn,.ldg-icon-btn.sm{width:44px;height:44px;min-inline-size:44px;min-block-size:44px}
       .ldg-search,.ldg-month-select,.ldg-field input,.ldg-field select,.ldg-field textarea,.ldg-ce-row input{font-size:16px;min-height:44px}
       .ldg-field-grid{grid-template-columns:1fr}
       .ldg-lt-nums{grid-template-columns:repeat(3,1fr)}
@@ -1382,23 +1388,23 @@
   function openConfirmDialog(title, message, onConfirm) {
     const dlg = prepareModal('any');
     const box = make('form', 'ldg-dialog-body');
-    const h = make('h3', '', title); h.id = 'ldg-dialog-title';
+    let busy = false;
+    const {head} = makeDialogHeader(title, () => { if (!busy) dlg.close(); });
     const p = make('p', '', message); p.style.margin = '0'; p.style.color = 'var(--fg-secondary)';
     const errEl = make('p', 'ldg-form-err', ''); errEl.setAttribute('role', 'alert');
     const foot = make('div', 'ldg-dialog-foot');
-    const cancel = make('button', 'ldg-btn', '取消'); cancel.type = 'button'; cancel.setAttribute('autofocus', '');
+    const cancel = makeDialogBtn('', '取消'); cancel.setAttribute('autofocus', '');
     cancel.onclick = () => { if (!busy) dlg.close(); };
-    const ok = make('button', 'ldg-btn danger', '确认删除'); ok.type = 'submit';
+    const ok = makeDialogBtn('danger', '删除', 'submit');
     foot.append(cancel, ok);
-    box.append(h, p, errEl, foot);
-    let busy = false;
+    box.append(head, p, errEl, foot);
     box.onsubmit = async e => {
       e.preventDefault();
       if (busy) return;
       busy = true;
       ok.disabled = true;
       cancel.disabled = true;
-      ok.textContent = '删除中…';
+      setDialogBtnLabel(ok, '删除中…');
       errEl.textContent = '';
       try {
         await onConfirm();
@@ -1409,7 +1415,7 @@
         busy = false;
         ok.disabled = false;
         cancel.disabled = false;
-        ok.textContent = '确认删除';
+        setDialogBtnLabel(ok, '删除');
       }
     };
     dlg.append(box);
@@ -2071,8 +2077,13 @@
   async function saveAllCardsToDesktop(fileList, folderLabel, btn) {
     if (!Array.isArray(fileList) || !fileList.length) return;
     if (btn && btn.disabled) return;
-    const origText = btn ? btn.textContent : '';
-    if (btn) btn.disabled = true;
+    const isIconBtn = Boolean(btn?.classList?.contains('ldg-icon-btn'));
+    const origText = btn && !isIconBtn ? btn.textContent : '';
+    const origTip = btn && isIconBtn ? (btn.getAttribute('data-tip') || btn.title || '') : '';
+    if (btn) {
+      btn.disabled = true;
+      if (isIconBtn) btn.classList?.add('is-syncing');
+    }
     clearActionError();
     clearActionInfo();
     const safeFolder = String(folderLabel || '老师核对卡').replace(/[\\/:*?"<>|]/g, '_').trim() || '老师核对卡';
@@ -2103,7 +2114,11 @@
       const failed = [];
       for (let i = 0; i < items.length; i++) {
         const {file, filename} = items[i];
-        if (btn) btn.textContent = `${targetDir ? '保存中' : '打包中'} ${i + 1}/${items.length}…`;
+        if (btn) {
+          const progTxt = `${targetDir ? '保存中' : '打包中'} ${i + 1}/${items.length}…`;
+          if (isIconBtn) { btn.title = progTxt; btn.setAttribute('data-tip', progTxt); }
+          else btn.textContent = progTxt;
+        }
         try {
           const u = await getSignedUrl(file.path);
           if (!u) throw new Error('签名链接失败');
@@ -2158,7 +2173,12 @@
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.textContent = origText;
+        if (isIconBtn) {
+          btn.classList?.remove('is-syncing');
+          if (origTip) { btn.title = origTip; btn.setAttribute('data-tip', origTip); }
+        } else {
+          btn.textContent = origText;
+        }
       }
     }
   }
@@ -3006,12 +3026,8 @@
 
     const form = make('form', 'ldg-dialog-body');
     form.noValidate = true;
-    const head = make('div', 'ldg-lightbox-head');
-    const h = make('h3', '', `核对卡编辑器 · ${state.teacher || '自定义'}`);
-    h.id = 'ldg-dialog-title';
-    const closeTop = make('button', 'ldg-btn sm', '关闭');
-    closeTop.type = 'button';
-    head.append(h, closeTop);
+    let busy = false;
+    const {head, h} = makeDialogHeader(`核对卡编辑器 · ${state.teacher || '自定义'}`, () => { if (!busy) dlg.close(); });
 
     const grid = make('div', 'ldg-ce-grid');
     const left = make('div', 'ldg-ce-form');
@@ -3045,25 +3061,33 @@
     const rowsHeader = make('div', 'ldg-head');
     rowsHeader.append(make('span', 'ldg-sub', '课型与课时明细行'));
     const rowBtns = make('div', 'ldg-head-actions');
-    const recalcBtn = make('button', 'ldg-btn sm', '↻ 从在线表重算');
-    recalcBtn.type = 'button';
-    recalcBtn.onclick = () => {
-      const latest = (sheetDraft && sheetDraft.yearMonth === curMonth.year_month)
-        ? sheetDraft.records
-        : cloneSheetRecords(curMonth.meta?.records);
-      const calc = buildTeacherCardRows(latest, state.teacher);
-      state.rows = calc.rows.length ? calc.rows.map(r => ({...r})) : [{label: '1 对 1 课时', hours: 0}];
-      paintRows();
-      redrawCanvas();
-    };
-    const addRowBtn = make('button', 'ldg-btn sm', '＋ 加一行');
-    addRowBtn.id = 'ldg-ce-add-row';
-    addRowBtn.type = 'button';
-    addRowBtn.onclick = () => {
-      state.rows.push({label: '1 对 1 课时', hours: 0});
-      paintRows();
-      redrawCanvas();
-    };
+    const recalcBtn = makeIconBtn({
+      kind: 'sync',
+      label: '从在线表重算',
+      title: '从在线表重算',
+      cls: 'sm',
+      onClick: () => {
+        const latest = (sheetDraft && sheetDraft.yearMonth === curMonth.year_month)
+          ? sheetDraft.records
+          : cloneSheetRecords(curMonth.meta?.records);
+        const calc = buildTeacherCardRows(latest, state.teacher);
+        state.rows = calc.rows.length ? calc.rows.map(r => ({...r})) : [{label: '1 对 1 课时', hours: 0}];
+        paintRows();
+        redrawCanvas();
+      },
+    });
+    const addRowBtn = makeIconBtn({
+      kind: 'plus',
+      label: '加一行',
+      title: '加一行',
+      cls: 'sm',
+      id: 'ldg-ce-add-row',
+      onClick: () => {
+        state.rows.push({label: '1 对 1 课时', hours: 0});
+        paintRows();
+        redrawCanvas();
+      },
+    });
     rowBtns.append(recalcBtn, addRowBtn);
     rowsHeader.append(rowBtns);
 
@@ -3086,14 +3110,17 @@
         iHrs.setAttribute('aria-label', `第 ${idx + 1} 行课时`);
         iHrs.addEventListener('input', () => { row.hours = Math.max(0, num(iHrs.value)); redrawCanvas(); });
 
-        const delBtn = make('button', 'ldg-row-op-btn del', '×');
-        delBtn.type = 'button';
-        delBtn.setAttribute('aria-label', `删除第 ${idx + 1} 行`);
-        delBtn.onclick = () => {
-          state.rows.splice(idx, 1);
-          paintRows();
-          redrawCanvas();
-        };
+        const delBtn = makeIconBtn({
+          kind: 'trash',
+          label: `删除第 ${idx + 1} 行`,
+          title: '删除行',
+          cls: 'sm ghost danger',
+          onClick: () => {
+            state.rows.splice(idx, 1);
+            paintRows();
+            redrawCanvas();
+          },
+        });
         line.append(iLbl, iHrs, delBtn);
         rowsBox.append(line);
       });
@@ -3113,10 +3140,8 @@
     grid.append(left, right);
 
     const foot = make('div', 'ldg-dialog-foot');
-    let busy = false;
-    const cancel = make('button', 'ldg-btn', '取消'); cancel.type = 'button';
+    const cancel = makeDialogBtn('', '取消');
     cancel.onclick = () => { if (!busy) dlg.close(); };
-    closeTop.onclick = () => { if (!busy) dlg.close(); };
 
     const getEditedFilename = () => {
       const t = state.teacher || '老师';
@@ -3124,30 +3149,32 @@
       return `${t}【${m}】课时核对（编辑版）.png`;
     };
 
-    const deskBtn = make('button', 'ldg-btn', '⬇️ 存到桌面');
-    deskBtn.id = 'ldg-ce-desktop-btn';
-    deskBtn.type = 'button';
-    deskBtn.onclick = async () => {
-      if (busy) return;
-      errEl.textContent = '';
-      busy = true;
-      deskBtn.disabled = true;
-      try {
-        redrawCanvas();
-        const blob = await canvasToPngBlob(canvas);
-        const res = await saveBlobToDesktop(blob, getEditedFilename(), 'image/png');
-        if (!res.cancelled) showActionInfo(`已导出「${getEditedFilename()}」`);
-      } catch (err) {
-        errEl.textContent = '导出失败：' + String(err?.message || err || '请稍后重试');
-      } finally {
-        busy = false;
-        deskBtn.disabled = false;
-      }
-    };
+    const deskBtn = makeIconBtn({
+      kind: 'download',
+      label: '存到桌面',
+      title: '存到桌面',
+      id: 'ldg-ce-desktop-btn',
+      onClick: async () => {
+        if (busy) return;
+        errEl.textContent = '';
+        busy = true;
+        deskBtn.disabled = true;
+        try {
+          redrawCanvas();
+          const blob = await canvasToPngBlob(canvas);
+          const res = await saveBlobToDesktop(blob, getEditedFilename(), 'image/png');
+          if (!res.cancelled) showActionInfo(`已导出「${getEditedFilename()}」`);
+        } catch (err) {
+          errEl.textContent = '导出失败：' + String(err?.message || err || '请稍后重试');
+        } finally {
+          busy = false;
+          deskBtn.disabled = false;
+        }
+      },
+    });
 
-    const saveBtn = make('button', 'ldg-btn primary', '💾 保存为编辑版');
+    const saveBtn = makeDialogBtn('primary', '保存', 'submit');
     saveBtn.id = 'ldg-ce-save-btn';
-    saveBtn.type = 'submit';
     foot.append(cancel, deskBtn, saveBtn);
     form.append(head, grid, foot);
 
@@ -3164,7 +3191,7 @@
       saveBtn.disabled = true;
       deskBtn.disabled = true;
       cancel.disabled = true;
-      saveBtn.textContent = '正在保存…';
+      setDialogBtnLabel(saveBtn, '保存中…');
       try {
         redrawCanvas();
         const blob = await canvasToPngBlob(canvas);
@@ -3208,7 +3235,7 @@
         saveBtn.disabled = false;
         deskBtn.disabled = false;
         cancel.disabled = false;
-        saveBtn.textContent = '💾 保存为编辑版';
+        setDialogBtnLabel(saveBtn, '保存');
       }
     };
 
@@ -3222,41 +3249,42 @@
     const dlg = prepareModal('any');
     dlg.classList.add('ldg-lightbox');
     const body = make('div', 'ldg-dialog-body');
-    const head = make('div', 'ldg-lightbox-head');
-    const h = make('h3', '', fileObj.name || '老师核对卡预览');
-    h.id = 'ldg-dialog-title';
-    const closeBtn = make('button', 'ldg-btn sm', '关闭');
-    closeBtn.type = 'button';
+    const {head, closeBtn} = makeDialogHeader(fileObj.name || '老师核对卡预览', () => dlg.close('close'));
     closeBtn.setAttribute('autofocus', '');
-    closeBtn.onclick = () => dlg.close('close');
-    head.append(h, closeBtn);
 
     const stage = make('div', 'ldg-lightbox-stage');
-    const status = make('span', 'ldg-sub', '正在加载高清原图…');
+    const status = make('span', 'ldg-sub', '加载中…');
     const img = make('img');
     img.alt = fileObj.name || '老师核对卡';
     img.hidden = true;
     stage.append(status, img);
 
     const foot = make('div', 'ldg-dialog-foot');
-    const dlBtn = make('button', 'ldg-btn primary', '⬇️ 存到桌面');
-    dlBtn.type = 'button';
-    dlBtn.onclick = () => void saveFileToDesktop(fileObj, dlBtn);
-    const openBtn = make('button', 'ldg-btn', '新标签打开');
-    openBtn.type = 'button';
-    openBtn.onclick = async () => {
-      if (openBtn.disabled) return;
-      openBtn.disabled = true;
-      try {
-        const u = await getSignedUrl(fileObj.path);
-        if (!u) throw new Error('获取签名图片链接失败');
-        globalThis.open?.(u, '_blank', 'noopener,noreferrer');
-      } catch (err) {
-        showActionError('打开原图失败：' + String(err?.message || err || '请稍后重试'));
-      } finally {
-        openBtn.disabled = false;
-      }
-    };
+    const openBtn = makeIconBtn({
+      kind: 'external',
+      label: '新标签打开',
+      title: '新标签打开',
+      onClick: async () => {
+        if (openBtn.disabled) return;
+        openBtn.disabled = true;
+        try {
+          const u = await getSignedUrl(fileObj.path);
+          if (!u) throw new Error('获取签名图片链接失败');
+          globalThis.open?.(u, '_blank', 'noopener,noreferrer');
+        } catch (err) {
+          showActionError('打开原图失败：' + String(err?.message || err || '请稍后重试'));
+        } finally {
+          openBtn.disabled = false;
+        }
+      },
+    });
+    const dlBtn = makeIconBtn({
+      kind: 'download',
+      label: '存到桌面',
+      title: '存到桌面',
+      cls: 'ink',
+      onClick: () => void saveFileToDesktop(fileObj, dlBtn),
+    });
     foot.append(openBtn, dlBtn);
     body.append(head, stage, foot);
     dlg.append(body);
@@ -3281,9 +3309,9 @@
     const dlg = prepareModal('closerequest');
     const form = make('form', 'ldg-dialog-body');
     form.noValidate = true;
-    const h = make('h3', '', `补传/替换附件 · ${curMonth.title || curMonth.year_month}`);
-    h.id = 'ldg-dialog-title';
-    const desc = make('p', '', '上传的 Excel 课时表或老师核对卡图片会保存到你的私有 Supabase Storage（wayon-billing），同名文件将自动替换为最新版。');
+    let uploading = false;
+    const {head} = makeDialogHeader(`补传/替换附件 · ${curMonth.title || curMonth.year_month}`, () => { if (!uploading) dlg.close(); });
+    const desc = make('p', '', '上传至私有云端，同名文件自动替换。');
     desc.style.margin = '0'; desc.style.fontSize = '13px'; desc.style.color = 'var(--fg-secondary)';
 
     const fFile = make('div', 'ldg-field');
@@ -3300,14 +3328,11 @@
     const errEl = make('p', 'ldg-form-err', '');
     errEl.setAttribute('role', 'alert');
     const foot = make('div', 'ldg-dialog-foot');
-    let uploading = false;
-    const cancel = make('button', 'ldg-btn', '取消');
-    cancel.type = 'button';
+    const cancel = makeDialogBtn('', '取消');
     cancel.onclick = () => { if (!uploading) dlg.close(); };
-    const submit = make('button', 'ldg-btn primary', '上传并绑定本月');
-    submit.type = 'submit';
+    const submit = makeDialogBtn('primary', '上传', 'submit');
     foot.append(cancel, submit);
-    form.append(h, desc, fFile, errEl, foot);
+    form.append(head, desc, fFile, errEl, foot);
 
     form.onsubmit = async e => {
       e.preventDefault();
@@ -3327,7 +3352,7 @@
       uploading = true;
       submit.disabled = true;
       cancel.disabled = true;
-      submit.textContent = '正在上传…';
+      setDialogBtnLabel(submit, '上传中…');
       try {
         const nextFiles = Array.isArray(curMonth.files) ? curMonth.files.map(x => ({...x})) : [];
         for (const f of picked) {
@@ -3368,7 +3393,7 @@
         uploading = false;
         submit.disabled = false;
         cancel.disabled = false;
-        submit.textContent = '上传并绑定本月';
+        setDialogBtnLabel(submit, '上传');
       }
     };
     dlg.append(form);
@@ -3523,7 +3548,7 @@
       viewBox: '0 0 24 24',
       fill: 'none',
       stroke: 'currentColor',
-      'stroke-width': '2',
+      'stroke-width': ICON_STROKE_W,
       'stroke-linecap': 'round',
       'stroke-linejoin': 'round',
       'aria-hidden': 'true',
@@ -3576,19 +3601,197 @@
         mkSvg('path', {d: 'M3 7v6h6'}),
         mkSvg('path', {d: 'M21 17a9 9 0 0 0-15-6L3 13'})
       );
+    } else if (kind === 'redo') {
+      svg.append(
+        mkSvg('path', {d: 'M21 7v6h-6'}),
+        mkSvg('path', {d: 'M3 17a9 9 0 0 1 15-6l3 2'})
+      );
+    } else if (kind === 'plus') {
+      svg.append(
+        mkSvg('path', {d: 'M12 5v14'}),
+        mkSvg('path', {d: 'M5 12h14'})
+      );
+    } else if (kind === 'close') {
+      svg.append(
+        mkSvg('path', {d: 'M18 6 6 18'}),
+        mkSvg('path', {d: 'M6 6l12 12'})
+      );
+    } else if (kind === 'trash') {
+      svg.append(
+        mkSvg('path', {d: 'M3 6h18'}),
+        mkSvg('path', {d: 'M8 6V4h8v2'}),
+        mkSvg('path', {d: 'M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14'}),
+        mkSvg('path', {d: 'M10 11v6'}),
+        mkSvg('path', {d: 'M14 11v6'})
+      );
+    } else if (kind === 'save') {
+      svg.append(
+        mkSvg('path', {d: 'M5 4h11l4 4v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z'}),
+        mkSvg('path', {d: 'M8 4v5h7V4'}),
+        mkSvg('path', {d: 'M8 21v-7h8v7'})
+      );
+    } else if (kind === 'zoom') {
+      svg.append(
+        mkSvg('circle', {cx: '11', cy: '11', r: '7'}),
+        mkSvg('path', {d: 'M21 21l-4-4'}),
+        mkSvg('path', {d: 'M11 8v6'}),
+        mkSvg('path', {d: 'M8 11h6'})
+      );
+    } else if (kind === 'folderDown') {
+      svg.append(
+        mkSvg('path', {d: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z'}),
+        mkSvg('path', {d: 'M12 11v6'}),
+        mkSvg('path', {d: 'M9 14l3 3 3-3'})
+      );
+    } else if (kind === 'card') {
+      svg.append(
+        mkSvg('rect', {x: '3', y: '5', width: '18', height: '14', rx: '2'}),
+        mkSvg('path', {d: 'M7 10h6'}),
+        mkSvg('path', {d: 'M7 14h4'}),
+        mkSvg('path', {d: 'M16 10h1'}),
+        mkSvg('path', {d: 'M16 14h1'})
+      );
+    } else if (kind === 'xlsx') {
+      svg.append(
+        mkSvg('path', {d: 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z'}),
+        mkSvg('path', {d: 'M14 3v6h6'}),
+        mkSvg('path', {d: 'M8 13h8'}),
+        mkSvg('path', {d: 'M8 17h8'}),
+        mkSvg('path', {d: 'M12 13v4'})
+      );
+    } else if (kind === 'csv') {
+      svg.append(
+        mkSvg('path', {d: 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z'}),
+        mkSvg('path', {d: 'M14 3v6h6'}),
+        mkSvg('path', {d: 'M12 12v6'}),
+        mkSvg('path', {d: 'M9 15l3 3 3-3'})
+      );
+    } else if (kind === 'filterOff') {
+      svg.append(
+        mkSvg('path', {d: 'M4 5h16l-6 7v6l-4 2v-8L4 5Z'}),
+        mkSvg('path', {d: 'M16 16l4 4'}),
+        mkSvg('path', {d: 'M20 16l-4 4'})
+      );
+    } else if (kind === 'calendarPlus') {
+      svg.append(
+        mkSvg('rect', {x: '3', y: '5', width: '18', height: '16', rx: '2'}),
+        mkSvg('path', {d: 'M8 3v4'}),
+        mkSvg('path', {d: 'M16 3v4'}),
+        mkSvg('path', {d: 'M3 10h18'}),
+        mkSvg('path', {d: 'M12 13v6'}),
+        mkSvg('path', {d: 'M9 16h6'})
+      );
+    } else if (kind === 'userPlus') {
+      svg.append(
+        mkSvg('circle', {cx: '9', cy: '8', r: '4'}),
+        mkSvg('path', {d: 'M3 20a6 6 0 0 1 12 0'}),
+        mkSvg('path', {d: 'M19 8v6'}),
+        mkSvg('path', {d: 'M16 11h6'})
+      );
+    } else if (kind === 'lock') {
+      svg.append(
+        mkSvg('rect', {x: '4', y: '11', width: '16', height: '10', rx: '2'}),
+        mkSvg('path', {d: 'M8 11V7a4 4 0 0 1 8 0v4'})
+      );
+    } else if (kind === 'unlock') {
+      svg.append(
+        mkSvg('rect', {x: '4', y: '11', width: '16', height: '10', rx: '2'}),
+        mkSvg('path', {d: 'M8 11V7a4 4 0 0 1 7-3'})
+      );
+    } else if (kind === 'key') {
+      svg.append(
+        mkSvg('circle', {cx: '8', cy: '15', r: '4'}),
+        mkSvg('path', {d: 'M11 12l9-9'}),
+        mkSvg('path', {d: 'M16 7l3 3'}),
+        mkSvg('path', {d: 'M19 4l2 2'})
+      );
+    } else if (kind === 'back') {
+      svg.append(mkSvg('path', {d: 'M15 6l-6 6 6 6'}));
+    } else if (kind === 'eye') {
+      svg.append(
+        mkSvg('path', {d: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z'}),
+        mkSvg('circle', {cx: '12', cy: '12', r: '3'})
+      );
+    } else if (kind === 'eyeOff') {
+      svg.append(
+        mkSvg('path', {d: 'M3 3l18 18'}),
+        mkSvg('path', {d: 'M10 6a10 10 0 0 1 12 6 12 12 0 0 1-3 4'}),
+        mkSvg('path', {d: 'M14 18a10 10 0 0 1-12-6 12 12 0 0 1 3-4'})
+      );
+    } else if (kind === 'rotateCcw') {
+      svg.append(
+        mkSvg('path', {d: 'M3 12a9 9 0 1 0 3-7L3 8'}),
+        mkSvg('path', {d: 'M3 3v5h5'})
+      );
+    } else if (kind === 'external') {
+      svg.append(
+        mkSvg('path', {d: 'M14 4h6v6'}),
+        mkSvg('path', {d: 'M10 14L20 4'}),
+        mkSvg('path', {d: 'M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5'})
+      );
+    } else if (kind === 'arrowRight') {
+      svg.append(
+        mkSvg('path', {d: 'M5 12h14'}),
+        mkSvg('path', {d: 'M13 6l6 6-6 6'})
+      );
     }
     return svg;
   }
 
-  function makeIconBtn({kind, label, title, cls = '', id = '', onClick}) {
+  function setIconBtnMeta(btn, {kind, label, title, tip} = {}) {
+    if (!btn) return;
+    if (label !== undefined) btn.setAttribute('aria-label', label);
+    const tipText = tip !== undefined ? tip : (title !== undefined ? title : label);
+    if (tipText !== undefined) {
+      btn.title = tipText;
+      btn.setAttribute('data-tip', tipText);
+    }
+    if (kind) {
+      btn.textContent = '';
+      btn.append(makeUiIcon(kind));
+    }
+  }
+
+  function makeIconBtn({kind, label, title, tip, cls = '', id = '', onClick}) {
     const btn = make('button', ('ldg-icon-btn ' + cls).trim());
     if (id) btn.id = id;
     btn.type = 'button';
-    btn.title = title || label;
-    btn.setAttribute('aria-label', label || title || '');
+    const tipText = tip || title || label || '';
+    btn.title = tipText;
+    btn.setAttribute('data-tip', tipText);
+    btn.setAttribute('aria-label', label || title || tip || '');
     btn.append(makeUiIcon(kind));
     if (onClick) btn.onclick = () => onClick(btn);
     return btn;
+  }
+
+  function makeDialogBtn(cls, label, type = 'button') {
+    const btn = make('button', ('ldg-btn ' + cls).trim());
+    btn.type = type;
+    btn.append(make('span', '', label));
+    return btn;
+  }
+
+  function setDialogBtnLabel(btn, text) {
+    if (!btn) return;
+    const sp = btn.querySelector?.('span');
+    if (sp) sp.textContent = text;
+    else btn.textContent = text;
+  }
+
+  function makeDialogHeader(titleText, onClose) {
+    const head = make('div', 'ldg-dialog-head');
+    const h = make('h3', '', titleText);
+    h.id = 'ldg-dialog-title';
+    const closeBtn = makeIconBtn({
+      kind: 'close',
+      label: '关闭',
+      title: '关闭',
+      cls: 'ghost',
+      onClick: onClose,
+    });
+    head.append(h, closeBtn);
+    return {head, h, closeBtn};
   }
 
   function formatCompactYm(ymOrObj) {
@@ -3869,7 +4072,8 @@
       }
     }
 
-    const origText = btn ? btn.textContent : '';
+    const isIconBtn = Boolean(btn?.classList?.contains('ldg-icon-btn'));
+    const origText = btn && !isIconBtn ? btn.textContent : '';
     if (btn) btn.disabled = true;
     try {
       let xlsxBlob = null;
@@ -3920,7 +4124,7 @@
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.textContent = origText;
+        if (!isIconBtn) btn.textContent = origText;
       }
     }
   }
@@ -3929,9 +4133,9 @@
     const dlg = prepareModal('closerequest');
     const form = make('form', 'ldg-dialog-body');
     form.noValidate = true;
-    const h = make('h3', '', `绑定 Google 表格 · ${curMonth.title || curMonth.year_month}`);
-    h.id = 'ldg-dialog-title';
-    const desc = make('p', '', '粘贴你私人 Google Drive 中该月 Google 表格的链接（以 https://docs.google.com/spreadsheets/ 开头），保存后本月顶部会显示绿色「📊 在 Google 表格中编辑」直达按钮；留空保存可解除绑定。');
+    let saving = false;
+    const {head} = makeDialogHeader(`关联 Google 表格 · ${curMonth.title || curMonth.year_month}`, () => { if (!saving) dlg.close(); });
+    const desc = make('p', '', '粘贴 Google 表格链接，留空保存可解除绑定。');
     desc.style.margin = '0'; desc.style.fontSize = '13px'; desc.style.color = 'var(--fg-secondary)';
 
     const fUrl = make('div', 'ldg-field');
@@ -3949,12 +4153,11 @@
     const errEl = make('p', 'ldg-form-err', '');
     errEl.setAttribute('role', 'alert');
     const foot = make('div', 'ldg-dialog-foot');
-    let saving = false;
-    const cancel = make('button', 'ldg-btn', '取消'); cancel.type = 'button';
+    const cancel = makeDialogBtn('', '取消');
     cancel.onclick = () => { if (!saving) dlg.close(); };
-    const save = make('button', 'ldg-btn primary', '保存链接'); save.type = 'submit';
+    const save = makeDialogBtn('primary', '保存', 'submit');
     foot.append(cancel, save);
-    form.append(h, desc, fUrl, errEl, foot);
+    form.append(head, desc, fUrl, errEl, foot);
 
     form.onsubmit = async e => {
       e.preventDefault();
@@ -3998,16 +4201,15 @@
   function openUnsavedSheetDialog(onDiscard) {
     const dlg = prepareModal('any');
     const box = make('form', 'ldg-dialog-body');
-    const h = make('h3', '', '有未保存的表格修改');
-    h.id = 'ldg-dialog-title';
-    const p = make('p', '', '当前在线课时表还有尚未保存到云端的修改，切换月份将放弃这些未保存更改。确认放弃吗？');
+    const {head} = makeDialogHeader('有未保存的表格修改', () => dlg.close());
+    const p = make('p', '', '切换月份将放弃未保存修改，确认放弃？');
     p.style.margin = '0'; p.style.color = 'var(--fg-secondary)';
     const foot = make('div', 'ldg-dialog-foot');
-    const keep = make('button', 'ldg-btn', '返回继续编辑'); keep.type = 'button'; keep.setAttribute('autofocus', '');
+    const keep = makeDialogBtn('', '返回'); keep.setAttribute('autofocus', '');
     keep.onclick = () => dlg.close();
-    const discard = make('button', 'ldg-btn danger', '放弃修改并切换'); discard.type = 'submit';
+    const discard = makeDialogBtn('danger', '放弃', 'submit');
     foot.append(keep, discard);
-    box.append(h, p, foot);
+    box.append(head, p, foot);
     box.onsubmit = e => {
       e.preventDefault();
       dlg.close();
@@ -4021,7 +4223,8 @@
     const dlg = prepareModal('closerequest');
     const form = make('form', 'ldg-dialog-body');
     form.noValidate = true;
-    const h = make('h3', '', existing ? '编辑调休记录' : '新增调休记录'); h.id = 'ldg-dialog-title';
+    let saving = false;
+    const {head} = makeDialogHeader(existing ? '编辑调休记录' : '新增调休记录', () => { if (!saving) dlg.close(); });
     const nextSeq = existing ? existing.seq : (store.leave.reduce((m, r) => Math.max(m, num(r.seq)), 0) + 1);
     const fItem = make('div', 'ldg-field'), iItem = make('input');
     fItem.append(make('label', '', '事项'), iItem);
@@ -4044,11 +4247,10 @@
     fNote.append(make('label', '', '备注'), iNote); iNote.value = existing?.note || '';
     const errEl = make('p', 'ldg-form-err', ''); errEl.setAttribute('role', 'alert');
     const foot = make('div', 'ldg-dialog-foot');
-    let saving = false;
-    const cancel = make('button', 'ldg-btn', '取消'); cancel.type = 'button'; cancel.onclick = () => { if (!saving) dlg.close(); };
-    const save = make('button', 'ldg-btn primary', '保存'); save.type = 'submit';
+    const cancel = makeDialogBtn('', '取消'); cancel.onclick = () => { if (!saving) dlg.close(); };
+    const save = makeDialogBtn('primary', '保存', 'submit');
     foot.append(cancel, save);
-    form.append(h, fItem, g1, g2, fDest, fNote, errEl, foot);
+    form.append(head, fItem, g1, g2, fDest, fNote, errEl, foot);
     form.onsubmit = async e => {
       e.preventDefault();
       if (saving) return;
@@ -4104,7 +4306,8 @@
     const dlg = prepareModal('closerequest');
     const form = make('form', 'ldg-dialog-body');
     form.noValidate = true;
-    const h = make('h3', '', existing ? '编辑工资记录' : '新增工资记录'); h.id = 'ldg-dialog-title';
+    let saving = false;
+    const {head} = makeDialogHeader(existing ? '编辑工资记录' : '新增工资记录', () => { if (!saving) dlg.close(); });
     const g1 = make('div', 'ldg-field-grid');
     const fM = make('div', 'ldg-field'), iM = make('input'); iM.required = true; iM.maxLength = 80; iM.value = existing?.work_month || ''; iM.placeholder = '例：2026-10'; iM.setAttribute('autofocus', '');
     fM.append(make('label', '', '工作月份'), iM);
@@ -4128,11 +4331,10 @@
     fNote.append(make('label', '', '备注'), iNote);
     const errEl = make('p', 'ldg-form-err', ''); errEl.setAttribute('role', 'alert');
     const foot = make('div', 'ldg-dialog-foot');
-    let saving = false;
-    const cancel = make('button', 'ldg-btn', '取消'); cancel.type = 'button'; cancel.onclick = () => { if (!saving) dlg.close(); };
-    const save = make('button', 'ldg-btn primary', '保存'); save.type = 'submit';
+    const cancel = makeDialogBtn('', '取消'); cancel.onclick = () => { if (!saving) dlg.close(); };
+    const save = makeDialogBtn('primary', '保存', 'submit');
     foot.append(cancel, save);
-    form.append(h, g1, g2, g3, fNote, errEl, foot);
+    form.append(head, g1, g2, g3, fNote, errEl, foot);
     form.onsubmit = async e => {
       e.preventDefault();
       if (saving) return;
@@ -4188,7 +4390,8 @@
     const dlg = prepareModal('closerequest');
     const form = make('form', 'ldg-dialog-body');
     form.noValidate = true;
-    const h = make('h3', '', existing ? '编辑学员档案' : '新增学员档案'); h.id = 'ldg-dialog-title';
+    let saving = false;
+    const {head} = makeDialogHeader(existing ? '编辑学员档案' : '新增学员档案', () => { if (!saving) dlg.close(); });
     const g1 = make('div', 'ldg-field-grid');
     const fName = make('div', 'ldg-field'), iName = make('input'); iName.required = true; iName.maxLength = 120; iName.value = existing?.name || ''; iName.setAttribute('autofocus', '');
     fName.append(make('label', '', '姓名'), iName);
@@ -4208,11 +4411,10 @@
     fNote.append(make('label', '', '备注'), iNote);
     const errEl = make('p', 'ldg-form-err', ''); errEl.setAttribute('role', 'alert');
     const foot = make('div', 'ldg-dialog-foot');
-    let saving = false;
-    const cancel = make('button', 'ldg-btn', '取消'); cancel.type = 'button'; cancel.onclick = () => { if (!saving) dlg.close(); };
-    const save = make('button', 'ldg-btn primary', '保存'); save.type = 'submit';
+    const cancel = makeDialogBtn('', '取消'); cancel.onclick = () => { if (!saving) dlg.close(); };
+    const save = makeDialogBtn('primary', '保存', 'submit');
     foot.append(cancel, save);
-    form.append(h, g1, g2, fMemo, fNote, errEl, foot);
+    form.append(head, g1, g2, fMemo, fNote, errEl, foot);
     form.onsubmit = async e => {
       e.preventDefault();
       if (saving) return;
@@ -4256,16 +4458,16 @@
     const dlg = prepareModal('closerequest');
     const form = make('form', 'ldg-dialog-body');
     form.noValidate = true;
-    const h = make('h3', '', '新增长期台账月份列'); h.id = 'ldg-dialog-title';
+    const {head} = makeDialogHeader('新增长期台账月份列', () => dlg.close());
     const fM = make('div', 'ldg-field'), iM = make('input');
     iM.id = 'ldg-lt-new-month'; iM.placeholder = 'YYYY-MM（例：2026-11）'; iM.maxLength = 7; iM.setAttribute('autofocus', '');
     fM.append(make('label', '', '月份（YYYY-MM）'), iM);
     const errEl = make('p', 'ldg-form-err', ''); errEl.setAttribute('role', 'alert');
     const foot = make('div', 'ldg-dialog-foot');
-    const cancel = make('button', 'ldg-btn', '取消'); cancel.type = 'button'; cancel.onclick = () => dlg.close();
-    const ok = make('button', 'ldg-btn primary', '添加月份列'); ok.type = 'submit';
+    const cancel = makeDialogBtn('', '取消'); cancel.onclick = () => dlg.close();
+    const ok = makeDialogBtn('primary', '添加', 'submit');
     foot.append(cancel, ok);
-    form.append(h, fM, errEl, foot);
+    form.append(head, fM, errEl, foot);
     form.onsubmit = e => {
       e.preventDefault();
       const ym = iM.value.trim();
@@ -4282,7 +4484,7 @@
     const dlg = prepareModal('closerequest');
     const form = make('form', 'ldg-dialog-body');
     form.noValidate = true;
-    const h = make('h3', '', '新增长期重点学员'); h.id = 'ldg-dialog-title';
+    const {head} = makeDialogHeader('新增长期重点学员', () => dlg.close());
     const g1 = make('div', 'ldg-field-grid');
     const fN = make('div', 'ldg-field'), iN = make('input');
     iN.id = 'ldg-lt-new-name'; iN.placeholder = '学员姓名'; iN.maxLength = 80; iN.setAttribute('autofocus', '');
@@ -4304,10 +4506,10 @@
     fNote.append(make('label', '', '备注'), iNote);
     const errEl = make('p', 'ldg-form-err', ''); errEl.setAttribute('role', 'alert');
     const foot = make('div', 'ldg-dialog-foot');
-    const cancel = make('button', 'ldg-btn', '取消'); cancel.type = 'button'; cancel.onclick = () => dlg.close();
-    const ok = make('button', 'ldg-btn primary', '添加学员'); ok.type = 'submit';
+    const cancel = makeDialogBtn('', '取消'); cancel.onclick = () => dlg.close();
+    const ok = makeDialogBtn('primary', '添加', 'submit');
     foot.append(cancel, ok);
-    form.append(h, g1, g2, fNote, errEl, foot);
+    form.append(head, g1, g2, fNote, errEl, foot);
     form.onsubmit = e => {
       e.preventDefault();
       const name = iN.value.trim();
@@ -4331,7 +4533,7 @@
   function renderLongTermView(wrap, barSlots = null) {
     const ltDoc = store.docs.find(d => d.slug === 'long-term-student-ledger');
     if (!ltDoc) {
-      wrap.append(make('div', 'ldg-empty', '暂未同步长期学员台账数据，月末自动归档或刷新后会显示在此处。'));
+      wrap.append(make('div', 'ldg-empty', '暂无台账'));
       return;
     }
     let data = null;
@@ -4748,7 +4950,9 @@
     function syncLtButtons() {
       if (saveLtBtn) {
         saveLtBtn.disabled = !ltDraft.dirty || ltDraft.saving;
-        saveLtBtn.textContent = ltDraft.saving ? '正在保存…' : (ltDraft.dirty ? '💾 保存修改到云端' : '✓ 已同步云端');
+        const lbl = ltDraft.saving ? '正在保存…' : (ltDraft.dirty ? '保存修改到云端' : '已同步云端');
+        saveLtBtn.className = 'ldg-icon-btn sm' + (ltDraft.dirty ? ' ink' : ' is-done') + (ltDraft.saving ? ' is-syncing' : '');
+        setIconBtnMeta(saveLtBtn, {kind: ltDraft.saving ? 'sync' : (ltDraft.dirty ? 'save' : 'check'), label: lbl, title: lbl});
       }
       if (discardLtBtn) discardLtBtn.hidden = !ltDraft.dirty;
     }
@@ -4787,36 +4991,56 @@
     function renderLtMatrix() {
       matrixSlot.textContent = '';
       const hActs = make('div', 'ldg-head-actions');
-      const addMonthBtn = make('button', 'ldg-btn sm', '＋ 新增月份列');
-      addMonthBtn.id = 'ldg-lt-add-month'; addMonthBtn.type = 'button';
-      addMonthBtn.onclick = () => openLongTermAddMonthDialog(ym => {
-        if (ltDraft.months.includes(ym)) return `月份 ${ym} 已存在`;
-        ltDraft.months.push(ym);
-        ltDraft.months.sort();
-        ltDraft.dirty = true;
-        rebuildLtMonthSelectOptions();
-        renderLtCards();
-        renderLtMatrix();
-        return '';
+      const addMonthBtn = makeIconBtn({
+        kind: 'calendarPlus',
+        label: '新增月份列',
+        title: '新增月份列',
+        cls: 'sm',
+        id: 'ldg-lt-add-month',
+        onClick: () => openLongTermAddMonthDialog(ym => {
+          if (ltDraft.months.includes(ym)) return `月份 ${ym} 已存在`;
+          ltDraft.months.push(ym);
+          ltDraft.months.sort();
+          ltDraft.dirty = true;
+          rebuildLtMonthSelectOptions();
+          renderLtCards();
+          renderLtMatrix();
+          return '';
+        }),
       });
-      const addStuBtn = make('button', 'ldg-btn sm', '＋ 新增学员');
-      addStuBtn.id = 'ldg-lt-add-student'; addStuBtn.type = 'button';
-      addStuBtn.onclick = () => openLongTermAddStudentDialog((name, info) => {
-        if (Object.prototype.hasOwnProperty.call(ltDraft.students, name)) return `学员「${name}」已存在`;
-        ltDraft.students[name] = info;
-        ltDraft.dirty = true;
-        renderLtCards();
-        renderLtMatrix();
-        return '';
+      const addStuBtn = makeIconBtn({
+        kind: 'userPlus',
+        label: '新增学员',
+        title: '新增学员',
+        cls: 'sm',
+        id: 'ldg-lt-add-student',
+        onClick: () => openLongTermAddStudentDialog((name, info) => {
+          if (Object.prototype.hasOwnProperty.call(ltDraft.students, name)) return `学员「${name}」已存在`;
+          ltDraft.students[name] = info;
+          ltDraft.dirty = true;
+          renderLtCards();
+          renderLtMatrix();
+          return '';
+        }),
       });
-      discardLtBtn = make('button', 'ldg-btn sm', '↩ 放弃修改');
-      discardLtBtn.type = 'button';
+      discardLtBtn = makeIconBtn({
+        kind: 'rotateCcw',
+        label: '放弃修改',
+        title: '放弃修改',
+        cls: 'sm',
+        onClick: () => { ltDraft = null; render(); },
+      });
       discardLtBtn.hidden = !ltDraft.dirty;
-      discardLtBtn.onclick = () => { ltDraft = null; render(); };
-      saveLtBtn = make('button', 'ldg-btn sm primary', ltDraft.dirty ? '💾 保存修改到云端' : '✓ 已同步云端');
-      saveLtBtn.id = 'ldg-lt-save'; saveLtBtn.type = 'button';
+      const saveLtLbl = ltDraft.saving ? '正在保存…' : (ltDraft.dirty ? '保存修改到云端' : '已同步云端');
+      saveLtBtn = makeIconBtn({
+        kind: ltDraft.saving ? 'sync' : (ltDraft.dirty ? 'save' : 'check'),
+        label: saveLtLbl,
+        title: saveLtLbl,
+        cls: 'sm ' + (ltDraft.dirty ? 'ink' : 'is-done') + (ltDraft.saving ? ' is-syncing' : ''),
+        id: 'ldg-lt-save',
+        onClick: () => void saveLongTermDraft(),
+      });
       saveLtBtn.disabled = !ltDraft.dirty || ltDraft.saving;
-      saveLtBtn.onclick = () => void saveLongTermDraft();
       hActs.append(addMonthBtn, addStuBtn, discardLtBtn, saveLtBtn);
       const sec = makeCollapsibleCard({
         key: 'lt-matrix',
@@ -5079,7 +5303,7 @@
 
   function renderMonthlyBillingView(wrap, barSlots = null) {
     if (!store.billing.length) {
-      wrap.append(make('div', 'ldg-empty', '暂无已归档的月度课时记录。月末例行运行后会自动写入此处。'));
+      wrap.append(make('div', 'ldg-empty', '暂无课时记录'));
       return;
     }
     const cur = store.billing.find(m => m.year_month === selectedMonth) || store.billing[0];
@@ -5174,6 +5398,7 @@
       gOpen.target = '_blank';
       gOpen.rel = 'noopener noreferrer';
       gOpen.title = '打开已关联的 Google 表格';
+      gOpen.setAttribute('data-tip', '打开已关联的 Google 表格');
       gOpen.setAttribute('aria-label', '打开 Google 表格');
       gOpen.append(makeUiIcon('sheet'));
       rightHost.append(gOpen);
@@ -5280,13 +5505,17 @@
         if (items.length > 5) tags.append(make('span', 'ldg-audit-tag', `等共 ${items.length} 节`));
         body.append(tags);
       }
-      const goBtn = make('button', 'ldg-btn sm ldg-btn-primary', '去「课堂反馈」逐节核对 →');
-      goBtn.type = 'button';
-      goBtn.id = 'ldg-goto-feedback-audit';
-      goBtn.onclick = () => {
-        if (typeof globalThis.wayonVocab?.openAudit === 'function') globalThis.wayonVocab.openAudit(ym);
-        else document.getElementById('nav-feedback')?.click();
-      };
+      const goBtn = makeIconBtn({
+        kind: 'arrowRight',
+        label: '去课堂反馈逐节核对',
+        title: '去课堂反馈逐节核对',
+        cls: 'ink',
+        id: 'ldg-goto-feedback-audit',
+        onClick: () => {
+          if (typeof globalThis.wayonVocab?.openAudit === 'function') globalThis.wayonVocab.openAudit(ym);
+          else document.getElementById('nav-feedback')?.click();
+        },
+      });
       banner.append(body, goBtn);
       auditSlot.append(banner);
     }
@@ -5345,17 +5574,20 @@
       progBadge.id = 'ldg-bars-copy-progress';
       rightActs.append(progBadge);
       if (copiedCount > 0 || staleCount > 0) {
-        const resetBtn = make('button', 'ldg-btn sm', '重置标记');
-        resetBtn.id = 'ldg-bars-reset-copied';
-        resetBtn.type = 'button';
-        resetBtn.title = '清空本月全部老师的已复制核对标记并还原至左侧列表';
-        resetBtn.onclick = () => {
-          resetMonthCardCopiedMarks(cur, tBreakdown.map(x => x.teacher));
-          clearActionError();
-          clearActionInfo();
-          announcePolite('已重置本月全部老师的核对复制标记');
-          renderBarsSlot();
-        };
+        const resetBtn = makeIconBtn({
+          kind: 'rotateCcw',
+          label: '重置标记',
+          title: '重置本月已复制核对标记',
+          cls: 'sm ghost',
+          id: 'ldg-bars-reset-copied',
+          onClick: () => {
+            resetMonthCardCopiedMarks(cur, tBreakdown.map(x => x.teacher));
+            clearActionError();
+            clearActionInfo();
+            announcePolite('已重置本月全部老师的核对复制标记');
+            renderBarsSlot();
+          },
+        });
         rightActs.append(resetBtn);
       }
       rightActs.append(make('span', 'ldg-sub', `${tBreakdown.length} 位 · ${fmtHours(comp.hours)}h`));
@@ -5623,31 +5855,44 @@
       if (shown.length) {
         const monthTag = String(cur.title || cur.year_month || '').replace(/\s*课时汇总$/, '').trim();
         const folderLabel = billingTeacherFilter ? `${monthTag}_${billingTeacherFilter}_核对卡` : `${monthTag}_老师核对卡`;
-        const saveAllBtn = make('button', 'ldg-btn sm ldg-btn-tonal', billingTeacherFilter ? `保存筛选 (${shown.length})` : `一键保存全部 (${shown.length})`);
-        saveAllBtn.id = 'ldg-cards-save-all';
-        saveAllBtn.type = 'button';
-        saveAllBtn.onclick = () => void saveAllCardsToDesktop(shown, folderLabel, saveAllBtn);
+        const saveLabel = billingTeacherFilter ? `保存筛选 (${shown.length})` : `一键保存全部 (${shown.length})`;
+        const saveAllBtn = makeIconBtn({
+          kind: 'folderDown',
+          label: saveLabel,
+          title: saveLabel,
+          cls: 'sm ink',
+          id: 'ldg-cards-save-all',
+          onClick: btn => void saveAllCardsToDesktop(shown, folderLabel, btn),
+        });
         hActs.append(saveAllBtn);
       }
-      const newCardBtn = make('button', 'ldg-btn sm', '生成核对卡');
-      newCardBtn.type = 'button';
-      newCardBtn.onclick = () => openTeacherCardEditor(cur, billingTeacherFilter || '');
+      const newCardBtn = makeIconBtn({
+        kind: 'card',
+        label: '生成核对卡',
+        title: '生成核对卡',
+        cls: 'sm',
+        onClick: () => openTeacherCardEditor(cur, billingTeacherFilter || ''),
+      });
       hActs.append(newCardBtn);
       if (billingTeacherFilter) {
-        const showAll = make('button', 'ldg-btn sm', '显示全部');
-        showAll.type = 'button';
-        showAll.onclick = () => { billingTeacherFilter = ''; syncTeacherFilterUI(); };
+        const showAll = makeIconBtn({
+          kind: 'filterOff',
+          label: '显示全部',
+          title: '显示全部',
+          cls: 'sm',
+          onClick: () => { billingTeacherFilter = ''; syncTeacherFilterUI(); },
+        });
         hActs.append(showAll);
       }
       const sec = makeCollapsibleCard({
         key: 'billing-cards',
         title: hTitle,
-        tipText: '原版为月末自动归档件（永不覆盖）；点击「⬇️ 一键保存全部」可一次性存入桌面文件夹或 ZIP 包；点击「✏️ 编辑」可基于最新在线表重绘并另存编辑版',
+        tipText: '原版为月末自动归档件（永不覆盖）；点击「一键保存全部」可一次性存入桌面文件夹或 ZIP 包；点击「编辑」可基于最新在线表重绘并另存编辑版',
         rightEl: hActs,
       });
 
       if (!shown.length) {
-        sec.body.append(make('div', 'ldg-empty', `本月暂无「${billingTeacherFilter}」核对卡，可点击上方「🎨 生成核对卡」立即重绘。`));
+        sec.body.append(make('div', 'ldg-empty', '暂无核对卡'));
         cardsSlot.append(sec.card);
         return;
       }
@@ -5672,15 +5917,27 @@
           make('span', 'ldg-badge ' + (isEdited ? 'warn' : 'ok'), isEdited ? '编辑版' : '原版')
         );
         const ops = make('div', 'ldg-card-ops');
-        const deskBtn = make('button', 'ldg-btn sm primary', '⬇️ 存到桌面');
-        deskBtn.type = 'button';
-        deskBtn.onclick = () => void saveFileToDesktop(f, deskBtn);
-        const editBtn = make('button', 'ldg-btn sm', '✏️ 编辑');
-        editBtn.type = 'button';
-        editBtn.onclick = () => openTeacherCardEditor(cur, extractedTeacher);
-        const zoomBtn = make('button', 'ldg-btn sm', '放大');
-        zoomBtn.type = 'button';
-        zoomBtn.onclick = () => openImageLightbox(f);
+        const deskBtn = makeIconBtn({
+          kind: 'download',
+          label: '存到桌面',
+          title: '存到桌面',
+          cls: 'sm ink',
+          onClick: btn => void saveFileToDesktop(f, btn),
+        });
+        const editBtn = makeIconBtn({
+          kind: 'edit',
+          label: '编辑',
+          title: '编辑核对卡',
+          cls: 'sm',
+          onClick: () => openTeacherCardEditor(cur, extractedTeacher),
+        });
+        const zoomBtn = makeIconBtn({
+          kind: 'zoom',
+          label: '放大',
+          title: '放大预览',
+          cls: 'sm',
+          onClick: () => openImageLightbox(f),
+        });
         ops.append(deskBtn, editBtn, zoomBtn);
         item.append(thumbBtn, capRow, ops);
         grid.append(item);
@@ -5704,8 +5961,9 @@
       if (redoBtn) redoBtn.disabled = sheetDraft.redoStack.length === 0 || sheetDraft.saving;
       if (saveSheetBtn) {
         saveSheetBtn.disabled = !sheetDraft.dirty || sheetDraft.saving;
-        saveSheetBtn.className = 'ldg-btn sm' + (sheetDraft.dirty ? ' primary' : '');
-        saveSheetBtn.textContent = sheetDraft.saving ? '正在保存…' : (sheetDraft.dirty ? '保存修改到云端' : '✓ 已同步云端');
+        const lbl = sheetDraft.saving ? '正在保存…' : (sheetDraft.dirty ? '保存修改到云端' : '已同步云端');
+        saveSheetBtn.className = 'ldg-icon-btn sm' + (sheetDraft.dirty ? ' ink' : ' is-done') + (sheetDraft.saving ? ' is-syncing' : '');
+        setIconBtnMeta(saveSheetBtn, {kind: sheetDraft.saving ? 'sync' : (sheetDraft.dirty ? 'save' : 'check'), label: lbl, title: lbl});
       }
       if (fxStateEl) {
         fxStateEl.className = 'ldg-fx-state ' + (sheetDraft.dirty ? 'dirty' : 'clean');
@@ -6066,18 +6324,22 @@
 
       if (!filtered.length) {
         const empty = make('div', 'ldg-empty');
-        empty.append(make('span', '', sheetDraft.records.length ? '没有匹配的课时记录。' : '本月暂无排课明细，点击「＋ 加一行」开始在线录入。'));
+        empty.append(make('span', '', sheetDraft.records.length ? '无匹配记录' : '暂无课时记录'));
         if (billingTeacherFilter || (isForecast && billingPhaseFilter !== 'all') || billingSearchQuery.trim()) {
-          const clr = make('button', 'ldg-btn sm', '清空筛选');
-          clr.type = 'button';
-          clr.onclick = () => {
-            billingTeacherFilter = '';
-            billingPhaseFilter = 'all';
-            billingSearchQuery = '';
-            const inp = document.getElementById('ldg-billing-search');
-            if (inp) inp.value = '';
-            syncTeacherFilterUI();
-          };
+          const clr = makeIconBtn({
+            kind: 'filterOff',
+            label: '清空筛选',
+            title: '清空筛选',
+            cls: 'sm',
+            onClick: () => {
+              billingTeacherFilter = '';
+              billingPhaseFilter = 'all';
+              billingSearchQuery = '';
+              const inp = document.getElementById('ldg-billing-search');
+              if (inp) inp.value = '';
+              syncTeacherFilterUI();
+            },
+          });
           empty.append(clr);
         }
         recordsSlot.append(empty);
@@ -6196,11 +6458,13 @@
         const addBelow = make('button', 'ldg-row-op-btn', '＋');
         addBelow.type = 'button';
         addBelow.title = '在下方插入一行';
+        addBelow.setAttribute('data-tip', '在下方插入一行');
         addBelow.setAttribute('aria-label', `在第 ${idx + 1} 行下方插入新行`);
         addBelow.onclick = () => insertRowAfter(r._rid);
         const delRow = make('button', 'ldg-row-op-btn del', '×');
         delRow.type = 'button';
         delRow.title = '删除这一行（可撤销）';
+        delRow.setAttribute('data-tip', '删除这一行（可撤销）');
         delRow.setAttribute('aria-label', `删除第 ${idx + 1} 行`);
         delRow.onclick = () => deleteRowByRid(r._rid);
         opTd.append(addBelow, delRow);
@@ -6266,11 +6530,14 @@
     // Google Sheets-style editable table card (always available so user can add/edit rows even on empty months)
     recTitleEl = make('h3', '', `在线课时电子表（${sheetDraft.records.length} 节）`);
     const recHeadActs = make('div', 'ldg-head-actions');
-    const recDlXlsxBtn = make('button', 'ldg-btn sm ldg-btn-tonal', '下载总课时表 (.xlsx)');
-    recDlXlsxBtn.id = 'ldg-sheet-download-xlsx';
-    recDlXlsxBtn.type = 'button';
-    recDlXlsxBtn.title = '一键下载本月标准总课时统计 Excel (.xlsx)';
-    recDlXlsxBtn.onclick = () => triggerTotalXlsxDownload(recDlXlsxBtn);
+    const recDlXlsxBtn = makeIconBtn({
+      kind: 'xlsx',
+      label: '下载总课时表 (.xlsx)',
+      title: '下载总课时表 (.xlsx)',
+      cls: 'sm',
+      id: 'ldg-sheet-download-xlsx',
+      onClick: btn => triggerTotalXlsxDownload(btn),
+    });
     recHeadActs.append(recDlXlsxBtn);
     const recSec = makeCollapsibleCard({
       key: 'billing-sheet',
@@ -6335,61 +6602,85 @@
       renderRecordsRows();
     });
 
-    clearFilterBtn = make('button', 'ldg-btn sm', '清空筛选');
-    clearFilterBtn.type = 'button';
+    clearFilterBtn = makeIconBtn({
+      kind: 'filterOff',
+      label: '清空筛选',
+      title: '清空筛选',
+      cls: 'sm',
+      onClick: () => {
+        billingTeacherFilter = '';
+        billingPhaseFilter = 'all';
+        billingSearchQuery = '';
+        q.value = '';
+        syncTeacherFilterUI();
+      },
+    });
     clearFilterBtn.hidden = !hasActiveSheetFilter();
-    clearFilterBtn.onclick = () => {
-      billingTeacherFilter = '';
-      billingPhaseFilter = 'all';
-      billingSearchQuery = '';
-      q.value = '';
-      syncTeacherFilterUI();
-    };
     if (phaseSelectEl) filterGrp.append(teacherSelectEl, phaseSelectEl, q, clearFilterBtn);
     else filterGrp.append(teacherSelectEl, q, clearFilterBtn);
 
     const sheetActs = make('div', 'ldg-sheet-actions');
-    const addRowBtn = make('button', 'ldg-btn sm', '＋ 加一行');
-    addRowBtn.id = 'ldg-sheet-add-row';
-    addRowBtn.type = 'button';
-    addRowBtn.onclick = () => insertRowAfter(sheetDraft.activeRid);
+    const addRowBtn = makeIconBtn({
+      kind: 'plus',
+      label: '加一行',
+      title: '加一行',
+      cls: 'sm',
+      id: 'ldg-sheet-add-row',
+      onClick: () => insertRowAfter(sheetDraft.activeRid),
+    });
 
-    undoBtn = make('button', 'ldg-btn sm', '↩ 撤销');
-    undoBtn.id = 'ldg-sheet-undo';
-    undoBtn.type = 'button';
-    undoBtn.onclick = () => {
-      if (!sheetDraft.undoStack.length || sheetDraft.saving) return;
-      sheetDraft.redoStack.push(cloneSheetRecords(sheetDraft.records));
-      sheetDraft.records = sheetDraft.undoStack.pop();
-      sheetDraft.dirty = true;
-      syncSheetMetaUI();
-      renderRecordsRows();
-    };
+    undoBtn = makeIconBtn({
+      kind: 'undo',
+      label: '撤销',
+      title: '撤销 (Ctrl+Z)',
+      cls: 'sm',
+      id: 'ldg-sheet-undo',
+      onClick: () => {
+        if (!sheetDraft.undoStack.length || sheetDraft.saving) return;
+        sheetDraft.redoStack.push(cloneSheetRecords(sheetDraft.records));
+        sheetDraft.records = sheetDraft.undoStack.pop();
+        sheetDraft.dirty = true;
+        syncSheetMetaUI();
+        renderRecordsRows();
+      },
+    });
 
-    redoBtn = make('button', 'ldg-btn sm', '↪ 重做');
-    redoBtn.id = 'ldg-sheet-redo';
-    redoBtn.type = 'button';
-    redoBtn.onclick = () => {
-      if (!sheetDraft.redoStack.length || sheetDraft.saving) return;
-      sheetDraft.undoStack.push(cloneSheetRecords(sheetDraft.records));
-      sheetDraft.records = sheetDraft.redoStack.pop();
-      sheetDraft.dirty = true;
-      syncSheetMetaUI();
-      renderRecordsRows();
-    };
+    redoBtn = makeIconBtn({
+      kind: 'redo',
+      label: '重做',
+      title: '重做 (Ctrl+Shift+Z)',
+      cls: 'sm',
+      id: 'ldg-sheet-redo',
+      onClick: () => {
+        if (!sheetDraft.redoStack.length || sheetDraft.saving) return;
+        sheetDraft.undoStack.push(cloneSheetRecords(sheetDraft.records));
+        sheetDraft.records = sheetDraft.redoStack.pop();
+        sheetDraft.dirty = true;
+        syncSheetMetaUI();
+        renderRecordsRows();
+      },
+    });
 
-    const expBtn = make('button', 'ldg-btn sm', '📥 导出编辑版 CSV');
-    expBtn.id = 'ldg-sheet-export';
-    expBtn.type = 'button';
-    expBtn.onclick = () => {
-      exportSheetCsv(`${cur.title || cur.year_month}_在线编辑版`, sheetDraft.records);
-      showActionInfo('已导出编辑版 CSV（可用 Excel 或 Google 表格打开）');
-    };
+    const expBtn = makeIconBtn({
+      kind: 'csv',
+      label: '导出编辑版 CSV',
+      title: '导出编辑版 CSV',
+      cls: 'sm',
+      id: 'ldg-sheet-export',
+      onClick: () => {
+        exportSheetCsv(`${cur.title || cur.year_month}_在线编辑版`, sheetDraft.records);
+        showActionInfo('已导出编辑版 CSV（可用 Excel 或 Google 表格打开）');
+      },
+    });
 
-    saveSheetBtn = make('button', 'ldg-btn sm primary', '✓ 已同步云端');
-    saveSheetBtn.id = 'ldg-sheet-save';
-    saveSheetBtn.type = 'button';
-    saveSheetBtn.onclick = () => void saveBillingSheet();
+    saveSheetBtn = makeIconBtn({
+      kind: 'check',
+      label: '已同步云端',
+      title: '已同步云端',
+      cls: 'sm is-done',
+      id: 'ldg-sheet-save',
+      onClick: () => void saveBillingSheet(),
+    });
 
     sheetActs.append(addRowBtn, undoBtn, redoBtn, expBtn, saveSheetBtn);
     tBar.append(filterGrp, sheetActs);
@@ -6559,14 +6850,20 @@
     q.addEventListener('compositionstart', () => { composing = true; });
     q.addEventListener('compositionend', () => { composing = false; leaveQuery = q.value; renderLeaveRows(); });
     q.addEventListener('input', () => { if (composing) return; leaveQuery = q.value; renderLeaveRows(); });
-    const addBtn = make('button', 'ldg-btn primary', '＋ 记一条加班'); addBtn.type = 'button'; addBtn.onclick = () => openLeaveDialog(null);
+    const addBtn = makeIconBtn({
+      kind: 'plus',
+      label: '记一条加班',
+      title: '记一条加班',
+      cls: 'ink',
+      onClick: () => openLeaveDialog(null),
+    });
     bar.append(pills, q, addBtn, makeInfoTip('点击单元格即可原位修改，回车或失焦自动保存并重算剩余调休', {align: 'right'}));
     wrap.append(bar, rowsSlot);
 
     function renderLeaveRows() {
       rowsSlot.textContent = '';
       if (!store.leave.length) {
-        rowsSlot.append(make('div', 'ldg-empty', '暂无调休记录，可点击上方「＋ 记一条加班」添加。'));
+        rowsSlot.append(make('div', 'ldg-empty', '暂无调休记录'));
         return;
       }
       const needle = leaveQuery.trim().toLowerCase();
@@ -6580,11 +6877,15 @@
 
       if (!filtered.length) {
         const empty = make('div', 'ldg-empty');
-        empty.append(make('span', '', '没有匹配的调休记录。'));
+        empty.append(make('span', '', '无匹配记录'));
         if (leaveFilter !== 'all' || leaveQuery.trim()) {
-          const clr = make('button', 'ldg-btn sm', '清空筛选');
-          clr.type = 'button';
-          clr.onclick = () => { leaveFilter = 'all'; leaveQuery = ''; q.value = ''; syncPills(); renderLeaveRows(); };
+          const clr = makeIconBtn({
+            kind: 'filterOff',
+            label: '清空筛选',
+            title: '清空筛选',
+            cls: 'sm',
+            onClick: () => { leaveFilter = 'all'; leaveQuery = ''; q.value = ''; syncPills(); renderLeaveRows(); },
+          });
           empty.append(clr);
         }
         rowsSlot.append(empty);
@@ -6623,24 +6924,28 @@
         tdRem.dataset.label = '剩余';
         const tdStatus = make('td', '');
         tdStatus.dataset.label = '状态';
-        const doneBtn = make('button', 'ldg-btn sm', '标已休');
-        doneBtn.type = 'button';
-        doneBtn.onclick = async () => {
-          if (doneBtn.disabled) return;
-          const c = client();
-          if (!c) { showActionError('尚未登录云端，请先登录'); return; }
-          doneBtn.disabled = true;
-          clearActionError();
-          try {
-            const res = await c.from('wayon_leave_ledger').update({used_days: r.produced_days, status: '已休完'}).eq('id', r.id);
-            if (res?.error) throw res.error;
-            await loadPrivate({force: true});
-          } catch (err) {
-            showActionError('标记已休失败：' + String(err?.message || err || '请稍后重试'));
-          } finally {
-            doneBtn.disabled = false;
-          }
-        };
+        const doneBtn = makeIconBtn({
+          kind: 'check',
+          label: '标已休',
+          title: '标已休',
+          cls: 'sm',
+          onClick: async () => {
+            if (doneBtn.disabled) return;
+            const c = client();
+            if (!c) { showActionError('尚未登录云端，请先登录'); return; }
+            doneBtn.disabled = true;
+            clearActionError();
+            try {
+              const res = await c.from('wayon_leave_ledger').update({used_days: r.produced_days, status: '已休完'}).eq('id', r.id);
+              if (res?.error) throw res.error;
+              await loadPrivate({force: true});
+            } catch (err) {
+              showActionError('标记已休失败：' + String(err?.message || err || '请稍后重试'));
+            } finally {
+              doneBtn.disabled = false;
+            }
+          },
+        });
         const paintStatus = () => {
           const curRem = Math.round((num(r.produced_days) - num(r.used_days)) * 100) / 100;
           tdRem.textContent = fmtDays(curRem);
@@ -6742,13 +7047,24 @@
         tdOps.dataset.label = '操作';
         const ops = make('div', 'ops');
         ops.append(doneBtn);
-        const ed = make('button', 'ldg-btn sm', '编辑'); ed.type = 'button'; ed.onclick = () => openLeaveDialog(r);
-        const del = make('button', 'ldg-btn sm danger', '删'); del.type = 'button';
-        del.onclick = () => openConfirmDialog('删除调休记录', `确认删除「${r.item}」？`, async () => {
-          const c = client(); if (!c) throw new Error('尚未登录云端');
-          const res = await c.from('wayon_leave_ledger').delete().eq('id', r.id);
-          if (res?.error) throw res.error;
-          await loadPrivate({force: true});
+        const ed = makeIconBtn({
+          kind: 'edit',
+          label: '编辑',
+          title: '编辑',
+          cls: 'sm ghost',
+          onClick: () => openLeaveDialog(r),
+        });
+        const del = makeIconBtn({
+          kind: 'trash',
+          label: '删除',
+          title: '删除',
+          cls: 'sm ghost danger',
+          onClick: () => openConfirmDialog('删除调休记录', `确认删除「${r.item}」？`, async () => {
+            const c = client(); if (!c) throw new Error('尚未登录云端');
+            const res = await c.from('wayon_leave_ledger').delete().eq('id', r.id);
+            if (res?.error) throw res.error;
+            await loadPrivate({force: true});
+          }),
         });
         ops.append(ed, del);
         tdOps.append(ops);
@@ -6767,13 +7083,21 @@
 
   function renderSalaryTab(wrap) {
     const bar = make('div', 'ldg-toolbar');
-    const maskBtn = make('button', 'ldg-btn', salaryMasked ? '👁 显示金额' : '🙈 隐藏金额');
-    maskBtn.id = 'ldg-salary-mask-btn';
-    maskBtn.type = 'button';
-    maskBtn.onclick = () => { salaryMasked = !salaryMasked; render(); };
-    const addBtn = make('button', 'ldg-btn primary', '＋ 记一月工资');
-    addBtn.type = 'button'; addBtn.onclick = () => openSalaryDialog(null);
-    bar.append(maskBtn, addBtn, makeInfoTip('点击「显示金额」后可单击单元格原位编辑并自动保存'));
+    const maskBtn = makeIconBtn({
+      kind: salaryMasked ? 'eye' : 'eyeOff',
+      label: salaryMasked ? '显示金额' : '隐藏金额',
+      title: salaryMasked ? '显示金额' : '隐藏金额',
+      id: 'ldg-salary-mask-btn',
+      onClick: () => { salaryMasked = !salaryMasked; render(); },
+    });
+    const addBtn = makeIconBtn({
+      kind: 'plus',
+      label: '记一月工资',
+      title: '记一月工资',
+      cls: 'ink',
+      onClick: () => openSalaryDialog(null),
+    });
+    bar.append(maskBtn, addBtn, makeInfoTip('点击显示金额后可单击单元格原位编辑并自动保存'));
 
     const statsSlot = make('div', 'ldg-rows-slot');
     statsSlot.id = 'ldg-salary-stats-slot';
@@ -6801,7 +7125,7 @@
     renderSalaryStats();
 
     if (!store.salary.length) {
-      wrap.append(make('div', 'ldg-empty', '暂无工资发放记录，可点击上方「＋ 记一月工资」添加。'));
+      wrap.append(make('div', 'ldg-empty', '暂无工资记录'));
       return;
     }
 
@@ -6917,13 +7241,24 @@
       const tdOps = make('td', '');
       tdOps.dataset.label = '操作';
       const ops = make('div', 'ops');
-      const ed = make('button', 'ldg-btn sm', '编辑'); ed.type = 'button'; ed.onclick = () => openSalaryDialog(r);
-      const del = make('button', 'ldg-btn sm danger', '删'); del.type = 'button';
-      del.onclick = () => openConfirmDialog('删除工资记录', `确认删除「${r.work_month}」工资记录？`, async () => {
-        const c = client(); if (!c) throw new Error('尚未登录云端');
-        const res = await c.from('wayon_salary_records').delete().eq('id', r.id);
-        if (res?.error) throw res.error;
-        await loadPrivate({force: true});
+      const ed = makeIconBtn({
+        kind: 'edit',
+        label: '编辑',
+        title: '编辑',
+        cls: 'sm ghost',
+        onClick: () => openSalaryDialog(r),
+      });
+      const del = makeIconBtn({
+        kind: 'trash',
+        label: '删除',
+        title: '删除',
+        cls: 'sm ghost danger',
+        onClick: () => openConfirmDialog('删除工资记录', `确认删除「${r.work_month}」工资记录？`, async () => {
+          const c = client(); if (!c) throw new Error('尚未登录云端');
+          const res = await c.from('wayon_salary_records').delete().eq('id', r.id);
+          if (res?.error) throw res.error;
+          await loadPrivate({force: true});
+        }),
       });
       ops.append(ed, del);
       tdOps.append(ops);
@@ -6939,7 +7274,7 @@
 
   function renderCommissionTab(wrap) {
     if (!store.billing.length) {
-      wrap.append(make('div', 'ldg-empty', '暂无已归档月度课时记录。'));
+      wrap.append(make('div', 'ldg-empty', '暂无课时记录'));
       return;
     }
     const withComm = store.billing.filter(m => num(m.meta?.commission?.total) > 0);
@@ -6984,11 +7319,7 @@
       chip.id = 'ldg-comm-forecast-chip';
       bar.append(chip);
       if (globalThis.wayonRefreshAPI?.enabled) {
-        const syncBtn = make('button', 'ldg-btn sm', '🔄 同步课表');
-        syncBtn.id = 'ldg-comm-forecast-sync-btn';
-        syncBtn.type = 'button';
-        syncBtn.onclick = () => void triggerLiveForecastSync(syncBtn);
-        bar.append(syncBtn);
+        bar.append(makeSyncScheduleBtn('ldg-comm-forecast-sync-btn', syncStamp));
       }
     }
     bar.append(makeInfoTip(isForecast
@@ -7042,7 +7373,7 @@
       }
       wrap.append(stats);
     } else {
-      wrap.append(make('div', 'ldg-empty', `「${cur.title || cur.year_month}」未记录个人提成阶梯数据。`));
+      wrap.append(make('div', 'ldg-empty', '暂无提成数据'));
     }
 
     const commMd = extractCommissionSummaryMd(cur.summary_md);
@@ -7107,14 +7438,20 @@
     q.addEventListener('compositionstart', () => { composing = true; });
     q.addEventListener('compositionend', () => { composing = false; profileQuery = q.value; renderProfileRows(); });
     q.addEventListener('input', () => { if (composing) return; profileQuery = q.value; renderProfileRows(); });
-    const addBtn = make('button', 'ldg-btn primary', '＋ 新增学员'); addBtn.type = 'button'; addBtn.onclick = () => openProfileDialog(null);
+    const addBtn = makeIconBtn({
+      kind: 'userPlus',
+      label: '新增学员',
+      title: '新增学员',
+      cls: 'ink',
+      onClick: () => openProfileDialog(null),
+    });
     bar.append(pills, q, addBtn, makeInfoTip('点击单元格即可原位修改，状态列支持下拉切换并自动保存', {align: 'right'}));
     wrap.append(bar, rowsSlot);
 
     function renderProfileRows() {
       rowsSlot.textContent = '';
       if (!store.profiles.length) {
-        rowsSlot.append(make('div', 'ldg-empty', '暂无学员档案，可点击上方「＋ 新增学员」添加。'));
+        rowsSlot.append(make('div', 'ldg-empty', '暂无学员档案'));
         return;
       }
       const needle = profileQuery.trim().toLowerCase();
@@ -7125,11 +7462,15 @@
       });
       if (!filtered.length) {
         const empty = make('div', 'ldg-empty');
-        empty.append(make('span', '', '没有匹配的学员档案。'));
+        empty.append(make('span', '', '无匹配记录'));
         if (profileFilter !== '全部' || profileQuery.trim()) {
-          const clr = make('button', 'ldg-btn sm', '清空筛选');
-          clr.type = 'button';
-          clr.onclick = () => { profileFilter = '全部'; profileQuery = ''; q.value = ''; syncPills(); renderProfileRows(); };
+          const clr = makeIconBtn({
+            kind: 'filterOff',
+            label: '清空筛选',
+            title: '清空筛选',
+            cls: 'sm',
+            onClick: () => { profileFilter = '全部'; profileQuery = ''; q.value = ''; syncPills(); renderProfileRows(); },
+          });
           empty.append(clr);
         }
         rowsSlot.append(empty);
@@ -7215,13 +7556,24 @@
         const tdOps = make('td', '');
         tdOps.dataset.label = '操作';
         const ops = make('div', 'ops');
-        const ed = make('button', 'ldg-btn sm', '编辑'); ed.type = 'button'; ed.onclick = () => openProfileDialog(r);
-        const del = make('button', 'ldg-btn sm danger', '删'); del.type = 'button';
-        del.onclick = () => openConfirmDialog('删除学员档案', `确认删除学员「${r.name}」？`, async () => {
-          const c = client(); if (!c) throw new Error('尚未登录云端');
-          const res = await c.from('wayon_student_profiles').delete().eq('id', r.id);
-          if (res?.error) throw res.error;
-          await loadAcademic({force: true});
+        const ed = makeIconBtn({
+          kind: 'edit',
+          label: '编辑',
+          title: '编辑',
+          cls: 'sm ghost',
+          onClick: () => openProfileDialog(r),
+        });
+        const del = makeIconBtn({
+          kind: 'trash',
+          label: '删除',
+          title: '删除',
+          cls: 'sm ghost danger',
+          onClick: () => openConfirmDialog('删除学员档案', `确认删除学员「${r.name}」？`, async () => {
+            const c = client(); if (!c) throw new Error('尚未登录云端');
+            const res = await c.from('wayon_student_profiles').delete().eq('id', r.id);
+            if (res?.error) throw res.error;
+            await loadAcademic({force: true});
+          }),
         });
         ops.append(ed, del);
         tdOps.append(ops);
@@ -7257,7 +7609,8 @@
     const dlg = prepareModal('closerequest');
     const form = make('form', 'ldg-dialog-body');
     form.noValidate = true;
-    const h = make('h3', '', '修改个人私密二级密码'); h.id = 'ldg-dialog-title';
+    let saving = false;
+    const {head} = makeDialogHeader('修改个人私密二级密码', () => { if (!saving) dlg.close(); });
     const curF = createPasswordField({
       id: 'ldg-chg-cur', name: 'current_ledger_pin', label: '当前二级密码',
       autocomplete: 'off', placeholder: '输入当前二级密码', enterkeyhint: 'next',
@@ -7280,11 +7633,10 @@
     });
     const errEl = make('p', 'ldg-form-err', ''); errEl.setAttribute('role', 'alert');
     const foot = make('div', 'ldg-dialog-foot');
-    let saving = false;
-    const cancel = make('button', 'ldg-btn', '取消'); cancel.type = 'button'; cancel.onclick = () => { if (!saving) dlg.close(); };
-    const save = make('button', 'ldg-btn primary', '保存新密码'); save.type = 'submit';
+    const cancel = makeDialogBtn('', '取消'); cancel.onclick = () => { if (!saving) dlg.close(); };
+    const save = makeDialogBtn('primary', '保存', 'submit');
     foot.append(cancel, save);
-    form.append(h, curF.field, newF.field, cfmF.field, errEl, foot);
+    form.append(head, curF.field, newF.field, cfmF.field, errEl, foot);
 
     form.onsubmit = async e => {
       e.preventDefault();
@@ -7308,7 +7660,7 @@
       saving = true;
       save.disabled = true;
       cancel.disabled = true;
-      save.textContent = '验证并保存…';
+      setDialogBtnLabel(save, '保存中…');
       try {
         const derived = await derivePinHash(curF.input.value, lockRecord.salt_b64, lockRecord.iterations || PBKDF2_ITERATIONS);
         if (!timingSafeEqualB64(derived, lockRecord.hash_b64)) {
@@ -7342,7 +7694,7 @@
         saving = false;
         save.disabled = false;
         cancel.disabled = false;
-        save.textContent = '保存新密码';
+        setDialogBtnLabel(save, '保存');
       }
     };
     dlg.append(form);
@@ -7355,8 +7707,9 @@
     const dlg = prepareModal('closerequest');
     const form = make('form', 'ldg-dialog-body');
     form.noValidate = true;
-    const h = make('h3', '', '重置个人私密二级密码'); h.id = 'ldg-dialog-title';
-    const desc = make('p', '', '输入当前管理员主账号的登录密码验证身份，再设置新的个人私密二级密码。');
+    let saving = false;
+    const {head} = makeDialogHeader('重置个人私密二级密码', () => { if (!saving) dlg.close(); });
+    const desc = make('p', '', '验证主账号密码后重置二级密码。');
     desc.style.margin = '0'; desc.style.fontSize = '13px'; desc.style.color = 'var(--fg-secondary)';
 
     const fEmail = make('div', 'ldg-field');
@@ -7387,11 +7740,10 @@
     });
     const errEl = make('p', 'ldg-form-err', ''); errEl.setAttribute('role', 'alert');
     const foot = make('div', 'ldg-dialog-foot');
-    let saving = false;
-    const cancel = make('button', 'ldg-btn', '取消'); cancel.type = 'button'; cancel.onclick = () => { if (!saving) dlg.close(); };
-    const save = make('button', 'ldg-btn primary', '验证并重置'); save.type = 'submit';
+    const cancel = makeDialogBtn('', '取消'); cancel.onclick = () => { if (!saving) dlg.close(); };
+    const save = makeDialogBtn('primary', '重置', 'submit');
     foot.append(cancel, save);
-    form.append(h, desc, fEmail, mainF.field, newF.field, cfmF.field, errEl, foot);
+    form.append(head, desc, fEmail, mainF.field, newF.field, cfmF.field, errEl, foot);
 
     let sessionEmail = '';
     const c0 = client();
@@ -7424,7 +7776,7 @@
       saving = true;
       save.disabled = true;
       cancel.disabled = true;
-      save.textContent = '正在核验身份…';
+      setDialogBtnLabel(save, '核验中…');
       try {
         if (!sessionEmail) {
           const {data: sData} = await c.auth.getSession();
@@ -7461,7 +7813,7 @@
         saving = false;
         save.disabled = false;
         cancel.disabled = false;
-        save.textContent = '验证并重置';
+        setDialogBtnLabel(save, '重置');
       }
     };
     dlg.append(form);
@@ -7658,7 +8010,13 @@
     okBanner.setAttribute('role', 'status');
     okBanner.hidden = !actionInfo;
     const okText = make('span', 'ldg-banner-ok-text', actionInfo);
-    const okClose = make('button', 'ldg-btn sm', '关闭'); okClose.type = 'button'; okClose.onclick = clearActionInfo;
+    const okClose = makeIconBtn({
+      kind: 'close',
+      label: '关闭提示',
+      title: '关闭',
+      cls: 'sm ghost',
+      onClick: clearActionInfo,
+    });
     okBanner.append(okText, okClose);
     container.append(okBanner);
 
@@ -7666,7 +8024,13 @@
     errBanner.setAttribute('role', 'alert');
     errBanner.hidden = !actionError;
     const errText = make('span', 'ldg-banner-err-text', actionError);
-    const errClose = make('button', 'ldg-btn sm', '关闭'); errClose.type = 'button'; errClose.onclick = clearActionError;
+    const errClose = makeIconBtn({
+      kind: 'close',
+      label: '关闭提示',
+      title: '关闭',
+      cls: 'sm ghost',
+      onClick: clearActionError,
+    });
     errBanner.append(errText, errClose);
     container.append(errBanner);
   }
@@ -7723,15 +8087,31 @@
     const isPrivate = activeSpace === 'private';
     const head = make('div', 'ldg-head ldg-topbar');
     const hl = make('div', 'ldg-head-left');
-    hl.append(
-      make('h2', '', isPrivate ? (privateUnlocked ? '🔓 个人私密' : '🔒 个人私密') : '教务管理'),
-      makeInfoTip(isPrivate
-        ? '仅管理员本人可访问（含工资记录、个人调休与月度提成）；切走或闲置 10 分钟自动清空重锁。'
-        : '教务协作空间（课时汇总、老师核对卡、长期台账、学员档案与校历），不含任何个人工资与提成。', {placement: 'bottom'})
-    );
+    const tabSlot = make('div', 'ldg-tab-slot');
+    const infoTip = makeInfoTip(isPrivate
+      ? '仅管理员本人可访问（含工资记录、个人调休与月度提成）；切走或闲置 10 分钟自动清空重锁。'
+      : '教务协作空间（月度课时、老师核对卡、长期台账、学员档案与校历），不含任何个人工资与提成。', {placement: 'bottom'});
+
+    if (isPrivate) {
+      const lockBadge = make('span', 'ldg-space-chip');
+      lockBadge.append(makeUiIcon(privateUnlocked ? 'unlock' : 'lock'), make('span', '', '私密'));
+      hl.append(lockBadge, tabSlot, infoTip);
+    } else if (loadState === 'ready') {
+      hl.append(tabSlot, infoTip);
+    } else {
+      const acadBadge = make('span', 'ldg-space-chip');
+      acadBadge.append(make('span', '', '教务'));
+      hl.append(acadBadge, infoTip);
+    }
 
     if (loadState === 'signedout') {
-      const exitBtn = make('button', 'ldg-btn sm', '返回工作台'); exitBtn.type = 'button'; exitBtn.onclick = () => closePanel();
+      const exitBtn = makeIconBtn({
+        kind: 'back',
+        label: '返回工作台',
+        title: '返回工作台',
+        cls: 'ghost',
+        onClick: () => closePanel(),
+      });
       head.append(hl, exitBtn);
       root.append(head);
 
@@ -7739,7 +8119,7 @@
       lock.append(make('h3', '', '🔒 需要本人云端登录'));
       lock.append(make('p', '', '公开静态页不包含任何教务或私有数据，请先登录工作台云端账号。'));
       const acts = make('div', 'ldg-lock-actions');
-      const btn = make('button', 'ldg-btn primary', '打开登录设置'); btn.type = 'button';
+      const btn = makeDialogBtn('primary', '打开登录设置');
       btn.onclick = () => {
         if (typeof globalThis.wayonOpenAccount === 'function') {
           globalThis.wayonOpenAccount();
@@ -7752,7 +8132,7 @@
           document.querySelector('.wayon-sync-cta');
         target?.click?.();
       };
-      const back = make('button', 'ldg-btn', '返回工作台'); back.type = 'button'; back.onclick = () => closePanel();
+      const back = makeDialogBtn('', '返回工作台'); back.onclick = () => closePanel();
       acts.append(btn, back);
       lock.append(acts);
       root.append(lock);
@@ -7762,21 +8142,45 @@
     if (isPrivate) {
       const hActs = make('div', 'ldg-head-actions');
       if (privateUnlocked) {
-        const lockBtn = make('button', 'ldg-btn sm', '🔒 锁定'); lockBtn.id = 'ldg-lock-btn'; lockBtn.type = 'button';
-        lockBtn.onclick = () => lockPrivate({reason: '个人私密空间已手动锁定，内存数据已清空', rerender: true});
-        const chgBtn = make('button', 'ldg-btn sm', '改密码'); chgBtn.id = 'ldg-change-pin-btn'; chgBtn.type = 'button';
-        chgBtn.onclick = () => openChangePinDialog();
-        const refreshBtn = make('button', 'ldg-btn sm', '刷新'); refreshBtn.type = 'button';
-        refreshBtn.onclick = () => void loadPrivate({force: true});
+        const lockBtn = makeIconBtn({
+          kind: 'lock',
+          label: '锁定',
+          title: '锁定个人私密空间',
+          cls: 'ghost',
+          id: 'ldg-lock-btn',
+          onClick: () => lockPrivate({reason: '个人私密空间已手动锁定，内存数据已清空', rerender: true}),
+        });
+        const chgBtn = makeIconBtn({
+          kind: 'key',
+          label: '修改密码',
+          title: '修改二级密码',
+          cls: 'ghost',
+          id: 'ldg-change-pin-btn',
+          onClick: () => openChangePinDialog(),
+        });
+        const refreshBtn = makeIconBtn({
+          kind: 'refresh',
+          label: '刷新私密数据',
+          title: '刷新私密数据',
+          cls: 'ghost',
+          onClick: () => void loadPrivate({force: true}),
+        });
         hActs.append(lockBtn, chgBtn, refreshBtn);
       }
-      const exitBtn = make('button', 'ldg-btn sm', '返回'); exitBtn.id = 'ldg-exit-btn'; exitBtn.type = 'button'; exitBtn.onclick = () => closePanel();
+      const exitBtn = makeIconBtn({
+        kind: 'back',
+        label: '返回工作台',
+        title: '返回工作台',
+        cls: 'ghost',
+        id: 'ldg-exit-btn',
+        onClick: () => closePanel(),
+      });
       hActs.append(exitBtn);
       head.append(hl, hActs);
       root.append(head);
 
       if (ownerCheckState === 'checking' || ownerCheckState === 'idle') {
-        root.append(make('div', 'ldg-empty', '正在核验管理员权限…'));
+        root.append(make('div', 'ldg-empty', '加载中…'));
         return;
       }
       if (ownerCheckState === 'denied') {
@@ -7784,8 +8188,8 @@
         denied.append(make('h3', '', '⛔ 仅管理员本人账号可访问'));
         denied.append(make('p', '', '个人私密空间（工资记录、个人调休、月度提成）仅限管理员本人账号访问，当前账号无权查看或读取相关数据。'));
         const acts = make('div', 'ldg-lock-actions');
-        const goAcad = make('button', 'ldg-btn primary', '进入教务管理'); goAcad.type = 'button'; goAcad.onclick = () => openAcademic();
-        const back = make('button', 'ldg-btn', '返回工作台'); back.type = 'button'; back.onclick = () => closePanel();
+        const goAcad = makeDialogBtn('primary', '进入教务管理'); goAcad.onclick = () => openAcademic();
+        const back = makeDialogBtn('', '返回工作台'); back.onclick = () => closePanel();
         acts.append(goAcad, back);
         denied.append(acts);
         root.append(denied);
@@ -7796,8 +8200,8 @@
         err.append(make('h3', '', '⚠️ 无法核验管理员权限'));
         err.append(make('p', '', '为确保安全，未完成权限核验前不会加载任何私密数据：' + ownerCheckError));
         const acts = make('div', 'ldg-lock-actions');
-        const retry = make('button', 'ldg-btn primary', '重试'); retry.type = 'button'; retry.onclick = () => void checkOwnerAndPrivateLock();
-        const back = make('button', 'ldg-btn', '返回工作台'); back.type = 'button'; back.onclick = () => closePanel();
+        const retry = makeDialogBtn('primary', '重试'); retry.onclick = () => void checkOwnerAndPrivateLock();
+        const back = makeDialogBtn('', '返回工作台'); back.onclick = () => closePanel();
         acts.append(retry, back);
         err.append(acts);
         root.append(err);
@@ -7806,7 +8210,7 @@
 
       if (!privateUnlocked) {
         if (privateLockState === 'checking' || privateLockState === 'idle') {
-          root.append(make('div', 'ldg-empty', '正在核验个人私密二级密码状态…'));
+          root.append(make('div', 'ldg-empty', '加载中…'));
           return;
         }
         if (privateLockState === 'error') {
@@ -7814,8 +8218,8 @@
           err.append(make('h3', '', '⚠️ 无法核验二级密码状态'));
           err.append(make('p', '', '为确保隐私安全，未完成校验前不会加载私密数据：' + privateLoadError));
           const acts = make('div', 'ldg-lock-actions');
-          const retry = make('button', 'ldg-btn primary', '重试'); retry.type = 'button'; retry.onclick = () => void checkOwnerAndPrivateLock();
-          const back = make('button', 'ldg-btn', '返回工作台'); back.type = 'button'; back.onclick = () => closePanel();
+          const retry = makeDialogBtn('primary', '重试'); retry.onclick = () => void checkOwnerAndPrivateLock();
+          const back = makeDialogBtn('', '返回工作台'); back.onclick = () => closePanel();
           acts.append(retry, back);
           err.append(acts);
           root.append(err);
@@ -7831,13 +8235,13 @@
 
       appendBanners(root);
       if (privateLoadState === 'loading' || privateLoadState === 'idle') {
-        root.append(make('div', 'ldg-empty', '正在加载个人私密数据…'));
+        root.append(make('div', 'ldg-empty', '加载中…'));
         return;
       }
       if (privateLoadState === 'error') {
         const err = make('div', 'ldg-lock');
         err.append(make('p', '', '加载失败：' + privateLoadError));
-        const retry = make('button', 'ldg-btn primary', '重试'); retry.type = 'button'; retry.onclick = () => void loadPrivate({force: true});
+        const retry = makeDialogBtn('primary', '重试'); retry.onclick = () => void loadPrivate({force: true});
         err.append(retry);
         root.append(err);
         return;
@@ -7852,7 +8256,7 @@
         if (tabId === 'salary') renderSalaryTab(inner);
         else if (tabId === 'leave') renderLeaveTab(inner);
         else if (tabId === 'commission') renderCommissionTab(inner);
-      }, {tablistHost: hl});
+      }, {tablistHost: tabSlot});
       return;
     }
 
@@ -7873,13 +8277,13 @@
     appendBanners(root);
 
     if (loadState === 'loading' || loadState === 'idle') {
-      root.append(make('div', 'ldg-empty', '正在从云端加载教务数据…'));
+      root.append(make('div', 'ldg-empty', '加载中…'));
       return;
     }
     if (loadState === 'error') {
       const err = make('div', 'ldg-lock');
       err.append(make('p', '', '加载失败：' + loadError));
-      const retry = make('button', 'ldg-btn primary', '重试'); retry.type = 'button'; retry.onclick = () => void loadAcademic({force: true});
+      const retry = makeDialogBtn('primary', '重试'); retry.onclick = () => void loadAcademic({force: true});
       err.append(retry);
       root.append(err);
       return;
@@ -7892,7 +8296,7 @@
     }, (tabId, inner) => {
       if (tabId === 'billing') renderBillingTab(inner);
       else if (tabId === 'profiles') renderProfilesTab(inner);
-    }, {tablistHost: hl});
+    }, {tablistHost: tabSlot});
   }
 
   function createLedgerNavIcon() {
@@ -7908,7 +8312,7 @@
       viewBox: '0 0 24 24',
       fill: 'none',
       stroke: 'currentColor',
-      'stroke-width': '2',
+      'stroke-width': ICON_STROKE_W,
       'stroke-linecap': 'round',
       'stroke-linejoin': 'round',
       'aria-hidden': 'true',
@@ -7933,6 +8337,8 @@
   function closePanel() {
     if (!open && !document.body.dataset.ledgerOpen && !privateUnlocked) return;
     open = false;
+    actionInfo = '';
+    actionError = '';
     lockPrivate({reason: ''});
     if (root) {
       root.textContent = '';
@@ -7952,6 +8358,10 @@
   function openAcademic(tabId) {
     mount();
     if (privateUnlocked) lockPrivate({reason: ''});
+    if (activeSpace !== 'academic' || !open) {
+      actionInfo = '';
+      actionError = '';
+    }
     activeSpace = 'academic';
     if (tabId && ACADEMIC_TABS.some(t => t.id === tabId)) academicTab = tabId;
     open = true;
@@ -7981,6 +8391,10 @@
 
   function openPrivate(tabId) {
     mount();
+    if (activeSpace !== 'private' || !open) {
+      actionInfo = '';
+      actionError = '';
+    }
     activeSpace = 'private';
     if (tabId && PRIVATE_TABS.some(t => t.id === tabId)) privateTab = tabId;
     open = true;

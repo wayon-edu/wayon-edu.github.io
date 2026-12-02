@@ -10,6 +10,16 @@
   const TIME_RE = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
   const WEEK_HORIZON_DAYS = 7;
   const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const ICO_CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>';
+  const ICO_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  const ICO_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>';
+  const ICO_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const ICO_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4.5A1.5 1.5 0 0 1 9.5 3h5A1.5 1.5 0 0 1 16 4.5V6M18 6l-.8 13a2 2 0 0 1-2 1.85H8.8a2 2 0 0 1-2-1.85L6 6"/></svg>';
+  const ICO_ARROW_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const ICO_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  const ICO_DOWNLOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M4 19h16"/></svg>';
+  const ICO_RESET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
+  const setTip = (el, label) => { el.setAttribute('aria-label', label); el.setAttribute('data-tip', label); el.title = label; };
 
   // Location-agnostic calendar date helpers (Temporal.PlainDate when available; Asia/Shanghai fallback for Safari).
   const today = () => {
@@ -84,6 +94,7 @@
   let localRev = items.reduce((mx, m) => Math.max(mx, Number(m?.rev) || 0), 0);
   let pointerActive = false, renderDeferred = false, draftText = '', draftDue = '', draftTime = '', authBoundClient = null;
   let feedTokenCache = null, feedStatusMsg = '', feedBusy = false;
+  let lastBannerSig = null, mountObserver = null, mounting = false;
 
   const persist = () => { write(CACHE, items); write(GONE, gone); };
   const client = () => globalThis.wayonSupabaseClient?.client || null;
@@ -318,72 +329,87 @@
     body[data-memo-open] #tabs button:not(#nav-memo){background:transparent!important;color:var(--fg-secondary)!important}
     body[data-memo-open] #list,body[data-memo-open] #memo-today-banner,body[data-memo-open] .workspace-top-bar,body[data-memo-open] .workspace-sub-bar,body[data-memo-open] #aircon-panel,body[data-memo-open] #feedback-panel,body[data-memo-open] #mocks-panel,body[data-memo-open] #ledger-panel,body[data-memo-open] .sidebar-footer .bar{display:none!important}
     body[data-feedback-open] #memo-today-banner,body[data-mocks-open] #memo-today-banner,body[data-ledger-open] #memo-today-banner,body[data-aircon-open] #memo-today-banner,body[data-mode="notice"] #memo-today-banner,body[data-mode="classroom"] #memo-today-banner{display:none!important}
-    #memo-today-banner{width:100%;margin:0 0 12px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--warning-fg,#9a6700) 26%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--warning-bg,#fff8e8) 68%,var(--card));box-shadow:var(--shadow-card);box-sizing:border-box}
+    #memo-today-banner{width:100%;margin:0 0 12px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--warning-fg,#9a6700) 26%,var(--line));border-radius:var(--wayon-r-card,18px);background:color-mix(in srgb,var(--warning-bg,#fff8e8) 68%,var(--card));box-shadow:var(--shadow-card);box-sizing:border-box}
     #memo-today-banner[hidden]{display:none!important}
     .memo-tb-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px;font-weight:650;color:var(--warning-fg,#805300)}
-    .memo-tb-all{margin-left:auto;border:0;background:transparent;color:var(--accent,#0071e3);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:2px 4px}
-    .memo-tb-all:hover{text-decoration:underline}
+    #memo-today-banner .memo-tb-all{margin-left:auto;width:30px;min-width:30px;height:30px;min-height:30px;padding:0;border:1px solid var(--wayon-panel-border,var(--line));border-radius:var(--wayon-r-pill,999px);background:var(--card,#fff);color:var(--fg,#18181b);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;transition:background-color .16s ease,color .16s ease,border-color .16s ease}
+    #memo-today-banner .memo-tb-all svg{width:15px;height:15px;display:block;pointer-events:none}
+    #memo-today-banner .memo-tb-all:hover{background:var(--wayon-btn-hover,rgba(24,24,27,.06));border-color:var(--line-strong)}
     .memo-tb-rows{display:flex;flex-direction:column;gap:6px}
     .memo-tb-row{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--fg);line-height:1.4}
     .memo-tb-check{width:20px;height:20px;flex:none;border-radius:50%;border:1.5px solid var(--line-strong);background:var(--card);cursor:pointer;display:grid;place-items:center;padding:0;color:var(--fg);font-size:12px}
-    .memo-tb-check:hover{border-color:var(--accent)}
+    .memo-tb-check:hover{border-color:var(--wayon-ink,#18181b)}
     .memo-tb-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .memo-tb-more{margin-top:6px;font-size:12px;color:var(--muted)}
-    #memo-panel{width:100%;max-width:880px}#memo-panel[hidden]{display:none!important}
-    .memo-head{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;margin-bottom:16px}
-    .memo-head h2{font-size:24px;letter-spacing:-.025em;margin:0}.memo-count{font-size:13px;color:var(--muted)}
-    .memo-head-right{margin-left:auto;display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
-    .memo-state{font-size:12px;color:var(--muted)}.memo-state.warn{color:var(--warning-fg,#9a6700)}
-    .memo-cal-btn{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 12px;border:1px solid var(--line-strong);border-radius:999px;background:var(--card);color:var(--fg);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
-    .memo-cal-btn:hover{border-color:var(--accent);color:var(--accent)}
-    .memo-add{display:flex;gap:8px;flex-wrap:wrap;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow-card);margin-bottom:18px}
-    .memo-add input[type=text]{flex:1 1 240px;min-width:0;min-height:44px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:10px;background:var(--code-bg);color:var(--fg);font:inherit;font-size:15px}
-    .memo-add input[type=date],.memo-add input[type=time],.memo-item input[type=date],.memo-item input[type=time]{min-height:44px;padding:6px 10px;border:1px solid var(--line-strong);border-radius:10px;background:var(--code-bg);color:var(--fg);font:inherit;font-size:14px}
-    .memo-add button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-    .memo-list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+    .memo-tb-more{margin-top:6px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+    #memo-panel{width:100%;max-width:none;min-width:0}#memo-panel[hidden]{display:none!important}
+    .memo-head.memo-topbar{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;min-height:52px;padding:8px 10px 8px 16px;margin-bottom:14px;border-radius:var(--wayon-r-bar,26px);background:var(--wayon-panel-bg,var(--card));border:1px solid var(--wayon-panel-border,var(--line));box-shadow:var(--wayon-panel-shadow,var(--shadow-card));backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);box-sizing:border-box}
+    .memo-count{display:inline-flex;align-items:center;padding:4px 11px;border-radius:var(--wayon-r-pill,999px);background:var(--code-bg,rgba(118,118,128,.1));color:var(--fg,#18181b);font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .memo-head-right{margin-left:auto;display:inline-flex;align-items:center;gap:8px;flex:none}
+    .memo-state.warn{display:inline-flex;align-items:center;padding:4px 10px;border-radius:var(--wayon-r-pill,999px);background:var(--warning-bg,#fff8e8);color:var(--warning-fg,#9a6700);font-size:12px;font-weight:550;white-space:nowrap}
+    .memo-cal-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border:1px solid var(--wayon-panel-border,var(--line-strong));border-radius:var(--wayon-r-pill,999px);background:var(--wayon-btn-surface,var(--card));color:var(--fg,#18181b);cursor:pointer;flex:none;transition:background-color .16s ease,border-color .16s ease,color .16s ease}
+    .memo-cal-btn svg{width:17px;height:17px;display:block;pointer-events:none}
+    .memo-cal-btn:hover{background:var(--wayon-btn-hover,rgba(24,24,27,.06));border-color:var(--line-strong);color:var(--wayon-ink,#18181b)}
+    .memo-add{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px;border:1px solid var(--line);border-radius:var(--wayon-r-card,18px);background:var(--card);box-shadow:var(--shadow-card);margin-bottom:16px}
+    .memo-add input[type=text]{flex:1 1 240px;min-width:0;min-height:40px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:var(--wayon-r-inner,12px);background:var(--code-bg);color:var(--fg);font:inherit;font-size:15px}
+    .memo-add input[type=text]:focus,.memo-add input[type=date]:focus,.memo-add input[type=time]:focus{border-color:var(--wayon-ink,#18181b);outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--wayon-ink,#18181b) 16%,transparent)}
+    .memo-add input[type=date],.memo-add input[type=time],.memo-item input[type=date],.memo-item input[type=time]{min-height:40px;padding:6px 10px;border:1px solid var(--line-strong);border-radius:var(--wayon-r-inner,12px);background:var(--code-bg);color:var(--fg);font:inherit;font-size:14px}
+    .memo-add button{display:inline-flex;align-items:center;justify-content:center;width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border:0;border-radius:var(--wayon-r-pill,999px);background:var(--wayon-ink,#18181b);color:var(--wayon-ink-fg,#fff);cursor:pointer;flex:none;transition:background-color .16s ease,transform .14s ease}
+    .memo-add button:hover{background:var(--wayon-ink-hover,#27272a)}
+    .memo-add button svg{width:17px;height:17px;display:block;pointer-events:none}
+    .memo-list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--wayon-r-card,18px);background:var(--card);overflow:hidden}
     .memo-list:empty{display:none}
-    .memo-empty{padding:28px;text-align:center;color:var(--muted);font-size:14px;border:1px dashed var(--line-strong);border-radius:14px}
+    .memo-empty{padding:28px;text-align:center;color:var(--muted);font-size:14px;border:1px dashed var(--line-strong);border-radius:var(--wayon-r-card,18px)}
     .memo-item{display:grid;grid-template-columns:32px minmax(0,1fr) auto 36px;align-items:center;gap:6px 10px;padding:10px 12px;border-bottom:1px solid var(--line)}
     .memo-item:last-child{border-bottom:0}
     .memo-check{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line-strong);background:transparent;cursor:pointer;display:grid;place-items:center;padding:0;color:#fff;font-size:14px;line-height:1}
-    .memo-check:hover{border-color:var(--accent)}.memo-item.done .memo-check{background:var(--done);border-color:var(--done)}
-    .memo-text{min-width:0;width:100%;border:1px solid transparent;border-radius:8px;padding:6px 8px;background:transparent;color:var(--fg);font:inherit;font-size:15px;line-height:1.5;resize:none;overflow:hidden}
-    .memo-text:focus{border-color:var(--accent);background:var(--code-bg);outline:none}
+    .memo-check:hover{border-color:var(--wayon-ink,#18181b)}.memo-item.done .memo-check{background:var(--done);border-color:var(--done)}
+    .memo-text{min-width:0;width:100%;border:1px solid transparent;border-radius:10px;padding:6px 8px;background:transparent;color:var(--fg);font:inherit;font-size:15px;line-height:1.5;resize:none;overflow:hidden}
+    .memo-text:focus{border-color:var(--wayon-ink,#18181b);background:var(--code-bg);outline:none}
     .memo-item.done .memo-text{color:var(--muted);text-decoration:line-through}
-    .memo-due{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;font-weight:550;padding:4px 9px;border-radius:999px;background:var(--code-bg);color:var(--fg-secondary);border:0;cursor:pointer;font-family:inherit;min-height:28px}
+    .memo-due{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;font-weight:550;padding:4px 10px;border-radius:var(--wayon-r-pill,999px);background:var(--code-bg);color:var(--fg-secondary);border:0;cursor:pointer;font-family:inherit;min-height:28px}
     .memo-due.none{color:var(--muted);background:transparent;border:1px dashed var(--line-strong)}
-    .memo-due.soon{background:color-mix(in srgb,var(--accent,#0071e3) 12%,var(--card));color:var(--accent,#0071e3)}
+    .memo-due.soon{background:color-mix(in srgb,var(--wayon-ink,#18181b) 10%,var(--card));color:var(--fg,#18181b)}
     .memo-due.today{background:var(--warning-bg,#fff8e8);color:var(--warning-fg,#805300)}
     .memo-due.late{background:var(--bad-bg);color:var(--bad-dark)}
     .memo-item.done .memo-due{opacity:.6}
     .memo-dt-edit{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
     .memo-dt-edit input[type=date],.memo-dt-edit input[type=time]{min-height:32px;padding:4px 8px;font-size:13px}
-    .memo-dt-ok,.memo-dt-clr{min-height:30px;padding:0 9px;border-radius:8px;border:1px solid var(--line-strong);background:var(--card);color:var(--fg);font:inherit;font-size:12px;cursor:pointer}
-    .memo-dt-ok{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-    .memo-del{width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:18px;cursor:pointer}
-    .memo-del:hover{background:var(--bad-bg);color:var(--bad)}
-    .memo-done-toggle{margin:18px 0 8px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:6px 0;min-height:36px}
-    dialog#memo-ics-dialog{padding:0;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--fg);width:min(480px,calc(100vw - 32px));max-height:85dvh;box-shadow:0 20px 60px rgba(0,0,0,.22)}
+    #memo-panel .memo-dt-ok,#memo-panel .memo-dt-clr{display:inline-flex;align-items:center;justify-content:center;width:32px;min-width:32px;height:32px;min-height:32px;padding:0;border-radius:var(--wayon-r-pill,999px);border:1px solid var(--line-strong);background:var(--card);color:var(--fg);cursor:pointer;flex:none;transition:background-color .16s ease,color .16s ease,border-color .16s ease}
+    #memo-panel .memo-dt-ok svg,#memo-panel .memo-dt-clr svg{width:15px;height:15px;display:block;pointer-events:none}
+    #memo-panel .memo-dt-ok{background:var(--wayon-ink,#18181b);border-color:transparent;color:var(--wayon-ink-fg,#fff)}
+    #memo-panel .memo-dt-ok:hover{background:var(--wayon-ink-hover,#27272a)}
+    #memo-panel .memo-dt-clr:hover{background:var(--wayon-btn-hover,rgba(24,24,27,.06))}
+    .memo-del{display:inline-flex;align-items:center;justify-content:center;width:34px;min-width:34px;height:34px;min-height:34px;padding:0;border:0;border-radius:var(--wayon-r-pill,999px);background:transparent;color:var(--muted);cursor:pointer;flex:none;transition:background-color .16s ease,color .16s ease}
+    .memo-del svg{width:16px;height:16px;display:block;pointer-events:none}
+    .memo-del:hover{background:var(--bad-bg,rgba(215,0,21,.1));color:var(--bad,#d70015)}
+    .memo-done-toggle{margin:16px 0 8px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:6px 0;min-height:36px}
+    dialog#memo-ics-dialog{padding:0;border:1px solid var(--wayon-panel-border,var(--line));border-radius:var(--wayon-r-panel,24px);background:color-mix(in srgb,var(--card,#fff) 92%,transparent);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);color:var(--fg);width:min(440px,calc(100vw - 32px));max-height:85dvh;box-shadow:0 24px 64px rgba(0,0,0,.24)}
     dialog#memo-ics-dialog:modal{overscroll-behavior:contain}
-    dialog#memo-ics-dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(2px);overflow:hidden;overscroll-behavior:contain}
+    dialog#memo-ics-dialog::backdrop{background:rgba(15,23,42,.42);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);overflow:hidden;overscroll-behavior:contain}
     .memo-ics-body{padding:20px 22px;display:flex;flex-direction:column;gap:12px}
     .memo-ics-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-    .memo-ics-head h1{margin:0;font-size:18px;font-weight:700}
-    .memo-ics-close{min-height:32px;padding:0 12px;border:1px solid var(--line-strong);border-radius:999px;background:transparent;color:var(--fg);font:inherit;font-size:13px;cursor:pointer}
-    .memo-ics-desc{margin:0;font-size:13.5px;color:var(--fg-secondary);line-height:1.55}
-    .memo-ics-url{width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid var(--line-strong);border-radius:10px;background:var(--code-bg);color:var(--fg);font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace}
-    .memo-ics-actions{display:flex;flex-wrap:wrap;gap:8px}
-    .memo-ics-primary{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 16px;border:0;border-radius:10px;background:var(--accent,#0071e3);color:#fff;font:inherit;font-size:13.5px;font-weight:600;text-decoration:none;cursor:pointer}
-    .memo-ics-sec{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 13px;border:1px solid var(--line-strong);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:13px;font-weight:550;cursor:pointer}
-    .memo-ics-sec:hover{border-color:var(--accent)}
-    .memo-ics-tip{margin:0;padding:10px 12px;border-radius:10px;background:var(--code-bg);font-size:12.5px;color:var(--muted);line-height:1.55}
+    .memo-ics-head h1{margin:0;font-size:17px;font-weight:650;letter-spacing:-.02em}
+    .memo-ics-close{display:inline-flex;align-items:center;justify-content:center;width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border:1px solid var(--wayon-panel-border,var(--line));border-radius:var(--wayon-r-pill,999px);background:var(--wayon-btn-surface,var(--card));color:var(--fg);cursor:pointer;flex:none}
+    .memo-ics-close svg{width:16px;height:16px;display:block;pointer-events:none}
+    .memo-ics-url{width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--line-strong);border-radius:var(--wayon-r-inner,12px);background:var(--code-bg);color:var(--fg);font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace}
+    .memo-ics-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+    .memo-ics-primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 18px;border:0;border-radius:var(--wayon-r-pill,999px);background:var(--wayon-ink,#18181b);color:var(--wayon-ink-fg,#fff);font:inherit;font-size:13.5px;font-weight:600;text-decoration:none;cursor:pointer;transition:background-color .16s ease}
+    .memo-ics-primary:hover{background:var(--wayon-ink-hover,#27272a)}
+    .memo-ics-icon{display:inline-flex;align-items:center;justify-content:center;width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border:1px solid var(--wayon-panel-border,var(--line-strong));border-radius:var(--wayon-r-pill,999px);background:var(--wayon-btn-surface,var(--card));color:var(--fg);cursor:pointer;flex:none;transition:background-color .16s ease,color .16s ease,border-color .16s ease}
+    .memo-ics-icon svg{width:16px;height:16px;display:block;pointer-events:none}
+    .memo-ics-icon:hover{background:var(--wayon-btn-hover,rgba(24,24,27,.06));border-color:var(--line-strong)}
+    .memo-ics-icon[data-copied="1"]{background:rgba(46,125,91,.13);color:#1b7f37;border-color:transparent}
+    .memo-ics-icon.danger:hover{background:var(--bad-bg,rgba(215,0,21,.1));color:var(--bad,#d70015);border-color:transparent}
+    .memo-ics-tip{margin:0;padding:9px 12px;border-radius:var(--wayon-r-inner,12px);background:var(--code-bg);font-size:12px;color:var(--muted);line-height:1.5}
     .memo-ics-status{margin:0;font-size:12.5px;color:var(--warning-fg,#9a6700)}
-    @media(max-width:599px){.memo-item{grid-template-columns:32px minmax(0,1fr) 36px}.memo-item .memo-due,.memo-item .memo-dt-edit,.memo-item input[type=date]{grid-column:2;justify-self:start}.memo-del{grid-column:3;grid-row:1}}
+    #memo-panel button:focus-visible,#memo-today-banner button:focus-visible,dialog#memo-ics-dialog :focus-visible{outline:2px solid var(--wayon-ink,#18181b);outline-offset:2px}
+    @media(max-width:599px),(pointer:coarse){.memo-cal-btn,.memo-add button,.memo-ics-close,.memo-ics-icon,#memo-panel .memo-dt-ok,#memo-panel .memo-dt-clr,.memo-del{width:40px;min-width:40px;height:40px;min-height:40px}#memo-today-banner .memo-tb-all{width:36px;min-width:36px;height:36px;min-height:36px}}
+    @media(max-width:599px){.memo-head.memo-topbar{padding:8px 8px 8px 14px;border-radius:var(--wayon-r-bar,20px)}.memo-item{grid-template-columns:32px minmax(0,1fr) 40px}.memo-item .memo-due,.memo-item .memo-dt-edit,.memo-item input[type=date]{grid-column:2;justify-self:start}.memo-del{grid-column:3;grid-row:1}}
   `; document.head.append(style);
 
   function dueLabel(d, dueTime) {
     const cleanDate = parseDate(d);
-    if (!cleanDate) return {text: '＋ 截止日期', cls: 'none'};
+    if (!cleanDate) return {text: '＋ 日期', cls: 'none'};
     const cleanTime = parseTime(dueTime);
     const tStr = cleanTime ? ' ' + cleanTime : '';
     const t = today(), md = mdOf(cleanDate), weekEnd = shift(t, WEEK_HORIZON_DAYS);
@@ -398,22 +424,29 @@
   function renderTodayBanner(st = computeDueStats()) {
     if (!banner) return;
     if (!cloudHydrated || !st.todayOrOverdue.length) {
+      if (lastBannerSig === 'hidden' && banner.hidden) return;
+      lastBannerSig = 'hidden';
       banner.hidden = true;
-      banner.textContent = '';
+      if (banner.children?.length || banner.textContent) banner.textContent = '';
       return;
     }
+    const shown = st.todayOrOverdue.slice(0, 3);
+    const sig = JSON.stringify([st.today, st.todayCount, st.todayOrOverdue.length, shown.map(m => [m.id, m.text, m.due_date || '', m.due_time || ''])]);
+    if (sig === lastBannerSig && !banner.hidden && banner.children?.length > 0) return;
+    lastBannerSig = sig;
     banner.hidden = false;
     banner.textContent = '';
     const head = make('div', 'memo-tb-head');
-    head.append(make('span', '', `📌 今日/逾期备忘（${st.todayCount}）`));
-    const allBtn = make('button', 'memo-tb-all', '查看全部备忘 ›');
+    head.append(make('span', '', `今日/逾期（${st.todayCount}）`));
+    const allBtn = make('button', 'wayon-icon-btn memo-tb-all');
     allBtn.type = 'button';
+    allBtn.innerHTML = ICO_ARROW_R;
+    setTip(allBtn, '查看全部备忘');
     allBtn.onclick = () => openPanel();
     head.append(allBtn);
     banner.append(head);
 
     const rows = make('div', 'memo-tb-rows');
-    const shown = st.todayOrOverdue.slice(0, 3);
     for (const m of shown) {
       const r = make('div', 'memo-tb-row');
       const ck = make('button', 'memo-tb-check', '');
@@ -429,7 +462,7 @@
     }
     banner.append(rows);
     if (st.todayOrOverdue.length > shown.length) {
-      banner.append(make('div', 'memo-tb-more', `另有 ${st.todayOrOverdue.length - shown.length} 条，点右上角进入备忘录查看`));
+      banner.append(make('div', 'memo-tb-more', `+${st.todayOrOverdue.length - shown.length} 条`));
     }
   }
 
@@ -450,13 +483,13 @@
     };
     text.onblur = () => { const v = text.value.trim(); if (!v) { text.value = m.text; grow(text); return; } if (v !== m.text) update(m.id, {text: v}, {deferRender: true}); };
     const due = dueLabel(m.due_date, m.due_time), badge = make('button', 'memo-due ' + due.cls, due.text); badge.type = 'button';
-    badge.title = m.due_date ? ('截止 ' + m.due_date + (m.due_time ? ' ' + m.due_time : '') + '（点一下修改）') : '添加截止日期与提醒时间';
+    badge.title = m.due_date ? ('截止 ' + m.due_date + (m.due_time ? ' ' + m.due_time : '') + '（点一下修改）') : '设置截止日期';
     badge.onclick = () => {
       const box = make('div', 'memo-dt-edit');
       const picker = make('input'); picker.type = 'date'; picker.value = parseDate(m.due_date) || ''; picker.setAttribute('aria-label', '截止日期');
       const timePicker = make('input'); timePicker.type = 'time'; timePicker.value = parseTime(m.due_time) || ''; timePicker.setAttribute('aria-label', '提醒时间（可选）');
-      const okBtn = make('button', 'memo-dt-ok', '确定'); okBtn.type = 'button';
-      const clrBtn = make('button', 'memo-dt-clr', '清空'); clrBtn.type = 'button';
+      const okBtn = make('button', 'wayon-icon-btn pri memo-dt-ok'); okBtn.type = 'button'; okBtn.innerHTML = ICO_CHECK; setTip(okBtn, '保存日期');
+      const clrBtn = make('button', 'wayon-icon-btn memo-dt-clr'); clrBtn.type = 'button'; clrBtn.innerHTML = ICO_CLOSE; setTip(clrBtn, '清空日期');
       let committed = false;
       const commitBoth = () => {
         if (committed) return;
@@ -490,8 +523,9 @@
       picker.focus();
       try { picker.showPicker?.(); } catch {}
     };
-    const del = make('button', 'memo-del', '×'); del.type = 'button'; del.setAttribute('aria-label', '删除：' + m.text);
-    del.onclick = () => { if (confirm('删除这条备忘？\n' + m.text)) remove(m.id); };
+    const del = make('button', 'wayon-icon-btn danger memo-del'); del.type = 'button'; del.innerHTML = ICO_TRASH;
+    del.setAttribute('aria-label', '删除：' + m.text); del.setAttribute('data-tip', '删除'); del.title = '删除';
+    del.onclick = () => { if (confirm('删除这条备忘？')) remove(m.id); };
     li.append(check, text, badge, del);
     requestAnimationFrame(() => grow(text));
     return li;
@@ -529,23 +563,24 @@
     icsDialog.textContent = '';
     const body = make('div', 'memo-ics-body');
     const head = make('div', 'memo-ics-head');
-    const h1 = make('h1', '', '订阅到 Apple 日历（锁屏提醒）');
+    const h1 = make('h1', '', '日历订阅');
     h1.id = 'memo-ics-title';
-    const closeBtn = make('button', 'memo-ics-close', '关闭');
+    const closeBtn = make('button', 'wayon-icon-btn memo-ics-close');
     closeBtn.type = 'button';
     closeBtn.autofocus = true;
+    closeBtn.innerHTML = ICO_CLOSE;
+    setTip(closeBtn, '关闭');
     closeBtn.onclick = () => icsDialog.close();
     head.append(h1, closeBtn);
     body.append(head);
-
-    body.append(make('p', 'memo-ics-desc', '在 iPhone 或 Mac 日历订阅一次后，网页里新增或勾掉的带日期/时间备忘会自动同步到系统日历并按时弹窗提醒。'));
 
     const base = supabaseBaseUrl();
     const httpsUrl = feedTokenCache && base ? `${base}/functions/v1/wayon-memo-ics?token=${encodeURIComponent(feedTokenCache)}` : '';
     const webcalUrl = httpsUrl ? httpsUrl.replace(/^https:/i, 'webcal:') : '';
 
+    const actions = make('div', 'memo-ics-actions');
     if (feedBusy) {
-      body.append(make('p', 'memo-ics-status', '正在读取专属订阅链接…'));
+      body.append(make('p', 'memo-ics-status', '读取订阅链接…'));
     } else if (httpsUrl) {
       const urlInput = make('input', 'memo-ics-url');
       urlInput.type = 'text';
@@ -555,28 +590,43 @@
       urlInput.onclick = () => urlInput.select?.();
       body.append(urlInput);
 
-      const actions = make('div', 'memo-ics-actions');
-      const subLink = make('a', 'memo-ics-primary', '📅 在 Apple 日历中订阅');
+      const subLink = make('a', 'memo-ics-primary');
       subLink.href = webcalUrl;
-      const copyBtn = make('button', 'memo-ics-sec', '复制订阅链接');
+      subLink.append(make('span', '', '订阅'));
+      subLink.setAttribute('aria-label', '在 Apple 日历中订阅');
+      subLink.setAttribute('data-tip', '在 Apple 日历中订阅');
+      subLink.title = '在 Apple 日历中订阅';
+
+      const copyBtn = make('button', 'wayon-icon-btn memo-ics-icon');
       copyBtn.type = 'button';
+      copyBtn.innerHTML = ICO_COPY;
+      setTip(copyBtn, '复制订阅链接');
       copyBtn.onclick = async () => {
         try {
           await navigator.clipboard.writeText(httpsUrl);
-          copyBtn.textContent = '✓ 已复制';
-          setTimeout(() => { copyBtn.textContent = '复制订阅链接'; }, 1800);
+          copyBtn.dataset.copied = '1';
+          copyBtn.innerHTML = ICO_CHECK;
+          setTip(copyBtn, '已复制');
+          setTimeout(() => {
+            delete copyBtn.dataset.copied;
+            copyBtn.innerHTML = ICO_COPY;
+            setTip(copyBtn, '复制订阅链接');
+          }, 1800);
         } catch {
           urlInput.select?.();
         }
       };
-      const resetBtn = make('button', 'memo-ics-sec', '重置链接');
+
+      const resetBtn = make('button', 'wayon-icon-btn danger memo-ics-icon');
       resetBtn.type = 'button';
+      resetBtn.innerHTML = ICO_RESET;
+      setTip(resetBtn, '重置链接');
       resetBtn.onclick = async () => {
-        if (!confirm('重置后旧日历订阅链接将立即失效，需要在手机/电脑重新订阅一次。继续？')) return;
+        if (!confirm('重置后旧订阅链接将失效，确认继续？')) return;
         feedBusy = true; feedStatusMsg = ''; renderIcsDialogContent();
         try {
           await ensureFeedToken(true);
-          feedStatusMsg = '已生成新订阅链接，旧链接已失效。';
+          feedStatusMsg = '已更新订阅链接，旧链接已失效。';
         } catch (err) {
           feedStatusMsg = '重置失败：' + (err?.message || '请稍后重试');
         } finally {
@@ -584,19 +634,19 @@
         }
       };
       actions.append(subLink, copyBtn, resetBtn);
-      body.append(actions);
     }
+
+    const dlBtn = make('button', 'wayon-icon-btn memo-ics-icon');
+    dlBtn.type = 'button';
+    dlBtn.innerHTML = ICO_DOWNLOAD;
+    setTip(dlBtn, '下载 .ics 快照');
+    dlBtn.onclick = () => downloadLocalIcs();
+    actions.append(dlBtn);
+    body.append(actions);
 
     if (feedStatusMsg) body.append(make('p', 'memo-ics-status', feedStatusMsg));
 
-    const dlRow = make('div', 'memo-ics-actions');
-    const dlBtn = make('button', 'memo-ics-sec', '下载当前 .ics 快照');
-    dlBtn.type = 'button';
-    dlBtn.onclick = () => downloadLocalIcs();
-    dlRow.append(dlBtn);
-    body.append(dlRow);
-
-    body.append(make('p', 'memo-ics-tip', '提示：在 Apple 日历确认订阅时，请关闭「移除提醒」（保留闹钟），并将「自动刷新」设为「每 15 分钟」。具体时刻备忘会按准点 + 提前 15 分钟提醒，全天备忘会在当天 09:00 提醒。'));
+    body.append(make('p', 'memo-ics-tip', '订阅时关闭「移除提醒」，刷新设「每 15 分钟」'));
     icsDialog.append(body);
   }
 
@@ -622,11 +672,11 @@
     } catch (err) {
       const raw = String(err?.message || err?.code || err);
       if (raw === 'SIGNED_OUT' || raw === 'NOT_CONNECTED') {
-        feedStatusMsg = '请先登录工作台云端账号后再获取专属订阅链接（下方仍可先下载本地 .ics 快照）。';
+        feedStatusMsg = '登录后可获取订阅链接；当前可先下载 .ics 快照。';
       } else if (/wayon_memo_feeds|PGRST205|42P01/i.test(raw)) {
-        feedStatusMsg = '云端订阅表尚未初始化，执行最新数据库迁移后即可生成专属订阅链接（下方可先下载 .ics 快照）。';
+        feedStatusMsg = '订阅表未初始化；当前可先下载 .ics 快照。';
       } else {
-        feedStatusMsg = '暂时无法读取订阅链接：' + raw;
+        feedStatusMsg = '无法读取订阅链接：' + raw;
       }
     } finally {
       feedBusy = false;
@@ -651,28 +701,42 @@
     const todo = sortTodo(items.filter(m => !m.done));
     const finished = items.filter(m => m.done).sort((a, b) => String(b.done_at || '').localeCompare(String(a.done_at || '')));
     const st = computeDueStats();
-    const head = make('div', 'memo-head');
-    const countText = todo.length ? (todo.length + ' 件待跟进' + (st.weekCount ? ` · 一周内 ${st.weekCount} 件` : '')) : '全部完成';
-    head.append(make('h2', '', '备忘录'), make('span', 'memo-count', countText));
+    const head = make('div', 'memo-head memo-topbar');
+    const countText = todo.length ? (todo.length + ' 待办' + (st.weekCount ? ` · 本周 ${st.weekCount}` : '')) : '全清';
+    head.append(make('span', 'memo-count', countText));
     const headRight = make('div', 'memo-head-right');
-    const calBtn = make('button', 'memo-cal-btn', '📅 订阅到日历');
+    if (cloudState !== 'cloud') {
+      const warnStates = {
+        local: ['仅存本机', '仅保存在本机，登录云端后自动上传'],
+        signedout: ['未登录', '未登录：先存本机，登录后自动上传'],
+        notable: ['云端未开通', '云端备忘录表尚未开通：先存本机'],
+        error: ['云端离线', '云端暂时连不上：先存本机，稍后自动重试']
+      };
+      const [shortMsg, fullTip] = warnStates[cloudState] || warnStates.local;
+      const stEl = make('span', 'memo-state warn', shortMsg);
+      stEl.title = fullTip;
+      stEl.setAttribute('data-tip', fullTip);
+      headRight.append(stEl);
+    }
+    const calBtn = make('button', 'wayon-icon-btn memo-cal-btn');
     calBtn.type = 'button';
+    calBtn.innerHTML = ICO_CAL;
+    setTip(calBtn, '日历订阅');
     calBtn.onclick = () => void openCalendarDialog();
-    const states = {cloud: ['已同步云端', ''], local: ['仅保存在本机，登录云端后自动上传', 'warn'], signedout: ['未登录：先存本机，登录后自动上传', 'warn'],
-      notable: ['云端备忘录表尚未开通：先存本机，开通后自动上传', 'warn'], error: ['云端暂时连不上：先存本机，稍后自动重试', 'warn']};
-    const [msg, cls] = states[cloudState] || states.local;
-    headRight.append(calBtn, make('span', 'memo-state ' + cls, msg));
+    headRight.append(calBtn);
     head.append(headRight);
     root.append(head);
 
-    const form = make('form', 'memo-add'), input = make('input'), date = make('input'), time = make('input'), btn = make('button', '', '添加');
-    input.type = 'text'; input.placeholder = '需要跟进的事…（回车添加）'; input.maxLength = 1000; input.setAttribute('aria-label', '新备忘');
+    const form = make('form', 'memo-add'), input = make('input'), date = make('input'), time = make('input'), btn = make('button', 'wayon-icon-btn pri memo-add-btn');
+    input.type = 'text'; input.placeholder = '新备忘…'; input.maxLength = 1000; input.setAttribute('aria-label', '新备忘');
     input.value = draftText; input.oninput = () => { draftText = input.value; };
     date.type = 'date'; date.setAttribute('aria-label', '截止日期（可选）'); date.title = '截止日期（可选）';
     date.value = draftDue; date.oninput = date.onchange = () => { draftDue = date.value; };
-    time.type = 'time'; time.setAttribute('aria-label', '提醒时间（可选）'); time.title = '提醒时间（可选，例如 17:40）';
+    time.type = 'time'; time.setAttribute('aria-label', '提醒时间（可选）'); time.title = '提醒时间（可选）';
     time.value = draftTime; time.oninput = time.onchange = () => { draftTime = time.value; };
     btn.type = 'submit';
+    btn.innerHTML = ICO_PLUS;
+    setTip(btn, '添加备忘');
     form.onsubmit = e => {
       e.preventDefault();
       const v = input.value.trim(), dueVal = date.value, timeVal = time.value;
@@ -687,7 +751,7 @@
       input.focus({preventScroll: true});
       if (typeof selStart === 'number') try { input.setSelectionRange(selStart, selEnd); } catch {}
     }
-    if (!todo.length && !finished.length) root.append(make('div', 'memo-empty', '还没有备忘。把需要跟进的事写在上面，完成后点圆圈勾掉。'));
+    if (!todo.length && !finished.length) root.append(make('div', 'memo-empty', '暂无备忘'));
     const list = make('div', 'memo-list'); todo.forEach(m => list.append(itemRow(m))); root.append(list);
     if (finished.length) {
       const toggle = make('button', 'memo-done-toggle', (showDone ? '▾ ' : '▸ ') + '已完成 ' + finished.length); toggle.type = 'button';
@@ -711,19 +775,40 @@
     const b = document.getElementById('nav-memo'); b?.classList.remove('on'); b?.setAttribute('aria-pressed', 'false');
   }
   function mount() {
-    const tabs = document.getElementById('tabs'), list = document.getElementById('list'); if (!tabs || !list) return;
-    if (!root) { root = make('section'); root.id = 'memo-panel'; root.hidden = !open; root.setAttribute('aria-label', '备忘录'); list.before(root); }
-    if (!banner) { banner = make('section'); banner.id = 'memo-today-banner'; banner.hidden = true; banner.setAttribute('aria-label', '今日与逾期备忘提醒'); list.before(banner); }
-    // Keep the cloud notice above the panel, matching the other views.
-    const notice = list.parentNode && [...list.parentNode.children].find(e => e.classList.contains('wayon-sync-notice'));
-    if (notice && root.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING) notice.after(root);
-    if (!document.getElementById('nav-memo')) {
-      const b = make('button', 'wayon-icon-control' + (open ? ' on' : '')); b.id = 'nav-memo'; b.type = 'button'; b.title = '备忘录'; b.setAttribute('aria-label', '备忘录'); b.setAttribute('aria-pressed', String(open));
-      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9z M7 5H5v16h14V5h-2 M8.5 12l1.5 1.5 3-3 M8.5 17h7"/></svg>';
-      b.onclick = () => openPanel();
-      tabs.append(b);
+    if (mounting) return;
+    mounting = true;
+    try {
+      const tabs = document.getElementById('tabs'), list = document.getElementById('list'); if (!tabs || !list) return;
+      let changed = false;
+      if (!root) {
+        root = make('section'); root.id = 'memo-panel'; root.hidden = !open; root.setAttribute('aria-label', '备忘录');
+        list.before(root); changed = true;
+      } else if (!root.parentNode) {
+        list.before(root); changed = true;
+      }
+      if (!banner) {
+        banner = make('section'); banner.id = 'memo-today-banner'; banner.hidden = true; banner.setAttribute('aria-label', '今日与逾期备忘提醒');
+        list.before(banner); lastBannerSig = null; changed = true;
+      } else if (!banner.parentNode) {
+        list.before(banner); lastBannerSig = null; changed = true;
+      }
+      // Keep the cloud notice above the panel, matching the other views.
+      const notice = list.parentNode && [...list.parentNode.children].find(e => e.classList.contains('wayon-sync-notice'));
+      if (notice && typeof root.compareDocumentPosition === 'function' && (root.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+        notice.after(root); changed = true;
+      }
+      if (!document.getElementById('nav-memo')) {
+        const b = make('button', 'wayon-icon-control' + (open ? ' on' : '')); b.id = 'nav-memo'; b.type = 'button'; b.title = '备忘录'; b.setAttribute('aria-label', '备忘录'); b.setAttribute('aria-pressed', String(open));
+        b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9z M7 5H5v16h14V5h-2 M8.5 12l1.5 1.5 3-3 M8.5 17h7"/></svg>';
+        b.onclick = () => openPanel();
+        tabs.append(b);
+        changed = true;
+      }
+      if (changed) updateIndicators();
+    } finally {
+      mountObserver?.takeRecords?.();
+      mounting = false;
     }
-    updateIndicators();
   }
   function bindAuth() {
     const c = client();
@@ -744,7 +829,8 @@
     document.addEventListener('pointercancel', clearPointer, true);
     addEventListener('blur', clearPointer);
     document.addEventListener('click', e => { const nav = e.target.closest?.('#tabs button'); if (open && nav && nav.id !== 'nav-memo') close(); }, true);
-    new MutationObserver(mount).observe(document.body, {childList: true, subtree: true});
+    mountObserver = new MutationObserver(mount);
+    mountObserver.observe(document.body, {childList: true, subtree: true});
     new MutationObserver(() => {
       const ds = document.body.dataset || {};
       if (open && (ds.airconOpen || ds.feedbackOpen || ds.mocksOpen || ds.ledgerOpen)) close();

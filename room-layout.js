@@ -19,9 +19,13 @@
     --rm-fg-light:#1D1D1F;--rm-fg-dark:#F5F5F7;
     --rm-fg2-light:#6E6E73;--rm-fg2-dark:#98989D;
     --rm-fg3-light:#86868B;--rm-fg3-dark:#6E6E73;
+    --rm-ink-light:#18181B;--rm-ink-dark:#F5F5F7;
+    --rm-ink-hover-light:#27272A;--rm-ink-hover-dark:#E5E5EA;
+    --rm-ink-fg-light:#FFFFFF;--rm-ink-fg-dark:#18181B;
     --rm-accent-light:#0071E3;--rm-accent-dark:#2997FF;
     --rm-accent-hover-light:#0077ED;--rm-accent-hover-dark:#4CA8FF;
     --rm-accent-sub-light:rgba(0,113,227,.08);--rm-accent-sub-dark:rgba(41,151,255,.15);
+    --wayon-r-panel:24px;--wayon-r-card:18px;--wayon-r-inner:12px;--wayon-r-pill:999px;
     --rm-hairline-light:rgba(29,29,31,.09);--rm-hairline-dark:rgba(255,255,255,.12);
     --rm-hairline-soft-light:rgba(29,29,31,.05);--rm-hairline-soft-dark:rgba(255,255,255,.065);
     --rm-card-rim-light:rgba(255,255,255,.96);--rm-card-rim-dark:rgba(255,255,255,.12);
@@ -70,6 +74,7 @@
     /* Base light resolved tokens (fallback for browsers without light-dark()) */
     --rm-canvas:var(--rm-canvas-light);--rm-surface:var(--rm-surface-light);--rm-elevated:var(--rm-elevated-light);
     --rm-fg:var(--rm-fg-light);--rm-fg2:var(--rm-fg2-light);--rm-fg3:var(--rm-fg3-light);
+    --wayon-ink:var(--rm-ink-light);--wayon-ink-hover:var(--rm-ink-hover-light);--wayon-ink-fg:var(--rm-ink-fg-light);
     --rm-accent:var(--rm-accent-light);--rm-accent-hover:var(--rm-accent-hover-light);--rm-accent-sub:var(--rm-accent-sub-light);
     --rm-hairline:var(--rm-hairline-light);--rm-hairline-soft:var(--rm-hairline-soft-light);
     --rm-card-rim:var(--rm-card-rim-light);--rm-ring:var(--rm-ring-light);
@@ -109,6 +114,7 @@
     html.wayon-room-root:not([data-theme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) body.wayon-room{
       --rm-canvas:var(--rm-canvas-dark);--rm-surface:var(--rm-surface-dark);--rm-elevated:var(--rm-elevated-dark);
       --rm-fg:var(--rm-fg-dark);--rm-fg2:var(--rm-fg2-dark);--rm-fg3:var(--rm-fg3-dark);
+      --wayon-ink:var(--rm-ink-dark);--wayon-ink-hover:var(--rm-ink-hover-dark);--wayon-ink-fg:var(--rm-ink-fg-dark);
       --rm-accent:var(--rm-accent-dark);--rm-accent-hover:var(--rm-accent-hover-dark);--rm-accent-sub:var(--rm-accent-sub-dark);
       --rm-hairline:var(--rm-hairline-dark);--rm-hairline-soft:var(--rm-hairline-soft-dark);
       --rm-card-rim:var(--rm-card-rim-dark);--rm-ring:var(--rm-ring-dark);
@@ -134,6 +140,7 @@
   html.wayon-room-root:has(> head > meta[name="color-scheme"][content="dark"]) body.wayon-room{
     --rm-canvas:var(--rm-canvas-dark);--rm-surface:var(--rm-surface-dark);--rm-elevated:var(--rm-elevated-dark);
     --rm-fg:var(--rm-fg-dark);--rm-fg2:var(--rm-fg2-dark);--rm-fg3:var(--rm-fg3-dark);
+    --wayon-ink:var(--rm-ink-dark);--wayon-ink-hover:var(--rm-ink-hover-dark);--wayon-ink-fg:var(--rm-ink-fg-dark);
     --rm-accent:var(--rm-accent-dark);--rm-accent-hover:var(--rm-accent-hover-dark);--rm-accent-sub:var(--rm-accent-sub-dark);
     --rm-hairline:var(--rm-hairline-dark);--rm-hairline-soft:var(--rm-hairline-soft-dark);
     --rm-card-rim:var(--rm-card-rim-dark);--rm-ring:var(--rm-ring-dark);
@@ -160,6 +167,9 @@
       --rm-fg:light-dark(var(--rm-fg-light),var(--rm-fg-dark));
       --rm-fg2:light-dark(var(--rm-fg2-light),var(--rm-fg2-dark));
       --rm-fg3:light-dark(var(--rm-fg3-light),var(--rm-fg3-dark));
+      --wayon-ink:light-dark(var(--rm-ink-light),var(--rm-ink-dark));
+      --wayon-ink-hover:light-dark(var(--rm-ink-hover-light),var(--rm-ink-hover-dark));
+      --wayon-ink-fg:light-dark(var(--rm-ink-fg-light),var(--rm-ink-fg-dark));
       --rm-accent:light-dark(var(--rm-accent-light),var(--rm-accent-dark));
       --rm-accent-hover:light-dark(var(--rm-accent-hover-light),var(--rm-accent-hover-dark));
       --rm-accent-sub:light-dark(var(--rm-accent-sub-light),var(--rm-accent-sub-dark));
@@ -245,7 +255,7 @@
   .wayon-room .legend .lg-hall-swatch{width:10px!important;height:10px!important;border-radius:3px!important;border:1.5px dashed var(--rm-accent);background:transparent!important;box-sizing:border-box}
   .wayon-room .top .tl-fullscreen{order:3;margin-left:auto;display:grid;place-items:center;width:32px;height:32px;padding:0;border-radius:999px;background:var(--rm-seg-track);border:0;color:var(--rm-fg2);text-decoration:none;flex:none;transition:background-color .18s ease,color .18s ease}
   .wayon-room .top .tl-fullscreen svg{width:15px;height:15px;pointer-events:none}
-  .wayon-room .top .tl-fullscreen:hover{background:var(--rm-accent-sub);color:var(--rm-accent)}
+  .wayon-room .top .tl-fullscreen:hover{background:var(--rm-hairline);color:var(--rm-fg)}
   .wayon-room .top .tl-summary{order:3;margin-left:auto;font-size:12px;font-weight:450;color:var(--rm-fg2);font-variant-numeric:tabular-nums;letter-spacing:-.005em;white-space:nowrap}
   .wayon-room .top .tl-fullscreen+.tl-summary{margin-left:0}
   .wayon-room .top .tl-summary:empty{display:none}
@@ -279,12 +289,13 @@
   .wayon-room .top .room-info{position:relative;order:5;margin-left:0;flex:none;font-size:12px}
   .wayon-room .top .room-info>summary{display:grid;place-items:center;list-style:none;width:32px;height:32px;border:0;border-radius:999px;background:var(--rm-seg-track);color:var(--rm-fg2);cursor:pointer;font-size:14px;transition:background-color .18s ease,color .18s ease}
   .wayon-room .top .room-info>summary::-webkit-details-marker{display:none}
-  .wayon-room .top .room-info>summary:hover,.wayon-room .top .room-info[open]>summary{color:var(--rm-accent);background:var(--rm-accent-sub)}
-  .wayon-room .top .room-info>summary:focus-visible{outline:2px solid var(--rm-accent);outline-offset:2px}
+  .wayon-room .top .room-info>summary:hover,.wayon-room .top .room-info[open]>summary{color:var(--rm-fg);background:var(--rm-hairline)}
+  .wayon-room .top .room-info>summary:focus-visible{outline:2px solid var(--wayon-ink,#18181b);outline-offset:2px}
   .room-info-panel{display:none;position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:min(340px,calc(100vw - 32px));padding:14px 16px;border:0;border-radius:20px;background:linear-gradient(168deg,var(--rm-glass-top) 0%,var(--rm-glass-bot) 100%);backdrop-filter:blur(28px) saturate(200%);-webkit-backdrop-filter:blur(28px) saturate(200%);box-shadow:inset 0 1px .5px var(--rm-card-rim),0 18px 42px -12px var(--rm-shadow-hover),0 0 0 .5px var(--rm-hairline);font-size:12px;line-height:1.68;color:var(--rm-fg2);overflow-wrap:anywhere}
   .room-info[open]>.room-info-panel,.room-info:hover>.room-info-panel,.room-info:focus-within>.room-info-panel{display:block}
-  .room-info-panel p{margin:0 0 8px}.room-info-panel [role=status]{padding:8px 0 0!important;background:transparent!important;border:0!important;border-top:.5px solid var(--rm-hairline)!important;color:var(--rm-fg2)!important;font-size:11px!important}
-  .room-info-panel #sync{white-space:normal;display:block;margin-top:6px;color:var(--rm-fg3)}
+  .room-info-panel p{margin:0 0 8px}.room-info-panel [role=status]{padding:0!important;background:transparent!important;border:0!important;color:var(--rm-fg2)!important;font-size:11.5px!important}
+  .room-info-panel #sync{white-space:normal;display:block;color:var(--rm-fg3)}
+  .room-info-panel [role=status]+#sync{margin-top:6px;padding-top:6px;border-top:.5px solid var(--rm-hairline)}
 
   /* Apple Calendar rounded elevated board */
   .wayon-room .room-scroll{flex:1;min-height:0;min-width:0;width:100%;overflow:auto;overscroll-behavior:contain;border-radius:24px!important;background:var(--rm-surface);box-shadow:inset 0 1px 0 var(--rm-card-rim),0 6px 28px -6px var(--rm-shadow1),0 1px 2px var(--rm-shadow2),0 0 0 .5px var(--rm-ring);scrollbar-width:thin;scrollbar-color:var(--rm-sb-thumb) transparent}
@@ -358,22 +369,30 @@
   }
 
   /* Liquid Glass floating edit sheets (#tlsh, #tlhall, #sh) */
-  .wayon-room .sheet{inset:auto 16px 16px 16px;margin:0 auto;max-width:680px;border:0;border-radius:24px;padding:18px 20px max(18px,env(safe-area-inset-bottom));background:linear-gradient(168deg,var(--rm-glass-top) 0%,var(--rm-glass-bot) 100%);backdrop-filter:blur(32px) saturate(200%);-webkit-backdrop-filter:blur(32px) saturate(200%);color:var(--rm-fg);box-shadow:inset 0 1px .5px var(--rm-card-rim),0 24px 60px -12px rgba(0,0,0,.32),0 0 0 .5px var(--rm-hairline);z-index:25}
-  .wayon-room .sheet .t{font-size:16px;font-weight:650;letter-spacing:-.02em;color:var(--rm-fg)}
+  .wayon-room .sheet{inset:auto 16px 16px 16px;margin:0 auto;max-width:680px;border:0;border-radius:var(--wayon-r-panel,24px);padding:18px 20px max(18px,env(safe-area-inset-bottom));background:linear-gradient(168deg,var(--rm-glass-top) 0%,var(--rm-glass-bot) 100%);backdrop-filter:blur(32px) saturate(200%);-webkit-backdrop-filter:blur(32px) saturate(200%);color:var(--rm-fg);box-shadow:inset 0 1px .5px var(--rm-card-rim),0 24px 60px -12px rgba(0,0,0,.32),0 0 0 .5px var(--rm-hairline);overscroll-behavior:contain;z-index:25}
+  .wayon-room .sheet .tl-sh-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .wayon-room .sheet .t{font-size:16px;font-weight:650;letter-spacing:-.02em;color:var(--rm-fg);margin:0}
   .wayon-room .sheet .hint{font-size:12px;color:var(--rm-fg2);line-height:1.5}
-  .wayon-room .sheet .row{gap:8px;margin-top:4px}
-  .wayon-room .sheet button{min-height:36px;padding:0 16px;border:0;border-radius:999px;background:var(--rm-seg-track);color:var(--rm-fg);font-size:13px;font-weight:550;transition:background-color .16s ease,color .16s ease}
+  .wayon-room .sheet .row{display:flex;align-items:center;gap:8px;margin-top:10px}
+  .wayon-room .sheet .tl-row-spacer{flex:1 1 auto}
+  .wayon-room .sheet button{min-height:36px;padding:0 16px;border:0;border-radius:var(--wayon-r-pill,999px);background:var(--rm-seg-track);color:var(--rm-fg);font-size:13px;font-weight:550;cursor:pointer;transition:background-color .16s ease,color .16s ease}
   .wayon-room .sheet button:hover{filter:brightness(.95)}
-  .wayon-room .sheet .pri{background:var(--rm-accent);color:#FFFFFF;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 12px -3px color-mix(in oklab,var(--rm-accent) 42%,transparent)}
-  .wayon-room .sheet .pri:hover{background:var(--rm-accent-hover);filter:none}
+  .wayon-room .sheet .tl-icon-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border:0;border-radius:var(--wayon-r-pill,999px);background:var(--rm-seg-track);color:var(--rm-fg2);cursor:pointer;flex:none}
+  .wayon-room .sheet .tl-icon-btn[hidden]{display:none!important}
+  .wayon-room .sheet .tl-icon-btn svg{width:17px;height:17px;stroke-width:1.75;pointer-events:none;flex:none}
+  .wayon-room .sheet .tl-icon-btn:hover{background:var(--rm-hairline);color:var(--rm-fg);filter:none}
+  .wayon-room .sheet .tl-icon-btn.danger:hover{background:var(--rm-danger-bg);color:var(--rm-danger-fg)}
+  .wayon-room .sheet .tl-icon-btn:focus-visible{outline:2px solid var(--wayon-ink,#18181b);outline-offset:2px}
+  .wayon-room .sheet .pri{background:var(--wayon-ink,#18181b);color:var(--wayon-ink-fg,#fff);font-weight:600;box-shadow:0 4px 12px -3px rgba(0,0,0,.22)}
+  .wayon-room .sheet .pri:hover{background:var(--wayon-ink-hover,#27272a);filter:none}
   .wayon-room #tlhall .tl-fields{display:grid;grid-template-columns:1fr;gap:10px}
   .wayon-room #tlhall label,.wayon-room #tlsh label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:var(--rm-fg2)}
-  .wayon-room #tlhall input:not([type=checkbox]),.wayon-room #tlsh input,.wayon-room #tlsh select{font:inherit;font-size:15px;min-height:40px;padding:6px 12px;border:0;border-radius:11px;background:var(--rm-surface);color:var(--rm-fg);box-shadow:0 0 0 .5px var(--rm-hairline),inset 0 1px 0 var(--rm-card-rim);min-width:0}
-  .wayon-room #tlhall input:not([type=checkbox]):focus,.wayon-room #tlsh input:focus,.wayon-room #tlsh select:focus{outline:2px solid var(--rm-accent);outline-offset:0}
-  .wayon-room #tlhall .tl-hallsegs{display:flex;flex-wrap:wrap;gap:8px}
-  .wayon-room #tlhall .tl-hallseg{flex-direction:row;align-items:center;gap:6px;min-height:38px;padding:0 13px;border:1px solid var(--rm-hairline);border-radius:999px;background:var(--rm-surface);font-size:13px;color:var(--rm-fg);cursor:pointer}
-  .wayon-room #tlhall .tl-hallseg:has(input:checked){border-color:var(--rm-accent);background:var(--rm-accent-sub);color:var(--rm-accent);font-weight:600}
-  .wayon-room #tlhall .tl-hallseg input{width:16px;height:16px;margin:0;accent-color:var(--rm-accent)}
+  .wayon-room #tlhall input:not([type=checkbox]),.wayon-room #tlsh input,.wayon-room #tlsh select{font:inherit;font-size:15px;min-height:40px;padding:6px 12px;border:0;border-radius:var(--wayon-r-inner,12px);background:var(--rm-surface);color:var(--rm-fg);box-shadow:0 0 0 .5px var(--rm-hairline),inset 0 1px 0 var(--rm-card-rim);min-width:0}
+  .wayon-room #tlhall input:not([type=checkbox]):focus,.wayon-room #tlsh input:focus,.wayon-room #tlsh select:focus{outline:2px solid var(--wayon-ink,#18181b);outline-offset:0}
+  .wayon-room #tlhall .tl-hallsegs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .wayon-room #tlhall .tl-hallseg{flex-direction:row;align-items:center;gap:6px;min-height:38px;padding:0 13px;border:1px solid var(--rm-hairline);border-radius:var(--wayon-r-pill,999px);background:var(--rm-surface);font-size:13px;color:var(--rm-fg);cursor:pointer}
+  .wayon-room #tlhall .tl-hallseg:has(input:checked){border-color:var(--wayon-ink,#18181b);background:var(--wayon-ink,#18181b);color:var(--wayon-ink-fg,#fff);font-weight:600}
+  .wayon-room #tlhall .tl-hallseg input{width:16px;height:16px;margin:0;accent-color:var(--wayon-ink,#18181b)}
   .wayon-room #tlhall .tl-err,.wayon-room #tlsh .tl-err{color:var(--rm-danger-fg);font-size:12.5px;font-weight:500;min-height:1em}
   .wayon-room #tlsh .tl-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 
@@ -408,7 +427,7 @@
   .wayon-room .tl-ag-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:32px 20px;border-radius:20px;background:var(--rm-surface);border:1px solid var(--rm-hairline-soft);box-shadow:inset 0 1px 0 var(--rm-card-rim),0 2px 10px -4px var(--rm-shadow1);color:var(--rm-fg2);font-size:14px;text-align:center}
   .wayon-room .tl-ag-add-row{display:flex;justify-content:center;padding:2px 0}
   .wayon-room .tl-ag-add-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:34px;padding:0 14px;border:1px solid var(--rm-hairline);border-radius:999px;background:var(--rm-surface);color:var(--rm-fg2);font-size:12.5px;font-weight:550;cursor:pointer;transition:background-color .16s ease,color .16s ease,border-color .16s ease}
-  .wayon-room .tl-ag-add-btn:hover{background:var(--rm-accent-sub);border-color:var(--rm-accent);color:var(--rm-accent)}
+  .wayon-room .tl-ag-add-btn:hover{background:var(--rm-hairline);border-color:var(--rm-fg);color:var(--rm-fg)}
   .wayon-room .tl-ag-hall{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:20px;background:var(--rm-surface);border:1px solid var(--rm-hairline-soft);box-shadow:inset 0 1px 0 var(--rm-card-rim),0 2px 10px -4px var(--rm-shadow1),0 1px 2px var(--rm-shadow2);min-width:0;box-sizing:border-box}
   .wayon-room .tl-ag-hall-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
   .wayon-room .tl-ag-hall-title{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:650;letter-spacing:-.015em;color:var(--rm-fg)}
@@ -416,12 +435,12 @@
   .wayon-room .tl-ag-hall-meta.over{color:var(--rm-danger-fg);font-weight:700}
   .wayon-room .tl-ag-hall-plus{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border:0;border-radius:999px;background:var(--rm-seg-track);color:var(--rm-fg2);cursor:pointer;flex:none;transition:background-color .16s ease,color .16s ease}
   .wayon-room .tl-ag-hall-plus svg{width:14px;height:14px;display:block;pointer-events:none}
-  .wayon-room .tl-ag-hall-plus:hover{background:var(--rm-accent-sub);color:var(--rm-accent)}
+  .wayon-room .tl-ag-hall-plus:hover{background:var(--rm-hairline);color:var(--rm-fg)}
   .wayon-room .tl-ag-hall-empty{font-size:12.5px;color:var(--rm-fg3);padding:2px 0}
   .wayon-room .tl-ag-hall-period{display:flex;flex-direction:column;gap:6px;padding-top:9px;border-top:.5px solid var(--rm-hairline-soft)}
   .wayon-room .tl-ag-hall-period:first-of-type{padding-top:2px;border-top:0}
   .wayon-room .tl-ag-hall-phead{display:flex;align-items:center;justify-content:space-between;gap:8px;background:transparent;border:0;padding:0;text-align:left;cursor:pointer;color:var(--rm-fg2);font-size:12px;font-weight:550;font-variant-numeric:tabular-nums}
-  .wayon-room .tl-ag-hall-phead:hover{color:var(--rm-accent)}
+  .wayon-room .tl-ag-hall-phead:hover{color:var(--rm-fg)}
   .wayon-room .tl-ag-hall-pcount{padding:1px 7px;border-radius:999px;background:var(--rm-seg-track);color:var(--rm-fg2);font-size:11px;font-weight:600}
   .wayon-room .tl-ag-hall-pcount.over{background:var(--rm-danger-bg);color:var(--rm-danger-fg)}
   .wayon-room .tl-ag-hall-chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -465,8 +484,9 @@
     .wayon-room .k.tl-lesson{padding:5px 7px 5px 11px;margin:1px 3px}
     .wayon-room .k.tl-lesson .w{font-size:12.5px}
     .wayon-room .k.tl-lesson .s,.wayon-room .k.tl-lesson .tt{font-size:10.5px}
-    .wayon-room .sheet{inset:auto 0 0 0;border-radius:20px 20px 0 0;max-width:none}
-    .wayon-room .sheet button{min-height:44px}
+    .wayon-room .sheet{inset:auto 0 0 0;border-radius:var(--wayon-r-panel,24px) var(--wayon-r-panel,24px) 0 0;max-width:none}
+    .wayon-room .sheet button{min-height:42px}
+    .wayon-room .sheet .tl-icon-btn{width:40px;min-width:40px;height:40px;min-height:40px}
     .wayon-room #tlhall input:not([type=checkbox]),.wayon-room #tlsh input,.wayon-room #tlsh select{font-size:16px}
   }
   `;
@@ -539,10 +559,13 @@
 
     // Smooth auto-switch (<700px Agenda Cards, >=700px Timeline Grid) + session-only manual override
     const AGENDA_BREAKPOINT = 700;
-    const AGENDA_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6.5" rx="2"/><rect x="3" y="13.5" width="18" height="6.5" rx="2"/></svg>';
-    const GRID_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 9h18M9 3v18M15 9v12"/></svg>';
-    const USER_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
-    const PLUS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+    const AGENDA_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6.5" rx="2"/><rect x="3" y="13.5" width="18" height="6.5" rx="2"/></svg>';
+    const GRID_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 9h18M9 3v18M15 9v12"/></svg>';
+    const USER_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+    const PLUS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+    const CLOSE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+    const TRASH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7M14 10v7"/></svg>';
+    const RESET_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
     let manualViewMode = null;
     const isMobileViewport = () => typeof window !== 'undefined' && typeof window.innerWidth === 'number' && window.innerWidth < AGENDA_BREAKPOINT;
     const activeViewMode = () => manualViewMode || (isMobileViewport() ? 'agenda' : 'grid');
@@ -579,11 +602,11 @@
     viewToggle.setAttribute('aria-label', '切换列表/课表视图');
     const btnAgenda = el('button', 'tl-view-btn');
     btnAgenda.type = 'button'; btnAgenda.dataset.view = 'agenda';
-    btnAgenda.title = '列表视图'; btnAgenda.setAttribute('aria-label', '列表视图');
+    btnAgenda.title = '列表视图'; btnAgenda.setAttribute('aria-label', '列表视图'); btnAgenda.setAttribute('data-tip', '列表视图');
     btnAgenda.innerHTML = AGENDA_ICON;
     const btnGrid = el('button', 'tl-view-btn');
     btnGrid.type = 'button'; btnGrid.dataset.view = 'grid';
-    btnGrid.title = '课表网格视图'; btnGrid.setAttribute('aria-label', '课表网格视图');
+    btnGrid.title = '课表网格视图'; btnGrid.setAttribute('aria-label', '课表网格视图'); btnGrid.setAttribute('data-tip', '课表网格视图');
     btnGrid.innerHTML = GRID_ICON;
     viewToggle.append(btnAgenda, btnGrid);
     let enterTimer = 0;
@@ -642,7 +665,8 @@
       full.rel = 'noopener noreferrer';
       full.title = '全屏新窗口打开';
       full.setAttribute('aria-label', '全屏新窗口打开');
-      full.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+      full.setAttribute('data-tip', '全屏打开');
+      full.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
       top.append(full);
     }
     const summaryEl = el('span', 'tl-summary', '');
@@ -729,7 +753,7 @@
         const n = seated(items(HALL, si)); if (n > maxHall) maxHall = n;
         const band = el('div', 'tl-hallband' + (n > SEATS ? ' over' : '') + (has(key(HALL, si)) ? ' man' : ''));
         band.append(el('span', 'tl-hallcount', s[0] + ' · ' + n + '/' + SEATS));
-        band.title = '大厅 ' + s[0] + ' 段 ' + s[1] + '–' + s[2] + '：已坐 ' + n + ' / ' + SEATS + '（点空白处添加自习）';
+        band.title = '大厅 ' + s[0] + ' 段 ' + n + '/' + SEATS;
         band.onclick = () => openHall(null, si);
         place(band, lineOf(toM(s[1])), lineOf(Math.min(toM(s[2]), view.hi)), col); grid.append(band);
       });
@@ -749,11 +773,11 @@
           const from = S[run[0]][1], to = S[run[run.length - 1]][2];
           const bar = el('div', 'tl-hallbar' + (pre ? ' pre' : '') + (vertical ? ' vertical' : ''));
           bar.append(el('span', 'tl-hallname', person.name));
-          if (!vertical) bar.append(el('span', 'tl-hallmeta', (pre ? '点选确认 · ' : '') + run.map(si => S[si][0]).join(' ')));
+          if (!vertical) bar.append(el('span', 'tl-hallmeta', (pre ? '预占 · ' : '') + run.map(si => S[si][0]).join(' ')));
           bar.style.width = 'calc(' + (100 / lanes) + '% - 6px)';
           bar.style.marginLeft = 'calc(' + (100 * lane / lanes) + '% + 3px)';
           bar.tabIndex = 0; bar.setAttribute('role', 'button');
-          const label = person.name + ' 大厅 ' + run.map(si => S[si][0]).join('、') + ' 段 ' + from + '–' + to + (pre ? '，预占（上完课自动放入，点一下确认）' : '');
+          const label = person.name + ' 大厅 ' + run.map(si => S[si][0]).join('、') + ' 段 ' + from + '–' + to + (pre ? '（预占）' : '');
           bar.title = label; bar.setAttribute('aria-label', label);
           const act = () => {
             if (pre) { const before = JSON.stringify(ed); setHallPerson(person, person.name, new Set(person.segs.keys()), new Set(run)); commit(before); }
@@ -783,7 +807,7 @@
       const sorted = allLessons.slice().sort((p, q) => toM(p.lesson.a) - toM(q.lesson.a) || toM(p.lesson.b) - toM(q.lesson.b) || p.lesson.ri - q.lesson.ri);
       if (!sorted.length) {
         const empty = el('div', 'tl-ag-empty');
-        empty.append(el('div', '', DATA.missing && !DATA.booking_preview ? '这天课表尚未生成' : '今日暂无排课'));
+        empty.append(el('div', '', DATA.missing && !DATA.booking_preview ? '课表待生成' : '今日暂无排课'));
         const addBtn = el('button', 'tl-ag-add-btn', '＋ 添加排课');
         addBtn.type = 'button';
         addBtn.onclick = () => openLesson(null, rooms[0] ?? 0, S[0]?.[1] || '09:00');
@@ -846,14 +870,14 @@
       const hMeta = el('span', 'tl-ag-hall-meta' + (maxHall > SEATS ? ' over' : ''), people.length ? (people.length + ' 人 · 峰值 ' + maxHall + '/' + SEATS + ' 座') : ('0/' + SEATS + ' 座'));
       hTitle.append(hMeta);
       const hPlus = el('button', 'tl-ag-hall-plus');
-      hPlus.type = 'button'; hPlus.title = '添加到大厅'; hPlus.setAttribute('aria-label', '添加到大厅');
+      hPlus.type = 'button'; hPlus.title = '添加到大厅'; hPlus.setAttribute('aria-label', '添加到大厅'); hPlus.setAttribute('data-tip', '添加到大厅');
       hPlus.innerHTML = PLUS_ICON;
       hPlus.onclick = () => openHall(null, 0);
       hHead.append(hTitle, hPlus);
       hallCard.append(hHead);
 
       if (!people.length) {
-        hallCard.append(el('div', 'tl-ag-hall-empty', '暂无大厅自习安排，点右上角 ＋ 可添加'));
+        hallCard.append(el('div', 'tl-ag-hall-empty', '暂无自习'));
       } else {
         S.forEach((s, si) => {
           const inSeg = people.filter(p => p.segs.has(si));
@@ -862,7 +886,7 @@
           const pBox = el('div', 'tl-ag-hall-period');
           const pHead = el('button', 'tl-ag-hall-phead');
           pHead.type = 'button';
-          pHead.title = '大厅 ' + s[0] + ' 段 ' + s[1] + '–' + s[2] + '：点此添加自习';
+          pHead.title = '大厅 ' + s[0] + ' 段 ' + s[1] + '–' + s[2];
           pHead.append(el('span', '', s[0] + ' 段  ' + s[1] + '–' + s[2]), el('span', 'tl-ag-hall-pcount' + (n > SEATS ? ' over' : ''), n + '/' + SEATS + ' 座'));
           pHead.onclick = () => openHall(null, si);
           const chips = el('div', 'tl-ag-hall-chips');
@@ -872,7 +896,7 @@
             chip.type = 'button';
             chip.append(document.createTextNode(person.name));
             if (isPre) chip.append(el('span', 'tl-ag-chip-tag', '待确认'));
-            chip.title = person.name + ' 大厅 ' + s[0] + ' 段' + (isPre ? '（预占，点一下确认）' : '（点此修改）');
+            chip.title = person.name + ' · ' + s[0] + ' 段' + (isPre ? '（预占）' : '');
             chip.setAttribute('aria-label', chip.title);
             chip.onclick = e => {
               e.stopPropagation();
@@ -934,8 +958,7 @@
       R.forEach((name, ri) => {
         const head = el('div', 'h', name.replace('教室', '').replace('（自习）', ''));
         if (ri === HALL) head.append(el('small', '', SEATS + ' 座'));
-        if (ri === HALL) head.title = '大厅按 A–D 段排座：虚线 = 课后预占（点一下确认），实色 = 已确认';
-        else if (S.some((_, si) => has(key(ri, si)))) { head.classList.add('man'); head.title = '这间教室今天手动改过'; }
+        else if (S.some((_, si) => has(key(ri, si)))) { head.classList.add('man'); head.title = '已手动修改'; }
         place(head, 1, 2, ri + 2); grid.append(head);
         view.cols[ri] = head;
       });
@@ -993,8 +1016,7 @@
           const notes = [...(legend.children || [])].filter(span => span.querySelector?.('.lg-pre,.lg-ok'));
           const note = el('span', 'lg-hall-note');
           const swatch = el('i', 'lg-hall-swatch'); swatch.setAttribute('aria-hidden', 'true');
-          note.append(swatch, document.createTextNode('大厅预占（点选确认）'));
-          note.title = notes.map(span => span.textContent).join('；');
+          note.append(swatch, document.createTextNode('大厅预占'));
           notes.forEach(span => span.remove());
           legend.append(note);
         }
@@ -1003,6 +1025,8 @@
           item.append(dot, document.createTextNode('易赛')); legend.prepend(item);
         } else if (!anyBorrowed) legend.querySelector('.lg-borrowed')?.remove();
       }
+      const foot = $('f');
+      if (foot && foot.textContent.includes('按住课程块')) foot.textContent = foot.textContent.split('按住课程块')[0].trim();
       const pairs = Math.ceil(bad / 2);
       const cf = $('cf');
       if (cf) {
@@ -1139,18 +1163,28 @@
     document.addEventListener('pointercancel', e => { if (tdrag?.active && (tdrag.pointerId === undefined || e.pointerId === tdrag.pointerId)) finishDrag(false); }, true);
     document.addEventListener('pointerup', e => { if (tdrag?.active && (tdrag.pointerId === undefined || e.pointerId === tdrag.pointerId) && !tdrag.node.isConnected) finishDrag(false); }, true);
     // Lesson editor: who / subject / teacher / room / start / end. Only this page's table changes.
-    const sheet = el('div', 'sheet'); sheet.id = 'tlsh'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'false');
-    const title = el('div', 't'), fields = el('div', 'tl-fields'), err = el('div', 'tl-err');
+    const sheet = el('div', 'sheet'); sheet.id = 'tlsh'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'false'); sheet.setAttribute('aria-labelledby', 'tlsh-title');
+    const shHead = el('div', 'tl-sh-head'), title = el('div', 't'), bClose = el('button', 'tl-icon-btn tl-close');
+    title.id = 'tlsh-title';
+    bClose.type = 'button'; bClose.title = '关闭'; bClose.setAttribute('aria-label', '关闭'); bClose.setAttribute('data-tip', '关闭'); bClose.innerHTML = CLOSE_ICON;
+    shHead.append(title, bClose);
+    const fields = el('div', 'tl-fields'), err = el('div', 'tl-err');
     const field = (label, input) => { const box = el('label', '', label); box.append(input); fields.append(box); return input; };
     const inWho = field('学生 / 班级', el('input')), inSub = field('科目', el('input')), inTeacher = field('老师', el('input'));
     const inRoom = field('教室', el('select')), inA = field('开始', el('input')), inB = field('结束', el('input'));
     inA.type = inB.type = 'time'; inA.step = inB.step = 600;
     const teacherList = el('datalist'); teacherList.id = 'tl-teachers'; inTeacher.setAttribute('list', teacherList.id);
     rooms.forEach(ri => { const o = el('option', '', R[ri]); o.value = String(ri); inRoom.append(o); });
-    const row = el('div', 'row'), bSave = el('button', 'pri', '保存'), bDel = el('button', '', '删除这节'), bReset = el('button', '', '恢复这间教室原样'), bCancel = el('button', '', '取消');
-    [bSave, bDel, bReset, bCancel].forEach(b => { b.type = 'button'; row.append(b); });
-    const hint = el('div', 'hint', '只改这张表，不会改小SaaS 课表、不写备忘录。时间按 10 分钟对齐；同一教室时间重叠会标红。');
-    sheet.append(title, fields, err, row, hint, teacherList); document.body.append(sheet);
+    const row = el('div', 'row');
+    const bDel = el('button', 'tl-icon-btn danger');
+    bDel.type = 'button'; bDel.title = '删除'; bDel.setAttribute('aria-label', '删除'); bDel.setAttribute('data-tip', '删除'); bDel.innerHTML = TRASH_ICON;
+    const bReset = el('button', 'tl-icon-btn');
+    bReset.type = 'button'; bReset.title = '恢复原样'; bReset.setAttribute('aria-label', '恢复这间教室原样'); bReset.setAttribute('data-tip', '恢复原样'); bReset.innerHTML = RESET_ICON;
+    const bSpacer = el('span', 'tl-row-spacer');
+    const bCancel = el('button', ''); bCancel.type = 'button'; bCancel.append(el('span', '', '取消'));
+    const bSave = el('button', 'pri', '保存'); bSave.type = 'button';
+    row.append(bDel, bReset, bSpacer, bCancel, bSave);
+    sheet.append(shHead, fields, err, row, teacherList); document.body.append(sheet);
     function openLesson(lesson, ri, start) {
       sheetLesson = lesson;
       teacherList.textContent = ''; (DATA.teachers || []).forEach(t => { const o = el('option'); o.value = t; teacherList.append(o); });
@@ -1164,6 +1198,7 @@
       sheet.classList.add('on'); (lesson ? inA : inWho).focus();
     }
     const closeLesson = () => { sheet.classList.remove('on'); sheetLesson = null; };
+    bClose.onclick = closeLesson;
     bCancel.onclick = closeLesson;
     bSave.onclick = () => {
       const who = inWho.value.trim(), a = inA.value, b = inB.value, ri = +inRoom.value;
@@ -1178,13 +1213,22 @@
     bReset.onclick = () => { const ri = sheetLesson ? sheetLesson.ri : +inRoom.value, before = JSON.stringify(ed); S.forEach((_, si) => setCell(ri, si, null)); closeLesson(); commit(before); };
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('on')) closeLesson(); });
     // Hall editor: a name and the periods that person sits in the hall.
-    const hallSheet = el('div', 'sheet'); hallSheet.id = 'tlhall'; hallSheet.setAttribute('role', 'dialog');
-    const hTitle = el('div', 't'), hFields = el('div', 'tl-fields'), hErr = el('div', 'tl-err'), hSegs = el('div', 'tl-hallsegs');
+    const hallSheet = el('div', 'sheet'); hallSheet.id = 'tlhall'; hallSheet.setAttribute('role', 'dialog'); hallSheet.setAttribute('aria-labelledby', 'tlhall-title');
+    const hHead = el('div', 'tl-sh-head'), hTitle = el('div', 't'), hClose = el('button', 'tl-icon-btn tl-close');
+    hTitle.id = 'tlhall-title';
+    hClose.type = 'button'; hClose.title = '关闭'; hClose.setAttribute('aria-label', '关闭'); hClose.setAttribute('data-tip', '关闭'); hClose.innerHTML = CLOSE_ICON;
+    hHead.append(hTitle, hClose);
+    const hFields = el('div', 'tl-fields'), hErr = el('div', 'tl-err'), hSegs = el('div', 'tl-hallsegs');
     const hName = el('input'); { const box = el('label', '', '姓名'); box.append(hName); hFields.append(box); }
     const hChecks = S.map((s, si) => { const box = el('label', 'tl-hallseg'), c = el('input'); c.type = 'checkbox'; c.value = String(si); box.append(c, document.createTextNode(s[0] + ' 段 ' + s[1] + '–' + s[2])); hSegs.append(box); return c; });
-    const hRow = el('div', 'row'), hSave = el('button', 'pri', '保存'), hDel = el('button', '', '从大厅移除'), hCancel = el('button', '', '取消');
-    [hSave, hDel, hCancel].forEach(b => { b.type = 'button'; hRow.append(b); });
-    hallSheet.append(hTitle, hFields, hSegs, hErr, hRow, el('div', 'hint', '勾选这个人在大厅的时段；每段最多 ' + SEATS + ' 座，超出会标红。只改这张表。'));
+    const hRow = el('div', 'row');
+    const hDel = el('button', 'tl-icon-btn danger');
+    hDel.type = 'button'; hDel.title = '从大厅移除'; hDel.setAttribute('aria-label', '从大厅移除'); hDel.setAttribute('data-tip', '删除'); hDel.innerHTML = TRASH_ICON;
+    const hSpacer = el('span', 'tl-row-spacer');
+    const hCancel = el('button', ''); hCancel.type = 'button'; hCancel.append(el('span', '', '取消'));
+    const hSave = el('button', 'pri', '保存'); hSave.type = 'button';
+    hRow.append(hDel, hSpacer, hCancel, hSave);
+    hallSheet.append(hHead, hFields, hSegs, hErr, hRow);
     document.body.append(hallSheet);
     let hallPerson = null;
     function openHall(person, si) {
@@ -1196,11 +1240,12 @@
       hallSheet.classList.add('on'); hName.focus();
     }
     const closeHall = () => { hallSheet.classList.remove('on'); hallPerson = null; };
+    hClose.onclick = closeHall;
     hCancel.onclick = closeHall;
     hSave.onclick = () => {
       const name = hName.value.trim(), wanted = new Set(hChecks.filter(c => c.checked).map(c => +c.value));
       if (!name) { hErr.textContent = '请填写姓名'; hName.focus(); return; }
-      if (!wanted.size) { hErr.textContent = '至少勾选一个时段；不在大厅请点「从大厅移除」'; return; }
+      if (!wanted.size) { hErr.textContent = '请至少选一个时段'; return; }
       const before = JSON.stringify(ed);
       if (hallPerson && hallName(name) !== hallPerson.name) {
         setHallPerson(hallPerson, hallPerson.name, new Set(), false);
@@ -1296,10 +1341,8 @@
     if (legendEl && legendEl.parentNode !== top) top.append(legendEl);
 
     const info = document.createElement('details'); info.className = 'room-info';
-    const summary = document.createElement('summary'); summary.textContent = 'ⓘ'; summary.setAttribute('aria-label', '课表状态与操作说明');
+    const summary = document.createElement('summary'); summary.textContent = 'ⓘ'; summary.title = '课表状态'; summary.setAttribute('aria-label', '课表状态'); summary.setAttribute('data-tip', '状态');
     const panel = document.createElement('div'); panel.className = 'room-info-panel';
-    const help = document.createElement('p'); help.textContent = '课程按真实时间排列：点空白时间可添加课程，点课程可改时间或教室，按住课程块可拖到别的教室或时间（10 分钟对齐）。大厅虚线姓名为课后预占，点一下确认；点大厅空白处可添加自习。';
-    panel.append(help);
     const status = document.querySelector('body>[role="status"]'); if (status) panel.append(status);
     const sync = document.getElementById('sync'); if (sync) panel.append(sync);
     info.append(summary, panel); top.append(info);
@@ -1348,8 +1391,7 @@
         const notes = [...legend.children].filter(span => span.querySelector('.lg-pre,.lg-ok'));
         const note = document.createElement('span'); note.className = 'lg-hall-note';
         const swatch = document.createElement('i'); swatch.className = 'lg-hall-swatch'; swatch.setAttribute('aria-hidden', 'true');
-        note.append(swatch, document.createTextNode('大厅预占（点选确认）'));
-        note.title = notes.map(span => span.textContent).join('；');
+        note.append(swatch, document.createTextNode('大厅预占'));
         notes.forEach(span => span.remove()); legend.append(note);
       }
       const foot = document.getElementById('f'); if (foot && foot.textContent.includes('按住课程块')) foot.textContent = foot.textContent.split('按住课程块')[0].trim();
