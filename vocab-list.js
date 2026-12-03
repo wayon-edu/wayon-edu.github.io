@@ -33,7 +33,7 @@
   const MR_SPEED_OPTIONS = [0.75, 0.9, 1, 1.25];
   const REPEAT_GAP_MS = 450;
   const PAIR_GAP_MS = 260;
-  const YOUDAO_MAX_LEN = 160;
+  const YOUDAO_MAX_LEN = 180;
   const AUDIO_LOAD_TIMEOUT_MS = 6000;
   const AUDIO_PLAY_MAX_MS = 22000;
 
@@ -71,15 +71,17 @@
       /^(?:s|d|m|t|re|ve|ll|clock)$/i.test(post) ? pre + "'" + post : pre + post
     );
     s = s.replace(/[*~]+/g, '').replace(/[\^_]+/g, ' ');
-    s = s.replace(/\bsb\.(?=\s|$)/gi, 'somebody').replace(/\bsth\.(?=\s|$)/gi, 'something');
+    s = s
+      .replace(/\bsb\.(?=\s|[,.;:!?/)]|$)|\bsb\b/gi, 'somebody')
+      .replace(/\bsth\.(?=\s|[,.;:!?/)]|$)|\bsth\b/gi, 'something');
     return s;
   }
 
   function finishCleanSegment(str) {
     const s = String(str || '')
-      .replace(/\.{2,}/g, ' ')
+      .replace(/(?:\.{2,}|…+)/g, ' ')
       .replace(/\s+/g, ' ')
-      .replace(/^[\s,;:.-]+|[\s,;:-]+$/g, '');
+      .replace(/^[\s,;:.…-]+|[\s,;:…-]+$/g, '');
     return /[A-Za-z]/.test(s) ? s : '';
   }
 
@@ -663,6 +665,7 @@
     PAUSE_MS,
     SPEED_OPTIONS,
     MR_SPEED_OPTIONS,
+    YOUDAO_MAX_LEN,
     speakableWordText,
     splitSpeakableSegments,
     youdaoVoiceUrl,

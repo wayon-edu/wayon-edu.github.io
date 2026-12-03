@@ -347,13 +347,15 @@
     );
     // 5. Strip teacher markers (*, ~), liaison markers (^, _)
     s = s.replace(/[*~]+/g, '').replace(/[\^_]+/g, ' ');
-    // 6. Expand sb. / sth.
-    s = s.replace(/\bsb\.(?=\s|$)/gi, 'somebody').replace(/\bsth\.(?=\s|$)/gi, 'something');
+    // 6. Expand standalone sb / sb. / sth / sth.
+    s = s
+      .replace(/\bsb\.(?=\s|[,.;:!?/)]|$)|\bsb\b/gi, 'somebody')
+      .replace(/\bsth\.(?=\s|[,.;:!?/)]|$)|\bsth\b/gi, 'something');
     // 7. Convert slash pairs and synonym arrows/equals into clean spoken pauses
     s = s.replace(/\s*[/／]\s*/g, ', ');
     s = s.replace(/\s*(?:=|＝|≈|→|↔|->|<->)\s*/g, ', ');
-    // 8. Collapse ellipsis, whitespace, and stray edge punctuation
-    s = s.replace(/\.{2,}/g, ' ').replace(/\s+/g, ' ').replace(/^[\s,;:.-]+|[\s,;:-]+$/g, '');
+    // 8. Collapse ASCII/Unicode ellipses, whitespace, and stray edge punctuation
+    s = s.replace(/(?:\.{2,}|…+)/g, ' ').replace(/\s+/g, ' ').replace(/^[\s,;:.…-]+|[\s,;:…-]+$/g, '');
     return /[A-Za-z]/.test(s) ? s : '';
   }
 

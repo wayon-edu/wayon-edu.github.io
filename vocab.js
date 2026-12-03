@@ -610,7 +610,7 @@
   function quizAllChineseText(list) {
     return (Array.isArray(list) ? list : []).map(it => String(it?.meaning || '').trim()).filter(Boolean).join('\n');
   }
-  function speakableQuizText(item) {
+  function cleanQuizSpeakBase(item) {
     const raw = typeof item === 'string' ? item : String(item?.word || '');
     if (!raw) return '';
     let s = raw.replace(/[‘’`´]/g, "'").replace(/[“”]/g, '"');
@@ -622,12 +622,77 @@
     s = s.replace(/(^|[\s/("-])'+([A-Za-z])/g, '$1$2');
     s = s.replace(/([A-Za-z])'([A-Za-z]+)/g, (m, pre, post) => /^(?:s|d|m|t|re|ve|ll|clock)$/i.test(post) ? pre + "'" + post : pre + post);
     s = s.replace(/[*~]+/g, '').replace(/[\^_]+/g, ' ');
-    s = s.replace(/\bsb\.(?=\s|$)/gi, 'somebody').replace(/\bsth\.(?=\s|$)/gi, 'something');
-    s = s.replace(/\s*\/\s*/g, ', ');
-    s = s.replace(/\.{2,}/g, ' ').replace(/\s+/g, ' ').replace(/^[\s,;:.-]+|[\s,;:-]+$/g, '');
+    s = s.replace(/…+/g, ' ').replace(/\.{2,}/g, ' ');
+    s = s.replace(/\bsb\.?(?=\s|$|[,;:!?)/'])/gi, 'somebody').replace(/\bsth\.?(?=\s|$|[,;:!?)/'])/gi, 'something');
+    return s;
+  }
+  function finishQuizSpeakSegment(str) {
+    const s = String(str || '')
+      .replace(/…+/g, ' ')
+      .replace(/\.{2,}/g, ' ')
+      .replace(/\s+/g, ' ')
+      .replace(/^[\s,;:.\-…]+|[\s,;:\-…]+$/g, '');
     return /[A-Za-z]/.test(s) ? s : '';
   }
-  let activeSpeechBtn = null, speechSeq = 0, cachedEnglishVoice = null, speechVoicesBound = false;
+  function speakableQuizText(item) {
+    let s = cleanQuizSpeakBase(item);
+    if (!s) return '';
+    s = s.replace(/\s*[/／]\s*/g, ', ');
+    s = s.replace(/\s*(?:=|＝|≈|→|↔|->|<->)\s*/g, ', ');
+    return finishQuizSpeakSegment(s);
+  }
+  function splitQuizSpeakSegments(item) {
+    const base = cleanQuizSpeakBase(item);
+    if (!base) return [];
+    const sepRe = /\s*(?:[/／]|=|＝|≈|→|↔|->|<->)\s*/;
+    if (sepRe.test(base)) {
+      const segs = base.split(sepRe).map(finishQuizSpeakSegment).filter(Boolean);
+      const isShortPairList =
+        segs.length >= 2 &&
+        segs.length <= 4 &&
+        segs.every(p => p.split(/\s+/).length <= 5 && p.length <= 48);
+      if (isShortPairList) return segs;
+    }
+    const single = speakableQuizText(item);
+    return single ? [single] : [];
+  }
+  const VOCAB_ACCENT_KEY = 'wayon_vocab_accent';
+  const QUIZ_YOUDAO_MAX_LEN = 180;
+  const QUIZ_AUDIO_LOAD_TIMEOUT_MS = 4500;
+  const QUIZ_AUDIO_PLAY_MAX_MS = 22000;
+  const QUIZ_PAIR_GAP_MS = 240;
+  function getVocabAccent() {
+    try { return localStorage.getItem(VOCAB_ACCENT_KEY) === 'uk' ? 'uk' : 'us'; } catch { return 'us'; }
+  }
+  function setVocabAccent(next) {
+    const val = next === 'uk' ? 'uk' : 'us';
+    try { localStorage.setItem(VOCAB_ACCENT_KEY, val); } catch {}
+    return val;
+  }
+  function youdaoDictVoiceUrl(text, accent = getVocabAccent()) {
+    const type = accent === 'uk' ? 1 : 2;
+    return 'https://dict.youdao.com/dictvoice?audio=' + encodeURIComponent(text) + '&type=' + type;
+  }
+  let activeSpeechBtn = null, speechSeq = 0, speechPairTimer = 0, quizAudioEl = null, activeAudioCleanup = null;
+  const cachedEnglishVoice = new Map();
+  let speechVoicesBound = false;
+  function ensureQuizAudio() {
+    if (quizAudioEl) return quizAudioEl;
+    let a = null;
+    try { a = document.createElement('audio'); } catch {}
+    if (!a || typeof a.play !== 'function') {
+      try { if (typeof globalThis.Audio === 'function') a = new globalThis.Audio(); } catch {}
+    }
+    if (!a || typeof a.play !== 'function') return null;
+    try {
+      a.preload = 'none';
+      a.setAttribute?.('playsinline', '');
+      a.setAttribute?.('webkit-playsinline', '');
+      a.hidden = true;
+    } catch {}
+    quizAudioEl = a;
+    return quizAudioEl;
+  }
   function clearSpeechBtnState(b) {
     if (!b) return;
     delete b.dataset.speaking;
@@ -635,17 +700,21 @@
   }
   function stopQuizSpeech() {
     speechSeq++;
+    if (speechPairTimer) { clearTimeout(speechPairTimer); speechPairTimer = 0; }
+    if (activeAudioCleanup) { try { activeAudioCleanup(); } catch {} activeAudioCleanup = null; }
+    if (quizAudioEl) { try { quizAudioEl.pause?.(); } catch {} }
     if (activeSpeechBtn) { clearSpeechBtnState(activeSpeechBtn); activeSpeechBtn = null; }
     try { globalThis.speechSynthesis?.cancel?.(); } catch {}
   }
-  function pickEnglishVoice() {
+  function pickEnglishVoice(accent = 'us') {
+    const key = accent === 'uk' ? 'uk' : 'us';
     const synth = globalThis.speechSynthesis;
     if (!synth || typeof synth.getVoices !== 'function') return null;
     if (!speechVoicesBound && 'onvoiceschanged' in synth) {
       speechVoicesBound = true;
-      try { synth.addEventListener?.('voiceschanged', () => { cachedEnglishVoice = null; }); } catch {}
+      try { synth.addEventListener?.('voiceschanged', () => { cachedEnglishVoice.clear(); }); } catch {}
     }
-    if (cachedEnglishVoice) return cachedEnglishVoice;
+    if (cachedEnglishVoice.has(key)) return cachedEnglishVoice.get(key);
     let voices = [];
     try { voices = synth.getVoices() || []; } catch { return null; }
     const en = voices.filter(v => /^en(?:[-_]|$)/i.test(String(v?.lang || '')));
@@ -657,49 +726,139 @@
       if (novelty.test(name)) pts -= 100;
       if (/Premium|Enhanced|Natural/i.test(name)) pts += 40;
       if (/Samantha|Ava|Allison|Alex|Daniel|Karen|Moira|Google US English|Google UK English/i.test(name)) pts += 28;
-      if (/^en[-_]US$/i.test(lang)) pts += 14;
-      else if (/^en[-_]GB$/i.test(lang)) pts += 12;
-      else pts += 6;
+      if (key === 'uk') {
+        if (/^en[-_]GB$/i.test(lang)) pts += 18;
+        else if (/^en[-_]US$/i.test(lang)) pts += 10;
+        else pts += 6;
+      } else {
+        if (/^en[-_]US$/i.test(lang)) pts += 14;
+        else if (/^en[-_]GB$/i.test(lang)) pts += 12;
+        else pts += 6;
+      }
       if (v?.localService) pts += 4;
       if (v?.default) pts += 2;
       return pts;
     };
-    cachedEnglishVoice = [...en].sort((a, b) => score(b) - score(a))[0] || null;
-    return cachedEnglishVoice;
+    const picked = [...en].sort((a, b) => score(b) - score(a))[0] || null;
+    cachedEnglishVoice.set(key, picked);
+    return picked;
+  }
+  function speakViaWebSpeech(text, seq, accent) {
+    return new Promise(resolve => {
+      if (seq !== speechSeq) { resolve(false); return; }
+      const synth = globalThis.speechSynthesis, Utter = globalThis.SpeechSynthesisUtterance;
+      if (!synth || typeof Utter !== 'function') { resolve(false); return; }
+      let settled = false;
+      const done = ok => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(guard);
+        resolve(ok);
+      };
+      const utter = new Utter(text);
+      const voice = pickEnglishVoice(accent);
+      if (voice) { utter.voice = voice; utter.lang = voice.lang || (accent === 'uk' ? 'en-GB' : 'en-US'); }
+      else utter.lang = accent === 'uk' ? 'en-GB' : 'en-US';
+      utter.rate = text.split(/\s+/).length > 4 ? 0.96 : 0.92;
+      utter.pitch = 1;
+      utter.onend = () => done(true);
+      utter.onerror = () => done(false);
+      const estMs = Math.max(4000, Math.min(20000, text.length * 140));
+      const guard = setTimeout(() => done(true), estMs);
+      try {
+        synth.cancel?.();
+        synth.speak(utter);
+      } catch {
+        done(false);
+      }
+    });
+  }
+  function playYoudaoSegmentSync(text, seq, accent) {
+    const audio = ensureQuizAudio();
+    if (!audio || text.length > QUIZ_YOUDAO_MAX_LEN) {
+      return speakViaWebSpeech(text, seq, accent);
+    }
+    return new Promise(resolve => {
+      if (seq !== speechSeq) { resolve(false); return; }
+      let settled = false, started = false;
+      let loadGuard = 0, maxGuard = 0;
+      const cleanup = () => {
+        clearTimeout(loadGuard);
+        clearTimeout(maxGuard);
+        audio.onended = null;
+        audio.onerror = null;
+        audio.onplaying = null;
+        if (activeAudioCleanup === cleanup) activeAudioCleanup = null;
+      };
+      activeAudioCleanup = cleanup;
+      const finish = ok => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve(ok);
+      };
+      const fallback = () => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        try { audio.pause?.(); } catch {}
+        if (seq !== speechSeq) { resolve(false); return; }
+        speakViaWebSpeech(text, seq, accent).then(resolve);
+      };
+      audio.onplaying = () => {
+        started = true;
+        clearTimeout(loadGuard);
+      };
+      audio.onended = () => finish(true);
+      audio.onerror = fallback;
+      loadGuard = setTimeout(() => { if (!started) fallback(); }, QUIZ_AUDIO_LOAD_TIMEOUT_MS);
+      maxGuard = setTimeout(() => finish(true), QUIZ_AUDIO_PLAY_MAX_MS);
+      try {
+        audio.pause?.();
+        audio.src = youdaoDictVoiceUrl(text, accent);
+        const p = audio.play();
+        if (p && typeof p.then === 'function') p.catch(fallback);
+      } catch {
+        fallback();
+      }
+    });
   }
   function speakQuizItem(item, btnEl) {
-    const synth = globalThis.speechSynthesis, Utter = globalThis.SpeechSynthesisUtterance;
-    if (!synth || typeof Utter !== 'function') { flash('当前浏览器暂不支持语音朗读', true); return false; }
     if (btnEl && activeSpeechBtn === btnEl && btnEl.dataset.speaking === '1') { stopQuizSpeech(); return false; }
-    const phrase = speakableQuizText(item);
-    if (!phrase) { flash('该词条暂无可朗读英文', true); return false; }
+    const hasAudio = Boolean(ensureQuizAudio());
+    const hasSynth = Boolean(globalThis.speechSynthesis && typeof globalThis.SpeechSynthesisUtterance === 'function');
+    if (!hasAudio && !hasSynth) { flash('当前浏览器暂不支持语音朗读', true); return false; }
+    const segments = splitQuizSpeakSegments(item);
+    if (!segments.length) { flash('该词条暂无可朗读英文', true); return false; }
     stopQuizSpeech();
     const seq = ++speechSeq;
-    const utter = new Utter(phrase);
-    const voice = pickEnglishVoice();
-    if (voice) { utter.voice = voice; utter.lang = voice.lang || 'en-US'; }
-    else utter.lang = 'en-US';
-    utter.rate = phrase.split(/\s+/).length > 4 ? 0.96 : 0.92;
-    utter.pitch = 1;
+    const accent = getVocabAccent();
     if (btnEl) {
       activeSpeechBtn = btnEl;
       btnEl.dataset.speaking = '1';
       btnEl.setAttribute('aria-pressed', 'true');
     }
-    const finishOne = () => {
+    const firstPromise = playYoudaoSegmentSync(segments[0], seq, accent);
+    const doneAll = segments.length === 1
+      ? firstPromise
+      : firstPromise.then(async ok => {
+          for (let i = 1; i < segments.length; i++) {
+            if (seq !== speechSeq) return false;
+            await new Promise(r => {
+              speechPairTimer = setTimeout(() => { speechPairTimer = 0; r(); }, QUIZ_PAIR_GAP_MS);
+            });
+            if (seq !== speechSeq) return false;
+            const segOk = await playYoudaoSegmentSync(segments[i], seq, accent);
+            ok = ok || segOk;
+          }
+          return ok;
+        });
+    doneAll.then(ok => {
       if (seq !== speechSeq) return;
       if (activeSpeechBtn) { clearSpeechBtnState(activeSpeechBtn); activeSpeechBtn = null; }
-    };
-    utter.onend = finishOne;
-    utter.onerror = finishOne;
-    try {
-      synth.speak(utter);
-      return true;
-    } catch {
-      finishOne();
-      flash('朗读启动失败，请重试', true);
-      return false;
-    }
+      if (!ok) flash('朗读启动失败，请重试', true);
+    });
+    return true;
   }
   function quizCopyText(student, course, no, day, items, marks, opts = {}) {
     const name = displayStudent(student).replace(/^([A-Za-z][A-Za-z0-9 .’'-]*?)[\u4e00-\u9fff]+$/, '$1').trim();
@@ -2847,12 +3006,16 @@
     .vx-why button.on{background:var(--bad);color:#fff;border-color:var(--bad)}
     .vx-list[data-hide="en"] .vx-q:not([data-kind="pronunciation"]):not(.peek) .vx-en,.vx-list[data-hide="zh"] .vx-q:not(.peek) .vx-zh{filter:blur(7px);user-select:none}
     .vx-quizov .vx-box{width:min(1120px,100%)}
-    .vx-quizov .vx-head{padding:12px 16px;gap:10px}.vx-quizov .vx-head h3{font-size:16px;font-weight:650;margin-right:auto}
+    .vx-quizov .vx-head{padding:12px 16px;gap:8px}.vx-quizov .vx-head h3{font-size:16px;font-weight:650;margin-right:auto;white-space:nowrap}
     .vx-quizov .vx-head .vx-copy-pair{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
     .vx-quizov .vx-head .vx-copy-pair .fb-btn{min-height:30px;height:30px;padding:0 10px;border-radius:var(--wayon-r-pill,999px);font-size:12.5px;font-weight:550;gap:5px;display:inline-flex;align-items:center}
     .vx-quizov .vx-head .vx-copy-pair .fb-btn .vx-copy-ic{display:inline-flex;align-items:center;justify-content:center}
     .vx-quizov .vx-head .vx-copy-pair .fb-btn svg{width:13.5px;height:13.5px;flex:none;pointer-events:none}
     .vx-quizov .vx-head .vx-copy-pair .fb-btn[data-copied="1"]{background:var(--done-bg,#edf7ef);border-color:var(--done-border,#cce6d2);color:var(--done-dark,#1f7a3a)}
+    .vx-quizov .vx-head .vx-accent{padding:2px;gap:1px}
+    .vx-quizov .vx-head .vx-accent button{min-height:28px;height:28px;padding:0 9px;font-size:12px}
+    .vx-quizov .vx-head .vx-hide{padding:2px}
+    .vx-quizov .vx-head .vx-hide button{min-height:28px;height:28px;padding:0 11px;font-size:12.5px}
     .vx-quizov .vx-head .vx-allright.fb-icon-btn{margin-left:0}.vx-quizov .vx-head .vx-close.fb-icon-btn{margin-left:4px}
     .vx-quizov .vx-body{padding:6px 16px 14px}
     .vx-quizov .vx-list{display:block;columns:2 420px;column-gap:28px}
@@ -8157,6 +8320,26 @@
       makeQuizCopyBtn('vx-copy-zh', '中文', '复制所有中文', () => quizAllChineseText(orderedItems), '当前清单没有可复制的中文', '条中文', '复制所有中文')
     );
     o.head.insertBefore(copyPair, o.head.querySelector('.vx-close'));
+    let accent = getVocabAccent();
+    const accentToggle = make('div', 'fb-tabs vx-accent');
+    accentToggle.setAttribute('role', 'group');
+    accentToggle.setAttribute('aria-label', '发音口音');
+    const paintAccent = () => {
+      accentToggle.textContent = '';
+      [['us', '美', '美式发音'], ['uk', '英', '英式发音']].forEach(([k, t, tip]) => {
+        const b = btnSpan(accent === k ? 'on' : '', t, () => {
+          if (accent === k) return;
+          accent = setVocabAccent(k);
+          stopQuizSpeech();
+          paintAccent();
+        }, tip, tip);
+        b.dataset.accent = k;
+        b.setAttribute('aria-pressed', String(accent === k));
+        accentToggle.append(b);
+      });
+    };
+    paintAccent();
+    o.head.insertBefore(accentToggle, o.head.querySelector('.vx-close'));
     const tools = make('div', 'fb-tabs vx-hide');
     const paintTools = () => { tools.textContent = ''; [['none', '都显示', '同时显示中英文'], ['en', '遮英文', '隐藏英文（看中文默英文，点击单行可偷看）'], ['zh', '遮中文', '隐藏中文（看英文背释义，点击单行可偷看）']].forEach(([k, t, tip]) => tools.append(btn(hide === k ? 'on' : '', t, () => { hide = k; try { localStorage.setItem('wayon-vocab-hide', k); } catch {} paintTools(); list.dataset.hide = k; }, undefined, tip))); };
     o.head.insertBefore(tools, o.head.querySelector('.vx-close'));
@@ -8298,7 +8481,7 @@
       if (state === 'draft') { finishing = false; o.close(); flash('已暂存本机'); done(); return; }
       stopQuizSpeech();
       finishing = false; summaryShown = true;
-      copyPair.remove(); allRight.remove(); tools.remove(); Object.assign(o.head.querySelector('.vx-close'), {disabled: false, onclick: () => o.requestClose()});
+      copyPair.remove(); accentToggle.remove(); allRight.remove(); tools.remove(); Object.assign(o.head.querySelector('.vx-close'), {disabled: false, onclick: () => o.requestClose()});
       marks.forEach((m, i) => { items[i].wrong = m.result === 'wrong'; });
       const totalCount = items.length;
       wrongSourceCache.clear();
@@ -8622,7 +8805,7 @@
     }
   }
   globalThis.wayonVocab = {parseFeedback, lessonNo, subjectOf, learnersFor};
-  Object.assign(globalThis.wayonVocab, {close, openLibrary, closeLibrary, renderLibraryPanel, shareDailyBundleForStudent, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, isMonthEndWindow, speakableQuizText, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab, displayStudent, addPronunciationWords, copyPlain, flash, syncExtraQuizCards});
+  Object.assign(globalThis.wayonVocab, {close, openLibrary, closeLibrary, renderLibraryPanel, shareDailyBundleForStudent, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, isMonthEndWindow, speakableQuizText, splitQuizSpeakSegments, youdaoDictVoiceUrl, getVocabAccent, setVocabAccent, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab, displayStudent, addPronunciationWords, copyPlain, flash, syncExtraQuizCards});
   globalThis.wayonLibrary = {open: openLibrary, close: closeLibrary, isOpen: () => libraryOpen, getView: () => libraryView};
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true}); else start();
 })();
