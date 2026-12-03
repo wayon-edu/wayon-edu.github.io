@@ -1,7 +1,7 @@
-import { clone, clean, todayShanghai, isoDatePart, isFrequencyExpired, isOverrideExpired, inspectTask, taskLines, manualTask, setManual, validateDraft, publicData } from './rules-model.mjs?v=20261203-07';
+import { clone, clean, todayShanghai, isoDatePart, isFrequencyExpired, isOverrideExpired, inspectTask, taskLines, manualTask, setManual, validateDraft, publicData } from './rules-model.mjs?v=20261203-08';
 import { canonical, saveCatalog } from './rules-store.mjs?v=20261111-studio4';
-import { buildRuleEntities, entityStatus, setEntityStatus, activeFrequencyRows, expiredFrequencyRows, ruleEntityDisplayName } from './rules-entities.mjs?v=20261203-07';
-import { STYLE } from './rules-studio-style.mjs?v=20261119-02';
+import { buildRuleEntities, entityStatus, setEntityStatus, activeFrequencyRows, expiredFrequencyRows, ruleEntityDisplayName } from './rules-entities.mjs?v=20261203-08';
+import { STYLE } from './rules-studio-style.mjs?v=20261203-08';
 import { parseTaskUnits, replaceTaskUnit, removeTaskUnit } from './rule-task-text.mjs?v=20261111-studio4';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
@@ -329,23 +329,33 @@ const STUDIO_REFINED_STYLE = String.raw`
 }
 `;
 const PERSON_ALIAS_GROUPS = [
-  ['卢泰戈', 'Tiger', '泰戈'],
-  ['郭璟', 'Jack', 'guojing'],
-  ['叶雅蕙', 'Amber'],
-  ['徐畅', 'Amy'],
-  ['吴洋亿', 'George'],
-  ['何昊隆', 'Dino'],
-  ['Iven', 'Ivan'],
-  ['李洪睿', '朱洪睿', 'John'],
-  ['胡博文', 'Ares'],
-  ['陈昭卓', 'James'],
-  ['丁嘉宝', '嘉宝'],
-  ['聂彦如', '彦如'],
-  ['陈书进', '书进'],
-  ['潘韬薄', '韬薄'],
-  ['陈芊妤', '芊妤'],
-  ['朱宸萱', '宸萱'],
-  ['陈雨轩', '雨轩'],
+  ["卢泰戈", "Tiger", "泰戈"],
+  ["郭璟", "Jack", "guojing"],
+  ["叶雅蕙", "Amber"],
+  ["徐畅", "Amy"],
+  ["吴洋亿", "George"],
+  ["何昊隆", "Dino"],
+  ["Iven", "Ivan"],
+  ["李洪睿", "朱洪睿", "John"],
+  ["胡博文", "Ares"],
+  ["陈昭卓", "James"],
+  ["丁嘉宝", "嘉宝"],
+  ["聂彦如", "彦如"],
+  ["陈书进", "书进"],
+  ["潘韬薄", "韬薄"],
+  ["陈芊妤", "芊妤"],
+  ["朱宸萱", "宸萱"],
+  ["陈雨轩", "雨轩"],
+  ["汪梓培", "梓培"],
+  ["曾俊皓", "俊皓"],
+  ["曾钰轩", "钰轩"],
+  ["潘俊杰", "俊杰"],
+  ["陈若晨", "若晨"],
+  ["王佳乐", "佳乐", "王子"],
+  ["王浩东", "浩东"],
+  ["黄小雅", "小雅"],
+  ["张依辰", "依辰"],
+  ["余俊林", "俊林"]
 ];
 const PY_BOUNDARIES = [
   ['a', '阿'], ['b', '八'], ['c', '嚓'], ['d', '哒'], ['e', '妸'], ['f', '发'], ['g', '旮'],

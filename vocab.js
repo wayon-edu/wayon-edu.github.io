@@ -1126,7 +1126,7 @@
     const p = (async () => {
       try {
         await Promise.all([loadIgnored(!!force), loadKinds(!!force)]);
-        const rows = await pageAll(() => client().from('wayon_lessons').select('id,learner,subject,lesson_date,title,origin,created_at', {count: 'exact'}).is('archived_at', null).order('lesson_date', {ascending: false, nullsFirst: false}), {parallel: true});
+        const rows = await pageAll(() => client().from('wayon_lessons').select('id,learner,subject,lesson_date,title,origin,created_at', {count: 'exact'}).is('archived_at', null).order('lesson_date', {ascending: false, nullsFirst: false}).order('id', {ascending: true}), {parallel: true});
         if (mode === 'cloud') index = rows;
         return rows;
       } finally {
@@ -1243,7 +1243,7 @@
     let allForLearner = null;
     const findExisting = async k => {
       if (!allForLearner) {
-        const list = await pageAll(() => client().from('wayon_vocab').select('id,learner,word,archived').eq('learner', learner));
+        const list = await pageAll(() => client().from('wayon_vocab').select('id,learner,word,archived').eq('learner', learner).order('id', {ascending: true}));
         allForLearner = new Map(list.map(r => [wordKey(r.word), r]));
       }
       return allForLearner.get(k) || null;
@@ -1307,7 +1307,7 @@
     if (allVocabLoading && !force) return allVocabLoading;
     const p = (async () => {
       try {
-        const rows = await pageAll(() => client().from('wayon_vocab').select('id,learner,word,pos,meaning,extra,subject,lesson_id,lesson_date,box,right_count,wrong_count,last_result,last_quizzed_at,due_date,archived', {count: 'exact'}).eq('archived', false).order('lesson_date', {ascending: false, nullsFirst: false}), {parallel: true});
+        const rows = await pageAll(() => client().from('wayon_vocab').select('id,learner,word,pos,meaning,extra,subject,lesson_id,lesson_date,box,right_count,wrong_count,last_result,last_quizzed_at,due_date,archived', {count: 'exact'}).eq('archived', false).order('lesson_date', {ascending: false, nullsFirst: false}).order('id', {ascending: true}), {parallel: true});
         if (mode === 'cloud') allVocabCache = rows;
         return rows;
       } finally {
@@ -1322,7 +1322,7 @@
     if (vocabCache.has(key)) return vocabCache.get(key);
     let rows;
     if (mode === 'preview') rows = preview.words.filter(w => !w.archived && learners.includes(w.learner));
-    else rows = learners.length ? await pageAll(() => client().from('wayon_vocab').select('*', {count: 'exact'}).in('learner', learners).eq('archived', false).order('lesson_date', {ascending: false, nullsFirst: false}), {parallel: true}) : [];
+    else rows = learners.length ? await pageAll(() => client().from('wayon_vocab').select('*', {count: 'exact'}).in('learner', learners).eq('archived', false).order('lesson_date', {ascending: false, nullsFirst: false}).order('id', {ascending: true}), {parallel: true}) : [];
     vocabCache.set(key, rows); return rows;
   }
   const dropVocabCache = learner => { allVocabCache = null; allVocabLoading = null; for (const k of [...vocabCache.keys()]) if (!learner || k.split('|').includes(learner)) vocabCache.delete(k); };
@@ -1330,7 +1330,7 @@
   // rows included). Duplicates inside the list or against existing rows are skipped, never a reason to fail the save.
   async function insertNewWords(learner, words, base) {
     const existing = await vocabFor([learner]), have = new Set(existing.map(w => wordKey(w.word)));
-    if (mode === 'cloud') { try { const all = await pageAll(() => client().from('wayon_vocab').select('word').eq('learner', learner)); all.forEach(w => have.add(wordKey(w.word))); } catch {} }
+    if (mode === 'cloud') { try { const all = await pageAll(() => client().from('wayon_vocab').select('id,word').eq('learner', learner).order('id', {ascending: true})); all.forEach(w => have.add(wordKey(w.word))); } catch {} }
     const fresh = [];
     for (const w of words) {
       const capped = capWord(w.word), k = wordKey(capped); if (!k || have.has(k)) continue; have.add(k);
