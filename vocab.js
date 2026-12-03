@@ -42,6 +42,8 @@
     dropDraft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/></svg>',
     speaker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6.5 9H3.5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3L11 19V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.8a9 9 0 0 1 0 12.4"/></svg>',
     shareLink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+    library: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v15a2.5 2.5 0 0 0-2.5-2.5H2z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v15a2.5 2.5 0 0 1 2.5-2.5H22z"/></svg>',
+    chevronDown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
   };
   const iconBtn = (cls, svg, onclick, label, tip) => {
     const b = make('button', ('wayon-icon-btn fb-icon-btn ' + (cls || '')).trim());
@@ -2469,10 +2471,11 @@
 
   // ---------- Styles ----------
   const style = make('style'); style.id = 'wayon-vocab-style'; style.textContent = `
-    #nav-feedback:before{display:none!important}#nav-feedback{position:relative}#nav-feedback[data-todo]:after{content:attr(data-todo);position:absolute;top:-3px;right:-5px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:var(--bad,#d93025);color:#fff;font:600 10px/16px -apple-system,BlinkMacSystemFont,sans-serif;text-align:center;pointer-events:none}#nav-feedback svg{width:19px;height:19px;flex:none}
-    body[data-feedback-open] #tabs button:not(#nav-feedback){background:transparent!important;color:var(--fg-secondary)!important}
-    body[data-feedback-open] #list,body[data-feedback-open] .workspace-top-bar,body[data-feedback-open] .workspace-sub-bar,body[data-feedback-open] #aircon-panel,body[data-feedback-open] #memo-panel,body[data-feedback-open] #mocks-panel,body[data-feedback-open] #ledger-panel,body[data-feedback-open] .sidebar-footer .bar{display:none!important}
-    #feedback-panel{width:100%}#feedback-panel[hidden]{display:none!important}
+    #nav-feedback:before,#nav-library:before{display:none!important}#nav-feedback,#nav-library{position:relative}#nav-feedback[data-todo]:after{content:attr(data-todo);position:absolute;top:-3px;right:-5px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:var(--bad,#d93025);color:#fff;font:600 10px/16px -apple-system,BlinkMacSystemFont,sans-serif;text-align:center;pointer-events:none}#nav-feedback svg,#nav-library svg{width:19px;height:19px;flex:none}
+    body[data-feedback-open] #tabs button:not(#nav-feedback),body[data-library-open] #tabs button:not(#nav-library){background:transparent!important;color:var(--fg-secondary)!important}
+    body[data-feedback-open] #list,body[data-feedback-open] .workspace-top-bar,body[data-feedback-open] .workspace-sub-bar,body[data-feedback-open] #aircon-panel,body[data-feedback-open] #memo-panel,body[data-feedback-open] #mocks-panel,body[data-feedback-open] #ledger-panel,body[data-feedback-open] #library-panel,body[data-feedback-open] .sidebar-footer .bar,body[data-library-open] #list,body[data-library-open] .workspace-top-bar,body[data-library-open] .workspace-sub-bar,body[data-library-open] .ux-topbar-panel,body[data-library-open] #aircon-panel,body[data-library-open] #memo-panel,body[data-library-open] #memo-today-banner,body[data-library-open] #mocks-panel,body[data-library-open] #ledger-panel,body[data-library-open] #feedback-panel,body[data-library-open] #schedule-refresh,body[data-library-open] #reset,body[data-library-open] #workflow-tools,body[data-library-open] .sidebar-footer .bar{display:none!important}
+    #feedback-panel,#library-panel{width:100%}#feedback-panel[hidden],#library-panel[hidden]{display:none!important}
+    .lib-passages-body{width:100%}
     .fb-head{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;margin-bottom:14px}
     .fb-head.fb-topbar{min-height:52px;padding:8px 10px;border-radius:var(--wayon-r-bar,26px);background:var(--wayon-panel-bg,var(--card));border:1px solid var(--wayon-panel-border,var(--line));box-shadow:var(--wayon-panel-shadow,var(--shadow-card));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-sizing:border-box}
     .fb-topbar-right{margin-left:auto;display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;min-width:0}
@@ -2750,6 +2753,14 @@
     .vx-add-item b{font-size:15px;font-weight:600}
     .vx-add-item span{font-size:12px;color:var(--muted)}
     .vx-add-create{width:100%;margin-top:8px}
+    .vq-wrong-panel[hidden]{display:none!important}
+    .vq-wrong-toggle svg{transition:transform .18s ease}
+    .vq-wrong-toggle.is-open svg{transform:rotate(180deg)}
+    @media (prefers-reduced-motion: reduce){.vq-wrong-toggle svg{transition:none}}
+    .vq-label-toggle{cursor:pointer;display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:1px 4px;margin:-1px -4px;transition:background-color .14s ease}
+    .vq-label-toggle:hover{background:color-mix(in srgb,var(--wayon-ink,#18181b) 7%,transparent)}
+    .vq-label-toggle:focus-visible{outline:2px solid var(--wayon-ink,#18181b);outline-offset:2px}
+    .vq-n-toggle{cursor:pointer}
     .vq-wrong-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
     .vq-wrong-pill{min-height:28px;height:28px;padding:0 11px;border:1px solid var(--line-strong);border-radius:999px;background:var(--card);color:var(--fg-secondary);font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:5px;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
     .vq-wrong-pill:hover:not(:disabled){border-color:var(--wayon-ink,#18181b);color:var(--fg);background:var(--code-bg)}
@@ -2831,7 +2842,7 @@
     .vx-list[data-hide="en"] .vx-q:not([data-kind="pronunciation"]):not(.peek) .vx-en,.vx-list[data-hide="zh"] .vx-q:not(.peek) .vx-zh{filter:blur(7px);user-select:none}
     .vx-quizov .vx-box{width:min(1120px,100%)}
     .vx-quizov .vx-head{padding:12px 16px;gap:10px}.vx-quizov .vx-head h3{font-size:16px;font-weight:650;margin-right:auto}
-    .vx-quizov .vx-head .vx-copy-pair{display:inline-flex;align-items:center;gap:6px}
+    .vx-quizov .vx-head .vx-copy-pair{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
     .vx-quizov .vx-head .vx-copy-pair .fb-btn{min-height:30px;height:30px;padding:0 10px;border-radius:var(--wayon-r-pill,999px);font-size:12.5px;font-weight:550;gap:5px;display:inline-flex;align-items:center}
     .vx-quizov .vx-head .vx-copy-pair .fb-btn .vx-copy-ic{display:inline-flex;align-items:center;justify-content:center}
     .vx-quizov .vx-head .vx-copy-pair .fb-btn svg{width:13.5px;height:13.5px;flex:none;pointer-events:none}
@@ -3140,8 +3151,9 @@
     o.foot.append(count, btnSpan('fb-btn', '取消', () => o.close()), go); recount();
   }
 
-  // ---------- 课堂反馈 & 词库 panel ----------
+  // ---------- 课堂反馈 & 资料（词库 / 美文）panel ----------
   let open = false, root = null, view = 'today', learnerOpen = null, collectDay = '', learnerSubject = '', learnerQuery = '', panelRenderSeq = 0;
+  let libraryOpen = false, libraryRoot = null, libraryView = 'vocab', libraryRenderSeq = 0;
   let vocabGroupOpen = null, vocabScope = 'active', vocabScopeTouched = false, vocabQuery = '', vocabDetailQuery = '', vocabDetailSource = '__ALL__', vocabDetailFilter = 'all', vocabDetailSubject = '', vocabDetailLimit = 150, highlightLessonId = '';
   let calOpen = false, calMonth = '', auditChecklistOpen = null, auditTargetYm = '';
   const FEEDBACK_AUDIT_EFFECTIVE_YM = '2026-12';
@@ -3454,27 +3466,23 @@
   }
   async function renderPanel() {
     if (!root) return;
+    if (view === 'vocab') view = 'today';
     const seq = ++panelRenderSeq;
     const wasSearchFocused = !!(document.activeElement && root.contains?.(document.activeElement) && document.activeElement.type === 'search');
     root.textContent = '';
     const head = make('div', 'fb-head fb-topbar');
     const tabs = make('div', 'fb-tabs');
-    const topTabTips = {today: '查看今日课堂反馈收集进度', all: '按学生查看历史课堂反馈', vocab: '查看学生生词本与词库管理'};
-    [['today', '今日收集'], ['all', '全部反馈'], ['vocab', '词库']].forEach(([k, label]) => {
+    const topTabTips = {today: '查看今日课堂反馈收集进度', all: '按学生查看历史课堂反馈'};
+    [['today', '今日收集'], ['all', '全部反馈']].forEach(([k, label]) => {
       const b = btn(view === k ? 'on' : '', label, () => {
-        if (view !== k) { learnerQuery = ''; vocabQuery = ''; }
-        calOpen = false; view = k; learnerOpen = null; vocabGroupOpen = null; renderPanel();
+        if (view !== k) learnerQuery = '';
+        calOpen = false; view = k; learnerOpen = null; renderPanel();
       }, undefined, topTabTips[k]);
       tabs.append(b);
     });
-    if (!learnerOpen && !vocabGroupOpen) {
+    if (!learnerOpen) {
       head.append(tabs);
-    } else if (view === 'vocab' && vocabGroupOpen) {
-      head.append(
-        iconBtn('fb-back-btn', SVG_ICON.back, () => { vocabGroupOpen = null; renderPanel(); }, '返回词库', '词库总览'),
-        make('span', 'fb-learner-name', formatLearnerDisplay(vocabGroupOpen))
-      );
-    } else if (learnerOpen) {
+    } else {
       head.append(
         iconBtn('fb-back-btn', SVG_ICON.back, () => { learnerOpen = null; renderPanel(); }, '返回学生列表', '返回学生列表'),
         make('span', 'fb-learner-name', formatLearnerDisplay(learnerOpen))
@@ -3507,10 +3515,121 @@
     loadingCard?.remove();
     if (seq !== panelRenderSeq || !root) return;
     if (view === 'today') renderToday(head);
-    else if (view === 'vocab') await renderVocabCenter(head, wasSearchFocused, seq);
     else if (learnerOpen) renderLearner(learnerOpen, head);
     else renderLearners(wasSearchFocused, head);
     void updateBadge();
+  }
+  function getLibraryStudents() {
+    const day = curDay();
+    const seen = new Set();
+    const primary = [];
+    const others = [];
+    const add = (raw, bucket) => {
+      for (const seg of String(raw || '').split(/[&＆/／、]/)) {
+        const name = displayStudent(seg);
+        if (!name) continue;
+        const k = normSearch(name);
+        if (!k || seen.has(k)) continue;
+        seen.add(k);
+        bucket.push(name);
+      }
+    };
+    const data = pageData();
+    for (const r of (data?.[day] || [])) add(Array.isArray(r) ? r[0] : r?.student, primary);
+    for (const s of (data?._sess?.[day] || [])) add(Array.isArray(s) ? s[0] : s?.student, primary);
+    try {
+      for (const st of (extraQuizStudents(day) || [])) add(st?.name || st, primary);
+    } catch {}
+    for (const l of allLearners()) {
+      const mems = parts(l);
+      if (mems.length === 1) add(mems[0], others);
+      else mems.forEach(m => add(m, others));
+    }
+    others.sort((a, b) => a.localeCompare(b, 'zh'));
+    return [...primary, ...others];
+  }
+  async function renderLibraryPanel() {
+    if (!libraryRoot) return;
+    const seq = ++libraryRenderSeq;
+    const wasSearchFocused = !!(document.activeElement && libraryRoot.contains?.(document.activeElement) && document.activeElement.type === 'search');
+    libraryRoot.textContent = '';
+    const head = make('div', 'fb-head fb-topbar');
+    const tabs = make('div', 'fb-tabs');
+    const libTabTips = {vocab: '查看学生生词本与词库管理', passages: '浏览 150 篇托福晨读美文并派发给学生'};
+    [['vocab', '词库'], ['passages', '美文']].forEach(([k, label]) => {
+      const b = btnSpan(libraryView === k ? 'on' : '', label, () => {
+        if (libraryView !== k) vocabQuery = '';
+        libraryView = k;
+        vocabGroupOpen = null;
+        void renderLibraryPanel();
+      }, undefined, libTabTips[k]);
+      b.dataset.libTab = k;
+      tabs.append(b);
+    });
+    if (libraryView === 'vocab' && vocabGroupOpen) {
+      head.append(
+        iconBtn('fb-back-btn', SVG_ICON.back, () => { vocabGroupOpen = null; void renderLibraryPanel(); }, '返回词库', '词库总览'),
+        make('span', 'fb-learner-name', formatLearnerDisplay(vocabGroupOpen))
+      );
+    } else {
+      head.append(tabs);
+    }
+    libraryRoot.append(head);
+
+    if (libraryView === 'passages') {
+      const topbarRight = make('div', 'fb-topbar-right fb-search-group');
+      head.append(topbarRight);
+      const body = make('div', 'lib-passages-body');
+      libraryRoot.append(body);
+      void ready().then(() => (mode === 'cloud' || mode === 'preview') ? lessonIndex().catch(() => {}) : null);
+      const mrApi = globalThis.wayonMorningReading;
+      if (typeof mrApi?.renderLibraryPassages === 'function') {
+        mrApi.renderLibraryPassages(body, topbarRight, {
+          getStudents: getLibraryStudents,
+          day: curDay(),
+          onAssigned: () => {
+            decorateQuiz();
+            syncExtraQuizCards();
+            document.querySelectorAll('.vq').forEach(v => {
+              if (!v.dataset.student || v.contains(document.activeElement)) return;
+              const paste = v.querySelector('.vq-paste textarea');
+              if (paste && paste.value && paste.value.trim()) return;
+              void fillLists(v, v.dataset.student);
+            });
+          },
+        });
+      } else {
+        body.append(make('div', 'fb-card fb-meta', '晨读美文模块加载中，请稍候刷新重试'));
+      }
+      return;
+    }
+
+    const loadingCard = (!index || mode === 'pending') ? make('div', 'fb-card fb-meta', '加载中…') : null;
+    if (loadingCard) libraryRoot.append(loadingCard);
+    await ready();
+    if (seq !== libraryRenderSeq || !libraryRoot) return;
+    if (mode !== 'cloud' && mode !== 'preview') {
+      loadingCard?.remove();
+      head.textContent = '';
+      head.append(tabs, make('span', 'fb-pill todo', stateWarnText()));
+      libraryRoot.append(make('div', 'fb-card fb-meta', '请先登录工作台'));
+      return;
+    }
+    try {
+      await Promise.all([lessonIndex(), loadBillingSchedules()]);
+    } catch (e) {
+      loadingCard?.remove();
+      if (seq === libraryRenderSeq && libraryRoot) {
+        const errCard = make('div', 'fb-card fb-row');
+        errCard.style.justifyContent = 'space-between';
+        errCard.append(make('span', 'fb-meta', '读取失败：' + (e.message || e)), btnSpan('fb-btn', '重试', () => { void Promise.all([lessonIndex(true), loadBillingSchedules(true)]).catch(() => {}); void renderLibraryPanel(); }, '重新加载', '重新加载'));
+        libraryRoot.append(errCard);
+      }
+      return;
+    }
+    loadingCard?.remove();
+    if (seq !== libraryRenderSeq || !libraryRoot) return;
+    await renderVocabCenter(head, wasSearchFocused, seq, libraryRoot);
   }
   function resolveLearner(who, learners) {
     const arr = Array.isArray(learners) ? learners : [];
@@ -4990,7 +5109,8 @@
           flash('已合并至「' + r.target + '」：迁 ' + r.movedLessons + ' 节、归档重复 ' + r.archivedLessons + ' 节、合并 ' + r.mergedWords + ' 词');
           if (learnerOpen === src) learnerOpen = r.target;
           if (vocabGroupOpen) vocabGroupOpen = canonicalGroupSig(r.target);
-          await renderPanel();
+          if (libraryOpen) await renderLibraryPanel();
+          if (open) await renderPanel();
         };
       } else if (tab === 'rename') {
         const f1 = make('div', 'fb-org-field'), l1 = make('label', '', '当前词库');
@@ -5015,7 +5135,8 @@
           flash('已更新为「' + r.target + '」');
           if (learnerOpen === oldName) learnerOpen = r.target;
           if (vocabGroupOpen) vocabGroupOpen = canonicalGroupSig(r.target);
-          await renderPanel();
+          if (libraryOpen) await renderLibraryPanel();
+          if (open) await renderPanel();
         };
       } else {
         const f1 = make('div', 'fb-org-field'), l1 = make('label', '', '来源词库');
@@ -5061,7 +5182,8 @@
           const r = await busy('正在移动课程…', () => moveLessonToLearner(lid, dst));
           o.close();
           flash(r.archivedDuplicate ? ('目标已有同课，已归档重复并合并 ' + r.mergedWords + ' 词') : ('已移至「' + r.target + '」'));
-          await renderPanel();
+          if (libraryOpen) await renderLibraryPanel();
+          if (open) await renderPanel();
         };
       }
       const goBtn = btnSpan('fb-btn pri', submitLabel, async () => {
@@ -5073,33 +5195,39 @@
     };
     paint();
   }
-  async function renderVocabCenter(headEl, restoreFocus, seq) {
+  async function renderVocabCenter(headEl, restoreFocus, seq, hostEl = null) {
+    const host = hostEl || libraryRoot || root;
+    if (!host) return;
+    const isLibHost = host === libraryRoot;
+    const isStale = () => (isLibHost ? seq !== libraryRenderSeq : seq !== panelRenderSeq) || !host;
+    const redrawHost = () => (isLibHost ? renderLibraryPanel() : renderPanel());
     const loading = !allVocabCache ? make('div', 'fb-card fb-meta', '加载中…') : null;
-    if (loading) root.append(loading);
+    if (loading) host.append(loading);
     let allWords = [];
     try { allWords = await loadAllVocab(); }
     catch (e) {
       loading?.remove();
-      if (seq === panelRenderSeq && root) {
+      if (!isStale()) {
         const errCard = make('div', 'fb-card fb-row');
         errCard.style.justifyContent = 'space-between';
-        errCard.append(make('span', 'fb-meta', '读取词库失败：' + (e.message || e)), btn('fb-btn', '重试', () => { void loadAllVocab(true).catch(() => {}); renderPanel(); }, '重新加载词库', '重新加载词库'));
-        root.append(errCard);
+        errCard.append(make('span', 'fb-meta', '读取词库失败：' + (e.message || e)), btnSpan('fb-btn', '重试', () => { void loadAllVocab(true).catch(() => {}); void redrawHost(); }, '重新加载词库', '重新加载词库'));
+        host.append(errCard);
       }
       return;
     }
-    if (seq !== panelRenderSeq || !root) return;
+    if (isStale()) return;
     loading?.remove();
     const groups = buildVocabGroups(index || [], allWords);
     if (vocabGroupOpen) {
       const target = groups.find(g => g.sig === vocabGroupOpen);
-      if (target) { renderVocabDetail(target, groups, headEl, allWords, restoreFocus); return; }
+      if (target) { renderVocabDetail(target, groups, headEl, allWords, restoreFocus, host, redrawHost); return; }
       vocabGroupOpen = null;
     }
-    renderVocabOverview(groups, headEl, restoreFocus);
+    renderVocabOverview(groups, headEl, restoreFocus, host, redrawHost);
   }
-  function renderVocabOverview(groups, headEl, restoreFocus) {
-    const head = headEl || root.querySelector('.fb-head');
+  function renderVocabOverview(groups, headEl, restoreFocus, hostEl = null, redrawHost = renderLibraryPanel) {
+    const host = hostEl || libraryRoot || root;
+    const head = headEl || host.querySelector('.fb-head');
     if (!vocabScopeTouched && vocabScope === 'active' && groups.length && !groups.some(g => g.isActive)) {
       vocabScope = 'all';
     }
@@ -5111,11 +5239,11 @@
     search.value = vocabQuery;
     const orgBtn = iconBtn('fb-organize-btn', SVG_ICON.organize, () => openOrganizeVocab(''), '整理词库', '整理词库');
     right.append(seg, search, orgBtn);
-    if (head) head.append(right); else root.append(right);
+    if (head) head.append(right); else host.append(right);
 
     const statsBar = make('div', 'fb-vocab-stats');
     const grid = make('div', 'fb-learners fb-vocab-grid');
-    root.append(statsBar, grid);
+    host.append(statsBar, grid);
 
     const aliasMap = buildDataAliasMap();
     const searchIndex = new Map(groups.map(g => [g.sig, buildLearnerSearchEntry(g.primary, [g.display, ...g.buckets], aliasMap)]));
@@ -5124,7 +5252,7 @@
       vocabQuery = search.value;
       seg.textContent = '';
       [['active', '在读', '仅看当前在读学生词库'], ['all', '全部', '查看全部学生与班课词库'], ['group', '班课', '仅看班课词库']].forEach(([k, label, tip]) => {
-        seg.append(btn(vocabScope === k ? 'on' : '', label, () => { vocabScopeTouched = true; vocabScope = k; paint(); }, undefined, tip));
+        seg.append(btnSpan(vocabScope === k ? 'on' : '', label, () => { vocabScopeTouched = true; vocabScope = k; paint(); }, undefined, tip));
       });
       const rawQ = search.value.trim();
       const scoped = groups.filter(g => {
@@ -5161,7 +5289,7 @@
           vocabDetailFilter = 'all';
           vocabDetailSubject = '';
           vocabDetailLimit = 150;
-          renderPanel();
+          void redrawHost();
         });
         card.append(make('b', '', g.display), make('span', '', g.lessons.length + ' 节 · ' + g.words.length + ' 词'));
         if (g.wrongCount || g.dueCount) {
@@ -5333,7 +5461,8 @@
       }
     }, true);
   }
-  function renderVocabDetail(group, allGroups, headEl, allWords, restoreFocus) {
+  function renderVocabDetail(group, allGroups, headEl, allWords, restoreFocus, hostEl = null, redrawHost = renderLibraryPanel) {
+    const host = hostEl || libraryRoot || root;
     // Find related group classes if this is a single-student view (e.g. Tiger personal + Tiger&王明泽)
     const sources = [{key: 'self', label: group.isGroup ? '班课' : '个人', group}];
     if (!group.isGroup && group.members.length === 1) {
@@ -5354,9 +5483,9 @@
     let addBarOpen = false;
     let editingWordId = '';
 
-    const head = headEl || root.querySelector('.fb-head') || make('div', 'fb-head fb-topbar');
+    const head = headEl || host.querySelector('.fb-head') || make('div', 'fb-head fb-topbar');
     head.textContent = '';
-    const backBtn = iconBtn('fb-back-btn', SVG_ICON.back, () => { vocabGroupOpen = null; renderPanel(); }, '返回词库', '词库总览');
+    const backBtn = iconBtn('fb-back-btn', SVG_ICON.back, () => { vocabGroupOpen = null; void redrawHost(); }, '返回词库', '词库总览');
     const titleEl = make('span', 'fb-learner-name', group.display);
     const totalPill = make('span', 'fb-pill', '');
     const right = make('div', 'fb-topbar-right fb-search-group');
@@ -5375,8 +5504,8 @@
     const addSlot = make('div');
     const listWrap = make('div', 'fb-vocab-list');
     const moreWrap = make('div', 'fb-load-more-wrap');
-    if (multiSource) root.append(sourceBar);
-    root.append(filterBar, addSlot, listWrap, moreWrap);
+    if (multiSource) host.append(sourceBar);
+    host.append(filterBar, addSlot, listWrap, moreWrap);
 
     const currentRows = () => {
       const pickedSources = vocabDetailSource === '__ALL__' ? sources : sources.filter(s => s.key === vocabDetailSource);
@@ -5479,7 +5608,7 @@
             allWords.unshift(added[0]);
             group.words.unshift(added[0]);
           }
-          await renderPanel();
+          await redrawHost();
         } catch (e) { flash('添加失败：' + (e.message || e), true); saveBtn.disabled = false; }
       });
       const cancelBtn = btnSpan('fb-btn', '取消', () => { addBarOpen = false; paintAddBar(); });
@@ -5498,9 +5627,9 @@
       totalPill.textContent = baseRows.length + ' 词';
       if (multiSource) {
         sourceBar.textContent = '';
-        sourceBar.append(btn('fb-btn' + (vocabDetailSource === '__ALL__' ? ' on' : ''), '全部', () => { vocabDetailSource = '__ALL__'; vocabDetailLimit = 150; paint(); }, undefined, '合并查看个人与班课生词'));
+        sourceBar.append(btnSpan('fb-btn' + (vocabDetailSource === '__ALL__' ? ' on' : ''), '全部', () => { vocabDetailSource = '__ALL__'; vocabDetailLimit = 150; paint(); }, undefined, '合并查看个人与班课生词'));
         sources.forEach(s => {
-          sourceBar.append(btn('fb-btn' + (vocabDetailSource === s.key ? ' on' : ''), s.label, () => { vocabDetailSource = s.key; vocabDetailLimit = 150; paint(); }, undefined, '仅看「' + s.label + '」来源生词'));
+          sourceBar.append(btnSpan('fb-btn' + (vocabDetailSource === s.key ? ' on' : ''), s.label, () => { vocabDetailSource = s.key; vocabDetailLimit = 150; paint(); }, undefined, '仅看「' + s.label + '」来源生词'));
         });
       }
       const dayStr = today();
@@ -5519,7 +5648,7 @@
         ['unquizzed', '未抽 ' + cntUnq, '仅看尚未抽背过的新词'],
         ['mastered', '已掌握 ' + cntMast, '仅看熟练度 ≥ 3 且最近未错的生词'],
       ].forEach(([k, label, tip]) => {
-        filterBar.append(btn('fb-btn' + (vocabDetailFilter === k ? ' on' : ''), label, () => { vocabDetailFilter = k; vocabDetailLimit = 150; paint(); }, undefined, tip));
+        filterBar.append(btnSpan('fb-btn' + (vocabDetailFilter === k ? ' on' : ''), label, () => { vocabDetailFilter = k; vocabDetailLimit = 150; paint(); }, undefined, tip));
       });
       const subjSel = make('select'); subjSel.className = 'fb-search'; subjSel.setAttribute('aria-label', '学科筛选'); subjSel.dataset.tip = '按学科筛选生词'; subjSel.title = '按学科筛选生词';
       [['', '全部学科'], ...subjects.map(s => [s, s])].forEach(([v, t]) => { const op = make('option', '', t); op.value = v; subjSel.append(op); });
@@ -5593,7 +5722,14 @@
         if (lessonObj) {
           const lNo = lessonNo(lessonObj.title);
           const srcLabel = subjectOf(lessonObj.subject) + (lNo ? ' L' + lNo : (lessonObj.lesson_date ? ' ' + md(lessonObj.lesson_date) : ''));
-          srcEl = btn('fb-vrow-src', srcLabel, () => {
+          srcEl = btnSpan('fb-vrow-src', srcLabel, () => {
+            closeLibrary();
+            open = true;
+            document.body.dataset.feedbackOpen = 'true';
+            if (root) root.hidden = false;
+            const fbBtn = document.getElementById('nav-feedback');
+            fbBtn?.classList.add('on');
+            fbBtn?.setAttribute('aria-pressed', 'true');
             view = 'all';
             learnerOpen = lessonObj.learner;
             learnerSubject = subjectOf(lessonObj.subject);
@@ -5667,7 +5803,7 @@
 
       if (filtered.length > visible.length) {
         const rem = filtered.length - visible.length;
-        moreWrap.append(btn('fb-btn fb-load-more', '加载更多（剩余 ' + rem + ' 词）', () => { vocabDetailLimit += 150; paint(); }));
+        moreWrap.append(btnSpan('fb-btn fb-load-more', '加载更多（剩余 ' + rem + ' 词）', () => { vocabDetailLimit += 150; paint(); }));
       }
       paintSelectionBar();
     };
@@ -5682,6 +5818,7 @@
 
   // ---------- 单词抽背: three editable lists per student inside the existing quiz view ----------
   const vqTab = new Map();   // student -> selected phase (presentation only)
+  const wrongPanelOpen = new Map();   // day|student -> boolean open/collapsed state for 错词 editor panel
   const curDay = () => { try { return cur; } catch { return today(); } };
   const pageMode = () => document.body?.getAttribute?.('data-mode') || '';
   const pageData = () => {
@@ -6538,6 +6675,39 @@
       if (wrongItems.length) last.foot.append(btn('fb-btn vq-retry-wrong', '重抽', () => { last.close(); startQuiz(student, phase, JSON.parse(JSON.stringify(wrongItems)), redraw, {reQuiz: true}); }, '重抽错词'));
       last.foot.append(btn('fb-btn', '关闭', last.close));
     };
+    const hasPendingSupp = phase === '补充' && !legacyDoneSupp && (items.length > 0 || !!draft);
+    const hasPendingWrong = phase === '错词' && !legacyDoneWrong && (items.length > 0 || !!draft);
+    const wrongPanelKey = suppCacheKey;
+    let isWrongPanelOpen = phase === '错词'
+      ? (wrongPanelOpen.has(wrongPanelKey) ? Boolean(wrongPanelOpen.get(wrongPanelKey)) : !(hasPendingWrong && items.length > 0))
+      : false;
+    let wrongPanelEl = null, wrongToggleBtn = null, wrongReadyLabelEl = null, wrongReadyCountEl = null;
+    const syncWrongPanelUi = () => {
+      if (phase !== '错词') return;
+      const tip = isWrongPanelOpen ? '收起错词编辑' : '展开错词筛选与编辑';
+      if (wrongPanelEl) wrongPanelEl.hidden = !isWrongPanelOpen;
+      if (wrongToggleBtn) {
+        wrongToggleBtn.setAttribute('aria-expanded', String(isWrongPanelOpen));
+        wrongToggleBtn.setAttribute('aria-label', tip);
+        wrongToggleBtn.dataset.tip = tip;
+        wrongToggleBtn.title = tip;
+        wrongToggleBtn.classList.toggle('is-open', isWrongPanelOpen);
+      }
+      if (wrongReadyLabelEl) {
+        wrongReadyLabelEl.setAttribute('aria-expanded', String(isWrongPanelOpen));
+        wrongReadyLabelEl.dataset.tip = tip;
+        wrongReadyLabelEl.title = tip;
+      }
+      if (wrongReadyCountEl) {
+        wrongReadyCountEl.dataset.tip = tip;
+        wrongReadyCountEl.title = tip;
+      }
+    };
+    const toggleWrongPanel = () => {
+      isWrongPanelOpen = !isWrongPanelOpen;
+      wrongPanelOpen.set(wrongPanelKey, isWrongPanelOpen);
+      syncWrongPanelUi();
+    };
     const actions = make('div', 'vq-actions');
     const prevShownInMulti = (phase === '补充' && previousResult?.value && suppCompleted.some(r => sessionKey(r) === sessionKey(previousResult.value)))
       || (phase === '错词' && previousResult?.value && wrongCompleted.some(r => sessionKey(r) === sessionKey(previousResult.value)));
@@ -6550,7 +6720,7 @@
         openWrongPicker(student, learners, day, baseItems, nextItems => {
           items.splice(0, items.length, ...nextItems);
           if (items.length) freshWrongLists.add(suppCacheKey);
-          else freshWrongLists.delete(suppCacheKey);
+          else { freshWrongLists.delete(suppCacheKey); wrongPanelOpen.delete(wrongPanelKey); }
           void keep();
         });
         return;
@@ -6570,6 +6740,12 @@
         void keep();
       }, {phase});
     }, phase === '错词' ? '挑选错词' : '选词', phase === '错词' ? '挑选历史错词' : '选词'));
+    if (phase === '错词') {
+      const tip = isWrongPanelOpen ? '收起错词编辑' : '展开错词筛选与编辑';
+      wrongToggleBtn = iconBtn('vq-wrong-toggle' + (isWrongPanelOpen ? ' is-open' : ''), SVG_ICON.chevronDown, toggleWrongPanel, tip, tip);
+      wrongToggleBtn.setAttribute('aria-expanded', String(isWrongPanelOpen));
+      actions.append(wrongToggleBtn);
+    }
     if (phase === '课前') {
       const recBtn = iconBtn('vq-rec', SVG_ICON.rec, async () => {
         recBtn.disabled = true;
@@ -6622,8 +6798,6 @@
       actions.append(allBtn);
     }
     bar.append(tabs, actions); vq.append(bar);
-    const hasPendingSupp = phase === '补充' && !legacyDoneSupp && (items.length > 0 || !!draft);
-    const hasPendingWrong = phase === '错词' && !legacyDoneWrong && (items.length > 0 || !!draft);
     const parseLinesIntoItems = async (rawText, seedItems = [], {replaceAll = false} = {}) => {
       let parsed = parseFeedback('词汇\n' + rawText, {allowPronunciation: true}).map(w => stripSyntheticVocabMeta(w, rawText));
       if (!parsed.length) {
@@ -6693,6 +6867,7 @@
           if (capped) flash('单份抽背清单最多 ' + MAX_QUIZ_ITEMS + ' 项，已截取前 ' + MAX_QUIZ_ITEMS + ' 项', true);
           items.splice(0, items.length, ...next);
           freshSet.add(suppCacheKey);
+          if (phase === '错词') wrongPanelOpen.set(wrongPanelKey, true);
           await keep();
         } catch (e) { flash('加入失败：' + (e.message || e), true); }
         finally { go.disabled = false; }
@@ -6704,6 +6879,8 @@
       vq.append(buildPasteBox('粘贴单词，一行一个', '加入补充清单', legacyDoneSupp, freshSuppLists));
     }
     if (phase === '错词') {
+      wrongPanelEl = make('div', 'vq-wrong-panel');
+      wrongPanelEl.hidden = !isWrongPanelOpen;
       const wrongBar = make('div', 'vq-wrong-bar');
       const yestDay = addDays(day, -1);
       const applyQuickWrong = async (entries, emptyMsg, okLabel) => {
@@ -6727,6 +6904,7 @@
         if (capped) flash('单份抽背清单最多 ' + MAX_QUIZ_ITEMS + ' 项，已截取前 ' + MAX_QUIZ_ITEMS + ' 项', true);
         items.splice(0, items.length, ...base);
         freshWrongLists.add(suppCacheKey);
+        wrongPanelOpen.set(wrongPanelKey, true);
         flash('已载入' + okLabel + ' ' + added + ' 项');
         await keep();
       };
@@ -6746,13 +6924,13 @@
         const baseItems = legacyDoneWrong ? [] : items;
         openWrongPicker(student, learners, day, baseItems, nextItems => {
           items.splice(0, items.length, ...nextItems);
-          if (items.length) freshWrongLists.add(suppCacheKey);
-          else freshWrongLists.delete(suppCacheKey);
+          if (items.length) { freshWrongLists.add(suppCacheKey); wrongPanelOpen.set(wrongPanelKey, true); }
+          else { freshWrongLists.delete(suppCacheKey); wrongPanelOpen.delete(wrongPanelKey); }
           void keep();
         });
       }, '挑选历史错词', '按日期或场次勾选、框选历史错词');
       wrongBar.append(yestBtn, lastBtn, weekBtn, todayWrongBtn, pickMoreBtn);
-      vq.append(wrongBar);
+      wrongPanelEl.append(wrongBar);
       void (async () => {
         const hist = await fetchStudentWrongHistory(student, learners, day);
         if (staleDay() || !wrongBar.isConnected) return;
@@ -6819,6 +6997,7 @@
                 if (!raw) {
                   items.splice(0);
                   freshWrongLists.delete(suppCacheKey);
+                  wrongPanelOpen.delete(wrongPanelKey);
                   await keep();
                   return;
                 }
@@ -6827,6 +7006,7 @@
                 if (capped) flash('单份抽背清单最多 ' + MAX_QUIZ_ITEMS + ' 项，已截取前 ' + MAX_QUIZ_ITEMS + ' 项', true);
                 items.splice(0, items.length, ...next);
                 freshWrongLists.add(suppCacheKey);
+                wrongPanelOpen.set(wrongPanelKey, true);
                 await keep();
               } catch (e) { flash('保存失败：' + (e.message || e), true); saveB.disabled = false; }
             });
@@ -6861,6 +7041,7 @@
                 it.pos = normPos(pIn.value);
                 it.meaning = mIn.value.trim();
                 freshWrongLists.add(suppCacheKey);
+                wrongPanelOpen.set(wrongPanelKey, true);
                 await keep();
               };
               const okB = btn('vq-wrong-mode-btn pri', '保存', applyRow);
@@ -6880,7 +7061,8 @@
               iconBtn('vq-w-edit', SVG_ICON.edit, openInline, '编辑', '修改该词'),
               iconBtn('danger vq-w-del', SVG_ICON.close, async () => {
                 items.splice(idx, 1);
-                if (!items.length) freshWrongLists.delete(suppCacheKey);
+                if (!items.length) { freshWrongLists.delete(suppCacheKey); wrongPanelOpen.delete(wrongPanelKey); }
+                else wrongPanelOpen.set(wrongPanelKey, true);
                 await keep();
               }, '移除', '从本次错词清单移除')
             );
@@ -6890,9 +7072,10 @@
           editor.append(listEl);
         };
         paintEditor();
-        vq.append(editor);
+        wrongPanelEl.append(editor);
       }
-      vq.append(buildPasteBox('手动输入或粘贴补充错词，一行一个', '加入错词清单', legacyDoneWrong, freshWrongLists));
+      wrongPanelEl.append(buildPasteBox('手动输入或粘贴补充错词，一行一个', '加入错词清单', legacyDoneWrong, freshWrongLists));
+      vq.append(wrongPanelEl);
     }
     const renderDoneRow = (res, labelText, fallbackItems) => {
       const batchItems = res.payload?.items || fallbackItems || [];
@@ -6934,7 +7117,19 @@
           : phase === '错词' && wrongCompleted.length
             ? '错词复抽 #' + (wrongCompleted.length + 1)
             : listLabel(items, phase));
-      ready.append(make('span', 'vq-label', pendingLabel), make('span', 'vq-n', sourceItems.length + ' 项'));
+      const labelEl = make('span', phase === '错词' ? 'vq-label vq-label-toggle' : 'vq-label', pendingLabel);
+      const countEl = make('span', phase === '错词' ? 'vq-n vq-n-toggle' : 'vq-n', sourceItems.length + ' 项');
+      if (phase === '错词') {
+        labelEl.setAttribute('role', 'button');
+        labelEl.tabIndex = 0;
+        labelEl.onclick = toggleWrongPanel;
+        labelEl.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleWrongPanel(); } };
+        countEl.onclick = toggleWrongPanel;
+        wrongReadyLabelEl = labelEl;
+        wrongReadyCountEl = countEl;
+        syncWrongPanelUi();
+      }
+      ready.append(labelEl, countEl);
       if (draft && items.length) {
         ready.append(iconBtn('danger vq-clear vq-drop-draft', SVG_ICON.dropDraft, async () => {
           if (confirm('放弃这次暂存进度？（已选词单保留）')) { await retireDraft(localKey); redraw(); }
@@ -6958,25 +7153,23 @@
         pop.body.append(make('pre', 'fb-body', text));
         pop.foot.append(btn('fb-btn', '关闭', pop.close));
       };
-      const startLabel = draft ? '继续抽背' : '开始抽背';
-      const startBtn = iconBtn('pri vq-start', SVG_ICON.play, () => startQuiz(student, phase, items, redraw), startLabel, startLabel);
-      startBtn.title = startLabel;
       const shareBtn = typeof globalThis.wayonVocabShare?.shareList === 'function'
         ? iconBtn('vq-share', SVG_ICON.shareLink, () => invokeVocabShare(sourceItems, shareOptsForList(sourceItems, phase, day), shareBtn), '生成发音链接', '生成发音链接')
         : null;
-      ready.append(
-        iconBtn('danger vq-clear', SVG_ICON.trash, async () => {
-          const msg = draft ? '清空词单并放弃暂存？' : '清空词单？';
-          if (confirm(msg)) {
-            await retireDraft(localKey);
-            freshSuppLists.delete(suppCacheKey);
-            freshWrongLists.delete(suppCacheKey);
-            if (items.length) { items.splice(0); await keep(); } else redraw();
-          }
-        }, '清空', '清空词单'),
-        copyBtn,
-        ...(shareBtn ? [shareBtn] : []),
-        startBtn);
+      const clearBtn = iconBtn('danger vq-clear', SVG_ICON.trash, async () => {
+        const msg = draft ? '清空词单并放弃暂存？' : '清空词单？';
+        if (confirm(msg)) {
+          await retireDraft(localKey);
+          freshSuppLists.delete(suppCacheKey);
+          freshWrongLists.delete(suppCacheKey);
+          if (phase === '错词') wrongPanelOpen.delete(wrongPanelKey);
+          if (items.length) { items.splice(0); await keep(); } else redraw();
+        }
+      }, '清空', '清空词单');
+      const startLabel = draft ? '继续抽背' : '开始抽背';
+      const startBtn = iconBtn('pri vq-start', SVG_ICON.play, () => startQuiz(student, phase, items, redraw), startLabel, startLabel);
+      startBtn.title = startLabel;
+      ready.append(copyBtn, ...(shareBtn ? [shareBtn] : []), clearBtn, startBtn);
       vq.append(ready);
       if (draft) {
         const pendingKey = 'snapshot:' + activeOwner + ':' + draft.id, backup = await localRecord(pendingKey);
@@ -7825,7 +8018,7 @@
     o.ov.classList.add('vx-quizov');
     const orderedItems = [];
     for (const g of quizGrouping.groups) for (const {it} of g.entries) orderedItems.push(it);
-    const makeQuizCopyBtn = (cls, label, tip, getText, emptyMsg, unitLabel, fallbackTitle) => {
+    const makeQuizCopyBtn = (cls, label, tip, getText, emptyMsg, unitLabel, fallbackTitle, flashTextFn = null) => {
       const b = make('button', 'fb-btn ' + cls);
       b.type = 'button';
       b.title = tip;
@@ -7841,7 +8034,7 @@
         if (!txt) { flash(emptyMsg, true); return; }
         const ok = await copyPlain(txt);
         if (ok) {
-          flash('已复制 ' + txt.split('\n').length + ' ' + unitLabel);
+          flash(typeof flashTextFn === 'function' ? flashTextFn(txt) : ('已复制 ' + txt.split('\n').length + ' ' + unitLabel));
           ic.innerHTML = SVG_ICON.check;
           b.dataset.copied = '1';
           clearTimeout(resetTimer);
@@ -7854,8 +8047,34 @@
       };
       return b;
     };
+    const makeQuizShareBtn = () => {
+      const b = make('button', 'fb-btn vx-share-link');
+      b.type = 'button';
+      const tip = '生成当前词单发音链接';
+      b.title = tip;
+      b.setAttribute('aria-label', tip);
+      b.setAttribute('data-tip', tip);
+      const ic = make('span', 'vx-copy-ic');
+      ic.innerHTML = SVG_ICON.shareLink;
+      ic.setAttribute('aria-hidden', 'true');
+      b.append(ic, make('span', '', '分享链接'));
+      let resetTimer = 0;
+      b.onclick = async () => {
+        const res = await invokeVocabShare(orderedItems, shareOptsForList(orderedItems, phase, listDay), b);
+        if (res?.url) {
+          ic.innerHTML = SVG_ICON.check;
+          b.dataset.copied = '1';
+          clearTimeout(resetTimer);
+          resetTimer = setTimeout(() => { if (b.isConnected) ic.innerHTML = SVG_ICON.shareLink; delete b.dataset.copied; }, 1200);
+        }
+        return res;
+      };
+      return b;
+    };
     const copyPair = make('div', 'vx-copy-pair');
     copyPair.append(
+      makeQuizShareBtn(),
+      makeQuizCopyBtn('vx-copy-all', '复制全部', '复制全部词单（含中文）', () => selectedListCopyText(student, phase, orderedItems), '当前清单没有可复制的单词', '项', '复制全部词单', () => '已复制 ' + orderedItems.length + ' 项'),
       makeQuizCopyBtn('vx-copy-en', '英文', '复制所有英文单词', () => quizAllEnglishText(orderedItems), '当前清单没有可复制的英文单词', '个英文单词', '复制所有英文单词'),
       makeQuizCopyBtn('vx-copy-zh', '中文', '复制所有中文', () => quizAllChineseText(orderedItems), '当前清单没有可复制的中文', '条中文', '复制所有中文')
     );
@@ -8007,7 +8226,7 @@
       wrongSourceCache.clear();
       if (isMultiBatchPhase(phase) && !reQuiz) {
         const suppCacheKey = listDay + '|' + student;
-        if (phase === '错词') freshWrongLists.delete(suppCacheKey);
+        if (phase === '错词') { freshWrongLists.delete(suppCacheKey); wrongPanelOpen.delete(suppCacheKey); }
         else freshSuppLists.delete(suppCacheKey);
         const cachedMulti = listCache.get(suppCacheKey)?.[phase];
         const sig = list => JSON.stringify((list || []).map(x => String(x.word || '').trim().toLowerCase()));
@@ -8059,8 +8278,30 @@
   // ---------- Sidebar button and mounting ----------
   let mountObserver = null, mounting = false;
   function close() { open = false; calOpen = false; learnerQuery = ''; if (root) root.hidden = true; delete document.body.dataset.feedbackOpen; const b = document.getElementById('nav-feedback'); b?.classList.remove('on'); b?.setAttribute('aria-pressed', 'false'); }
+  function closeLibrary() { libraryOpen = false; if (libraryRoot) libraryRoot.hidden = true; delete document.body.dataset.libraryOpen; const b = document.getElementById('nav-library'); b?.classList.remove('on'); b?.setAttribute('aria-pressed', 'false'); }
+  function openLibrary(subView = null) {
+    mount();
+    close();
+    globalThis.wayonLedger?.close?.();
+    globalThis.wayonMemo?.close?.();
+    globalThis.wayonMockExams?.close?.();
+    globalThis.wayonAircon?.close?.();
+    if (subView === 'vocab' || subView === 'passages') {
+      if (libraryView !== subView) { vocabQuery = ''; vocabGroupOpen = null; }
+      libraryView = subView;
+    }
+    libraryOpen = true;
+    document.body.dataset.libraryOpen = 'true';
+    if (libraryRoot) libraryRoot.hidden = false;
+    const b = document.getElementById('nav-library');
+    b?.classList.add('on');
+    b?.setAttribute('aria-pressed', 'true');
+    void renderLibraryPanel();
+    if (libraryView === 'vocab' && mode === 'cloud' && index) void refreshCloudData({feedback: true});
+  }
   function openAudit(ym) {
     mount();
+    closeLibrary();
     globalThis.wayonLedger?.close?.();
     globalThis.wayonMemo?.close?.();
     globalThis.wayonMockExams?.close?.();
@@ -8092,17 +8333,47 @@
         if (!root) { root = make('section'); root.id = 'feedback-panel'; root.hidden = !open; root.setAttribute('aria-label', '课堂反馈'); list.before(root); }
         const notice = list.parentNode && [...list.parentNode.children].find(e => e.classList.contains('wayon-sync-notice'));
         if (notice && root.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING) notice.after(root);
+        if (!libraryRoot) {
+          libraryRoot = make('section');
+          libraryRoot.id = 'library-panel';
+          libraryRoot.hidden = !libraryOpen;
+          libraryRoot.setAttribute('aria-label', '资料');
+          if (typeof root.after === 'function') root.after(libraryRoot);
+          if (!libraryRoot.parentNode) list.before(libraryRoot);
+        }
         let b = document.getElementById('nav-feedback');
         if (!b) {
           b = make('button', 'wayon-icon-control' + (open ? ' on' : '')); b.id = 'nav-feedback'; b.type = 'button'; b.title = '课堂反馈'; b.dataset.tip = '课堂反馈'; b.setAttribute('aria-label', '课堂反馈'); b.setAttribute('aria-pressed', String(open));
           if (lastBadgeTodo) b.dataset.todo = lastBadgeTodo;
           b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5 M8 8h8 M8 12h5"/></svg>';
-          b.onclick = () => { open = true; document.body.dataset.feedbackOpen = 'true'; root.hidden = false; b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); renderPanel(); if (mode === 'cloud' && index) void refreshCloudData({feedback: true}); };
+          b.onclick = () => {
+            closeLibrary();
+            open = true; document.body.dataset.feedbackOpen = 'true'; root.hidden = false; b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); renderPanel();
+            if (mode === 'cloud' && index) void refreshCloudData({feedback: true});
+          };
           const memo = document.getElementById('nav-memo'); if (memo) memo.before(b); else tabs.append(b);
         } else {
           if (lastBadgeTodo && b.dataset.todo !== lastBadgeTodo) b.dataset.todo = lastBadgeTodo;
           else if (!lastBadgeTodo && b.dataset.todo) delete b.dataset.todo;
           if (open && !b.classList.contains('on')) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
+        }
+        let libBtn = document.getElementById('nav-library');
+        if (!libBtn) {
+          libBtn = make('button', 'wayon-icon-control' + (libraryOpen ? ' on' : ''));
+          libBtn.id = 'nav-library';
+          libBtn.type = 'button';
+          libBtn.title = '资料';
+          libBtn.dataset.tip = '资料';
+          libBtn.setAttribute('aria-label', '资料');
+          libBtn.setAttribute('aria-pressed', String(libraryOpen));
+          libBtn.innerHTML = SVG_ICON.library;
+          libBtn.onclick = () => { openLibrary(); };
+          const memo = document.getElementById('nav-memo');
+          if (typeof b.after === 'function') b.after(libBtn);
+          if (!libBtn.parentNode) { if (memo) memo.before(libBtn); else tabs.append(libBtn); }
+        } else {
+          if (b.nextElementSibling && b.nextElementSibling !== libBtn && typeof b.after === 'function') b.after(libBtn);
+          if (libraryOpen && !libBtn.classList.contains('on')) { libBtn.classList.add('on'); libBtn.setAttribute('aria-pressed', 'true'); }
         }
       }
       decorateQuiz();
@@ -8120,9 +8391,21 @@
       };
     }
     mount();
+    const checkLibraryHash = () => {
+      const h = String(globalThis.location?.hash || '').toLowerCase();
+      if (h === '#library' || h === '#vocab') openLibrary('vocab');
+      else if (h === '#reading-library' || h === '#passages') openLibrary('passages');
+    };
+    globalThis.window?.addEventListener?.('hashchange', checkLibraryHash);
+    checkLibraryHash();
     document.addEventListener('click', e => {
       const nav = e.target.closest?.('#tabs button');
       if (open && nav && nav.id !== 'nav-feedback') close();
+      if (libraryOpen && nav && nav.id !== 'nav-library') closeLibrary();
+      if (e.target.closest?.('#nav-ledger, #wayon-rules-btn')) {
+        if (open) close();
+        if (libraryOpen) closeLibrary();
+      }
       if (open && calOpen && !e.target.closest?.('.fb-date-wrap')) { calOpen = false; renderPanel(); }
     }, true);
     document.addEventListener('keydown', e => {
@@ -8132,12 +8415,17 @@
     mountObserver.observe(document.body, {childList: true, subtree: true});
     new MutationObserver(() => {
       const ds = document.body.dataset || {};
-      if (open && (ds.airconOpen || ds.memoOpen || ds.mocksOpen || ds.ledgerOpen)) close();
-    }).observe(document.body, {attributes: true, attributeFilter: ['data-aircon-open', 'data-memo-open', 'data-mocks-open', 'data-ledger-open']});
+      if (open && (ds.airconOpen || ds.memoOpen || ds.mocksOpen || ds.ledgerOpen || ds.libraryOpen)) close();
+      if (libraryOpen && (ds.airconOpen || ds.memoOpen || ds.mocksOpen || ds.ledgerOpen || ds.feedbackOpen)) closeLibrary();
+    }).observe(document.body, {attributes: true, attributeFilter: ['data-aircon-open', 'data-memo-open', 'data-mocks-open', 'data-ledger-open', 'data-feedback-open', 'data-library-open']});
     window.addEventListener('online', () => { flushAllPendingSaves(); void flushVocabBackups(activeOwner); });
     window.addEventListener('pagehide', () => { stopQuizSpeech(); flushAllPendingSaves(); });
     let wait = 0;
-    const isEditingFeedback = () => Boolean(isDragSelectingWords || (open && root?.querySelector('.fb-edit, .fb-paste, .fb-word-edit, .fb-wedit, .fb-vrow-edit, .fb-vocab-addbar, .fb-vrow.is-picked')));
+    const isEditingFeedback = () => Boolean(
+      isDragSelectingWords ||
+      (open && root?.querySelector('.fb-edit, .fb-paste, .fb-word-edit, .fb-wedit, .fb-vrow-edit, .fb-vocab-addbar, .fb-vrow.is-picked')) ||
+      (libraryOpen && libraryRoot?.querySelector('.fb-vrow-edit, .fb-vocab-addbar, .fb-vrow.is-picked'))
+    );
     const refreshVocabLists = () => document.querySelectorAll('.vq').forEach(v => {
       if (!v.dataset.student || v.contains(document.activeElement)) return;
       const paste = v.querySelector('.vq-paste textarea');
@@ -8158,6 +8446,7 @@
         dayActiveLoaded.clear();
         void updateBadge();
         if (open && !isEditingFeedback()) renderPanel();
+        if (libraryOpen && libraryView === 'vocab' && !isEditingFeedback()) void renderLibraryPanel();
         decorateQuiz();
         refreshVocabLists();
       });
@@ -8169,6 +8458,7 @@
       } else {
         void updateBadge();
         if (open && view === 'today' && !isEditingFeedback()) renderPanel();
+        if (libraryOpen && libraryView === 'vocab' && !isEditingFeedback()) void renderLibraryPanel();
       }
     });
     window.addEventListener('wayon-checks-applied', e => {
@@ -8192,6 +8482,7 @@
         clearInterval(wait); wait = 0;
         mode = 'pending'; dayActiveLoaded.clear();
         if (open && !isEditingFeedback()) renderPanel(); else void updateBadge();
+        if (libraryOpen && libraryView === 'vocab' && !isEditingFeedback()) void renderLibraryPanel();
         decorateQuiz();
         refreshVocabLists();
       }
@@ -8203,6 +8494,10 @@
     (open && root && (
       root.querySelector?.('.fb-edit, .fb-paste, .fb-word-edit, .fb-wedit, .fb-vrow-edit, .fb-vocab-addbar, .fb-vrow.is-picked') ||
       (document.activeElement && root.contains?.(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName || ''))
+    )) ||
+    (libraryOpen && libraryRoot && (
+      libraryRoot.querySelector?.('.fb-vrow-edit, .fb-vocab-addbar, .fb-vrow.is-picked') ||
+      (document.activeElement && libraryRoot.contains?.(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName || ''))
     ))
   );
   async function refreshCloudData({force = false, feedback = false, quiz = false} = {}) {
@@ -8214,11 +8509,12 @@
         lastFeedbackRefreshAt = now;
         try {
           const tasks = [lessonIndex(true), loadBillingSchedules(true)];
-          if (allVocabCache || (open && view === 'vocab')) tasks.push(loadAllVocab(true));
+          if (allVocabCache || (libraryOpen && libraryView === 'vocab')) tasks.push(loadAllVocab(true));
           await Promise.all(tasks);
           bodies.clear(); customWords.clear(); vocabCache.clear();
           void updateBadge();
           if (open && !isInteractingFeedback()) void renderPanel();
+          if (libraryOpen && libraryView === 'vocab' && !isInteractingFeedback()) void renderLibraryPanel();
         } catch {}
         finally { feedbackRefreshing = false; }
       }
@@ -8248,6 +8544,7 @@
     }
   }
   globalThis.wayonVocab = {parseFeedback, lessonNo, subjectOf, learnersFor};
-  Object.assign(globalThis.wayonVocab, {close, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, isMonthEndWindow, speakableQuizText, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab, displayStudent, addPronunciationWords, copyPlain, flash, syncExtraQuizCards});
+  Object.assign(globalThis.wayonVocab, {close, openLibrary, closeLibrary, renderLibraryPanel, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, isMonthEndWindow, speakableQuizText, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab, displayStudent, addPronunciationWords, copyPlain, flash, syncExtraQuizCards});
+  globalThis.wayonLibrary = {open: openLibrary, close: closeLibrary, isOpen: () => libraryOpen, getView: () => libraryView};
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true}); else start();
 })();

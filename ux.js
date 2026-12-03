@@ -29,7 +29,7 @@
   const md = d => { const p = String(d).split('-'); return Number(p[1]) + '月' + Number(p[2]) + '日'; };
 
   const NAV = {'nav-today': ['今天', '今天的任务'], 'nav-notice': ['通知', '课程通知与空调加时'], 'nav-rooms': ['教室', '教室使用'],
-    'nav-feedback': ['反馈', '课堂反馈'], 'nav-memo': ['备忘', '备忘录'], 'nav-mocks': ['模考', '模考链接'], 'nav-ledger': ['教务', '教务管理'], 'wayon-rules-btn': ['规则', '任务规则']};
+    'nav-feedback': ['反馈', '课堂反馈'], 'nav-library': ['资料', '词库与晨读美文'], 'nav-memo': ['备忘', '备忘录'], 'nav-mocks': ['模考', '模考链接'], 'nav-ledger': ['教务', '教务管理'], 'wayon-rules-btn': ['规则', '任务规则']};
   const TAB = {'tab-plan': ['安排', '任务安排：复制发群'], 'tab-done': ['完成', '完成记录：勾选完成情况'],
     'tab-quiz': ['抽背', '课前 / 课后抽背'], 'tab-chasing': ['待催', '待催作业']};
   const STATE = {sent: ['已布置', 'ok'], waiting: ['上批未完成', 'wait'], not_sent: ['未布置', 'todo'], decision: ['待老师安排', 'wait'], check: ['需核对', 'bad']};
@@ -540,8 +540,9 @@
       body.wayon-workbench #tabs button:active{transform:scale(.95)}
       body.wayon-workbench #tabs #nav-aircon,
       body.wayon-workbench #subtabs #tab-assigned{display:none!important}
-      body.wayon-workbench:not([data-feedback-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) #tabs button.on,
+      body.wayon-workbench:not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) #tabs button.on,
       body.wayon-workbench[data-feedback-open] #tabs #nav-feedback,
+      body.wayon-workbench[data-library-open] #tabs #nav-library,
       body.wayon-workbench[data-memo-open] #tabs #nav-memo,
       body.wayon-workbench[data-mocks-open] #tabs #nav-mocks,
       body.wayon-workbench[data-aircon-open] #tabs #nav-notice{
@@ -555,12 +556,14 @@
           0 1px 2px var(--apple-glass-shadow-tight),
           0 0 0 .5px var(--apple-lens-hairline)!important;
       }
-      body.wayon-workbench:not([data-feedback-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) #tabs button.on .ux-label,
+      body.wayon-workbench:not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) #tabs button.on .ux-label,
       body.wayon-workbench[data-feedback-open] #tabs #nav-feedback .ux-label,
+      body.wayon-workbench[data-library-open] #tabs #nav-library .ux-label,
       body.wayon-workbench[data-memo-open] #tabs #nav-memo .ux-label,
       body.wayon-workbench[data-mocks-open] #tabs #nav-mocks .ux-label,
       body.wayon-workbench[data-aircon-open] #tabs #nav-notice .ux-label{font-weight:600!important}
       body.wayon-workbench[data-feedback-open] #tabs button:not(#nav-feedback),
+      body.wayon-workbench[data-library-open] #tabs button:not(#nav-library),
       body.wayon-workbench[data-memo-open] #tabs button:not(#nav-memo),
       body.wayon-workbench[data-mocks-open] #tabs button:not(#nav-mocks),
       body.wayon-workbench[data-ledger-open] #tabs button:not(#nav-ledger),
@@ -821,13 +824,13 @@
         html[data-scrolled="true"] body.wayon-workbench .ux-topbar-crumb{opacity:1;transform:none}
       }
       /* Classroom view docks topbar compact immediately for maximum calendar height (only when classroom itself is active, not overlays) */
-      body.wayon-workbench[data-mode="classroom"]:not([data-mocks-open]):not([data-feedback-open]):not([data-memo-open]):not([data-ledger-open]):not([data-aircon-open]):has(#classroom-frame) .app-brand .brand-title{
+      body.wayon-workbench[data-mode="classroom"]:not([data-mocks-open]):not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-ledger-open]):not([data-aircon-open]):has(#classroom-frame) .app-brand .brand-title{
         animation:none!important;
         transform:translate3d(4px,13px,0) scale(.45)!important;
       }
-      body.wayon-workbench[data-mode="classroom"]:not([data-mocks-open]):not([data-feedback-open]):not([data-memo-open]):not([data-ledger-open]):not([data-aircon-open]):has(#classroom-frame) .app-brand::before,
-      body.wayon-workbench[data-mode="classroom"]:not([data-mocks-open]):not([data-feedback-open]):not([data-memo-open]):not([data-ledger-open]):not([data-aircon-open]):has(#classroom-frame) .app-brand::after,
-      body.wayon-workbench[data-mode="classroom"]:not([data-mocks-open]):not([data-feedback-open]):not([data-memo-open]):not([data-ledger-open]):not([data-aircon-open]):has(#classroom-frame) .ux-topbar-crumb{
+      body.wayon-workbench[data-mode="classroom"]:not([data-mocks-open]):not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-ledger-open]):not([data-aircon-open]):has(#classroom-frame) .app-brand::before,
+      body.wayon-workbench[data-mode="classroom"]:not([data-mocks-open]):not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-ledger-open]):not([data-aircon-open]):has(#classroom-frame) .app-brand::after,
+      body.wayon-workbench[data-mode="classroom"]:not([data-mocks-open]):not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-ledger-open]):not([data-aircon-open]):has(#classroom-frame) .ux-topbar-crumb{
         animation:none!important;
         opacity:1!important;
         transform:none!important;
@@ -837,7 +840,7 @@
         width:100%!important;
         max-width:none!important;
       }
-      body.wayon-workbench[data-mode="classroom"]:not([data-mocks-open]):not([data-feedback-open]):not([data-memo-open]):not([data-ledger-open]):not([data-aircon-open]):has(#classroom-frame) .main-content{
+      body.wayon-workbench[data-mode="classroom"]:not([data-mocks-open]):not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-ledger-open]):not([data-aircon-open]):has(#classroom-frame) .main-content{
         padding:70px clamp(16px,2.4vw,32px) 16px!important;
       }
       body.wayon-workbench[data-mocks-open] .main-content{
@@ -894,8 +897,9 @@
         backdrop-filter:blur(24px) saturate(200%);
         -webkit-backdrop-filter:blur(24px) saturate(200%);
       }
-      body.wayon-workbench:not([data-feedback-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) #tabs button.on,
+      body.wayon-workbench:not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) #tabs button.on,
       body.wayon-workbench[data-feedback-open] #tabs #nav-feedback,
+      body.wayon-workbench[data-library-open] #tabs #nav-library,
       body.wayon-workbench[data-memo-open] #tabs #nav-memo,
       body.wayon-workbench[data-mocks-open] #tabs #nav-mocks,
       body.wayon-workbench[data-aircon-open] #tabs #nav-notice{
@@ -904,6 +908,7 @@
         border-radius:var(--wayon-r-nav)!important;
       }
       body.wayon-workbench[data-feedback-open] #tabs button:not(#nav-feedback),
+      body.wayon-workbench[data-library-open] #tabs button:not(#nav-library),
       body.wayon-workbench[data-memo-open] #tabs button:not(#nav-memo),
       body.wayon-workbench[data-mocks-open] #tabs button:not(#nav-mocks),
       body.wayon-workbench[data-ledger-open] #tabs button:not(#nav-ledger),
@@ -1449,22 +1454,27 @@
     body.wayon-workbench .aircon-heading h2,
     body.wayon-workbench .fb-head h2{font-size:18px!important;font-weight:600!important;letter-spacing:-.02em!important}
     body.wayon-workbench #memo-panel .memo-add button{border-radius:999px!important}
-    body.wayon-workbench #feedback-panel .fb-tabs{
+    body.wayon-workbench #feedback-panel .fb-tabs,
+    body.wayon-workbench #library-panel .fb-tabs{
       border:0!important;
       border-radius:999px!important;
       padding:3px!important;
       background:var(--apple-seg-track)!important;
       box-shadow:inset 0 .5px 1.5px var(--apple-seg-track-inset),inset 0 -.5px 0 var(--apple-seg-track-lip)!important;
     }
-    body.wayon-workbench #feedback-panel .fb-tabs button{border-radius:999px!important;min-height:32px!important}
-    body.wayon-workbench #feedback-panel .fb-tabs button.on{
+    body.wayon-workbench #feedback-panel .fb-tabs button,
+    body.wayon-workbench #library-panel .fb-tabs button{border-radius:999px!important;min-height:32px!important}
+    body.wayon-workbench #feedback-panel .fb-tabs button.on,
+    body.wayon-workbench #library-panel .fb-tabs button.on{
       background:linear-gradient(180deg,var(--apple-seg-thumb-top) 0%,var(--apple-seg-thumb-bot) 100%)!important;
       box-shadow:inset 0 1px .5px var(--apple-seg-thumb-rim),0 2px 8px -1px var(--apple-seg-thumb-shadow)!important;
     }
     body.wayon-workbench #feedback-panel .fb-card:not(.fb-today-bar):not(.fb-topbar),
     body.wayon-workbench #feedback-panel .fb-collect,
     body.wayon-workbench #feedback-panel .fb-learner,
-    body.wayon-workbench #feedback-panel .fb-lesson{
+    body.wayon-workbench #feedback-panel .fb-lesson,
+    body.wayon-workbench #library-panel .fb-card:not(.fb-today-bar):not(.fb-topbar),
+    body.wayon-workbench #library-panel .fb-learner{
       border:0!important;
       border-radius:var(--wayon-r-card,18px)!important;
       background:var(--apple-surface)!important;
@@ -1488,7 +1498,8 @@
     body.wayon-workbench .ux-assign-detail{
       border-radius:var(--wayon-r-inner,12px)!important;
     }
-    body.wayon-workbench #feedback-panel .fb-btn{border-radius:var(--wayon-r-pill,999px)!important}
+    body.wayon-workbench #feedback-panel .fb-btn,
+    body.wayon-workbench #library-panel .fb-btn{border-radius:var(--wayon-r-pill,999px)!important}
     body.wayon-workbench #ux-student,
     body.wayon-workbench #workflow-guide,
     body.wayon-workbench .vx-box{
@@ -1937,14 +1948,14 @@
       }
       body.wayon-workbench .main-content{padding:12px 12px 40px!important}
     }
-    /* Narrow phones (<=479px, down to 340px): distribute all 9 nav items equally (6 in #tabs + 3 in .sidebar-footer + 10px #sync) so 模考 never clips */
+    /* Narrow phones (<=479px, down to 340px): distribute all 10 nav items equally (7 in #tabs + 3 in .sidebar-footer + 10px #sync) so 模考 never clips */
     @media(max-width:479px){
       body.wayon-workbench .sidebar{
         padding:5px 4px!important;
         gap:0!important;
       }
       body.wayon-workbench .sidebar .nav-section{
-        flex:6 1 0!important;
+        flex:7 1 0!important;
         min-width:0!important;
       }
       body.wayon-workbench .sidebar #tabs{
@@ -1987,9 +1998,10 @@
         padding:0!important;
       }
     }
-    body.wayon-workbench:not([data-feedback-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) .sidebar #tabs button.on,
-    body.wayon-workbench:not([data-feedback-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) .sidebar #tabs button[aria-current="page"],
+    body.wayon-workbench:not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) .sidebar #tabs button.on,
+    body.wayon-workbench:not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) .sidebar #tabs button[aria-current="page"],
     body.wayon-workbench[data-feedback-open] .sidebar #tabs #nav-feedback,
+    body.wayon-workbench[data-library-open] .sidebar #tabs #nav-library,
     body.wayon-workbench[data-memo-open] .sidebar #tabs #nav-memo,
     body.wayon-workbench[data-mocks-open] .sidebar #tabs #nav-mocks,
     body.wayon-workbench[data-aircon-open] .sidebar #tabs #nav-notice,
@@ -2000,10 +2012,12 @@
       border-radius:var(--wayon-r-nav)!important;
       box-shadow:none!important;
     }
-    body.wayon-workbench:not([data-feedback-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) .sidebar #tabs button.on svg,
-    body.wayon-workbench:not([data-feedback-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) .sidebar #tabs button.on .ux-label,
+    body.wayon-workbench:not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) .sidebar #tabs button.on svg,
+    body.wayon-workbench:not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) .sidebar #tabs button.on .ux-label,
     body.wayon-workbench[data-feedback-open] .sidebar #tabs #nav-feedback svg,
     body.wayon-workbench[data-feedback-open] .sidebar #tabs #nav-feedback .ux-label,
+    body.wayon-workbench[data-library-open] .sidebar #tabs #nav-library svg,
+    body.wayon-workbench[data-library-open] .sidebar #tabs #nav-library .ux-label,
     body.wayon-workbench[data-memo-open] .sidebar #tabs #nav-memo svg,
     body.wayon-workbench[data-memo-open] .sidebar #tabs #nav-memo .ux-label,
     body.wayon-workbench[data-mocks-open] .sidebar #tabs #nav-mocks svg,
@@ -2044,6 +2058,7 @@
     }
     body.wayon-workbench[data-mocks-open] .sidebar #workflow-tools,
     body.wayon-workbench[data-feedback-open] .sidebar #workflow-tools,
+    body.wayon-workbench[data-library-open] .sidebar #workflow-tools,
     body.wayon-workbench[data-memo-open] .sidebar #workflow-tools,
     body.wayon-workbench[data-ledger-open] .sidebar #workflow-tools,
     body.wayon-workbench[data-aircon-open] .sidebar #workflow-tools{
@@ -2077,6 +2092,7 @@
     }
     body.wayon-workbench[data-mode="classroom"] .ux-topbar-panel,
     body.wayon-workbench[data-feedback-open] .ux-topbar-panel,
+    body.wayon-workbench[data-library-open] .ux-topbar-panel,
     body.wayon-workbench[data-memo-open] .ux-topbar-panel,
     body.wayon-workbench[data-mocks-open] .ux-topbar-panel,
     body.wayon-workbench[data-ledger-open] .ux-topbar-panel,
@@ -2381,7 +2397,7 @@
       }
     }
     @media(min-width:1024px){
-      body.wayon-workbench:not([data-mode="classroom"]):not([data-mocks-open]):not([data-feedback-open]):not([data-memo-open]):not([data-ledger-open]):not([data-aircon-open]) .main-content{
+      body.wayon-workbench:not([data-mode="classroom"]):not([data-mocks-open]):not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-ledger-open]):not([data-aircon-open]) .main-content{
         min-height:calc(100dvh + 160px)!important;
         padding-bottom:172px!important;
       }
@@ -2424,13 +2440,15 @@
       color:var(--wayon-brand)!important;
       box-shadow:0 1px 3px rgba(15,23,42,.08),0 0 0 .5px var(--wayon-panel-border)!important;
     }
-    body.wayon-workbench #feedback-panel .fb-tabs button.on{
+    body.wayon-workbench #feedback-panel .fb-tabs button.on,
+    body.wayon-workbench #library-panel .fb-tabs button.on{
       background:var(--wayon-subtab-active)!important;
       color:var(--wayon-ink)!important;
       box-shadow:0 1px 3px rgba(15,23,42,.08),0 0 0 .5px var(--wayon-panel-border)!important;
     }
-    /* Unified 26px floating liquid-glass single-row pill topbar for 反馈 (#feedback-panel .fb-topbar) */
-    body.wayon-workbench #feedback-panel .fb-topbar{
+    /* Unified 26px floating liquid-glass single-row pill topbar for 反馈 (#feedback-panel) & 资料 (#library-panel) */
+    body.wayon-workbench #feedback-panel .fb-topbar,
+    body.wayon-workbench #library-panel .fb-topbar{
       display:flex!important;
       align-items:center!important;
       justify-content:flex-start!important;
@@ -2448,7 +2466,8 @@
       box-shadow:inset 0 1px .5px var(--apple-glass-rim-top),var(--wayon-panel-shadow)!important;
       box-sizing:border-box!important;
     }
-    body.wayon-workbench #feedback-panel .fb-topbar .fb-tabs{
+    body.wayon-workbench #feedback-panel .fb-topbar .fb-tabs,
+    body.wayon-workbench #library-panel .fb-topbar .fb-tabs{
       flex:0 0 auto!important;
       display:inline-flex!important;
       align-items:center!important;
@@ -2462,7 +2481,8 @@
       box-shadow:none!important;
       box-sizing:border-box!important;
     }
-    body.wayon-workbench #feedback-panel .fb-topbar .fb-tabs button{
+    body.wayon-workbench #feedback-panel .fb-topbar .fb-tabs button,
+    body.wayon-workbench #library-panel .fb-topbar .fb-tabs button{
       height:30px!important;
       min-height:30px!important;
       padding:0 14px!important;
@@ -2471,7 +2491,8 @@
       font-size:13px!important;
       white-space:nowrap!important;
     }
-    body.wayon-workbench #feedback-panel .fb-topbar .fb-search:not(button){
+    body.wayon-workbench #feedback-panel .fb-topbar .fb-search:not(button),
+    body.wayon-workbench #library-panel .fb-topbar .fb-search:not(button){
       height:36px!important;
       min-height:36px!important;
       padding:0 14px!important;
@@ -2483,12 +2504,14 @@
       min-width:0!important;
       box-sizing:border-box!important;
     }
-    body.wayon-workbench #feedback-panel .fb-topbar .fb-search:not(button):focus{
+    body.wayon-workbench #feedback-panel .fb-topbar .fb-search:not(button):focus,
+    body.wayon-workbench #library-panel .fb-topbar .fb-search:not(button):focus{
       outline:none!important;
       border-color:var(--wayon-brand-ring)!important;
       box-shadow:0 0 0 2.5px var(--wayon-brand-soft)!important;
     }
-    body.wayon-workbench #feedback-panel .fb-topbar .fb-date-pill{
+    body.wayon-workbench #feedback-panel .fb-topbar .fb-date-pill,
+    body.wayon-workbench #library-panel .fb-topbar .fb-date-pill{
       height:36px!important;
       min-height:36px!important;
       border:0!important;
@@ -2497,24 +2520,28 @@
       color:var(--fg)!important;
       box-shadow:inset 0 1px 0 var(--apple-card-rim),0 1px 3px var(--apple-glass-shadow-tight),0 0 0 .5px var(--apple-input-ring)!important;
     }
-    body.wayon-workbench #feedback-panel .fb-topbar .fb-date-pill:hover{
+    body.wayon-workbench #feedback-panel .fb-topbar .fb-date-pill:hover,
+    body.wayon-workbench #library-panel .fb-topbar .fb-date-pill:hover{
       background:var(--wayon-btn-hover)!important;
       box-shadow:inset 0 0 0 1px var(--wayon-brand-ring)!important;
     }
     @media(max-width:739px){
-      body.wayon-workbench #feedback-panel .fb-topbar{
+      body.wayon-workbench #feedback-panel .fb-topbar,
+      body.wayon-workbench #library-panel .fb-topbar{
         flex-wrap:wrap!important;
         gap:8px!important;
         padding:8px!important;
         border-radius:var(--wayon-r-panel,20px)!important;
       }
-      body.wayon-workbench #feedback-panel .fb-topbar .fb-tabs{
+      body.wayon-workbench #feedback-panel .fb-topbar .fb-tabs,
+      body.wayon-workbench #library-panel .fb-topbar .fb-tabs{
         flex:1 0 100%!important;
         width:100%!important;
         height:38px!important;
         min-height:38px!important;
       }
-      body.wayon-workbench #feedback-panel .fb-topbar .fb-tabs button{
+      body.wayon-workbench #feedback-panel .fb-topbar .fb-tabs button,
+      body.wayon-workbench #library-panel .fb-topbar .fb-tabs button{
         flex:1 1 0!important;
         justify-content:center!important;
         height:32px!important;
@@ -4504,7 +4531,6 @@
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-copy{
       position:relative!important;
-      margin-left:0!important;
       flex:0 0 auto!important;
       width:34px!important;
       min-width:34px!important;
@@ -4564,7 +4590,6 @@
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-start{
       position:relative!important;
-      margin-left:0!important;
       flex:0 0 auto!important;
       width:34px!important;
       min-width:34px!important;
@@ -4994,9 +5019,11 @@
       }
     }
 
-    /* Full-page overlay panels (反馈 / 备忘 / 模考 / 教务 / 空调) must always hide #list regardless of underlying data-mode on desktop and mobile */
+    /* Full-page overlay panels (反馈 / 资料 / 备忘 / 模考 / 教务 / 空调) must always hide #list regardless of underlying data-mode on desktop and mobile */
     body.wayon-workbench[data-feedback-open] .main-content #list,
     body.wayon-workbench[data-mode][data-feedback-open] .main-content #list.ux-focus-layout,
+    body.wayon-workbench[data-library-open] .main-content #list,
+    body.wayon-workbench[data-mode][data-library-open] .main-content #list.ux-focus-layout,
     body.wayon-workbench[data-memo-open] .main-content #list,
     body.wayon-workbench[data-mode][data-memo-open] .main-content #list.ux-focus-layout,
     body.wayon-workbench[data-mocks-open] .main-content #list,
@@ -5006,6 +5033,7 @@
     body.wayon-workbench[data-aircon-open] .main-content #list,
     body.wayon-workbench[data-mode][data-aircon-open] .main-content #list.ux-focus-layout,
     body.wayon-workbench[data-feedback-open] .main-content .ux-topbar-panel,
+    body.wayon-workbench[data-library-open] .main-content .ux-topbar-panel,
     body.wayon-workbench[data-memo-open] .main-content .ux-topbar-panel,
     body.wayon-workbench[data-mocks-open] .main-content .ux-topbar-panel,
     body.wayon-workbench[data-ledger-open] .main-content .ux-topbar-panel,
@@ -5231,7 +5259,7 @@
   function probe() {
     const active = document.activeElement;
     if (probing || !page.mode || page.mode === 'classroom' || document.body.dataset.airconOpen || document.body.dataset.memoOpen
-        || document.body.dataset.feedbackOpen || document.body.dataset.mocksOpen || document.body.dataset.ledgerOpen || $('dialog[open], .vx-overlay') || (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName))) return;
+        || document.body.dataset.feedbackOpen || document.body.dataset.libraryOpen || document.body.dataset.mocksOpen || document.body.dataset.ledgerOpen || $('dialog[open], .vx-overlay') || (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName))) return;
     probing = true;
     // 待催 is counted by its own rule without drawing the view.
     const views = ['plan', 'done', 'quiz', ...(typeof globalThis.wayonChasingDue === 'function' ? [] : ['chasing']), 'notice'];
@@ -5299,7 +5327,7 @@
     if (brand) {
       const ds = document.body?.dataset || {};
       const subLabel = {plan: '安排', done: '完成', quiz: '抽背', chasing: '待催'}[page.mode];
-      const sectionName = ds.feedbackOpen ? '反馈' : ds.memoOpen ? '备忘' : ds.mocksOpen ? '模考' : ds.ledgerOpen ? (ds.ledgerSpace === 'private' ? '个人私密' : '教务')
+      const sectionName = ds.feedbackOpen ? '反馈' : ds.libraryOpen ? '资料' : ds.memoOpen ? '备忘' : ds.mocksOpen ? '模考' : ds.ledgerOpen ? (ds.ledgerSpace === 'private' ? '个人私密' : '教务')
         : ds.airconOpen ? '空调加时' : page.mode === 'notice' ? '通知' : page.mode === 'classroom' ? '教室' : (subLabel || '今天');
       let crumb = $(':scope > .ux-topbar-crumb', brand);
       if (!crumb) {
@@ -6452,7 +6480,7 @@
     const active = document.activeElement;
     if (active && (/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) || active.isContentEditable)) return;
     if ($('dialog[open], .vx-overlay') || document.body.dataset.airconOpen || document.body.dataset.memoOpen
-        || document.body.dataset.feedbackOpen || document.body.dataset.mocksOpen || document.body.dataset.ledgerOpen) return;
+        || document.body.dataset.feedbackOpen || document.body.dataset.libraryOpen || document.body.dataset.mocksOpen || document.body.dataset.ledgerOpen) return;
     const list = $('#list'); if (!list?.classList?.contains('ux-focus-layout')) return;
     const pendingRail = [...(list.children || [])].find(c => c.classList?.contains('ux-pending-rail'));
     const btns = pendingRail ? [...(pendingRail.children || [])].filter(c => c.classList?.contains('ux-roster-btn')) : [];
@@ -6608,7 +6636,7 @@
     if (probing) return;
     // The cloud copy has just been applied: count every view once on it, then let the numbers show.
     if (!cloudCounted && cloudReady()) { readyAt ||= Date.now(); if (cloudComplete()) { probe(); cloudCounted = probed > 0 && Date.now() - probed < 50; } }
-    if (page.mode && !document.body.dataset.airconOpen && !document.body.dataset.memoOpen && !document.body.dataset.feedbackOpen && !document.body.dataset.mocksOpen && !document.body.dataset.ledgerOpen) readCount(page.mode);
+    if (page.mode && !document.body.dataset.airconOpen && !document.body.dataset.memoOpen && !document.body.dataset.feedbackOpen && !document.body.dataset.libraryOpen && !document.body.dataset.mocksOpen && !document.body.dataset.ledgerOpen) readCount(page.mode);
     try { decorateNav(); decorateTopBarPanel(); decorateSyncPopup(); decorateCards(); decorateNotice(); decorateChasing(); decorateFoldedRail(); decorateQuizRail(); decorateCardFooters(); reopen(); brandMark(); } catch (e) { console.warn('ux:', e); }
   }
   function initScrollDock() {
@@ -6841,7 +6869,7 @@
     new MutationObserver(records => {
       if (records.some(r => r.target === document.body || inNav(r.target))) {
         try {
-          if (page.mode && !document.body.dataset.airconOpen && !document.body.dataset.memoOpen && !document.body.dataset.feedbackOpen && !document.body.dataset.mocksOpen && !document.body.dataset.ledgerOpen) readCount(page.mode);
+          if (page.mode && !document.body.dataset.airconOpen && !document.body.dataset.memoOpen && !document.body.dataset.feedbackOpen && !document.body.dataset.libraryOpen && !document.body.dataset.mocksOpen && !document.body.dataset.ledgerOpen) readCount(page.mode);
           decorateNav();
         } catch (e) { console.warn('ux nav:', e); }
       }
@@ -6849,7 +6877,7 @@
       if (probing || Date.now() - probed < 1000 || Date.now() - lastUser < 800 || !records.some(r => inList(r.target))) return;
       clearTimeout(recount);
       recount = setTimeout(() => { if (Date.now() - lastUser >= 800) { probe(); apply(); } }, 1200);
-    }).observe(document.body, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'data-mode', 'data-feedback-open', 'data-memo-open', 'data-mocks-open', 'data-ledger-open', 'data-ledger-space', 'data-aircon-open']});
+    }).observe(document.body, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'data-mode', 'data-feedback-open', 'data-library-open', 'data-memo-open', 'data-mocks-open', 'data-ledger-open', 'data-ledger-space', 'data-aircon-open']});
     apply();
     setTimeout(() => { probe(); apply(); }, 1200);
     setTimeout(apply, 6100);   // no cloud copy came: show this device's counts
