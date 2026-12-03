@@ -430,20 +430,39 @@ button:disabled {
 
 .brand-mark {
   flex: none;
-  inline-size: 28px;
-  block-size: 28px;
-  border-radius: 8px;
-  background: #2855a3;
-  overflow: hidden;
-  display: block;
-  box-shadow: 0 2px 6px rgba(40, 85, 163, 0.28);
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  color: #2855a3;
+  line-height: 0;
 }
 
-.brand-mark-img {
+@supports (color: light-dark(white, black)) {
+  .brand-mark {
+    color: light-dark(#2855a3, #7ea8f8);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .brand-mark {
+    color: #7ea8f8;
+  }
+}
+
+:root[data-theme="light"] .brand-mark {
+  color: #2855a3;
+}
+
+:root[data-theme="dark"] .brand-mark {
+  color: #7ea8f8;
+}
+
+.brand-mark-svg {
   display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
+  block-size: 24px;
+  inline-size: auto;
 }
 
 .brand-name {

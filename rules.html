@@ -324,7 +324,7 @@
       showLoading();
       try {
         const [{ mountRules }, sdk, response] = await Promise.all([
-          within(import('./rules-editor.mjs?v=20261203-05'), 15000),
+          within(import('./rules-editor.mjs?v=20261203-06'), 15000),
           loadSdk(),
           within(fetch('./checks-public-config.json', { cache: 'no-store' }), 15000)
         ]);
