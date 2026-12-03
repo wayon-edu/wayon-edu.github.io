@@ -2797,7 +2797,13 @@
     /* High-specificity icon-only overrides for workbench quiz mode (prevents legacy ux.js pill padding or ::before double icons) */
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-bar .vq-actions button.fb-icon-btn.wayon-icon-btn,
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-paste .vq-paste-add.fb-icon-btn.wayon-icon-btn,
-    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-result-actions button.fb-icon-btn.wayon-icon-btn{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;border:0!important;border-radius:999px!important}
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-result-actions button.fb-icon-btn.wayon-icon-btn{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;border:0!important;border-radius:999px!important;margin:0!important}
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-bar .vq-actions button.fb-icon-btn.wayon-icon-btn.vq-primary-add,
+    .vq-bar .vq-actions button.vq-primary-add{background:var(--wayon-ink,#18181b)!important;color:var(--wayon-ink-fg,#fff)!important;box-shadow:0 2px 8px -2px rgba(15,23,42,.24)!important}
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-bar .vq-actions button.fb-icon-btn.wayon-icon-btn.vq-primary-add:hover:not(:disabled),
+    .vq-bar .vq-actions button.vq-primary-add:hover:not(:disabled){background:var(--wayon-ink-hover,#27272a)!important;color:var(--wayon-ink-fg,#fff)!important;box-shadow:0 4px 12px -2px rgba(15,23,42,.32)!important}
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-bar .vq-actions button.fb-icon-btn.wayon-icon-btn.vq-bundle-share[data-copied="1"],
+    .vq-bundle-share[data-copied="1"]{background:var(--done-bg,#edf7ef)!important;color:var(--done-dark,#1f7a3a)!important;box-shadow:inset 0 0 0 1px var(--done-border,rgba(31,122,58,.24))!important}
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-result-actions button.fb-icon-btn.wayon-icon-btn.pri{background:var(--wayon-ink,#18181b)!important;color:var(--wayon-ink-fg,#fff)!important;box-shadow:0 2px 8px -2px rgba(15,23,42,.24)!important}
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-result-actions button.fb-icon-btn.wayon-icon-btn.pri:hover{background:var(--wayon-ink-hover,#27272a)!important}
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-result-actions button.fb-icon-btn.wayon-icon-btn.vq-retry-wrong{background:var(--bad-bg,#fdecec)!important;color:var(--bad-dark,#b42318)!important;box-shadow:inset 0 0 0 1px var(--bad-border,rgba(217,48,37,.22))!important}
@@ -4148,6 +4154,57 @@
     }
     return { phase, day };
   };
+  async function shareDailyBundleForStudent(student, day, cachedLists = null, triggerBtn = null) {
+    const shareApi = globalThis.wayonVocabShare;
+    if (typeof shareApi?.shareDailyBundle !== 'function') {
+      flash('整合链接模块未就绪', true);
+      return null;
+    }
+    if (triggerBtn) triggerBtn.disabled = true;
+    try {
+      let liveLists = null;
+      try { liveLists = await getLists(day, student); } catch {}
+      const curLists = {
+        ...(cachedLists && typeof cachedLists === 'object' ? cachedLists : {}),
+        ...(liveLists && typeof liveLists === 'object' ? liveLists : {}),
+      };
+      const vocabGroups = [];
+      for (const p of ['课前', '课后', '补充', '错词']) {
+        const arr = Array.isArray(curLists?.[p]) ? curLists[p] : [];
+        if (arr.length) vocabGroups.push({ label: p, items: arr });
+      }
+      let readingPassages = [];
+      try {
+        const rows = await globalThis.wayonMorningReading?.getStudentDayRows?.(day, student);
+        if (Array.isArray(rows)) {
+          readingPassages = rows
+            .map(r => ({ passage_id: Number(r?.passage_id), mode: r?.mode === '背诵' ? '背诵' : '朗读' }))
+            .filter(r => Number.isInteger(r.passage_id) && r.passage_id >= 1 && r.passage_id <= 150);
+        }
+      } catch {}
+      const res = await shareApi.shareDailyBundle({
+        vocabGroups,
+        readingPassages,
+        day,
+        client: mode === 'cloud' ? client() : null,
+      });
+      if (triggerBtn && res?.url) {
+        triggerBtn.innerHTML = SVG_ICON.check;
+        triggerBtn.dataset.copied = '1';
+        clearTimeout(triggerBtn._bundleShareTimer);
+        triggerBtn._bundleShareTimer = setTimeout(() => {
+          if (triggerBtn.isConnected) triggerBtn.innerHTML = SVG_ICON.shareLink;
+          delete triggerBtn.dataset.copied;
+        }, 1200);
+      }
+      return res;
+    } catch (e) {
+      flash('生成今日整合链接失败：' + (e?.message || e), true);
+      return null;
+    } finally {
+      if (triggerBtn) triggerBtn.disabled = false;
+    }
+  }
   async function copyPlain(text) {
     const t = make('textarea'); t.value = text; t.setAttribute('readonly', '');
     t.style.cssText = 'position:fixed;opacity:0;top:0;left:0'; document.body.append(t);
@@ -6650,7 +6707,13 @@
     if (isMorning && typeof mrApi?.renderPane === 'function') {
       const mrActions = make('div', 'vq-actions');
       bar.append(tabs);
-      mrApi.renderPane(vq, bar, mrActions, { day, student, redraw, card: extraCard });
+      mrApi.renderPane(vq, bar, mrActions, {
+        day,
+        student,
+        redraw,
+        card: extraCard,
+        onShareDailyBundle: btnEl => shareDailyBundleForStudent(student, day, listsLoadFailed ? null : lists, btnEl),
+      });
       return;
     }
     const wrongItemsOf = (res, fallbackItems = []) => {
@@ -6709,42 +6772,18 @@
       syncWrongPanelUi();
     };
     const actions = make('div', 'vq-actions');
+    const bundleShareBtn = iconBtn(
+      'vq-bundle-share',
+      SVG_ICON.shareLink,
+      () => shareDailyBundleForStudent(student, day, listsLoadFailed ? null : lists, bundleShareBtn),
+      '复制今日整合链接',
+      '复制今日整合链接（全部单词 + 晨读美文）'
+    );
+    actions.append(bundleShareBtn);
     const prevShownInMulti = (phase === '补充' && previousResult?.value && suppCompleted.some(r => sessionKey(r) === sessionKey(previousResult.value)))
       || (phase === '错词' && previousResult?.value && wrongCompleted.some(r => sessionKey(r) === sessionKey(previousResult.value)));
     if (previousResult && !(isMultiBatchPhase(phase) ? prevShownInMulti : doneNow)) {
       actions.append(iconBtn('vq-prev', SVG_ICON.history, () => showResult(previousResult.value, '上次抽背结果'), '上次结果', '上次结果'));
-    }
-    actions.append(iconBtn('vq-pick', SVG_ICON.pick, () => {
-      if (phase === '错词') {
-        const baseItems = legacyDoneWrong ? [] : items;
-        openWrongPicker(student, learners, day, baseItems, nextItems => {
-          items.splice(0, items.length, ...nextItems);
-          if (items.length) freshWrongLists.add(suppCacheKey);
-          else { freshWrongLists.delete(suppCacheKey); wrongPanelOpen.delete(wrongPanelKey); }
-          void keep();
-        });
-        return;
-      }
-      if (phase === '补充' && legacyDoneSupp) {
-        const nextItems = [];
-        openPicker(student, learners, nextItems, () => {
-          if (!nextItems.length) return;
-          items.splice(0, items.length, ...nextItems);
-          freshSuppLists.add(suppCacheKey);
-          void keep();
-        }, {phase});
-        return;
-      }
-      openPicker(student, learners, items, () => {
-        if (phase === '补充' && items.length) freshSuppLists.add(suppCacheKey);
-        void keep();
-      }, {phase});
-    }, phase === '错词' ? '挑选错词' : '选词', phase === '错词' ? '挑选历史错词' : '选词'));
-    if (phase === '错词') {
-      const tip = isWrongPanelOpen ? '收起错词编辑' : '展开错词筛选与编辑';
-      wrongToggleBtn = iconBtn('vq-wrong-toggle' + (isWrongPanelOpen ? ' is-open' : ''), SVG_ICON.chevronDown, toggleWrongPanel, tip, tip);
-      wrongToggleBtn.setAttribute('aria-expanded', String(isWrongPanelOpen));
-      actions.append(wrongToggleBtn);
     }
     if (phase === '课前') {
       const recBtn = iconBtn('vq-rec', SVG_ICON.rec, async () => {
@@ -6797,6 +6836,45 @@
       }, '本节全部内容', '本节全部生词');
       actions.append(allBtn);
     }
+    if (phase === '错词') {
+      const tip = isWrongPanelOpen ? '收起错词编辑' : '展开错词筛选与编辑';
+      wrongToggleBtn = iconBtn('vq-wrong-toggle' + (isWrongPanelOpen ? ' is-open' : ''), SVG_ICON.chevronDown, toggleWrongPanel, tip, tip);
+      wrongToggleBtn.setAttribute('aria-expanded', String(isWrongPanelOpen));
+      actions.append(wrongToggleBtn);
+    }
+    const primaryPickBtn = iconBtn(
+      phase === '错词' ? 'pri vq-pick vq-wrong-pick vq-primary-add' : 'pri vq-pick vq-primary-add',
+      SVG_ICON.plus,
+      () => {
+        if (phase === '错词') {
+          const baseItems = legacyDoneWrong ? [] : items;
+          openWrongPicker(student, learners, day, baseItems, nextItems => {
+            items.splice(0, items.length, ...nextItems);
+            if (items.length) freshWrongLists.add(suppCacheKey);
+            else { freshWrongLists.delete(suppCacheKey); wrongPanelOpen.delete(wrongPanelKey); }
+            void keep();
+          });
+          return;
+        }
+        if (phase === '补充' && legacyDoneSupp) {
+          const nextItems = [];
+          openPicker(student, learners, nextItems, () => {
+            if (!nextItems.length) return;
+            items.splice(0, items.length, ...nextItems);
+            freshSuppLists.add(suppCacheKey);
+            void keep();
+          }, {phase});
+          return;
+        }
+        openPicker(student, learners, items, () => {
+          if (phase === '补充' && items.length) freshSuppLists.add(suppCacheKey);
+          void keep();
+        }, {phase});
+      },
+      phase === '错词' ? '挑选错词' : '选词',
+      phase === '错词' ? '挑选错词' : '选词'
+    );
+    actions.append(primaryPickBtn);
     bar.append(tabs, actions); vq.append(bar);
     const parseLinesIntoItems = async (rawText, seedItems = [], {replaceAll = false} = {}) => {
       let parsed = parseFeedback('词汇\n' + rawText, {allowPronunciation: true}).map(w => stripSyntheticVocabMeta(w, rawText));
@@ -8544,7 +8622,7 @@
     }
   }
   globalThis.wayonVocab = {parseFeedback, lessonNo, subjectOf, learnersFor};
-  Object.assign(globalThis.wayonVocab, {close, openLibrary, closeLibrary, renderLibraryPanel, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, isMonthEndWindow, speakableQuizText, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab, displayStudent, addPronunciationWords, copyPlain, flash, syncExtraQuizCards});
+  Object.assign(globalThis.wayonVocab, {close, openLibrary, closeLibrary, renderLibraryPanel, shareDailyBundleForStudent, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, isMonthEndWindow, speakableQuizText, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab, displayStudent, addPronunciationWords, copyPlain, flash, syncExtraQuizCards});
   globalThis.wayonLibrary = {open: openLibrary, close: closeLibrary, isOpen: () => libraryOpen, getView: () => libraryView};
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true}); else start();
 })();

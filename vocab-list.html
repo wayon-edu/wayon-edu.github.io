@@ -99,13 +99,196 @@
         <p id="list-hint" class="list-hint">轻触任意词条立即听发音 · 底部支持顺序连播与跟读停顿</p>
       </section>
 
+      <nav id="bundle-tabs-wrap" class="bundle-tabs-wrap" aria-label="今日读背分栏" hidden>
+        <div id="bundle-tabs" class="bundle-tabs" role="tablist"></div>
+      </nav>
+
       <section id="vocab-list-root" class="vocab-sections" data-mask="all" aria-label="词汇清单"></section>
 
+      <section id="reading-view" class="mr-view" aria-label="晨读美文" hidden>
+        <div id="mr-loading" class="state-card skeleton-card" aria-busy="true" hidden>
+          <div class="sk-line sk-pill"></div>
+          <div class="sk-line sk-title"></div>
+          <div class="sk-list">
+            <div class="sk-row"></div>
+            <div class="sk-row"></div>
+          </div>
+        </div>
+
+        <div id="mr-error" class="state-card error-card" role="alert" hidden>
+          <div class="error-icon" aria-hidden="true">!</div>
+          <h2 class="error-title">加载晨读美文失败</h2>
+          <p id="mr-error-msg" class="error-message">网络波动或数据暂不可用，请稍后重试。</p>
+          <button type="button" id="mr-retry-btn" class="primary-btn">重新加载</button>
+        </div>
+
+        <div id="mr-content" class="mr-content" hidden>
+          <div class="mr-passage-card">
+            <div class="mr-meta-row">
+              <div class="mr-meta-pills">
+                <span class="meta-pill" id="mr-meta-id">Passage 1</span>
+                <span class="meta-pill mr-mode-pill" id="mr-meta-mode">朗读</span>
+                <span class="meta-pill meta-pill-muted" id="mr-meta-source" hidden></span>
+                <span class="mr-meta-words" id="mr-meta-words"></span>
+              </div>
+              <a id="mr-fullscreen-link" class="mr-fullscreen-link" href="./reading.html">沉浸全屏跟读 ↗</a>
+            </div>
+
+            <h2 id="mr-title" class="mr-title" lang="en"></h2>
+            <p id="mr-title-zh" class="mr-title-zh" hidden></p>
+
+            <div id="mr-body" class="mr-body" lang="en"></div>
+
+            <p class="mr-tip">轻触任意单词可查音标与发音 · 支持美音/英音跟读与单句循环</p>
+          </div>
+
+          <section id="mr-study-aids" class="mr-study-aids" aria-label="辅助学习资料">
+            <details id="mr-sec-translation" class="mr-aid-card">
+              <summary class="mr-aid-summary">
+                <span class="mr-aid-label">【美文翻译】</span>
+              </summary>
+              <div id="mr-content-translation" class="mr-aid-body"></div>
+            </details>
+
+            <details id="mr-sec-vocab" class="mr-aid-card">
+              <summary class="mr-aid-summary">
+                <span class="mr-aid-label">【重点词汇】</span>
+                <span id="mr-vocab-count" class="mr-aid-count"></span>
+              </summary>
+              <div id="mr-content-vocab" class="mr-aid-body"></div>
+            </details>
+
+            <details id="mr-sec-phrases" class="mr-aid-card">
+              <summary class="mr-aid-summary">
+                <span class="mr-aid-label">【妙语连珠】</span>
+                <span id="mr-phrases-count" class="mr-aid-count"></span>
+              </summary>
+              <div id="mr-content-phrases" class="mr-aid-body"></div>
+            </details>
+
+            <details id="mr-sec-notes" class="mr-aid-card">
+              <summary class="mr-aid-summary">
+                <span class="mr-aid-label">【名师点睛】</span>
+                <span id="mr-notes-count" class="mr-aid-count"></span>
+              </summary>
+              <div id="mr-content-notes" class="mr-aid-body"></div>
+            </details>
+          </section>
+        </div>
+      </section>
+
       <footer class="site-footer">
-        <p>Wayon 维安教育 · 词汇</p>
+        <p id="site-footer-text">Wayon 维安教育 · 词汇</p>
       </footer>
     </article>
   </main>
+
+  <aside id="reading-player-dock" class="player-dock mr-player-dock" aria-label="晨读美文播放器" hidden>
+    <audio id="mr-audio" preload="none" playsinline webkit-playsinline></audio>
+
+    <div class="player-inner">
+      <div id="mr-loop-strip" class="mr-loop-strip" hidden>
+        <span class="mr-loop-badge">
+          <span class="mr-loop-dot" aria-hidden="true"></span>
+          <span id="mr-loop-label">单句循环 · 第 1 / 1 句</span>
+        </span>
+        <div class="mr-loop-btns">
+          <button type="button" id="mr-prev-sent-btn" class="mr-loop-step-btn" aria-label="上一句">上一句</button>
+          <button type="button" id="mr-next-sent-btn" class="mr-loop-step-btn" aria-label="下一句">下一句</button>
+          <button type="button" id="mr-close-loop-btn" class="mr-loop-step-btn" aria-label="退出单句循环">关闭</button>
+        </div>
+      </div>
+
+      <div class="mr-scrubber-row">
+        <span id="mr-time-current" class="mr-time-label">0:00</span>
+        <input id="mr-scrubber" class="mr-scrubber" type="range" min="0" max="1000" value="0" step="1" aria-label="晨读播放进度">
+        <span id="mr-time-duration" class="mr-time-label">0:00</span>
+      </div>
+
+      <div class="mr-controls-row">
+        <div class="dock-menu-wrap mr-speed-wrap">
+          <button type="button" id="mr-speed-btn" class="player-pill-btn" aria-expanded="false" aria-controls="mr-speed-menu" aria-label="晨读播放倍速">
+            <span id="mr-speed-label">1.0x</span>
+          </button>
+          <div id="mr-speed-menu" class="dock-menu mr-speed-menu" role="group" aria-label="选择晨读倍速" hidden>
+            <button type="button" class="dock-opt" data-mr-speed="0.75" aria-pressed="false">0.75x</button>
+            <button type="button" class="dock-opt" data-mr-speed="0.9" aria-pressed="false">0.9x</button>
+            <button type="button" class="dock-opt" data-mr-speed="1" aria-pressed="true">1.0x</button>
+            <button type="button" class="dock-opt" data-mr-speed="1.25" aria-pressed="false">1.25x</button>
+          </div>
+        </div>
+
+        <button type="button" id="mr-play-pause-btn" class="play-btn" aria-label="播放晨读" aria-pressed="false">
+          <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l10.8-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14Z"/>
+          </svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="6" y="5" width="4.5" height="14" rx="1.4"/>
+            <rect x="13.5" y="5" width="4.5" height="14" rx="1.4"/>
+          </svg>
+        </button>
+
+        <button type="button" id="mr-loop-btn" class="player-pill-btn mr-loop-toggle" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 2l4 4-4 4"/>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+            <path d="M7 22l-4-4 4-4"/>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+          </svg>
+          <span>单句循环</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div id="mr-word-popover" class="mr-word-popover" role="dialog" aria-labelledby="mr-wp-word" hidden>
+    <div class="mr-wp-header">
+      <div class="mr-wp-title-group">
+        <strong id="mr-wp-word" class="mr-wp-word" lang="en"></strong>
+        <span id="mr-wp-pos" class="mr-wp-pos" hidden></span>
+      </div>
+      <button type="button" id="mr-wp-close-btn" class="mr-wp-close-btn" aria-label="关闭查词卡">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="mr-wp-phonetics">
+      <button type="button" class="mr-wp-phonetic-btn" id="mr-wp-us-btn" data-wp-accent="us" aria-label="播放美音发音">
+        <span class="mr-wp-accent-tag">美</span>
+        <span class="mr-wp-ipa" id="mr-wp-ipa-us" lang="en"></span>
+        <svg class="mr-wp-speaker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5 6 9H2v6h4l5 4V5Z"/>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+          <path d="M18.8 5.8a9 9 0 0 1 0 12.4"/>
+        </svg>
+      </button>
+
+      <button type="button" class="mr-wp-phonetic-btn" id="mr-wp-uk-btn" data-wp-accent="uk" aria-label="播放英音发音">
+        <span class="mr-wp-accent-tag">英</span>
+        <span class="mr-wp-ipa" id="mr-wp-ipa-uk" lang="en"></span>
+        <svg class="mr-wp-speaker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5 6 9H2v6h4l5 4V5Z"/>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+          <path d="M18.8 5.8a9 9 0 0 1 0 12.4"/>
+        </svg>
+      </button>
+    </div>
+
+    <p id="mr-wp-meaning" class="mr-wp-meaning"></p>
+    <p id="mr-wp-lemma" class="mr-wp-lemma" hidden></p>
+
+    <div class="mr-wp-actions">
+      <button type="button" id="mr-wp-play-sent-btn" class="mr-wp-action-btn mr-wp-action-primary">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l10.8-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14Z"/>
+        </svg>
+        <span>从这句开始播</span>
+      </button>
+      <button type="button" id="mr-wp-loop-sent-btn" class="mr-wp-action-btn">单句循环</button>
+    </div>
+  </div>
 
   <aside id="player-dock" class="player-dock" aria-label="顺序连播跟读播放器" hidden>
     <audio id="vl-audio" preload="none" playsinline webkit-playsinline></audio>

@@ -416,11 +416,175 @@
     return decodeURIComponent(escape(bin));
   }
 
+  function normalizeBundleEntry(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    if (raw.kind === 'reading') {
+      const pid = Number(raw.passage_id);
+      if (!Number.isInteger(pid) || pid < 1 || pid > 150) return null;
+      const mode = raw.mode === '背诵' ? '背诵' : '朗读';
+      return {
+        kind: 'reading',
+        passage_id: pid,
+        mode,
+        word: 'Passage ' + pid,
+      };
+    }
+    const base = normalizeShareItems([raw])[0];
+    if (!base) return null;
+    const group = capText(raw.group, 24);
+    if (raw.kind === 'vocab' || group) {
+      return {
+        kind: 'vocab',
+        ...(group ? { group } : {}),
+        ...base,
+      };
+    }
+    return base;
+  }
+
+  function hasBundleMarkers(items) {
+    return Array.isArray(items) && items.some(it => it && (it.kind === 'reading' || it.kind === 'vocab' || Boolean(it.group)));
+  }
+
+  /**
+   * Builds a strictly zero-PII daily study bundle payload packing reading passages
+   * first (never dropped) followed by grouped vocab items, staying <= 300 total items.
+   */
+  function buildDailyBundlePayload(opts = {}) {
+    const rawReadings = Array.isArray(opts?.readingPassages) ? opts.readingPassages : [];
+    const readingMap = new Map();
+    for (const r of rawReadings) {
+      if (!r || typeof r !== 'object') continue;
+      const pid = Number(r.passage_id ?? r.id);
+      if (!Number.isInteger(pid) || pid < 1 || pid > 150) continue;
+      const mode = r.mode === '背诵' ? '背诵' : '朗读';
+      const prev = readingMap.get(pid);
+      if (!prev || mode === '背诵') {
+        readingMap.set(pid, {
+          kind: 'reading',
+          passage_id: pid,
+          mode,
+          word: 'Passage ' + pid,
+        });
+      }
+    }
+    const readingEntries = [...readingMap.values()].sort((a, b) => a.passage_id - b.passage_id);
+
+    const rawGroups = Array.isArray(opts?.vocabGroups) ? opts.vocabGroups : [];
+    const normalizedGroups = [];
+    for (const g of rawGroups) {
+      if (!g || typeof g !== 'object') continue;
+      const label = capText(g.label, 24) || '词汇';
+      const cleanItems = normalizeShareItems(g.items);
+      if (!cleanItems.length) continue;
+      normalizedGroups.push({ label, items: cleanItems });
+    }
+
+    if (!readingEntries.length && !normalizedGroups.length) {
+      return {
+        empty: true,
+        title: '',
+        items: [],
+        summaryParts: [],
+        partsSummary: '',
+        vocabCount: 0,
+        readingCount: 0,
+        vocabGroups: [],
+        readingPassages: [],
+      };
+    }
+
+    const vocabBudget = Math.max(0, MAX_SHARE_ITEMS - readingEntries.length);
+    const totalRawVocab = normalizedGroups.reduce((acc, g) => acc + g.items.length, 0);
+
+    let packedGroups = normalizedGroups;
+    if (totalRawVocab > vocabBudget) {
+      // First deduplicate repeated words across later groups while keeping earlier groups intact
+      const seenWords = new Set();
+      const deduped = [];
+      for (const g of normalizedGroups) {
+        const kept = [];
+        for (const it of g.items) {
+          const key = it.word.toLowerCase();
+          if (seenWords.has(key)) continue;
+          seenWords.add(key);
+          kept.push(it);
+        }
+        if (kept.length) deduped.push({ label: g.label, items: kept });
+      }
+      // Then cleanly cap at remaining vocabBudget preserving group order
+      let remaining = vocabBudget;
+      packedGroups = [];
+      for (const g of deduped) {
+        if (remaining <= 0) break;
+        const slice = g.items.slice(0, remaining);
+        if (slice.length) {
+          packedGroups.push({ label: g.label, items: slice });
+          remaining -= slice.length;
+        }
+      }
+    }
+
+    const vocabEntries = [];
+    const finalGroupMeta = [];
+    for (const g of packedGroups) {
+      if (!g.items.length) continue;
+      finalGroupMeta.push({ label: g.label, count: g.items.length });
+      for (const it of g.items) {
+        const entry = { kind: 'vocab', group: g.label, word: it.word };
+        if (it.pos) entry.pos = it.pos;
+        if (it.meaning) entry.meaning = it.meaning;
+        if (it.section) entry.section = it.section;
+        if (it.heading) entry.heading = it.heading;
+        if (it.notes) entry.notes = it.notes;
+        vocabEntries.push(entry);
+      }
+    }
+
+    const items = [...readingEntries, ...vocabEntries].slice(0, MAX_SHARE_ITEMS);
+    const hasVocab = vocabEntries.length > 0;
+    const hasReading = readingEntries.length > 0;
+
+    const dayText = formatMonthDay(opts?.day);
+    let title = sanitizeTitle(opts?.title);
+    if (!title) {
+      if (hasVocab && hasReading) title = dayText ? dayText + ' 今日读背' : '今日读背';
+      else if (hasVocab) title = dayText ? dayText + ' 词汇清单' : '词汇清单';
+      else title = dayText ? dayText + ' 晨读任务' : '晨读任务';
+    }
+
+    const summaryParts = finalGroupMeta.map(g => g.label + ' ' + g.count + ' 词');
+    if (hasReading) {
+      summaryParts.push('晨读 ' + readingEntries.map(r => 'P' + r.passage_id).join('+'));
+    }
+
+    return {
+      empty: false,
+      title,
+      items,
+      summaryParts,
+      partsSummary: summaryParts.join(' · '),
+      vocabCount: vocabEntries.length,
+      readingCount: readingEntries.length,
+      vocabGroups: finalGroupMeta,
+      readingPassages: readingEntries.map(r => ({ passage_id: r.passage_id, mode: r.mode })),
+    };
+  }
+
   /**
    * Encodes { title, items } into a compact, zero-PII offline URL hash `#d=<base64url>`.
+   * Uses v1 tuple encoding for plain vocab lists and v2 object encoding for daily bundles.
    */
   function encodeFallbackHash(payload) {
-    const items = normalizeShareItems(payload?.items);
+    const rawItems = Array.isArray(payload?.items) ? payload.items : [];
+    const isBundle = hasBundleMarkers(rawItems);
+    if (isBundle) {
+      const bundleItems = rawItems.map(normalizeBundleEntry).filter(Boolean).slice(0, MAX_SHARE_ITEMS);
+      const title = sanitizeTitle(payload?.title) || '今日读背';
+      const compact = JSON.stringify({ v: 2, t: title, i: bundleItems });
+      return '#d=' + bytesToBase64Url(encodeUtf8(compact));
+    }
+    const items = normalizeShareItems(rawItems);
     const title = buildDefaultTitle(payload || {});
     const rows = items.map(it => {
       const tuple = [
@@ -471,6 +635,13 @@
     }
     if (!parsed || typeof parsed !== 'object') return null;
 
+    if (parsed.v === 2 && Array.isArray(parsed.i)) {
+      const bundleItems = parsed.i.map(normalizeBundleEntry).filter(Boolean).slice(0, MAX_SHARE_ITEMS);
+      if (!bundleItems.length) return null;
+      const title = sanitizeTitle(typeof parsed.t === 'string' ? parsed.t : '') || '今日读背';
+      return { title, items: bundleItems };
+    }
+
     let rawItems = [];
     let rawTitle = '';
     if (Array.isArray(parsed.i)) {
@@ -490,6 +661,13 @@
       rawItems = parsed.items;
     } else {
       return null;
+    }
+
+    if (hasBundleMarkers(rawItems)) {
+      const bundleItems = rawItems.map(normalizeBundleEntry).filter(Boolean).slice(0, MAX_SHARE_ITEMS);
+      if (!bundleItems.length) return null;
+      const title = sanitizeTitle(rawTitle) || '今日读背';
+      return { title, items: bundleItems };
     }
 
     const items = normalizeShareItems(rawItems);
@@ -726,7 +904,7 @@
     }
   }
 
-  function showShareBanner({ url, title, count, copied, fallback, onRename }) {
+  function showNoticeToast(message) {
     if (typeof document === 'undefined' || !document.body) return;
     ensureBannerStyle();
     dismissShareBanner();
@@ -741,9 +919,44 @@
     const textWrap = document.createElement('div');
     const heading = document.createElement('div');
     heading.className = 'wayon-vshare-title';
-    heading.textContent = copied
+    heading.textContent = message;
+    textWrap.append(heading);
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'wayon-vshare-close';
+    closeBtn.textContent = '×';
+    closeBtn.setAttribute('aria-label', '关闭提示');
+    closeBtn.onclick = dismissShareBanner;
+    top.append(textWrap, closeBtn);
+    wrap.append(top);
+    document.body.append(wrap);
+    bannerEl = wrap;
+
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => {
+      if (bannerEl === wrap) dismissShareBanner();
+    }, 3200);
+  }
+
+  function showShareBanner({ url, title, count, copied, fallback, headingText, previewLabel, onRename }) {
+    if (typeof document === 'undefined' || !document.body) return;
+    ensureBannerStyle();
+    dismissShareBanner();
+
+    const wrap = document.createElement('div');
+    wrap.className = 'wayon-vshare-toast';
+    wrap.setAttribute('role', 'status');
+    wrap.setAttribute('aria-live', 'polite');
+
+    const top = document.createElement('div');
+    top.className = 'wayon-vshare-top';
+    const textWrap = document.createElement('div');
+    const heading = document.createElement('div');
+    heading.className = 'wayon-vshare-title';
+    heading.textContent = headingText || (copied
       ? (fallback ? '已复制离线发音链接' : '已复制发音链接') + ' · ' + count + ' 项'
-      : '发音链接已生成 · ' + count + ' 项（点下方按钮复制）';
+      : '发音链接已生成 · ' + count + ' 项（点下方按钮复制）');
     const sub = document.createElement('div');
     sub.className = 'wayon-vshare-sub';
     sub.textContent = title;
@@ -775,7 +988,7 @@
     previewLink.href = url;
     previewLink.target = '_blank';
     previewLink.rel = 'noopener noreferrer';
-    previewLink.textContent = '预览词单';
+    previewLink.textContent = previewLabel || '预览词单';
 
     const renameBtn = document.createElement('button');
     renameBtn.type = 'button';
@@ -931,8 +1144,94 @@
     return { url, code, copied, title, count: items.length, reused, fallback };
   }
 
+  /**
+   * Creates or reuses a single unified daily study bundle link combining ALL assigned
+   * vocabulary groups (课前/课后/补充/错词) plus ALL assigned 晨读 passages (zero student PII).
+   */
+  async function shareDailyBundle(opts = {}) {
+    const payload = buildDailyBundlePayload(opts);
+    if (payload.empty) {
+      if (opts?.showUi !== false && typeof document !== 'undefined' && document.body) {
+        showNoticeToast('今日暂无已选单词或晨读');
+      }
+      return {
+        empty: true,
+        copied: false,
+        url: '',
+        code: '',
+        title: '',
+        count: 0,
+        vocabCount: 0,
+        readingCount: 0,
+        partsSummary: '',
+      };
+    }
+
+    const { title, items, partsSummary, vocabCount, readingCount } = payload;
+    const sha = await computeContentHash({ title, items });
+    const sb = opts?.client || globalThis.wayonSupabaseClient?.client || null;
+
+    let code = '';
+    let url = '';
+    let reused = false;
+    let fallback = false;
+
+    if (sb && typeof sb.from === 'function') {
+      try {
+        const saved = await persistShareCloud(sb, { title, items, sha });
+        code = saved.code;
+        reused = saved.reused;
+        url = buildShareUrl(code, opts?.baseUrl);
+      } catch (err) {
+        if (opts?.strictCloud) throw err;
+        fallback = true;
+      }
+    } else {
+      fallback = true;
+    }
+
+    if (fallback) {
+      url = buildShareUrl('', opts?.baseUrl) + encodeFallbackHash({ title, items });
+    }
+
+    const copied = opts?.copy === false ? false : await copyText(url);
+    const summaryParen = partsSummary ? '（' + partsSummary + '）' : '';
+    const headingText = copied
+      ? (fallback ? '已复制离线整合链接' : '已复制今日整合链接') + summaryParen
+      : '今日整合链接已生成' + summaryParen;
+
+    if (opts?.showUi !== false && typeof document !== 'undefined' && document.body) {
+      showShareBanner({
+        url,
+        title,
+        count: items.length,
+        copied,
+        fallback,
+        headingText,
+        previewLabel: '预览链接',
+        onRename: (nextTitle) => shareDailyBundle({ ...opts, title: nextTitle }),
+      });
+    }
+
+    return {
+      empty: false,
+      url,
+      code,
+      copied,
+      title,
+      count: items.length,
+      vocabCount,
+      readingCount,
+      partsSummary,
+      reused,
+      fallback,
+    };
+  }
+
   globalThis.wayonVocabShare = {
     shareList,
+    shareDailyBundle,
+    buildDailyBundlePayload,
     normalizeShareItems,
     buildDefaultTitle,
     speakableWordText,

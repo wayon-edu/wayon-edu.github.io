@@ -4245,6 +4245,7 @@
       margin:0!important;
       border-radius:var(--wayon-r-panel)!important;
       min-width:0!important;
+      box-sizing:border-box!important;
     }
     @supports not (content-visibility:auto){
       body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed){contain:layout style paint}
@@ -4259,6 +4260,7 @@
       border-radius:var(--wayon-r-panel) var(--wayon-r-panel) 0 0!important;
       background:var(--wayon-card-head-bg)!important;
       border-bottom:1px solid var(--wayon-card-head-line)!important;
+      box-sizing:border-box!important;
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-student-name,
     body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed)>.qhead{
@@ -4286,6 +4288,7 @@
       margin:0!important;
       padding:0!important;
       gap:6px!important;
+      box-sizing:border-box!important;
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-session{
       display:flex!important;
@@ -4296,6 +4299,7 @@
       margin:0!important;
       padding:0!important;
       gap:6px!important;
+      box-sizing:border-box!important;
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-session>span:first-child{
       flex:1 1 auto!important;
@@ -4307,6 +4311,8 @@
     body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-session>.vq-check,
     body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-session>.vq-remove-extra{
       flex:0 0 auto!important;
+      margin:0!important;
+      box-sizing:border-box!important;
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-session>.vq-remove-extra.fb-icon-btn{
       width:34px!important;
@@ -4337,9 +4343,11 @@
       min-width:34px!important;
       height:34px!important;
       min-height:34px!important;
+      margin:0!important;
       padding:0!important;
       border:0!important;
       border-radius:999px!important;
+      box-sizing:border-box!important;
       background:var(--wayon-sage-bg)!important;
       box-shadow:inset 0 0 0 1px var(--wayon-sage-ring)!important;
       color:var(--wayon-sage)!important;
@@ -4372,6 +4380,10 @@
       display:flex!important;
       flex-direction:column!important;
       gap:10px!important;
+      width:100%!important;
+      margin:0!important;
+      padding:0!important;
+      box-sizing:border-box!important;
       font-family:var(--apple-sans)!important;
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-bar{
@@ -4380,7 +4392,11 @@
       justify-content:space-between!important;
       flex-wrap:nowrap!important;
       gap:6px!important;
+      width:100%!important;
+      margin:0!important;
+      padding:0!important;
       min-width:0!important;
+      box-sizing:border-box!important;
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-bar .vq-tabs{
       flex:0 0 auto!important;
@@ -4406,8 +4422,29 @@
       display:inline-flex!important;
       align-items:center!important;
       flex-wrap:nowrap!important;
-      gap:5px!important;
-      margin-left:auto!important;
+      gap:6px!important;
+      margin:0 0 0 auto!important;
+      padding:0!important;
+      box-sizing:border-box!important;
+    }
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-bar .vq-actions>button{
+      margin:0!important;
+      box-sizing:border-box!important;
+    }
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-bar .vq-actions .vq-primary-add{
+      background:var(--wayon-ink)!important;
+      color:var(--wayon-ink-fg)!important;
+      box-shadow:0 2px 8px -2px rgba(15,23,42,.24)!important;
+    }
+    @media(hover:hover){
+      body.wayon-workbench[data-mode=quiz] #list .quiz .vq-bar .vq-actions .vq-primary-add:hover{
+        background:var(--wayon-brand-cta-hover)!important;
+        box-shadow:0 4px 12px -2px rgba(15,23,42,.32)!important;
+      }
+    }
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-bar .vq-actions .vq-bundle-share[data-copied="1"]{
+      background:var(--wayon-sage-pill)!important;
+      color:var(--wayon-sage)!important;
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-bar .vq-actions button:not(.wayon-icon-btn):not(.fb-icon-btn),
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-result-actions .fb-btn:not(.wayon-icon-btn):not(.fb-icon-btn){
@@ -4487,6 +4524,7 @@
       box-shadow:none!important;
       border-top:1px solid var(--apple-hairline)!important;
       min-width:0!important;
+      box-sizing:border-box!important;
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done):has(.fb-meta){
       flex-wrap:wrap!important;
@@ -4656,6 +4694,7 @@
       box-shadow:none!important;
       border-top:1px solid var(--apple-hairline)!important;
       min-width:0!important;
+      box-sizing:border-box!important;
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-done .vq-result-info{
       flex:1 1 auto!important;
@@ -4699,6 +4738,7 @@
     @media(max-width:599px),(pointer:coarse){
       body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-fold,
       body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-session>.vq-remove-extra.fb-icon-btn,
+      body.wayon-workbench[data-mode=quiz] #list .quiz .vq-bar .vq-actions>button.wayon-icon-btn,
       body.wayon-workbench[data-mode=quiz] #list .quiz .vq-paste .vq-paste-add{
         width:40px!important;
         min-width:40px!important;

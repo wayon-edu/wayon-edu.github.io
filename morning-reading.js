@@ -589,6 +589,12 @@
       .sort((a, b) => (a.created_at || '').localeCompare(b.created_at || '') || a.passage_id - b.passage_id);
   }
 
+  async function getStudentDayRows(day, student) {
+    const d = String(day || curDay());
+    await ensureDayLoaded(d).catch(() => []);
+    return rowsForDayStudent(d, student);
+  }
+
   function activeStudentsForDay(day) {
     const seen = new Set();
     const out = [];
@@ -2557,21 +2563,47 @@
   }
 
   // ---------- Render Student Card「晨读」Pane (called by vocab.js fillLists) ----------
-  function renderPane(vq, bar, actions, { day, student, redraw }) {
+  function renderPane(vq, bar, actions, { day, student, redraw, onShareDailyBundle } = {}) {
     const cleanStudent = displayStudent(student);
     const d = String(day || curDay());
 
-    // Circular 34px right-aligned actions inside .vq-bar: [历史, 选篇] (global link lives in 抽背 topbar; each row has its own ?p=N link)
+    // Circular 34px right-aligned actions inside .vq-bar: [🔗 今日整合链接, 🕒 历史, ＋ 选篇 (black circle)]
     actions.classList?.add('mr-bar-actions');
+    const bundleTip = '复制今日整合链接（全部单词 + 晨读美文）';
+    const bundleBtn = makeIconBtn('vq-bundle-share mr-pane-bundle', SVG.link, async e => {
+      e?.stopPropagation?.();
+      if (typeof onShareDailyBundle === 'function') {
+        await onShareDailyBundle(bundleBtn);
+        return;
+      }
+      const shareApi = globalThis.wayonVocabShare;
+      if (typeof shareApi?.shareDailyBundle !== 'function') {
+        toast('分享模块尚未加载，请刷新后重试', true);
+        return;
+      }
+      const rows = await getStudentDayRows(d, cleanStudent);
+      const res = await shareApi.shareDailyBundle({
+        vocabGroups: [],
+        readingPassages: rows,
+        day: d,
+        client: sbClient(),
+      });
+      if (res && !res.empty && res.copied !== false) {
+        bundleBtn.dataset.copied = '1';
+        clearTimeout(bundleBtn._mrCopiedTimer);
+        bundleBtn._mrCopiedTimer = setTimeout(() => { delete bundleBtn.dataset.copied; }, 1200);
+      }
+    }, bundleTip, bundleTip);
+
     const histBtn = makeIconBtn('mr-pane-hist', SVG.history, () => {
       void openHistoryModal(cleanStudent, { onUpdated: redraw });
     }, '晨读历史', '晨读历史');
 
-    const pickBtn = makeIconBtn('pri mr-pane-pick', SVG.plus, () => {
+    const pickBtn = makeIconBtn('pri mr-pane-pick vq-primary-add', SVG.plus, () => {
       void openPassagePicker(d, cleanStudent, redraw);
     }, '选择晨读篇目', '选篇');
 
-    actions.append(histBtn, pickBtn);
+    actions.append(bundleBtn, histBtn, pickBtn);
     bar.append(actions);
     vq.append(bar);
 
@@ -2600,7 +2632,7 @@
         const pronCnt = dedupeMispronounced(row.mispronounced, p).length;
         const annCnt = (row.annotations || []).length;
 
-        const rowEl = make('div', 'mr-row' + (isDone ? ' is-done' : ''));
+        const rowEl = make('div', 'mr-row mr-item-row' + (isDone ? ' is-done' : ''));
         rowEl.dataset.rowId = row.id;
         rowEl.dataset.pid = String(row.passage_id);
 
@@ -3256,74 +3288,25 @@
     });
   }
 
-  function mountTopbarLinkButton() {
-    const modeAttr = document.body?.getAttribute?.('data-mode') || '';
-    const isQuiz = modeAttr === 'quiz' || Boolean(document.querySelector('#list .quiz'));
-    const topPanel = document.querySelector('.ux-topbar-panel');
-    const quizHead = document.querySelector('#list .quiz > .head');
-    if (topPanel) {
-      // Remove any stale quiz-head fallback button so workbench never shows duplicate link buttons
-      quizHead?.querySelector('.mr-head-link')?.remove();
-      let btn = topPanel.querySelector('.mr-topbar-link');
-      if (isQuiz) {
-        if (!btn) {
-          btn = make('button', 'mr-topbar-link');
-          btn.type = 'button';
-          btn.id = 'mr-copy-link-topbar';
-          btn.innerHTML = SVG.link;
-          btn.setAttribute('aria-label', '复制晨读链接');
-          btn.dataset.tip = '复制晨读链接';
-          btn.title = '复制晨读链接';
-          wireCopyReadingLink(btn);
-          const quizAdd = topPanel.querySelector('.ux-quiz-add');
-          if (quizAdd) quizAdd.after(btn); else topPanel.append(btn);
-        }
-        if (btn.hidden) btn.hidden = false;
-      } else if (btn && !btn.hidden) {
-        btn.hidden = true;
-      }
-      return;
-    }
-    // Fallback only when .ux-topbar-panel is absent (non-ux / minimal DOM)
-    if (quizHead && !quizHead.querySelector('.mr-head-link')) {
-      const headBtn = wireCopyReadingLink(
-        makeIconBtn('mr-head-link', SVG.link, null, '复制晨读链接', '复制晨读链接')
-      );
-      headBtn.id = 'mr-copy-link-head';
-      quizHead.append(headBtn);
-    }
-  }
-
-  // ---------- Styles (Apple clean aesthetic + light/dark mode + 20261202-05 right-edge alignment) ----------
+  // ---------- Styles (Apple clean aesthetic + light/dark mode + 0px flush right-edge alignment) ----------
   function injectStyles() {
     if (document.getElementById('wayon-morning-reading-style')) return;
     const style = make('style');
     style.id = 'wayon-morning-reading-style';
     style.textContent = `
       .mr-sr-only{position:absolute!important;clip-path:inset(50%)!important;overflow:hidden!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;border:0!important;white-space:nowrap!important}
-      /* Topbar circular icon button matching .ux-quiz-add */
-      body.wayon-workbench .ux-topbar-panel .mr-topbar-link{display:none!important}
-      body.wayon-workbench[data-mode=quiz] .ux-topbar-panel .mr-topbar-link:not([hidden]){
-        order:-5!important;flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
-        width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;margin:0!important;
-        border:0!important;border-radius:999px!important;background:var(--apple-surface,#fff)!important;color:var(--fg,#1d1d1f)!important;
-        box-shadow:inset 0 1px 0 var(--apple-card-rim,rgba(255,255,255,.9)),0 1px 3px var(--apple-glass-shadow-tight,rgba(0,0,0,.06)),0 0 0 .5px var(--apple-input-ring,rgba(0,0,0,.1))!important;
-        cursor:pointer!important;transition:color .16s ease,background-color .16s ease,box-shadow .16s ease!important
-      }
-      body.wayon-workbench[data-mode=quiz] .ux-topbar-panel .mr-topbar-link:not([hidden]) svg{display:block!important;width:16.5px!important;height:16.5px!important;flex:none!important;pointer-events:none!important}
-      body.wayon-workbench[data-mode=quiz] .ux-topbar-panel .mr-topbar-link:not([hidden]):hover{background:var(--wayon-btn-hover,var(--code-bg))!important;box-shadow:inset 0 0 0 1px var(--wayon-brand-ring,rgba(24,24,27,.16))!important}
-      body.wayon-workbench[data-mode=quiz] .ux-topbar-panel .mr-topbar-link[data-copied="1"],
-      .mr-row-link[data-copied="1"],.mr-head-link[data-copied="1"],
+      .mr-row-link[data-copied="1"],
+      .vq-bundle-share[data-copied="1"],.mr-pane-bundle[data-copied="1"],
       .mr-lib-copy-all[data-copied="1"],.mr-lib-card-link[data-copied="1"]{color:var(--done-dark,#1b7f37)!important;background:var(--done-bg,rgba(52,199,89,.14))!important}
-      @media(max-width:1023px){body.wayon-workbench[data-mode=quiz] .ux-topbar-panel .mr-topbar-link:not([hidden]){order:-4!important}}
 
-      /* Inside student card 晨读 pane (aligned flush with right edge per 20261202-05) */
-      .mr-pane{margin-top:10px}
-      .mr-pane-empty{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px dashed var(--line-strong,rgba(0,0,0,.14));border-radius:12px;background:var(--card,#fff)}
+      /* Inside student card 晨读 pane (flush 0px right-edge alignment matching .vq-ready:not(.vq-done)) */
+      .mr-pane{width:100%;margin-top:2px;padding:0;box-sizing:border-box}
+      .mr-pane-empty{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 0 2px 0;border:0;border-top:1px solid var(--line,rgba(0,0,0,.07));border-radius:0;background:transparent;box-sizing:border-box}
       .mr-pane-empty-txt{font-size:13px;color:var(--muted,#6e6e73)}
-      .mr-rows{display:flex;flex-direction:column;gap:8px}
-      .mr-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line,rgba(0,0,0,.09));border-radius:12px;background:var(--card,#fff)}
-      .mr-row.is-done{border-color:var(--done-border,rgba(52,199,89,.3));background:color-mix(in srgb,var(--done-bg,rgba(52,199,89,.1)) 45%,var(--card,#fff))}
+      .mr-rows{display:flex;flex-direction:column;gap:0;width:100%;margin:0;padding:0;box-sizing:border-box}
+      .mr-row,.mr-item-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:10px 0 2px 0;border:0;border-top:1px solid var(--line,rgba(0,0,0,.07));border-radius:0;background:transparent;box-shadow:none;box-sizing:border-box}
+      .mr-row+.mr-row,.mr-item-row+.mr-item-row{margin-top:8px}
+      .mr-row.is-done,.mr-item-row.is-done{border-top-color:var(--done-border,rgba(52,199,89,.3));background:transparent}
       .mr-row-info{min-width:0;display:flex;flex-direction:column;gap:5px}
       .mr-row-title{font-size:14px;font-weight:600;color:var(--fg,#1d1d1f);line-height:1.35;overflow-wrap:anywhere}
       .mr-row-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -3333,10 +3316,14 @@
       .mr-status-pill.done{background:var(--done-bg,rgba(52,199,89,.14));color:var(--done-dark,#1b7f37)}
       .mr-status-pill.draft{background:var(--warning-bg,#fff8e8);color:var(--warning-fg,#805300)}
       .mr-row-tally{font-size:11.5px;color:var(--muted,#6e6e73)}
-      .mr-row-acts,.mr-item-acts{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:nowrap}
-      body.wayon-workbench[data-mode=quiz] #list .quiz .mr-row-acts button.fb-icon-btn.wayon-icon-btn{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;border:0!important;border-radius:999px!important}
+      .mr-bar-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:nowrap;margin-left:auto;padding:0}
+      .mr-row-acts,.mr-item-acts{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:nowrap;margin:0;padding:0}
+      body.wayon-workbench[data-mode=quiz] #list .quiz .mr-bar-actions button.fb-icon-btn.wayon-icon-btn,
+      body.wayon-workbench[data-mode=quiz] #list .quiz .mr-row-acts button.fb-icon-btn.wayon-icon-btn{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;margin:0!important;padding:0!important;border:0!important;border-radius:999px!important}
+      body.wayon-workbench[data-mode=quiz] #list .quiz .mr-bar-actions button.fb-icon-btn.wayon-icon-btn.pri,
       body.wayon-workbench[data-mode=quiz] #list .quiz .mr-row-acts button.fb-icon-btn.wayon-icon-btn.pri{background:var(--wayon-ink,#18181b)!important;color:var(--wayon-ink-fg,#fff)!important;box-shadow:0 2px 8px -2px rgba(15,23,42,.24)!important}
       @media(pointer:coarse){
+        body.wayon-workbench[data-mode=quiz] #list .quiz .mr-bar-actions button.fb-icon-btn.wayon-icon-btn,
         body.wayon-workbench[data-mode=quiz] #list .quiz .mr-row-acts button.fb-icon-btn.wayon-icon-btn{width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important}
       }
 
@@ -3572,7 +3559,6 @@
   // ---------- Boot & Lifecycle Observers ----------
   function boot() {
     injectStyles();
-    mountTopbarLinkButton();
     void ensureDayLoaded(curDay()).then(() => {
       updateAllTabLabels(curDay());
       try { globalThis.wayonVocab?.syncExtraQuizCards?.(); } catch {}
@@ -3583,14 +3569,6 @@
       } catch {}
     }).catch(() => {});
 
-    if (typeof MutationObserver === 'function' && document.body) {
-      new MutationObserver(() => { mountTopbarLinkButton(); }).observe(document.body, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ['data-mode'],
-      });
-    }
     window.addEventListener?.('wayon-refresh-ready', () => {
       storeMode = 'pending';
       clearCaches();
@@ -3613,12 +3591,12 @@
     openCheckModal,
     openReportCardModal,
     openHistoryModal,
-    mountTopbarLinkButton,
     updateAllTabLabels,
     // State & Badge queries
     ensureDayLoaded,
     rowsForDay,
     rowsForDayStudent,
+    getStudentDayRows,
     activeStudentsForDay,
     pendingStudentsForDay,
     hasPendingForStudent,

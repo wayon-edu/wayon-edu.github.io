@@ -9,12 +9,15 @@
     pause: 'wayon_vocab_pause',
     speed: 'wayon_vocab_speed',
     loop: 'wayon_vocab_loop',
+    mrSpeed: 'wayon_reading_speed',
   };
 
   const DEFAULT_PUBLIC_CONFIG = {
     url: 'https://qcjyllyatiawkftwqfjf.supabase.co',
     key: 'sb_publishable_ljy3uwM1zNach70iWxqWdA_QYVGLvEo',
   };
+  const DEFAULT_AUDIO_BASE =
+    'https://qcjyllyatiawkftwqfjf.supabase.co/storage/v1/object/public/wayon-morning-audio';
 
   const PAUSE_MS = {
     short: 700,
@@ -27,6 +30,7 @@
     long: '停顿·长',
   };
   const SPEED_OPTIONS = [0.8, 1, 1.2];
+  const MR_SPEED_OPTIONS = [0.75, 0.9, 1, 1.25];
   const REPEAT_GAP_MS = 450;
   const PAIR_GAP_MS = 260;
   const YOUDAO_MAX_LEN = 160;
@@ -34,6 +38,7 @@
   const AUDIO_PLAY_MAX_MS = 22000;
 
   const SPEAKER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6.5 9H3.5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3L11 19V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.8a9 9 0 0 1 0 12.4"/></svg>';
+  const setSpeakerIcon = (el) => { el.innerHTML = SPEAKER_SVG; };
 
   // ---------- Pure Helpers (exported on globalThis.wayonVocabList for testing) ----------
 
@@ -133,18 +138,32 @@
 
   function sanitizeIncomingItem(raw) {
     if (!raw || typeof raw !== 'object') return null;
+    if (raw.kind === 'reading') {
+      const pid = Number(raw.passage_id);
+      if (!Number.isInteger(pid) || pid < 1 || pid > 150) return null;
+      const mode = raw.mode === '背诵' ? '背诵' : '朗读';
+      return {
+        kind: 'reading',
+        passage_id: pid,
+        mode,
+        word: 'Passage ' + pid,
+      };
+    }
     const word = String(raw.word || '').trim().slice(0, 200);
     if (!word) return null;
     const pos = String(raw.pos || '').trim().slice(0, 24);
     const meaning = String(raw.meaning || '').trim().slice(0, 400);
     const section = String(raw.section || '').trim().slice(0, 24);
     const heading = String(raw.heading || '').trim().slice(0, 60);
+    const group = String(raw.group || '').trim().slice(0, 24);
     const notes = Array.isArray(raw.notes)
       ? raw.notes.map(n => String(n || '').trim().slice(0, 500)).filter(Boolean).slice(0, 10)
       : (typeof raw.extra === 'string' && raw.extra.trim() && !raw.extra.startsWith('wayon-feedback-v1:')
           ? [raw.extra.trim().slice(0, 500)]
           : []);
     const out = { word };
+    if (raw.kind === 'vocab' || group) out.kind = 'vocab';
+    if (group) out.group = group;
     if (pos) out.pos = pos;
     if (meaning) out.meaning = meaning;
     if (section) out.section = section;
@@ -171,6 +190,13 @@
     try { parsed = JSON.parse(decodeUtf8(bytes)); } catch { return null; }
     if (!parsed || typeof parsed !== 'object') return null;
 
+    if (parsed.v === 2 && Array.isArray(parsed.i)) {
+      const items = parsed.i.map(sanitizeIncomingItem).filter(Boolean).slice(0, 300);
+      if (!items.length) return null;
+      const title = String(typeof parsed.t === 'string' ? parsed.t : '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 120) || '今日读背';
+      return { title, items };
+    }
+
     let rawTitle = '';
     let rawItems = [];
     if (Array.isArray(parsed.i)) {
@@ -196,6 +222,296 @@
     if (!items.length) return null;
     const title = String(rawTitle || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 120) || '重点词汇清单';
     return { title, items };
+  }
+
+  /**
+   * Splits loaded payload items into bundle tabs vs a single plain vocab list.
+   * Plain vocab list: no kind:'reading' items AND <= 1 distinct vocab group.
+   * Bundle: contains kind:'reading' items and/or >= 2 distinct vocab groups.
+   */
+  function parseBundlePayload(items) {
+    const list = Array.isArray(items) ? items : [];
+    const readingMap = new Map();
+    const vocabGroupMap = new Map();
+    const vocabGroupOrder = [];
+
+    for (const raw of list) {
+      if (!raw || typeof raw !== 'object') continue;
+      if (raw.kind === 'reading') {
+        const pid = Number(raw.passage_id);
+        if (!Number.isInteger(pid) || pid < 1 || pid > 150) continue;
+        const mode = raw.mode === '背诵' ? '背诵' : '朗读';
+        const prev = readingMap.get(pid);
+        if (!prev || mode === '背诵') {
+          readingMap.set(pid, { passage_id: pid, mode });
+        }
+        continue;
+      }
+      const groupKey = String(raw.group || '').trim();
+      if (!vocabGroupMap.has(groupKey)) {
+        vocabGroupMap.set(groupKey, []);
+        vocabGroupOrder.push(groupKey);
+      }
+      vocabGroupMap.get(groupKey).push(raw);
+    }
+
+    const readingTabs = [...readingMap.values()]
+      .sort((a, b) => a.passage_id - b.passage_id)
+      .map(r => ({
+        type: 'reading',
+        id: 'reading:' + r.passage_id,
+        label: '晨读 P' + r.passage_id,
+        passage_id: r.passage_id,
+        mode: r.mode,
+      }));
+
+    const vocabTabs = vocabGroupOrder.map((key, idx) => {
+      const grpItems = vocabGroupMap.get(key) || [];
+      return {
+        type: 'vocab',
+        id: 'vocab:' + idx,
+        label: key || '词汇',
+        count: grpItems.length,
+        items: grpItems,
+      };
+    });
+
+    const distinctNamedGroups = vocabGroupOrder.filter(Boolean);
+    const isBundle = readingTabs.length > 0 || distinctNamedGroups.length >= 2 || vocabTabs.length >= 2;
+    const tabs = [...vocabTabs, ...readingTabs];
+    const totalVocabCount = vocabTabs.reduce((acc, t) => acc + t.count, 0);
+    const totalReadingCount = readingTabs.length;
+
+    return {
+      isBundle,
+      vocabTabs,
+      readingTabs,
+      tabs,
+      totalVocabCount,
+      totalReadingCount,
+    };
+  }
+
+  // ---------- Inline Morning Reading Pure Helpers (parity with reading.js) ----------
+  const MR_IRREGULAR_LEMMAS = {
+    "won't": ['will'], "can't": ['can'], "shan't": ['shall'], "don't": ['do'],
+    "doesn't": ['do', 'does'], "didn't": ['do', 'did'], "isn't": ['be', 'is'],
+    "aren't": ['be', 'are'], "wasn't": ['be', 'was'], "weren't": ['be', 'were'],
+    "haven't": ['have'], "hasn't": ['have', 'has'], "hadn't": ['have', 'had'],
+    "wouldn't": ['would'], "couldn't": ['could'], "shouldn't": ['should'],
+    "mustn't": ['must'], "i'm": ['i'], "it's": ['it'], "that's": ['that'],
+    "there's": ['there'], "what's": ['what'], "who's": ['who'], "let's": ['let'],
+  };
+
+  function normalizeWordKey(raw) {
+    if (typeof raw !== 'string') return '';
+    return raw
+      .replace(/[\u2018\u2019\u2032]/g, "'")
+      .replace(/[\u2010\u2011\u2012\u2013]/g, '-')
+      .trim()
+      .replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$/g, '')
+      .toLowerCase();
+  }
+
+  function generateInflectionCandidates(key) {
+    const k = normalizeWordKey(key);
+    if (!k) return [];
+    const out = [];
+    const seen = new Set([k]);
+    const push = (c) => {
+      if (c && c.length >= 2 && !seen.has(c)) {
+        seen.add(c);
+        out.push(c);
+      }
+    };
+    if (MR_IRREGULAR_LEMMAS[k]) {
+      for (const c of MR_IRREGULAR_LEMMAS[k]) push(c);
+    }
+    if (/(?:'s|'d|'ll|'ve|'re|'m)$/.test(k)) push(k.replace(/(?:'s|'d|'ll|'ve|'re|'m)$/, ''));
+    if (/n't$/.test(k) && k.length > 3) push(k.slice(0, -3));
+    if (k.endsWith('ies') && k.length > 4) push(k.slice(0, -3) + 'y');
+    if (k.endsWith('ves') && k.length > 4) { push(k.slice(0, -3) + 'f'); push(k.slice(0, -3) + 'fe'); }
+    if (k.endsWith('es') && k.length > 3) { push(k.slice(0, -2)); push(k.slice(0, -1)); }
+    else if (k.endsWith('s') && !k.endsWith('ss') && k.length > 3) push(k.slice(0, -1));
+    if (k.endsWith('ied') && k.length > 4) push(k.slice(0, -3) + 'y');
+    if (k.endsWith('ed') && k.length > 3) {
+      const stemEd = k.slice(0, -2), stemD = k.slice(0, -1);
+      push(stemD); push(stemEd);
+      if (stemEd.length >= 3 && stemEd[stemEd.length - 1] === stemEd[stemEd.length - 2]) push(stemEd.slice(0, -1));
+    }
+    if (k.endsWith('ying') && k.length > 5) push(k.slice(0, -4) + 'ie');
+    if (k.endsWith('ing') && k.length > 4) {
+      const stemIng = k.slice(0, -3);
+      push(stemIng); push(stemIng + 'e');
+      if (stemIng.length >= 3 && stemIng[stemIng.length - 1] === stemIng[stemIng.length - 2]) push(stemIng.slice(0, -1));
+    }
+    if (k.endsWith('ier') && k.length > 4) push(k.slice(0, -3) + 'y');
+    if (k.endsWith('iest') && k.length > 5) push(k.slice(0, -4) + 'y');
+    if (k.endsWith('er') && k.length > 4) {
+      const stemEr = k.slice(0, -2);
+      push(stemEr); push(stemEr + 'e');
+      if (stemEr.length >= 3 && stemEr[stemEr.length - 1] === stemEr[stemEr.length - 2]) push(stemEr.slice(0, -1));
+    }
+    if (k.endsWith('est') && k.length > 5) {
+      const stemEst = k.slice(0, -3);
+      push(stemEst); push(stemEst + 'e');
+      if (stemEst.length >= 3 && stemEst[stemEst.length - 1] === stemEst[stemEst.length - 2]) push(stemEst.slice(0, -1));
+    }
+    if (k.endsWith('ily') && k.length > 5) push(k.slice(0, -3) + 'y');
+    if (k.endsWith('ly') && k.length > 4) push(k.slice(0, -2));
+    return out;
+  }
+
+  function lookupWordEntry(wordKey, wordText, dictEntries, passageVocab) {
+    const key = normalizeWordKey(wordKey || wordText || '');
+    const displayWord = String(wordText || wordKey || '').trim();
+    const dict = dictEntries && typeof dictEntries === 'object' ? dictEntries : {};
+    const vocabList = Array.isArray(passageVocab) ? passageVocab : [];
+    const findVocab = (k) => vocabList.find(v => v && typeof v.word === 'string' && normalizeWordKey(v.word) === k) || null;
+    const resolveKey = (cand) => {
+      const d = Object.prototype.hasOwnProperty.call(dict, cand) ? dict[cand] : null;
+      const v = findVocab(cand);
+      if (!d && !v) return null;
+      const us = (d && d.us) || (v && v.ipa) || '';
+      const uk = (d && d.uk) || (d && d.us) || (v && v.ipa) || '';
+      const pos = (d && d.pos) || (v && v.pos) || '';
+      const zh = (d && d.zh) || (v && v.meaning) || '';
+      if (!zh && !us && !uk) return null;
+      return {
+        word: displayWord || cand,
+        key,
+        matchedKey: cand,
+        lemma: cand !== key ? cand : '',
+        us,
+        uk,
+        pos,
+        zh,
+        found: true,
+      };
+    };
+    const exact = resolveKey(key);
+    if (exact) return exact;
+    for (const cand of generateInflectionCandidates(key)) {
+      const hit = resolveKey(cand);
+      if (hit) return hit;
+    }
+    return { word: displayWord || key, key, matchedKey: '', lemma: '', us: '', uk: '', pos: '', zh: '', found: false };
+  }
+
+  function buildParagraphSegments(paragraphText, pIndex, sentences, words) {
+    const text = typeof paragraphText === 'string' ? paragraphText : '';
+    const pSentences = [];
+    if (Array.isArray(sentences)) {
+      for (let i = 0; i < sentences.length; i++) {
+        const s = sentences[i];
+        if (s && s.p === pIndex) {
+          pSentences.push({
+            si: typeof s.si === 'number' ? s.si : i,
+            p: pIndex,
+            start: Math.max(0, Math.min(text.length, Number(s.start) || 0)),
+            end: Math.max(0, Math.min(text.length, Number(s.end) || 0)),
+          });
+        }
+      }
+    }
+    if (!pSentences.length && text.length > 0) {
+      pSentences.push({ si: pIndex, p: pIndex, start: 0, end: text.length });
+    }
+    pSentences.sort((a, b) => a.start - b.start || a.si - b.si);
+
+    const pWords = (Array.isArray(words) ? words : [])
+      .filter(w => w && w.p === pIndex)
+      .sort((a, b) => a.start - b.start || a.i - b.i);
+
+    const segments = [];
+    let cursor = 0;
+    for (const sent of pSentences) {
+      const sStart = Math.max(cursor, sent.start);
+      const sEnd = Math.max(sStart, sent.end);
+      if (sStart > cursor) segments.push({ type: 'text', text: text.slice(cursor, sStart) });
+      const tokens = [];
+      let sCursor = sStart;
+      for (const word of pWords) {
+        if (word.end <= sStart || word.start >= sEnd) continue;
+        const wStart = Math.max(sCursor, word.start);
+        const wEnd = Math.min(sEnd, Math.max(wStart, word.end));
+        if (wStart > sCursor) tokens.push({ type: 'text', text: text.slice(sCursor, wStart) });
+        const sliceText = text.slice(wStart, wEnd);
+        tokens.push({
+          type: 'word',
+          i: word.i,
+          p: pIndex,
+          si: typeof word.si === 'number' ? word.si : sent.si,
+          key: word.key || normalizeWordKey(sliceText || word.text),
+          text: sliceText || word.text || '',
+        });
+        sCursor = wEnd;
+      }
+      if (sCursor < sEnd) tokens.push({ type: 'text', text: text.slice(sCursor, sEnd) });
+      segments.push({ type: 'sentence', si: sent.si, p: pIndex, tokens });
+      cursor = sEnd;
+    }
+    if (cursor < text.length) segments.push({ type: 'text', text: text.slice(cursor) });
+    return segments;
+  }
+
+  function findActiveTiming(timings, currentMs) {
+    if (!timings || !Number.isFinite(currentMs) || currentMs < 0) {
+      return { wordIndex: null, sentenceIndex: null };
+    }
+    const words = Array.isArray(timings.words) ? timings.words : [];
+    const sentences = Array.isArray(timings.sentences) ? timings.sentences : [];
+    let wordIndex = null;
+    if (words.length > 0) {
+      let lo = 0, hi = words.length - 1, idx = -1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (words[mid].s <= currentMs) { idx = mid; lo = mid + 1; }
+        else hi = mid - 1;
+      }
+      if (idx >= 0) {
+        const w = words[idx], next = words[idx + 1];
+        if (currentMs <= w.e) wordIndex = w.i;
+        else if (next && currentMs < next.s && next.s - w.e <= 220) wordIndex = w.i;
+        else if (!next && currentMs - w.e <= 120) wordIndex = w.i;
+      }
+    }
+    let sentenceIndex = null;
+    for (let si = 0; si < sentences.length; si++) {
+      const s = sentences[si];
+      if (s && currentMs >= s.s && currentMs <= s.e + 60) {
+        sentenceIndex = typeof s.si === 'number' ? s.si : si;
+        break;
+      }
+    }
+    if (sentenceIndex === null && wordIndex !== null && sentences.length > 0) {
+      for (let sj = 0; sj < sentences.length; sj++) {
+        const sc = sentences[sj];
+        if (sc && wordIndex >= sc.wStart && wordIndex <= sc.wEnd) {
+          sentenceIndex = typeof sc.si === 'number' ? sc.si : sj;
+          break;
+        }
+      }
+    }
+    return { wordIndex, sentenceIndex };
+  }
+
+  function formatTime(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+    const total = Math.floor(seconds);
+    const mins = Math.floor(total / 60);
+    const secs = total % 60;
+    return mins + ':' + (secs < 10 ? '0' : '') + secs;
+  }
+
+  function buildReadingAudioUrls(audioBase, accent, code) {
+    const base = String(audioBase || DEFAULT_AUDIO_BASE).replace(/\/+$/, '');
+    const acc = accent === 'uk' ? 'uk' : 'us';
+    const safeCode = encodeURIComponent(String(code || ''));
+    return {
+      mp3: base + '/' + acc + '/' + safeCode + '.mp3',
+      timings: base + '/timings/' + acc + '/' + safeCode + '.json',
+    };
   }
 
   const SECTION_HEADING_FALLBACK = {
@@ -346,15 +662,23 @@
     STORAGE_KEYS,
     PAUSE_MS,
     SPEED_OPTIONS,
+    MR_SPEED_OPTIONS,
     speakableWordText,
     splitSpeakableSegments,
     youdaoVoiceUrl,
     decodeFallbackHash,
+    parseBundlePayload,
     groupItemsBySection,
     isPurePronunciationItem,
     resolveQueryParams,
     pickNaturalVoice,
     fetchSharedListByCode,
+    normalizeWordKey,
+    lookupWordEntry,
+    buildParagraphSegments,
+    findActiveTiming,
+    formatTime,
+    buildReadingAudioUrls,
   };
 
   // ---------- Browser Runtime ----------
@@ -363,10 +687,13 @@
   }
 
   const els = {
+    brandName: document.querySelector?.('.brand-name') || null,
+    footerText: document.getElementById('site-footer-text'),
     themeBtn: document.getElementById('theme-toggle-btn'),
     headerCount: document.getElementById('header-count-badge'),
     accentUsBtn: document.getElementById('accent-us-btn'),
     accentUkBtn: document.getElementById('accent-uk-btn'),
+    maskSwitch: document.querySelector?.('.mask-switch') || null,
     maskAllBtn: document.getElementById('mask-all-btn'),
     maskEnBtn: document.getElementById('mask-en-btn'),
     maskZhBtn: document.getElementById('mask-zh-btn'),
@@ -381,6 +708,8 @@
     metaOffline: document.getElementById('meta-offline'),
     listTitle: document.getElementById('list-title'),
     listHint: document.getElementById('list-hint'),
+    bundleTabsWrap: document.getElementById('bundle-tabs-wrap'),
+    bundleTabs: document.getElementById('bundle-tabs'),
     listRoot: document.getElementById('vocab-list-root'),
     playerDock: document.getElementById('player-dock'),
     audio: document.getElementById('vl-audio'),
@@ -398,12 +727,69 @@
     speedBtnLabel: document.getElementById('speed-btn-label'),
     speedMenu: document.getElementById('speed-menu'),
     loopBtn: document.getElementById('loop-btn'),
+    // Inline Morning Reading elements
+    readingView: document.getElementById('reading-view'),
+    mrLoading: document.getElementById('mr-loading'),
+    mrError: document.getElementById('mr-error'),
+    mrErrorMsg: document.getElementById('mr-error-msg'),
+    mrRetryBtn: document.getElementById('mr-retry-btn'),
+    mrContent: document.getElementById('mr-content'),
+    mrMetaId: document.getElementById('mr-meta-id'),
+    mrMetaMode: document.getElementById('mr-meta-mode'),
+    mrMetaSource: document.getElementById('mr-meta-source'),
+    mrMetaWords: document.getElementById('mr-meta-words'),
+    mrFullscreenLink: document.getElementById('mr-fullscreen-link'),
+    mrTitle: document.getElementById('mr-title'),
+    mrTitleZh: document.getElementById('mr-title-zh'),
+    mrBody: document.getElementById('mr-body'),
+    mrSecTranslation: document.getElementById('mr-sec-translation'),
+    mrContentTranslation: document.getElementById('mr-content-translation'),
+    mrSecVocab: document.getElementById('mr-sec-vocab'),
+    mrVocabCount: document.getElementById('mr-vocab-count'),
+    mrContentVocab: document.getElementById('mr-content-vocab'),
+    mrSecPhrases: document.getElementById('mr-sec-phrases'),
+    mrPhrasesCount: document.getElementById('mr-phrases-count'),
+    mrContentPhrases: document.getElementById('mr-content-phrases'),
+    mrSecNotes: document.getElementById('mr-sec-notes'),
+    mrNotesCount: document.getElementById('mr-notes-count'),
+    mrContentNotes: document.getElementById('mr-content-notes'),
+    mrPlayerDock: document.getElementById('reading-player-dock'),
+    mrAudio: document.getElementById('mr-audio'),
+    mrLoopStrip: document.getElementById('mr-loop-strip'),
+    mrLoopLabel: document.getElementById('mr-loop-label'),
+    mrPrevSentBtn: document.getElementById('mr-prev-sent-btn'),
+    mrNextSentBtn: document.getElementById('mr-next-sent-btn'),
+    mrCloseLoopBtn: document.getElementById('mr-close-loop-btn'),
+    mrTimeCurrent: document.getElementById('mr-time-current'),
+    mrScrubber: document.getElementById('mr-scrubber'),
+    mrTimeDuration: document.getElementById('mr-time-duration'),
+    mrSpeedBtn: document.getElementById('mr-speed-btn'),
+    mrSpeedLabel: document.getElementById('mr-speed-label'),
+    mrSpeedMenu: document.getElementById('mr-speed-menu'),
+    mrPlayPauseBtn: document.getElementById('mr-play-pause-btn'),
+    mrLoopBtn: document.getElementById('mr-loop-btn'),
+    mrPopover: document.getElementById('mr-word-popover'),
+    mrWpWord: document.getElementById('mr-wp-word'),
+    mrWpPos: document.getElementById('mr-wp-pos'),
+    mrWpCloseBtn: document.getElementById('mr-wp-close-btn'),
+    mrWpUsBtn: document.getElementById('mr-wp-us-btn'),
+    mrWpUkBtn: document.getElementById('mr-wp-uk-btn'),
+    mrWpIpaUs: document.getElementById('mr-wp-ipa-us'),
+    mrWpIpaUk: document.getElementById('mr-wp-ipa-uk'),
+    mrWpMeaning: document.getElementById('mr-wp-meaning'),
+    mrWpLemma: document.getElementById('mr-wp-lemma'),
+    mrWpPlaySentBtn: document.getElementById('mr-wp-play-sent-btn'),
+    mrWpLoopSentBtn: document.getElementById('mr-wp-loop-sent-btn'),
     toast: document.getElementById('toast'),
     liveStatus: document.getElementById('live-status'),
   };
 
   const state = {
     title: '重点词汇清单',
+    isBundle: false,
+    bundleTabs: [],
+    activeTabId: '',
+    activeTabType: 'vocab',
     items: [],
     itemEls: [],
     accent: safeStorageGet(STORAGE_KEYS.accent) === 'uk' ? 'uk' : 'us',
@@ -420,6 +806,29 @@
     pendingTimer: 0,
     toastTimer: 0,
     lastLiveText: '',
+  };
+
+  const mrState = {
+    dataPromise: null,
+    dictPromise: null,
+    audioBase: DEFAULT_AUDIO_BASE,
+    passagesById: null,
+    dictEntries: null,
+    timingsCache: new Map(),
+    activePassage: null,
+    activeMode: '朗读',
+    activeTimings: null,
+    speed: MR_SPEED_OPTIONS.includes(Number(safeStorageGet(STORAGE_KEYS.mrSpeed))) ? Number(safeStorageGet(STORAGE_KEYS.mrSpeed)) : 1,
+    loopSentenceIndex: null,
+    activeWordIdx: null,
+    activeSentIdx: null,
+    selectedWordEl: null,
+    popoverWord: null,
+    wordElsByIdx: new Map(),
+    sentElsByIdx: new Map(),
+    rafId: 0,
+    loadSeq: 0,
+    scrubbing: false,
   };
 
   function showToast(msg, duration = 2000) {
@@ -488,6 +897,9 @@
     state.accent = accent;
     safeStorageSet(STORAGE_KEYS.accent, accent);
     syncAccentUi();
+    if (state.activeTabType === 'reading' && mrState.activePassage) {
+      void switchReadingAccent(accent);
+    }
     showToast(accent === 'uk' ? '已切换为英音 (UK)' : '已切换为美音 (US)', 1400);
     announce(accent === 'uk' ? '已切换为英音' : '已切换为美音');
   }
@@ -529,8 +941,10 @@
   function closeDockMenus() {
     if (els.pauseMenu) els.pauseMenu.hidden = true;
     if (els.speedMenu) els.speedMenu.hidden = true;
+    if (els.mrSpeedMenu) els.mrSpeedMenu.hidden = true;
     els.pauseBtn?.setAttribute('aria-expanded', 'false');
     els.speedBtn?.setAttribute('aria-expanded', 'false');
+    els.mrSpeedBtn?.setAttribute('aria-expanded', 'false');
   }
 
   function syncPlayerControlsUi() {
@@ -726,7 +1140,7 @@
     });
   }
 
-  function speakWithWebSpeech(text, token) {
+  function speakWithWebSpeech(text, token, opts) {
     return new Promise(resolve => {
       if (token !== state.playToken) { resolve(false); return; }
       const synth = globalThis.speechSynthesis;
@@ -736,6 +1150,8 @@
         voicesReadyBound = true;
         try { synth.addEventListener?.('voiceschanged', () => {}); } catch {}
       }
+      const accent = opts?.accent || state.accent;
+      const speed = opts?.speed || state.speed;
       let settled = false;
       const done = (ok) => {
         if (settled) return;
@@ -746,19 +1162,19 @@
       const utter = new Utter(text);
       let voices = [];
       try { voices = synth.getVoices() || []; } catch {}
-      const voice = pickNaturalVoice(state.accent, voices);
+      const voice = pickNaturalVoice(accent, voices);
       if (voice) {
         utter.voice = voice;
-        utter.lang = voice.lang || (state.accent === 'uk' ? 'en-GB' : 'en-US');
+        utter.lang = voice.lang || (accent === 'uk' ? 'en-GB' : 'en-US');
       } else {
-        utter.lang = state.accent === 'uk' ? 'en-GB' : 'en-US';
+        utter.lang = accent === 'uk' ? 'en-GB' : 'en-US';
       }
-      utter.rate = state.speed;
+      utter.rate = speed;
       utter.pitch = 1;
       utter.onend = () => done(true);
       utter.onerror = () => done(false);
       // Guard against occasional WebKit bug where onend never fires
-      const estMs = Math.max(4000, Math.min(20000, text.length * 140 / Math.max(0.5, state.speed)));
+      const estMs = Math.max(4000, Math.min(20000, text.length * 140 / Math.max(0.5, speed)));
       const guard = setTimeout(() => done(true), estMs);
       try {
         synth.cancel();
@@ -773,10 +1189,12 @@
    * Starts playback on the single reusable <audio> element SYNCHRONOUSLY inside
    * the calling stack (required for WeChat iOS/Safari user gesture unlock).
    */
-  function playYoudaoAudioSync(text, token) {
+  function playYoudaoAudioSync(text, token, opts) {
     const audio = els.audio;
+    const accent = opts?.accent || state.accent;
+    const speed = opts?.speed || state.speed;
     if (!audio || text.length > YOUDAO_MAX_LEN) {
-      return speakWithWebSpeech(text, token);
+      return speakWithWebSpeech(text, token, { accent, speed });
     }
     return new Promise(resolve => {
       if (token !== state.playToken) { resolve(false); return; }
@@ -798,7 +1216,7 @@
         cleanup();
         try { audio.pause(); } catch {}
         if (token !== state.playToken) { resolve(false); return; }
-        speakWithWebSpeech(text, token).then(resolve);
+        speakWithWebSpeech(text, token, { accent, speed }).then(resolve);
       };
 
       const finish = (ok) => {
@@ -809,7 +1227,7 @@
       };
 
       const applyRate = () => {
-        try { audio.playbackRate = state.speed; } catch {}
+        try { audio.playbackRate = speed; } catch {}
       };
 
       audio.onloadedmetadata = applyRate;
@@ -828,7 +1246,7 @@
 
       try {
         audio.pause();
-        audio.src = youdaoVoiceUrl(text, state.accent);
+        audio.src = youdaoVoiceUrl(text, accent);
         applyRate();
         const p = audio.play();
         if (p && typeof p.then === 'function') {
@@ -1012,11 +1430,19 @@
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       closeDockMenus();
+      closeWordPopover();
+      return;
+    }
+    const tag = String(e.target?.tagName || '').toUpperCase();
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON' || tag === 'A') return;
+    if (state.activeTabType === 'reading' && mrState.activePassage) {
+      if (e.key === ' ') {
+        e.preventDefault();
+        toggleReadingPlayPause();
+      }
       return;
     }
     if (!state.items.length) return;
-    const tag = String(e.target?.tagName || '').toUpperCase();
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON' || tag === 'A') return;
     if (e.key === ' ') {
       e.preventDefault();
       if (state.playing) { stopPlayback({ keepActive: true }); updateStatusBar('已暂停'); }
@@ -1028,11 +1454,703 @@
     }
   });
 
+  // ---------- Inline Morning Reading Controller (lazy-loaded on demand for bundle tabs) ----------
+  function closeWordPopover() {
+    if (els.mrPopover) els.mrPopover.hidden = true;
+    if (mrState.selectedWordEl) {
+      mrState.selectedWordEl.classList.remove('is-selected-word');
+      mrState.selectedWordEl = null;
+    }
+    mrState.popoverWord = null;
+  }
+
+  function clearReadingHighlight() {
+    if (mrState.activeWordIdx !== null) {
+      mrState.wordElsByIdx.get(mrState.activeWordIdx)?.classList.remove('is-active-word');
+      mrState.activeWordIdx = null;
+    }
+    if (mrState.activeSentIdx !== null) {
+      mrState.sentElsByIdx.get(mrState.activeSentIdx)?.classList.remove('is-active-sentence');
+      mrState.activeSentIdx = null;
+    }
+  }
+
+  function stopReadingRaf() {
+    if (mrState.rafId && typeof globalThis.cancelAnimationFrame === 'function') {
+      globalThis.cancelAnimationFrame(mrState.rafId);
+    }
+    mrState.rafId = 0;
+  }
+
+  function syncReadingPlayerUi() {
+    const playing = Boolean(els.mrAudio && !els.mrAudio.paused && !els.mrAudio.ended);
+    if (els.mrPlayPauseBtn) {
+      els.mrPlayPauseBtn.setAttribute('aria-pressed', String(playing));
+      els.mrPlayPauseBtn.setAttribute('aria-label', playing ? '暂停晨读' : '播放晨读');
+    }
+    if (els.mrSpeedLabel) {
+      els.mrSpeedLabel.textContent = (mrState.speed === 1 ? '1.0' : String(mrState.speed)) + 'x';
+    }
+    if (els.mrSpeedMenu) {
+      for (const b of els.mrSpeedMenu.querySelectorAll('.dock-opt')) {
+        b.setAttribute('aria-pressed', String(Number(b.dataset.mrSpeed) === mrState.speed));
+      }
+    }
+    const looping = mrState.loopSentenceIndex !== null;
+    if (els.mrLoopBtn) els.mrLoopBtn.setAttribute('aria-pressed', String(looping));
+    if (els.mrLoopStrip) els.mrLoopStrip.hidden = !looping;
+    if (looping && els.mrLoopLabel) {
+      const totalSents = mrState.activeTimings?.sentences?.length || mrState.activePassage?.sentences?.length || 1;
+      els.mrLoopLabel.textContent = '单句循环 · 第 ' + (mrState.loopSentenceIndex + 1) + ' / ' + totalSents + ' 句';
+    }
+  }
+
+  function updateReadingScrubber() {
+    const audio = els.mrAudio;
+    if (!audio) return;
+    const dur = Number.isFinite(audio.duration) && audio.duration > 0
+      ? audio.duration
+      : ((mrState.activeTimings?.durationMs || 0) / 1000);
+    const cur = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+    if (els.mrTimeCurrent) els.mrTimeCurrent.textContent = formatTime(cur);
+    if (els.mrTimeDuration) els.mrTimeDuration.textContent = formatTime(dur);
+    if (els.mrScrubber && !mrState.scrubbing) {
+      const ratio = dur > 0 ? Math.max(0, Math.min(1, cur / dur)) : 0;
+      els.mrScrubber.value = String(Math.round(ratio * 1000));
+      els.mrScrubber.style?.setProperty?.('--progress', (ratio * 100).toFixed(1) + '%');
+    }
+  }
+
+  function getSentenceTimingRange(si) {
+    const sents = mrState.activeTimings?.sentences;
+    if (!Array.isArray(sents) || !sents.length) return null;
+    return sents.find(s => (typeof s.si === 'number' ? s.si : -1) === si) || sents[si] || null;
+  }
+
+  function tickReadingSync() {
+    const audio = els.mrAudio;
+    if (!audio) return;
+    updateReadingScrubber();
+    const currentMs = (audio.currentTime || 0) * 1000;
+
+    if (mrState.loopSentenceIndex !== null && !audio.paused) {
+      const range = getSentenceTimingRange(mrState.loopSentenceIndex);
+      if (range && currentMs >= range.e + 80) {
+        try { audio.currentTime = Math.max(0, range.s / 1000); } catch {}
+      }
+    }
+
+    if (mrState.activeTimings) {
+      const hit = findActiveTiming(mrState.activeTimings, currentMs);
+      if (hit.sentenceIndex !== mrState.activeSentIdx) {
+        if (mrState.activeSentIdx !== null) {
+          mrState.sentElsByIdx.get(mrState.activeSentIdx)?.classList.remove('is-active-sentence');
+        }
+        mrState.activeSentIdx = hit.sentenceIndex;
+        if (hit.sentenceIndex !== null) {
+          mrState.sentElsByIdx.get(hit.sentenceIndex)?.classList.add('is-active-sentence');
+        }
+      }
+      if (hit.wordIndex !== mrState.activeWordIdx) {
+        if (mrState.activeWordIdx !== null) {
+          mrState.wordElsByIdx.get(mrState.activeWordIdx)?.classList.remove('is-active-word');
+        }
+        mrState.activeWordIdx = hit.wordIndex;
+        if (hit.wordIndex !== null) {
+          mrState.wordElsByIdx.get(hit.wordIndex)?.classList.add('is-active-word');
+        }
+      }
+    }
+
+    if (!audio.paused && !audio.ended && typeof globalThis.requestAnimationFrame === 'function') {
+      mrState.rafId = globalThis.requestAnimationFrame(tickReadingSync);
+    } else {
+      mrState.rafId = 0;
+    }
+  }
+
+  function startReadingRaf() {
+    stopReadingRaf();
+    tickReadingSync();
+  }
+
+  function stopReadingAudio() {
+    stopReadingRaf();
+    if (els.mrAudio) {
+      try { els.mrAudio.pause(); } catch {}
+    }
+    clearReadingHighlight();
+    syncReadingPlayerUi();
+  }
+
+  function playReadingAtSync(startSec) {
+    const audio = els.mrAudio;
+    const passage = mrState.activePassage;
+    if (!audio || !passage) return;
+    stopPlayback({ keepActive: false });
+    const urls = buildReadingAudioUrls(mrState.audioBase, state.accent, passage.code);
+    if (audio.src !== urls.mp3) {
+      audio.src = urls.mp3;
+    }
+    try { audio.playbackRate = mrState.speed; } catch {}
+    if (typeof startSec === 'number' && Number.isFinite(startSec) && startSec >= 0) {
+      try { audio.currentTime = startSec; } catch {}
+    }
+    const p = audio.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        try { audio.playbackRate = mrState.speed; } catch {}
+        syncReadingPlayerUi();
+        startReadingRaf();
+      }).catch(() => {
+        syncReadingPlayerUi();
+        showToast('晨读音频播放受限，请轻点播放按钮重试', 2000);
+      });
+    } else {
+      syncReadingPlayerUi();
+      startReadingRaf();
+    }
+  }
+
+  function playReadingFromSentence(si, { enableLoop = false } = {}) {
+    if (enableLoop) mrState.loopSentenceIndex = si;
+    else if (mrState.loopSentenceIndex !== null) mrState.loopSentenceIndex = si;
+    syncReadingPlayerUi();
+    const range = getSentenceTimingRange(si);
+    playReadingAtSync(range ? Math.max(0, range.s / 1000) : 0);
+  }
+
+  function toggleReadingPlayPause() {
+    const audio = els.mrAudio;
+    if (!audio || !mrState.activePassage) return;
+    closeDockMenus();
+    if (!audio.paused && !audio.ended) {
+      stopReadingRaf();
+      try { audio.pause(); } catch {}
+      syncReadingPlayerUi();
+    } else if (mrState.loopSentenceIndex !== null) {
+      playReadingFromSentence(mrState.loopSentenceIndex, { enableLoop: true });
+    } else {
+      playReadingAtSync();
+    }
+  }
+
+  async function ensureReadingAssets() {
+    if (!mrState.dataPromise) {
+      mrState.dataPromise = (async () => {
+        const res = await globalThis.fetch('./reading-data.json', { cache: 'default' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        mrState.audioBase = (data && typeof data.audioBase === 'string' && data.audioBase) || DEFAULT_AUDIO_BASE;
+        const map = new Map();
+        for (const p of (Array.isArray(data?.passages) ? data.passages : [])) {
+          if (p && Number.isInteger(p.id)) map.set(p.id, p);
+        }
+        mrState.passagesById = map;
+        return map;
+      })().catch((err) => {
+        mrState.dataPromise = null;
+        throw err;
+      });
+    }
+    if (!mrState.dictPromise) {
+      mrState.dictPromise = (async () => {
+        try {
+          const res = await globalThis.fetch('./reading-dict.json', { cache: 'default' });
+          if (!res.ok) return {};
+          const dict = await res.json();
+          mrState.dictEntries = (dict && typeof dict.entries === 'object' && dict.entries) || {};
+          return mrState.dictEntries;
+        } catch {
+          mrState.dictEntries = {};
+          return {};
+        }
+      })();
+    }
+    const [passagesById] = await Promise.all([mrState.dataPromise, mrState.dictPromise]);
+    return passagesById;
+  }
+
+  async function loadReadingTimings(passage, accent) {
+    if (!passage) return null;
+    const key = accent + ':' + passage.code;
+    if (mrState.timingsCache.has(key)) return mrState.timingsCache.get(key);
+    try {
+      const urls = buildReadingAudioUrls(mrState.audioBase, accent, passage.code);
+      const res = await globalThis.fetch(urls.timings, { cache: 'default' });
+      if (!res.ok) return null;
+      const json = await res.json();
+      mrState.timingsCache.set(key, json);
+      return json;
+    } catch {
+      return null;
+    }
+  }
+
+  async function switchReadingAccent(accent) {
+    const passage = mrState.activePassage;
+    if (!passage || !els.mrAudio) return;
+    const wasPlaying = !els.mrAudio.paused && !els.mrAudio.ended;
+    const prevTime = els.mrAudio.currentTime || 0;
+    const urls = buildReadingAudioUrls(mrState.audioBase, accent, passage.code);
+    els.mrAudio.src = urls.mp3;
+    try { els.mrAudio.playbackRate = mrState.speed; } catch {}
+    if (wasPlaying) {
+      playReadingAtSync(prevTime);
+    } else {
+      updateReadingScrubber();
+    }
+    const timings = await loadReadingTimings(passage, accent);
+    if (mrState.activePassage === passage && state.accent === accent) {
+      mrState.activeTimings = timings;
+      updateReadingScrubber();
+      syncReadingPlayerUi();
+    }
+  }
+
+  function speakReadingWordSync(wordText, accent) {
+    const clean = speakableWordText(wordText);
+    if (!clean) return;
+    state.playToken++;
+    const token = state.playToken;
+    cancelActiveAudioOnly();
+    void playYoudaoAudioSync(clean, token, { accent: accent === 'uk' ? 'uk' : 'us', speed: 1 });
+  }
+
+  function openWordPopover(wordEl, tokenInfo) {
+    if (!els.mrPopover || !mrState.activePassage) return;
+    closeDockMenus();
+    if (mrState.selectedWordEl) mrState.selectedWordEl.classList.remove('is-selected-word');
+    mrState.selectedWordEl = wordEl;
+    wordEl.classList.add('is-selected-word');
+
+    const entry = lookupWordEntry(tokenInfo.key, tokenInfo.text, mrState.dictEntries, mrState.activePassage.vocab);
+    mrState.popoverWord = { ...entry, si: tokenInfo.si };
+
+    if (els.mrWpWord) els.mrWpWord.textContent = entry.word || tokenInfo.text;
+    if (els.mrWpPos) {
+      els.mrWpPos.textContent = entry.pos || '';
+      els.mrWpPos.hidden = !entry.pos;
+    }
+    if (els.mrWpIpaUs) els.mrWpIpaUs.textContent = entry.us || '美音';
+    if (els.mrWpIpaUk) els.mrWpIpaUk.textContent = entry.uk || '英音';
+    if (els.mrWpMeaning) els.mrWpMeaning.textContent = entry.zh || '暂未收录释义，可点击上方收听发音';
+    if (els.mrWpLemma) {
+      els.mrWpLemma.textContent = entry.lemma ? '原形：' + entry.lemma : '';
+      els.mrWpLemma.hidden = !entry.lemma;
+    }
+
+    els.mrPopover.hidden = false;
+    if (typeof wordEl.getBoundingClientRect === 'function' && typeof els.mrPopover.getBoundingClientRect === 'function') {
+      const vw = globalThis.innerWidth || 1024;
+      const vh = globalThis.innerHeight || 768;
+      if (vw >= 640) {
+        const aRect = wordEl.getBoundingClientRect();
+        const pRect = els.mrPopover.getBoundingClientRect();
+        const pw = pRect.width || 336;
+        const ph = pRect.height || 210;
+        const x = Math.max(12, Math.min(aRect.left + aRect.width / 2 - pw / 2, vw - pw - 12));
+        const maxBottom = vh - 124;
+        const yBelow = aRect.bottom + 10;
+        const yAbove = aRect.top - ph - 10;
+        const y = (yBelow + ph > maxBottom && yAbove >= 64) ? yAbove : Math.max(64, Math.min(yBelow, maxBottom - ph));
+        els.mrPopover.style?.setProperty?.('--wp-x', Math.round(x) + 'px');
+        els.mrPopover.style?.setProperty?.('--wp-y', Math.round(y) + 'px');
+      }
+    }
+
+    // Play pronunciation synchronously inside tap gesture
+    speakReadingWordSync(entry.word || tokenInfo.text, state.accent);
+  }
+
+  function renderReadingPassage(passage, mode) {
+    mrState.activePassage = passage;
+    mrState.activeMode = mode === '背诵' ? '背诵' : '朗读';
+    mrState.loopSentenceIndex = null;
+    mrState.wordElsByIdx.clear();
+    mrState.sentElsByIdx.clear();
+    clearReadingHighlight();
+    closeWordPopover();
+
+    if (els.mrMetaId) els.mrMetaId.textContent = 'Passage ' + passage.id;
+    if (els.mrMetaMode) els.mrMetaMode.textContent = mrState.activeMode;
+    if (els.mrMetaSource) {
+      els.mrMetaSource.textContent = passage.source || '';
+      els.mrMetaSource.hidden = !passage.source;
+    }
+    if (els.mrMetaWords) {
+      const wCount = Array.isArray(passage.words) ? passage.words.length : 0;
+      els.mrMetaWords.textContent = wCount ? wCount + ' 词' : '';
+    }
+    if (els.mrFullscreenLink) {
+      els.mrFullscreenLink.href = './reading.html?p=' + encodeURIComponent(String(passage.id));
+    }
+    if (els.mrTitle) els.mrTitle.textContent = passage.title || ('Passage ' + passage.id);
+    if (els.mrTitleZh) {
+      els.mrTitleZh.textContent = passage.titleZh || '';
+      els.mrTitleZh.hidden = !passage.titleZh;
+    }
+
+    if (els.mrBody) {
+      els.mrBody.textContent = '';
+      const paras = Array.isArray(passage.paragraphs) ? passage.paragraphs : [];
+      for (let pIdx = 0; pIdx < paras.length; pIdx++) {
+        const pEl = document.createElement('p');
+        pEl.className = 'mr-para';
+        const segs = buildParagraphSegments(paras[pIdx], pIdx, passage.sentences, passage.words);
+        for (const seg of segs) {
+          if (seg.type === 'text') {
+            pEl.append(document.createTextNode(seg.text));
+            continue;
+          }
+          const sEl = document.createElement('span');
+          sEl.className = 'mr-sentence';
+          sEl.dataset.si = String(seg.si);
+          mrState.sentElsByIdx.set(seg.si, sEl);
+          for (const tok of seg.tokens) {
+            if (tok.type === 'text') {
+              sEl.append(document.createTextNode(tok.text));
+              continue;
+            }
+            const wEl = document.createElement('span');
+            wEl.className = 'mr-word';
+            wEl.dataset.wi = String(tok.i);
+            wEl.dataset.si = String(tok.si);
+            wEl.dataset.key = tok.key;
+            wEl.setAttribute('role', 'button');
+            wEl.setAttribute('tabindex', '0');
+            wEl.textContent = tok.text;
+            wEl.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openWordPopover(wEl, tok);
+            });
+            wEl.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openWordPopover(wEl, tok);
+              }
+            });
+            mrState.wordElsByIdx.set(tok.i, wEl);
+            sEl.append(wEl);
+          }
+          pEl.append(sEl);
+        }
+        els.mrBody.append(pEl);
+      }
+    }
+
+    // Collapsible Study Aids
+    if (els.mrContentTranslation && els.mrSecTranslation) {
+      els.mrContentTranslation.textContent = '';
+      const transText = String(passage.translation || '').trim();
+      els.mrSecTranslation.hidden = !transText;
+      els.mrSecTranslation.open = false;
+      if (transText) {
+        for (const line of transText.split(/\n+/).map(s => s.trim()).filter(Boolean)) {
+          const tp = document.createElement('p');
+          tp.className = 'mr-translation-para';
+          tp.textContent = line;
+          els.mrContentTranslation.append(tp);
+        }
+      }
+    }
+
+    if (els.mrContentVocab && els.mrSecVocab) {
+      els.mrContentVocab.textContent = '';
+      const vocabArr = Array.isArray(passage.vocab) ? passage.vocab : [];
+      els.mrSecVocab.hidden = !vocabArr.length;
+      els.mrSecVocab.open = false;
+      if (els.mrVocabCount) els.mrVocabCount.textContent = vocabArr.length ? vocabArr.length + ' 词' : '';
+      if (vocabArr.length) {
+        const ul = document.createElement('ul');
+        ul.className = 'mr-aid-list';
+        for (const v of vocabArr) {
+          const li = document.createElement('li');
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'mr-aid-btn';
+          const main = document.createElement('div');
+          main.className = 'mr-aid-main';
+          const head = document.createElement('div');
+          head.className = 'mr-aid-head';
+          const en = document.createElement('span');
+          en.className = 'mr-aid-en';
+          en.lang = 'en';
+          en.textContent = v.word || '';
+          head.append(en);
+          if (v.ipa) {
+            const ipa = document.createElement('span');
+            ipa.className = 'mr-aid-ipa';
+            ipa.textContent = v.ipa;
+            head.append(ipa);
+          }
+          if (v.pos) {
+            const pos = document.createElement('span');
+            pos.className = 'mr-aid-pos';
+            pos.textContent = v.pos;
+            head.append(pos);
+          }
+          main.append(head);
+          if (v.meaning) {
+            const zh = document.createElement('div');
+            zh.className = 'mr-aid-zh';
+            zh.textContent = v.meaning;
+            main.append(zh);
+          }
+          const spk = document.createElement('span');
+          spk.className = 'mr-aid-speaker';
+          spk.setAttribute('aria-hidden', 'true');
+          setSpeakerIcon(spk);
+          b.append(main, spk);
+          b.addEventListener('click', () => speakReadingWordSync(v.word || '', state.accent));
+          li.append(b);
+          ul.append(li);
+        }
+        els.mrContentVocab.append(ul);
+      }
+    }
+
+    if (els.mrContentPhrases && els.mrSecPhrases) {
+      els.mrContentPhrases.textContent = '';
+      const phrasesArr = Array.isArray(passage.phrases) ? passage.phrases : [];
+      els.mrSecPhrases.hidden = !phrasesArr.length;
+      els.mrSecPhrases.open = false;
+      if (els.mrPhrasesCount) els.mrPhrasesCount.textContent = phrasesArr.length ? phrasesArr.length + ' 条' : '';
+      if (phrasesArr.length) {
+        const ul = document.createElement('ul');
+        ul.className = 'mr-aid-list';
+        for (const ph of phrasesArr) {
+          const li = document.createElement('li');
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'mr-aid-btn';
+          const main = document.createElement('div');
+          main.className = 'mr-aid-main';
+          const en = document.createElement('div');
+          en.className = 'mr-aid-en';
+          en.lang = 'en';
+          en.textContent = ph.en || '';
+          main.append(en);
+          if (ph.zh) {
+            const zh = document.createElement('div');
+            zh.className = 'mr-aid-zh';
+            zh.textContent = ph.zh;
+            main.append(zh);
+          }
+          const spk = document.createElement('span');
+          spk.className = 'mr-aid-speaker';
+          spk.setAttribute('aria-hidden', 'true');
+          setSpeakerIcon(spk);
+          b.append(main, spk);
+          b.addEventListener('click', () => speakReadingWordSync(ph.en || '', state.accent));
+          li.append(b);
+          ul.append(li);
+        }
+        els.mrContentPhrases.append(ul);
+      }
+    }
+
+    if (els.mrContentNotes && els.mrSecNotes) {
+      els.mrContentNotes.textContent = '';
+      const notesArr = Array.isArray(passage.notes) ? passage.notes : [];
+      els.mrSecNotes.hidden = !notesArr.length;
+      els.mrSecNotes.open = false;
+      if (els.mrNotesCount) els.mrNotesCount.textContent = notesArr.length ? notesArr.length + ' 条' : '';
+      if (notesArr.length) {
+        const ul = document.createElement('ul');
+        ul.className = 'mr-aid-list';
+        for (const noteText of notesArr) {
+          const li = document.createElement('li');
+          li.className = 'mr-note-item';
+          li.textContent = String(noteText || '');
+          ul.append(li);
+        }
+        els.mrContentNotes.append(ul);
+      }
+    }
+
+    // Prepare audio element without autoplaying
+    if (els.mrAudio) {
+      const urls = buildReadingAudioUrls(mrState.audioBase, state.accent, passage.code);
+      try { els.mrAudio.pause(); } catch {}
+      els.mrAudio.src = urls.mp3;
+      try { els.mrAudio.playbackRate = mrState.speed; } catch {}
+    }
+    syncReadingPlayerUi();
+    updateReadingScrubber();
+  }
+
+  async function loadAndRenderReadingTab(passageId, mode) {
+    const seq = ++mrState.loadSeq;
+    stopReadingAudio();
+    if (els.mrLoading) els.mrLoading.hidden = false;
+    if (els.mrError) els.mrError.hidden = true;
+    if (els.mrContent) els.mrContent.hidden = true;
+
+    try {
+      const passagesById = await ensureReadingAssets();
+      if (seq !== mrState.loadSeq) return;
+      const passage = passagesById.get(Number(passageId));
+      if (!passage) {
+        if (els.mrLoading) els.mrLoading.hidden = true;
+        if (els.mrError) els.mrError.hidden = false;
+        if (els.mrErrorMsg) els.mrErrorMsg.textContent = '未找到 Passage ' + passageId + ' 的内容。';
+        return;
+      }
+      renderReadingPassage(passage, mode);
+      if (els.mrLoading) els.mrLoading.hidden = true;
+      if (els.mrContent) els.mrContent.hidden = false;
+
+      const timings = await loadReadingTimings(passage, state.accent);
+      if (seq === mrState.loadSeq && mrState.activePassage === passage) {
+        mrState.activeTimings = timings;
+        updateReadingScrubber();
+        syncReadingPlayerUi();
+      }
+    } catch {
+      if (seq !== mrState.loadSeq) return;
+      if (els.mrLoading) els.mrLoading.hidden = true;
+      if (els.mrError) els.mrError.hidden = false;
+      if (els.mrErrorMsg) els.mrErrorMsg.textContent = '网络波动或晨读数据暂不可用，请点击重试。';
+    }
+  }
+
+  // Wire inline Morning Reading controls
+  els.mrPlayPauseBtn?.addEventListener('click', toggleReadingPlayPause);
+  els.mrRetryBtn?.addEventListener('click', () => {
+    const tab = state.bundleTabs.find(t => t.id === state.activeTabId);
+    if (tab && tab.type === 'reading') void loadAndRenderReadingTab(tab.passage_id, tab.mode);
+  });
+  els.mrSpeedBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const opening = Boolean(els.mrSpeedMenu?.hidden);
+    closeDockMenus();
+    if (opening && els.mrSpeedMenu) {
+      els.mrSpeedMenu.hidden = false;
+      els.mrSpeedBtn.setAttribute('aria-expanded', 'true');
+    }
+  });
+  els.mrSpeedMenu?.addEventListener('click', (e) => {
+    const opt = e.target.closest?.('.dock-opt');
+    const val = Number(opt?.dataset.mrSpeed);
+    if (!MR_SPEED_OPTIONS.includes(val)) return;
+    mrState.speed = val;
+    safeStorageSet(STORAGE_KEYS.mrSpeed, val);
+    if (els.mrAudio) {
+      try { els.mrAudio.playbackRate = val; } catch {}
+    }
+    closeDockMenus();
+    syncReadingPlayerUi();
+    showToast('晨读语速已调至 ' + val + 'x', 1200);
+  });
+  els.mrLoopBtn?.addEventListener('click', () => {
+    closeDockMenus();
+    if (mrState.loopSentenceIndex !== null) {
+      mrState.loopSentenceIndex = null;
+      syncReadingPlayerUi();
+    } else {
+      const targetSi = mrState.activeSentIdx !== null ? mrState.activeSentIdx : 0;
+      playReadingFromSentence(targetSi, { enableLoop: true });
+    }
+  });
+  els.mrCloseLoopBtn?.addEventListener('click', () => {
+    mrState.loopSentenceIndex = null;
+    syncReadingPlayerUi();
+  });
+  els.mrPrevSentBtn?.addEventListener('click', () => {
+    const total = mrState.activeTimings?.sentences?.length || mrState.activePassage?.sentences?.length || 1;
+    const nextSi = ((mrState.loopSentenceIndex || 0) - 1 + total) % total;
+    playReadingFromSentence(nextSi, { enableLoop: true });
+  });
+  els.mrNextSentBtn?.addEventListener('click', () => {
+    const total = mrState.activeTimings?.sentences?.length || mrState.activePassage?.sentences?.length || 1;
+    const nextSi = ((mrState.loopSentenceIndex || 0) + 1) % total;
+    playReadingFromSentence(nextSi, { enableLoop: true });
+  });
+  els.mrScrubber?.addEventListener('input', () => {
+    mrState.scrubbing = true;
+    const audio = els.mrAudio;
+    const dur = audio && Number.isFinite(audio.duration) && audio.duration > 0
+      ? audio.duration
+      : ((mrState.activeTimings?.durationMs || 0) / 1000);
+    const ratio = Math.max(0, Math.min(1, Number(els.mrScrubber.value || 0) / 1000));
+    els.mrScrubber.style?.setProperty?.('--progress', (ratio * 100).toFixed(1) + '%');
+    if (els.mrTimeCurrent) els.mrTimeCurrent.textContent = formatTime(ratio * dur);
+  });
+  els.mrScrubber?.addEventListener('change', () => {
+    mrState.scrubbing = false;
+    const audio = els.mrAudio;
+    if (!audio) return;
+    const dur = Number.isFinite(audio.duration) && audio.duration > 0
+      ? audio.duration
+      : ((mrState.activeTimings?.durationMs || 0) / 1000);
+    const ratio = Math.max(0, Math.min(1, Number(els.mrScrubber.value || 0) / 1000));
+    if (dur > 0) {
+      try { audio.currentTime = ratio * dur; } catch {}
+    }
+    tickReadingSync();
+  });
+  if (els.mrAudio) {
+    els.mrAudio.addEventListener?.('loadedmetadata', () => {
+      try { els.mrAudio.playbackRate = mrState.speed; } catch {}
+      updateReadingScrubber();
+    });
+    els.mrAudio.addEventListener?.('timeupdate', tickReadingSync);
+    els.mrAudio.addEventListener?.('ended', () => {
+      if (mrState.loopSentenceIndex !== null) {
+        playReadingFromSentence(mrState.loopSentenceIndex, { enableLoop: true });
+      } else {
+        stopReadingRaf();
+        clearReadingHighlight();
+        syncReadingPlayerUi();
+        updateReadingScrubber();
+      }
+    });
+    els.mrAudio.addEventListener?.('pause', () => {
+      stopReadingRaf();
+      syncReadingPlayerUi();
+    });
+    els.mrAudio.addEventListener?.('play', () => {
+      syncReadingPlayerUi();
+      startReadingRaf();
+    });
+  }
+
+  // Wire word lookup popover buttons
+  els.mrWpCloseBtn?.addEventListener('click', closeWordPopover);
+  els.mrWpUsBtn?.addEventListener('click', () => {
+    if (mrState.popoverWord) speakReadingWordSync(mrState.popoverWord.word, 'us');
+  });
+  els.mrWpUkBtn?.addEventListener('click', () => {
+    if (mrState.popoverWord) speakReadingWordSync(mrState.popoverWord.word, 'uk');
+  });
+  els.mrWpPlaySentBtn?.addEventListener('click', () => {
+    if (mrState.popoverWord) {
+      const si = Number.isInteger(mrState.popoverWord.si) ? mrState.popoverWord.si : 0;
+      closeWordPopover();
+      mrState.loopSentenceIndex = null;
+      playReadingFromSentence(si, { enableLoop: false });
+    }
+  });
+  els.mrWpLoopSentBtn?.addEventListener('click', () => {
+    if (mrState.popoverWord) {
+      const si = Number.isInteger(mrState.popoverWord.si) ? mrState.popoverWord.si : 0;
+      closeWordPopover();
+      playReadingFromSentence(si, { enableLoop: true });
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (els.mrPopover && !els.mrPopover.hidden) {
+      if (!e.target.closest?.('.mr-word-popover, .mr-word')) closeWordPopover();
+    }
+  });
+
   // ---------- Rendering ----------
   function showError(title, message, canRetry = false) {
     if (els.loadingState) els.loadingState.hidden = true;
     if (els.listView) els.listView.hidden = true;
     if (els.playerDock) els.playerDock.hidden = true;
+    if (els.mrPlayerDock) els.mrPlayerDock.hidden = true;
     if (els.headerCount) els.headerCount.hidden = true;
     if (els.errorState) els.errorState.hidden = false;
     if (els.errorTitle) els.errorTitle.textContent = title;
@@ -1040,28 +2158,11 @@
     if (els.retryBtn) els.retryBtn.hidden = !canRetry;
   }
 
-  function renderVocabList({ title, items, created_at, offline = false }) {
-    state.title = title;
+  function renderVocabItemsIntoRoot(items) {
     state.items = items;
     state.itemEls = new Array(items.length);
     state.currentIndex = -1;
     state.speakingIndex = -1;
-
-    document.title = title + ' · 词汇';
-    if (els.listTitle) els.listTitle.textContent = title;
-    if (els.metaCount) els.metaCount.textContent = '共 ' + items.length + ' 项';
-    if (els.headerCount) {
-      els.headerCount.textContent = items.length + ' 项';
-      els.headerCount.hidden = false;
-    }
-    const dateLabel = formatCreatedDate(created_at);
-    if (els.metaDate) {
-      els.metaDate.textContent = dateLabel;
-      els.metaDate.hidden = !dateLabel;
-    }
-    if (els.metaOffline) {
-      els.metaOffline.hidden = !offline;
-    }
 
     const root = els.listRoot;
     root.textContent = '';
@@ -1143,7 +2244,7 @@
         const speakBtn = document.createElement('button');
         speakBtn.type = 'button';
         speakBtn.className = 'vl-speak-btn';
-        speakBtn.innerHTML = SPEAKER_SVG;
+        setSpeakerIcon(speakBtn);
         speakBtn.setAttribute('aria-label', '朗读：' + item.word);
         speakBtn.setAttribute('aria-pressed', 'false');
         speakBtn.addEventListener('click', (e) => {
@@ -1186,16 +2287,141 @@
       sectionEl.append(ul);
       root.append(sectionEl);
     }
+  }
+
+  function selectBundleTab(tabId) {
+    const tab = state.bundleTabs.find(t => t.id === tabId) || state.bundleTabs[0];
+    if (!tab) return;
+    closeDockMenus();
+    closeWordPopover();
+    stopPlayback({ keepActive: false });
+    stopReadingAudio();
+
+    state.activeTabId = tab.id;
+    state.activeTabType = tab.type;
+
+    if (els.bundleTabs) {
+      for (const b of els.bundleTabs.querySelectorAll('.bundle-tab')) {
+        b.setAttribute('aria-selected', String(b.dataset.tabId === tab.id));
+      }
+    }
+
+    if (tab.type === 'reading') {
+      if (els.maskSwitch) els.maskSwitch.hidden = true;
+      if (els.listRoot) els.listRoot.hidden = true;
+      if (els.playerDock) els.playerDock.hidden = true;
+      if (els.readingView) els.readingView.hidden = false;
+      if (els.mrPlayerDock) els.mrPlayerDock.hidden = false;
+      if (els.listHint) els.listHint.textContent = '轻触任意单词可查音标与发音 · 底部支持美音/英音跟读与单句循环';
+      void loadAndRenderReadingTab(tab.passage_id, tab.mode);
+    } else {
+      if (els.maskSwitch) els.maskSwitch.hidden = false;
+      if (els.readingView) els.readingView.hidden = true;
+      if (els.mrPlayerDock) els.mrPlayerDock.hidden = true;
+      if (els.listRoot) els.listRoot.hidden = false;
+      if (els.playerDock) els.playerDock.hidden = false;
+      renderVocabItemsIntoRoot(tab.items);
+      syncMaskUi();
+      syncPlayerControlsUi();
+      updateStatusBar();
+    }
+  }
+
+  function renderVocabList({ title, items, created_at, offline = false }) {
+    state.title = title;
+    const bundle = parseBundlePayload(items);
+    state.isBundle = bundle.isBundle;
+    state.bundleTabs = bundle.tabs;
+
+    if (bundle.isBundle) {
+      document.title = title + ' · 今日读背';
+      if (els.brandName) els.brandName.textContent = '今日读背';
+      if (els.footerText) els.footerText.textContent = 'Wayon 维安教育 · 今日读背';
+    } else {
+      document.title = title + ' · 词汇';
+      if (els.brandName) els.brandName.textContent = '词汇';
+      if (els.footerText) els.footerText.textContent = 'Wayon 维安教育 · 词汇';
+    }
+
+    if (els.listTitle) els.listTitle.textContent = title;
+    if (bundle.isBundle) {
+      const badgeParts = [];
+      if (bundle.totalVocabCount > 0) badgeParts.push(bundle.totalVocabCount + ' 词');
+      if (bundle.totalReadingCount > 0) badgeParts.push(bundle.totalReadingCount + ' 篇晨读');
+      const countText = badgeParts.join(' · ') || (items.length + ' 项');
+      if (els.metaCount) els.metaCount.textContent = countText;
+      if (els.headerCount) {
+        els.headerCount.textContent = countText;
+        els.headerCount.hidden = false;
+      }
+    } else {
+      if (els.metaCount) els.metaCount.textContent = '共 ' + items.length + ' 项';
+      if (els.headerCount) {
+        els.headerCount.textContent = items.length + ' 项';
+        els.headerCount.hidden = false;
+      }
+    }
+
+    const dateLabel = formatCreatedDate(created_at);
+    if (els.metaDate) {
+      els.metaDate.textContent = dateLabel;
+      els.metaDate.hidden = !dateLabel;
+    }
+    if (els.metaOffline) {
+      els.metaOffline.hidden = !offline;
+    }
 
     if (els.loadingState) els.loadingState.hidden = true;
     if (els.errorState) els.errorState.hidden = true;
     if (els.listView) els.listView.hidden = false;
-    if (els.playerDock) els.playerDock.hidden = false;
+
+    if (bundle.isBundle && els.bundleTabsWrap && els.bundleTabs) {
+      els.bundleTabs.textContent = '';
+      for (const tab of bundle.tabs) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'bundle-tab';
+        b.setAttribute('role', 'tab');
+        b.dataset.tabId = tab.id;
+        b.dataset.tabType = tab.type;
+        b.setAttribute('aria-selected', 'false');
+
+        const lbl = document.createElement('span');
+        lbl.textContent = tab.label;
+        b.append(lbl);
+        if (tab.type === 'vocab') {
+          const cnt = document.createElement('span');
+          cnt.className = 'bundle-tab-count';
+          cnt.textContent = '(' + tab.count + ')';
+          b.append(cnt);
+        } else if (tab.mode === '背诵') {
+          const tag = document.createElement('span');
+          tag.className = 'bundle-tab-badge';
+          tag.textContent = '背诵';
+          b.append(tag);
+        }
+
+        b.addEventListener('click', () => selectBundleTab(tab.id));
+        els.bundleTabs.append(b);
+      }
+      els.bundleTabsWrap.hidden = false;
+      selectBundleTab(bundle.tabs[0].id);
+    } else {
+      state.activeTabType = 'vocab';
+      state.activeTabId = '';
+      if (els.bundleTabsWrap) els.bundleTabsWrap.hidden = true;
+      if (els.readingView) els.readingView.hidden = true;
+      if (els.mrPlayerDock) els.mrPlayerDock.hidden = true;
+      if (els.maskSwitch) els.maskSwitch.hidden = false;
+      if (els.listRoot) els.listRoot.hidden = false;
+      if (els.playerDock) els.playerDock.hidden = false;
+      renderVocabItemsIntoRoot(items);
+      syncMaskUi();
+      syncPlayerControlsUi();
+      updateStatusBar();
+    }
 
     syncAccentUi();
-    syncMaskUi();
-    syncPlayerControlsUi();
-    updateStatusBar();
   }
 
   // ---------- Boot ----------
