@@ -6919,6 +6919,11 @@
       recount = setTimeout(() => { if (Date.now() - lastUser >= 800) { probe(); apply(); } }, 1200);
     }).observe(document.body, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'data-mode', 'data-feedback-open', 'data-library-open', 'data-memo-open', 'data-mocks-open', 'data-ledger-open', 'data-ledger-space', 'data-aircon-open']});
     apply();
+    if (typeof globalThis.__wayonBootReveal === 'function') {
+      const revealBoot = () => { try { globalThis.__wayonBootReveal?.(); } catch {} };
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(revealBoot);
+      else revealBoot();
+    }
     setTimeout(() => { probe(); apply(); }, 1200);
     setTimeout(apply, 6100);   // no cloud copy came: show this device's counts
     // Local marks may have changed elsewhere (another tab, a cloud sync): recount when the page is looked at again.
