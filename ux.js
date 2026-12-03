@@ -5157,7 +5157,23 @@
           const raw = String(r?.[0] || '').trim(), who = shown(raw);
           return foldedSet.has(who) || Boolean(folds[prefix + who] || folds[prefix + raw]);
         };
-        return quizRows(rows).filter(r => !(qget(qk(r)).pre && qget(qk(r)).post) && !isFolded(r)).length;   // 收纳完成即清空该生小红点
+        const mrPending = new Set((globalThis.wayonMorningReading?.pendingStudentsForDay?.(page.today) || []).map(shown).filter(Boolean));
+        if (!mrPending.size) {
+          return quizRows(rows).filter(r => !(qget(qk(r)).pre && qget(qk(r)).post) && !isFolded(r)).length;   // 收纳完成即清空该生小红点
+        }
+        const schedRows = quizRows(rows);
+        const schedShown = new Set();
+        let todo = 0;
+        for (const r of schedRows) {
+          const who = shown(r?.[0] || '');
+          if (who) schedShown.add(who);
+          const quizDone = Boolean(qget(qk(r)).pre && qget(qk(r)).post);
+          if ((!quizDone || (who && mrPending.has(who))) && !isFolded(r)) todo++;
+        }
+        for (const who of mrPending) {
+          if (who && !schedShown.has(who) && !foldedSet.has(who)) todo++;
+        }
+        return todo;
       }
       // 用户 2026-11-21：「完成」= 今天还没复制发送完成情况的学生数，不管下没下课（列表里有几个未发送就显示几）。
       const own = typeof study !== 'undefined' ? study.cards(page.today).filter(c => !study.copied(page.today, c.id, 'done')).length : 0;

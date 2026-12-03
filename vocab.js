@@ -41,6 +41,7 @@
     skip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6.2 6.2l11.6 11.6"/></svg>',
     dropDraft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/></svg>',
     speaker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6.5 9H3.5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3L11 19V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.8a9 9 0 0 1 0 12.4"/></svg>',
+    shareLink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
   };
   const iconBtn = (cls, svg, onclick, label, tip) => {
     const b = make('button', ('wayon-icon-btn fb-icon-btn ' + (cls || '')).trim());
@@ -1741,6 +1742,100 @@
     const resolved = await insertOrReuseVocabRows(learner, rows);
     dropVocabCache(learner); return resolved;
   }
+  async function addPronunciationWords(student, words, opts = {}) {
+    await ready();
+    if (mode !== 'cloud' && mode !== 'preview') throw new Error('请先登录云端后再加入生词库');
+    try { await lessonIndex(); } catch {}
+    const existingLearners = allLearners();
+    const targetLearner = canonicalLearner(student, existingLearners) || displayStudent(student);
+    if (!targetLearner) throw new Error('无效学生姓名');
+    const dayStr = opts?.day || today();
+    const passageTag = opts?.passageId ? ('晨读 Passage ' + opts.passageId) : '晨读纠音';
+    const existingActive = await vocabFor([targetLearner]);
+    let allForLearner = existingActive;
+    if (mode === 'cloud') {
+      try {
+        allForLearner = await pageAll(() => client().from('wayon_vocab').select('id,learner,word,pos,meaning,extra,subject,lesson_id,lesson_date,archived').eq('learner', targetLearner));
+      } catch {}
+    } else if (mode === 'preview') {
+      allForLearner = (preview?.words || []).filter(w => w.learner === targetLearner);
+    }
+    const byKey = new Map(allForLearner.map(r => [wordKey(r.word), r]));
+    const freshRows = [];
+    const seenInput = new Set();
+    const addedKeys = [];
+    let addedCount = 0, reusedCount = 0;
+
+    for (const raw of (Array.isArray(words) ? words : [])) {
+      const capped = capWord(raw?.word || '');
+      const k = wordKey(capped);
+      if (!k || seenInput.has(k)) continue;
+      seenInput.add(k);
+      const posClean = normPos(raw?.pos || '');
+      const meaningClean = String(raw?.meaning || '').trim();
+      const ipaLine = [raw?.us ? '美 ' + raw.us : '', raw?.uk ? '英 ' + raw.uk : ''].filter(Boolean).join(' · ');
+      const notes = [ipaLine, passageTag].filter(Boolean);
+      const lineText = [capped, (posClean ? posClean + '.' : '') + meaningClean].filter(Boolean).join(' ');
+      const pronExtra = META_PREFIX + JSON.stringify({
+        section: '发音',
+        heading: '发音',
+        line: lineText,
+        word: capped,
+        pos: posClean,
+        meaning: meaningClean,
+        notes,
+        custom_heading: true,
+      });
+
+      const hit = byKey.get(k);
+      if (!hit) {
+        const row = {
+          id: uuid(),
+          learner: targetLearner,
+          word: capped,
+          pos: posClean || null,
+          meaning: meaningClean,
+          extra: pronExtra,
+          subject: '晨读',
+          lesson_id: null,
+          lesson_date: dayStr,
+          box: 0,
+          wrong_count: 0,
+          right_count: 0,
+          archived: false,
+        };
+        freshRows.push(row);
+        byKey.set(k, row);
+        addedKeys.push(k);
+      } else {
+        const mergedNotes = [...entryNotes(hit)];
+        const seenNotes = new Set(mergedNotes.map(normCopyCmp));
+        for (const n of notes) {
+          const nc = normCopyCmp(n);
+          if (nc && !seenNotes.has(nc)) { mergedNotes.push(n); seenNotes.add(nc); }
+        }
+        const curHeading = entryHeading(hit) || '发音';
+        const nextWithMeta = setEntryMeta(hit, { heading: curHeading, notes: mergedNotes });
+        const patch = {};
+        if (hit.archived) patch.archived = false;
+        if (!hit.pos && posClean) patch.pos = posClean;
+        if (!hit.meaning && meaningClean) patch.meaning = meaningClean;
+        if (nextWithMeta.extra !== hit.extra) patch.extra = nextWithMeta.extra;
+        if (Object.keys(patch).length) {
+          await updateVocab(hit.id, patch);
+          Object.assign(hit, patch);
+        }
+        reusedCount++;
+        addedKeys.push(k);
+      }
+    }
+    if (freshRows.length) {
+      await insertOrReuseVocabRows(targetLearner, freshRows);
+      addedCount = freshRows.length;
+    }
+    dropVocabCache(targetLearner);
+    return { learner: targetLearner, addedCount, reusedCount, keys: addedKeys };
+  }
   async function addReview(row) {
     if (mode === 'preview') { preview.reviews.push(row); return; }
     const {error} = await client().from('wayon_vocab_reviews').insert(row); if (error) throw error;
@@ -2699,8 +2794,13 @@
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-start.fb-icon-btn.wayon-icon-btn{background:var(--wayon-ink,#18181b)!important;color:var(--wayon-ink-fg,#fff)!important;font-size:inherit!important;line-height:1!important}
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-start.fb-icon-btn.wayon-icon-btn:hover{background:var(--wayon-ink-hover,#27272a)!important}
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-start.fb-icon-btn.wayon-icon-btn::before{content:none!important;display:none!important}
-    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-copy.fb-icon-btn.wayon-icon-btn[data-copied="1"] svg{display:block!important}
-    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-copy.fb-icon-btn.wayon-icon-btn[data-copied="1"]::before{content:none!important;display:none!important}
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-copy.fb-icon-btn.wayon-icon-btn[data-copied="1"] svg,
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-share.fb-icon-btn.wayon-icon-btn[data-copied="1"] svg{display:block!important}
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-copy.fb-icon-btn.wayon-icon-btn[data-copied="1"]::before,
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-share.fb-icon-btn.wayon-icon-btn[data-copied="1"]::before{content:none!important;display:none!important}
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-share.fb-icon-btn.wayon-icon-btn{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;border:0!important;border-radius:999px!important;background:var(--wayon-panel-bg,#fff)!important;box-shadow:inset 0 0 0 1px var(--wayon-panel-border,rgba(24,24,27,.09))!important}
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-share.fb-icon-btn.wayon-icon-btn[data-copied="1"],
+    .fb-vocab-share-sel[data-copied="1"],.vq-share-done[data-copied="1"]{background:var(--done-bg,#edf7ef)!important;color:var(--done-dark,#1f7a3a)!important}
     .vx-list{display:flex;flex-direction:column}
     .vx-section{margin:20px 0 6px;padding:0 4px 7px;border-bottom:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.01em}
     .vx-section:first-child{margin-top:0}.fb-entry-notes,.vx-note{white-space:pre-wrap;overflow-wrap:anywhere}.vx-note{font-size:12px;color:var(--muted);line-height:1.65;margin-top:7px}
@@ -2891,6 +2991,7 @@
       body.wayon-workbench[data-mode=quiz] #list .quiz .vq-result-actions button.fb-icon-btn.wayon-icon-btn,
       body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done)>.vq-clear.fb-icon-btn.wayon-icon-btn,
       body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-copy.fb-icon-btn.wayon-icon-btn,
+      body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-share.fb-icon-btn.wayon-icon-btn,
       body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-start.fb-icon-btn.wayon-icon-btn{width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important}
     }
     @media(max-width:599px){.vx-overlay{padding:0;align-items:stretch}.vx-box{max-height:100dvh;border-radius:0}.vq-item span{max-width:8em}.fb-cal-pop{right:0;width:min(280px,calc(100vw - 32px))}}
@@ -3887,6 +3988,47 @@
   }
   const weekday = d => d ? ' 周' + '日一二三四五六'[new Date(d + 'T12:00:00').getDay()] : '';
   // Words panel shared by view, edit and add: recognised live from the text.
+  async function invokeVocabShare(items, opts = {}, triggerBtn = null) {
+    const shareApi = globalThis.wayonVocabShare;
+    if (typeof shareApi?.shareList !== 'function') { flash('发音链接模块未就绪', true); return null; }
+    const list = Array.isArray(items) ? items : [];
+    if (!list.length) { flash('当前词单没有可分享的词条', true); return null; }
+    if (triggerBtn) triggerBtn.disabled = true;
+    try {
+      const payload = { ...opts, items: list, client: mode === 'cloud' ? client() : null };
+      const res = await shareApi.shareList(payload);
+      if (triggerBtn && res?.url) {
+        if (triggerBtn.classList?.contains('fb-icon-btn')) {
+          triggerBtn.innerHTML = SVG_ICON.check;
+          triggerBtn.dataset.copied = '1';
+          clearTimeout(triggerBtn._shareTimer);
+          triggerBtn._shareTimer = setTimeout(() => {
+            if (triggerBtn.isConnected) triggerBtn.innerHTML = SVG_ICON.shareLink;
+            delete triggerBtn.dataset.copied;
+          }, 1600);
+        }
+      }
+      if (res?.copied) flash('已生成并复制发音链接（' + (res.count || list.length) + ' 词）');
+      else if (res?.url) flash('已生成发音链接（' + (res.count || list.length) + ' 词）');
+      return res;
+    } catch (e) {
+      flash('生成发音链接失败：' + (e?.message || e), true);
+      return null;
+    } finally {
+      if (triggerBtn) triggerBtn.disabled = false;
+    }
+  }
+  const shareOptsForList = (sourceItems, phase, day) => {
+    const lessons = isMultiBatchPhase(phase) ? [] : resolveLessons(sourceItems, { phase });
+    const neutralLessons = lessons.map(l => ({ subject: l.subject || '', no: l.no ?? null }));
+    if (neutralLessons.length === 1) {
+      return { phase, day, subject: neutralLessons[0].subject, lesson_no: neutralLessons[0].no, lessons: neutralLessons };
+    }
+    if (neutralLessons.length > 1) {
+      return { phase, day, lessons: neutralLessons };
+    }
+    return { phase, day };
+  };
   async function copyPlain(text) {
     const t = make('textarea'); t.value = text; t.setAttribute('readonly', '');
     t.style.cssText = 'position:fixed;opacity:0;top:0;left:0'; document.body.append(t);
@@ -5267,12 +5409,18 @@
       if (!selectedIds.size) return;
       const rows = [...selectedIds].map(id => selectedRowById.get(id)).filter(Boolean);
       const allVisPicked = lastVisibleRows.length > 0 && lastVisibleRows.every(r => selectedIds.has(r.id));
-      selActs.append(
+      const selList = [
         iconBtn('pri fb-vocab-to-quiz', SVG_ICON.quizAdd, () => openAddToTodayQuizModal(group.display, group.primary, rows), '加入今日抽背', '加入今日抽背 (' + rows.length + ')'),
         iconBtn('fb-vocab-copy-sel', SVG_ICON.copy, async () => {
           const ok = await copyPlain(wordsCopyText(group.display + ' 选词', rows));
           flash(ok ? '已复制 ' + rows.length + ' 词' : '复制失败', !ok);
         }, '复制所选', '复制所选 (' + rows.length + ')'),
+      ];
+      if (typeof globalThis.wayonVocabShare?.shareList === 'function') {
+        const shareSelBtn = iconBtn('fb-vocab-share-sel', SVG_ICON.shareLink, () => invokeVocabShare(rows, { phase: '词库', day: today() }, shareSelBtn), '生成发音链接', '生成发音链接 (' + rows.length + ')');
+        selList.push(shareSelBtn);
+      }
+      selList.push(
         iconBtn('fb-vocab-sel-all' + (allVisPicked ? ' on' : ''), SVG_ICON.checkAll, () => {
           if (allVisPicked) {
             lastVisibleRows.forEach(r => { selectedIds.delete(r.id); selectedRowById.delete(r.id); });
@@ -5289,6 +5437,7 @@
           paintSelectionBar();
         }, '清空已选', '清空已选 (' + rows.length + ')')
       );
+      selActs.append(...selList);
     };
 
     bindDragWordSelect(listWrap, {
@@ -5741,6 +5890,9 @@
     for (const stName of (dayActiveQuiz.get(day) || [])) {
       add(stName, '今日已有词单');
     }
+    for (const stName of (globalThis.wayonMorningReading?.activeStudentsForDay?.(day) || [])) {
+      add(stName, '今日有晨读');
+    }
     return picked;
   }
   function attachFoldAndLists(g, head, student, note, meta, readFoldsFn, onRemove) {
@@ -6169,7 +6321,9 @@
     const day = curDay();
     const staleDay = () => stale() || curDay() !== day;
     const phase = vqTab.get(student) || '课前';
-    const localKey = activeOwner ? draftKey(activeOwner, day, student, phase) : null;
+    const isMorning = phase === '晨读';
+    const mrApi = globalThis.wayonMorningReading;
+    const localKey = !isMorning && activeOwner ? draftKey(activeOwner, day, student, phase) : null;
     const suppKey = activeOwner ? suppHistoryKey(activeOwner, day, student) : null;
     const wrongKey = activeOwner ? wrongHistoryKey(activeOwner, day, student) : null;
     let localDraft = null, previousResult = null, localSuppHistory = null, localWrongHistory = null;
@@ -6187,7 +6341,7 @@
       try { await lessonIndex(); lists = await getLists(day, student); learners = learnersFor(student, allLearners()); }
       catch (e) {
         if (staleDay()) return;
-        if (!localDraft && !previousResult && !localSuppHistory?.value?.length && !localWrongHistory?.value?.length) { vq.textContent = ''; vq.append(make('div', 'vq-empty', '读取失败：' + (e.message || e))); return; }
+        if (!isMorning && !localDraft && !previousResult && !localSuppHistory?.value?.length && !localWrongHistory?.value?.length) { vq.textContent = ''; vq.append(make('div', 'vq-empty', '读取失败：' + (e.message || e))); return; }
         listsLoadFailed = true;
         lists = {课前: [], 课后: [], 补充: [], 错词: []}; learners = [];
         if (localDraft?.value?.state === 'draft') lists[localDraft.value.phase] = localDraft.value.payload.items;
@@ -6199,10 +6353,10 @@
     for (const p of ['课前', '课后', '补充', '错词']) if (!Array.isArray(lists[p])) lists[p] = [];
     if (!lists._hydrated) Object.defineProperty(lists, '_hydrated', {value: new Set(), enumerable: false});
     const hydrated = lists._hydrated;
-    const items = lists[phase] || (lists[phase] = []);
+    const items = isMorning ? [] : (lists[phase] || (lists[phase] = []));
     // Repair the display of lists saved by older clients without a cloud write.
     // Supplemental pasted words and picked wrong-word lists keep the user's own input order.
-    if (!hydrated.has(phase) && !isMultiBatchPhase(phase)) {
+    if (!isMorning && !hydrated.has(phase) && !isMultiBatchPhase(phase)) {
       if (!items.length) {
         hydrated.add(phase);
       } else {
@@ -6320,7 +6474,19 @@
       }, undefined, '切换至' + p + '抽背清单');
       tabs.append(tabBtn);
     });
-    if (doneNow && !draft && !isMultiBatchPhase(phase)) {
+    if (typeof mrApi?.renderPane === 'function') {
+      const mrLabel = typeof mrApi.tabLabel === 'function' ? mrApi.tabLabel(day, student) : '晨读';
+      const mrTabBtn = btn(phase === '晨读' ? 'on' : '', mrLabel, () => {
+        if (phase === '晨读') return;
+        for (const sib of tabs.children || []) sib.classList?.toggle('on', sib === mrTabBtn);
+        vqTab.set(student, '晨读');
+        fillLists(vq, student, listsLoadFailed ? null : lists);
+      }, undefined, '切换至晨读抽查');
+      mrTabBtn.dataset.phase = '晨读';
+      tabs.append(mrTabBtn);
+      void mrApi.ensureDayLoaded?.(day).then(() => mrApi.updateAllTabLabels?.(day)).catch(() => {});
+    }
+    if (doneNow && !draft && !isMorning && !isMultiBatchPhase(phase)) {
       globalThis._wayonSuppressRender = true;
       try {
         markChecked(student, phase, finished);
@@ -6329,7 +6495,9 @@
       }
     }
     if (extraCard?.classList?.contains('vq-extra')) {
-      const badgeDone = anyPhaseDone;
+      const mrPending = Boolean(mrApi?.hasPendingForStudent?.(day, student));
+      const mrAllDone = Boolean(mrApi?.allCompletedForStudent?.(day, student));
+      const badgeDone = mrPending ? false : (anyPhaseDone || mrAllDone);
       const totalMulti = suppCompleted.length + wrongCompleted.length;
       const multiSupp = totalMulti > 1 && (isMultiBatchPhase(phase) || !doneNow);
       const stPill = extraCard.querySelector('.vq-extra-status');
@@ -6342,6 +6510,12 @@
       const nextNote = badgeDone ? (multiSupp ? '· 已抽 ' + totalMulti + ' 份' : '· 今日已抽') : '· 未抽背';
       if (foldNote && foldNote.textContent !== nextNote) foldNote.textContent = nextNote;
     }
+    if (isMorning && typeof mrApi?.renderPane === 'function') {
+      const mrActions = make('div', 'vq-actions');
+      bar.append(tabs);
+      mrApi.renderPane(vq, bar, mrActions, { day, student, redraw, card: extraCard });
+      return;
+    }
     const wrongItemsOf = (res, fallbackItems = []) => {
       const batchItems = res?.payload?.items || fallbackItems || [];
       const wrongIdx = new Set((res?.payload?.marks || []).filter(m => m.result === 'wrong').map(m => m.index));
@@ -6349,8 +6523,18 @@
     };
     const showResult = (res, title = '抽背结果') => {
       const last = overlay(title); last.body.append(make('pre', 'fb-body', resultText(res.payload)));
+      const batchItems = res?.payload?.items || [];
       const wrongItems = wrongItemsOf(res);
       last.foot.append(btn('fb-btn pri', '复制', async () => { const ok = await copyPlain(resultText(res.payload)); flash(ok ? '已复制' : '复制失败', !ok); }));
+      if (typeof globalThis.wayonVocabShare?.shareList === 'function' && batchItems.length) {
+        const shareResBtn = btn('fb-btn vq-share-res', '生成发音链接', () => invokeVocabShare(batchItems, {
+          phase: res?.payload?.phase || phase,
+          day: res?.payload?.day || day,
+          subject: res?.payload?.course || '',
+          lesson_no: res?.payload?.course_no ?? null,
+        }, shareResBtn), '生成发音链接', '生成可播放发音链接');
+        last.foot.append(shareResBtn);
+      }
       if (wrongItems.length) last.foot.append(btn('fb-btn vq-retry-wrong', '重抽', () => { last.close(); startQuiz(student, phase, JSON.parse(JSON.stringify(wrongItems)), redraw, {reQuiz: true}); }, '重抽错词'));
       last.foot.append(btn('fb-btn', '关闭', last.close));
     };
@@ -6725,6 +6909,15 @@
       rowActions.append(
         iconBtn('vq-again', SVG_ICON.again, () => startQuiz(student, phase, JSON.parse(JSON.stringify(batchItems)), redraw, keepPendingDraft ? {keepDraft: true} : {}), '再抽一次', '再抽一次'),
         iconBtn('vq-view', SVG_ICON.view, () => showResult(res), '查看', '查看结果'),
+        ...(typeof globalThis.wayonVocabShare?.shareList === 'function' && batchItems.length ? [(() => {
+          const sb = iconBtn('vq-share-done', SVG_ICON.shareLink, () => invokeVocabShare(batchItems, {
+            phase: res?.payload?.phase || phase,
+            day: res?.payload?.day || day,
+            subject: res?.payload?.course || '',
+            lesson_no: res?.payload?.course_no ?? null,
+          }, sb), '生成发音链接', '生成发音链接');
+          return sb;
+        })()] : []),
         iconBtn('pri vq-copy-res', SVG_ICON.copy, async () => { const ok = await copyPlain(resultText(res.payload)); if (ok) flash('已复制'); else showResult(res); }, '复制结果', '复制结果')
       );
       row.append(info, rowActions);
@@ -6768,6 +6961,9 @@
       const startLabel = draft ? '继续抽背' : '开始抽背';
       const startBtn = iconBtn('pri vq-start', SVG_ICON.play, () => startQuiz(student, phase, items, redraw), startLabel, startLabel);
       startBtn.title = startLabel;
+      const shareBtn = typeof globalThis.wayonVocabShare?.shareList === 'function'
+        ? iconBtn('vq-share', SVG_ICON.shareLink, () => invokeVocabShare(sourceItems, shareOptsForList(sourceItems, phase, day), shareBtn), '生成发音链接', '生成发音链接')
+        : null;
       ready.append(
         iconBtn('danger vq-clear', SVG_ICON.trash, async () => {
           const msg = draft ? '清空词单并放弃暂存？' : '清空词单？';
@@ -6779,6 +6975,7 @@
           }
         }, '清空', '清空词单'),
         copyBtn,
+        ...(shareBtn ? [shareBtn] : []),
         startBtn);
       vq.append(ready);
       if (draft) {
@@ -8051,6 +8248,6 @@
     }
   }
   globalThis.wayonVocab = {parseFeedback, lessonNo, subjectOf, learnersFor};
-  Object.assign(globalThis.wayonVocab, {close, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, isMonthEndWindow, speakableQuizText, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab});
+  Object.assign(globalThis.wayonVocab, {close, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, isMonthEndWindow, speakableQuizText, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab, displayStudent, addPronunciationWords, copyPlain, flash, syncExtraQuizCards});
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true}); else start();
 })();

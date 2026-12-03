@@ -1,6 +1,6 @@
 // Presentation joins only. Original attendance keys and frequency row IDs are
 // retained so editing a view never rewrites identities or migrates catalog data.
-import { isFrequencyExpired } from "./rules-model.mjs?v=20261203-02";
+import { isFrequencyExpired } from "./rules-model.mjs?v=20261203-03";
 const SYSTEM_LABELS = {
   ielts: "IELTS",
   toefl: "TOEFL",
