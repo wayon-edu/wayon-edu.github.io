@@ -1927,7 +1927,7 @@
         } catch (_) {}
       }
 
-      document.title = 'Passage ' + passage.id + ' · ' + passage.title + ' | Wayon 晨读美文';
+      document.title = 'Passage ' + passage.id + ' · ' + passage.title + ' | 晨读美文';
 
       var total = state.passages.length;
       if (dom.passageBadgeText) {

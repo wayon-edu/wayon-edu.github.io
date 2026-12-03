@@ -1047,7 +1047,7 @@
     state.currentIndex = -1;
     state.speakingIndex = -1;
 
-    document.title = title + ' · Wayon 词汇发音单';
+    document.title = title + ' · 词汇';
     if (els.listTitle) els.listTitle.textContent = title;
     if (els.metaCount) els.metaCount.textContent = '共 ' + items.length + ' 项';
     if (els.headerCount) {
