@@ -18,6 +18,7 @@
     copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     checkAll: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13l4 4L15 8.5"/><path d="M10.5 13l4 4L22 9.5"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>',
     reparse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
@@ -2849,6 +2850,50 @@
     .fb-wait{margin-left:auto;font-size:12.5px;color:var(--warning-fg,#9a6700)}.fb-wait:empty{display:none}.fb-done-note{margin-left:auto;font-size:12.5px;color:var(--done-dark,#1f7a3a);font-weight:550}
     .fb-collect-acts{margin-left:auto;display:inline-flex;align-items:center;gap:6px;flex:none}
     .fb-wait:not(:empty)+.fb-collect-acts{margin-left:0}
+    .fb-collect-head>.fb-att-btn{margin-left:auto}
+    .fb-att-btn+.fb-done-note,.fb-collect-acts .fb-done-note{margin-left:0}
+    .fb-group-tag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:var(--code-bg,#f2f2f7);color:var(--fg-secondary,var(--muted));font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.35;white-space:nowrap;flex:none}
+    .fb-att-btn{display:inline-flex;align-items:center;gap:5px;height:30px;min-height:30px;padding:0 10px;border-radius:var(--wayon-r-pill,999px);border:1px solid var(--line);background:var(--apple-surface,var(--card));color:var(--fg);font:600 12px/1 inherit;font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap;flex:none;transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease}
+    .fb-att-btn svg{width:13.5px;height:13.5px;flex:none;pointer-events:none}
+    .fb-att-btn.todo{background:var(--warning-bg,#fff7e6);border-color:color-mix(in srgb,var(--warning-fg,#9a6700) 28%,transparent);color:var(--warning-fg,#9a6700)}
+    .fb-att-btn.todo:hover{background:color-mix(in srgb,var(--warning-fg,#9a6700) 14%,var(--card))}
+    .fb-att-btn.ok{background:var(--done-bg,#edf7ef);border-color:var(--done-border,#cce6d2);color:var(--done-dark,#1f7a3a)}
+    .fb-att-btn.ok:hover{background:color-mix(in srgb,var(--done-dark,#1f7a3a) 14%,var(--card))}
+    .fb-att-btn.changed{background:color-mix(in srgb,var(--wayon-ink,#18181b) 7%,var(--card));border-color:color-mix(in srgb,var(--wayon-ink,#18181b) 24%,transparent);color:var(--fg)}
+    .fb-att-btn.changed:hover{background:color-mix(in srgb,var(--wayon-ink,#18181b) 12%,var(--card))}
+    .fb-att-btn:focus-visible{outline:2px solid var(--wayon-ink,#18181b);outline-offset:2px}
+    .fb-att-slot[hidden]{display:none!important}
+    .fb-att-panel{margin:0 16px 12px 84px;padding:12px 14px;border-radius:var(--wayon-r-inner,14px);background:var(--code-bg,#f5f5f7);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+    .fb-collect-body>.fb-att-slot>.fb-att-panel,.fb-audit-item .fb-att-panel{margin:6px 0 8px}
+    .fb-att-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .fb-att-title{font-size:12.5px;font-weight:600;color:var(--fg);display:inline-flex;align-items:center;gap:6px}
+    .fb-att-summary{font-size:12px;font-weight:600;color:var(--fg-secondary,var(--muted));font-variant-numeric:tabular-nums}
+    .fb-att-roster{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .fb-att-chip{display:inline-flex;align-items:center;gap:7px;min-block-size:36px;padding:0 12px 0 10px;border-radius:999px;border:1px dashed var(--line-strong,rgba(0,0,0,.2));background:var(--card);color:var(--muted);font-size:13px;font-weight:550;cursor:pointer;user-select:none;transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
+    .fb-att-chip:has(.fb-att-cb:checked){border-style:solid;border-color:color-mix(in srgb,var(--wayon-ink,#18181b) 26%,transparent);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.05)}
+    .fb-att-chip:has(.fb-att-cb:checked) .fb-att-absent{display:none}
+    .fb-att-chip:not(:has(.fb-att-cb:checked)) .fb-att-name{text-decoration:line-through;opacity:.75}
+    @supports not selector(:has(*)){.fb-att-chip.is-present{border-style:solid;border-color:color-mix(in srgb,var(--wayon-ink,#18181b) 26%,transparent);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.05)}.fb-att-chip.is-present .fb-att-absent{display:none}.fb-att-chip:not(.is-present) .fb-att-name{text-decoration:line-through;opacity:.75}}
+    .fb-att-absent{font-style:normal;font-size:11px;font-weight:600;padding:1px 5px;border-radius:999px;background:var(--bad-bg,#fdecec);color:var(--bad-dark,#b42318)}
+    .fb-att-cb{appearance:none;-webkit-appearance:none;inline-size:16px;block-size:16px;aspect-ratio:1;margin:0;border-radius:5px;border:1.5px solid var(--line-strong,rgba(0,0,0,.28));background:transparent;display:inline-grid;place-content:center;cursor:pointer;flex:none;color:var(--wayon-ink-fg,#fff)}
+    .fb-att-cb::before{content:"";inline-size:10px;block-size:10px;background-color:currentColor;-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'/></svg>") no-repeat center / contain;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'/></svg>") no-repeat center / contain;transform:scale(0)}
+    @media (prefers-reduced-motion:no-preference){.fb-att-cb::before{transition:transform .14s ease}}
+    .fb-att-cb:checked{background:var(--wayon-ink,#18181b);border-color:var(--wayon-ink,#18181b)}
+    .fb-att-cb:checked::before{transform:scale(1)}
+    .fb-att-cb:focus-visible{outline:2px solid var(--wayon-ink,#18181b);outline-offset:2px}
+    @media (pointer:coarse){.fb-att-chip{min-block-size:44px}}
+    .fb-att-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .fb-att-stepper{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+    .fb-att-stepper button{width:28px;height:28px;min-height:28px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--fg);font-size:15px;font-weight:600;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+    .fb-att-stepper button:hover:not(:disabled){background:var(--code-bg)}
+    .fb-att-stepper button:disabled{opacity:.35;cursor:default}
+    .fb-att-count-val{min-width:44px;text-align:center;font-size:12.5px;font-weight:650;color:var(--fg);font-variant-numeric:tabular-nums}
+    .fb-att-note{flex:1 1 150px;min-width:120px;height:32px;min-height:32px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:12.5px;box-sizing:border-box}
+    .fb-att-actions{margin-left:auto;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .fb-att-actions .fb-btn{height:32px;min-height:32px;padding:0 12px;font-size:12.5px}
+    .fb-audit-subhead{font-size:12px;font-weight:650;color:var(--fg-secondary,var(--muted));margin:10px 0 4px;padding-top:8px;border-top:1px solid var(--line);display:flex;align-items:center;gap:6px}
+    .fb-audit-subhead:first-child{margin-top:0;padding-top:0;border-top:0}
+    @media (max-width:640px){.fb-att-panel{margin:0 12px 12px}}
     .fb-collect.done .fb-who,.fb-collect.done .fb-time b{color:var(--fg-secondary,var(--muted))}
     .fb-chev{width:8px;height:8px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);margin:0 2px 3px 4px;transition:transform .2s}.fb-collect[open] .fb-chev{transform:rotate(-135deg);margin-bottom:-3px}
     .fb-collect-body{padding:0 16px 12px 84px}.fb-collect-body:empty{display:none}.fb-collect-body>.fb-lesson{margin-top:4px}.fb-collect-body>.fb-icon-btn{margin-top:8px}
@@ -3442,8 +3487,30 @@
   const FEEDBACK_AUDIT_EFFECTIVE_YM = '2026-12';
   const FEEDBACK_AUDIT_EFFECTIVE_DAY = '2026-12-01';
   const EXEMPT_LS_KEY = 'wayon-feedback-exempt-v1';
+  const ATTENDANCE_LS_KEY = 'wayon-attendance-checks-v1';
+  const BILLING_TEACHER_NAME_MAP = {damon: '王仕亮'};
+  const BILLING_SPLIT_TEACHERS = new Set(['王银屏', '徐梓淞']);
+  const BILLING_BASE_PAY_DAYS = {1: 22, 2: 20, 3: 22, 4: 22, 5: 21, 6: 22, 7: 23, 8: 21, 9: 23, 10: 21, 11: 21, 12: 23};
   let billingMonthsCache = null, billingMonthsLoading = null;
   const exemptLocalByYm = new Map();
+  const attendanceLocalByYm = new Map();
+  const attendanceClearedByYm = new Map();
+
+  const resolveBillingTeacherName = raw => {
+    const text = plainName(raw || '').replace(/\s*老师$/, '').trim();
+    if (!text) return '';
+    return BILLING_TEACHER_NAME_MAP[text.toLowerCase()] || text;
+  };
+  const normalizeSlotKey = raw => {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    const segs = s.split('|');
+    if (segs.length >= 4) {
+      segs[2] = resolveBillingTeacherName(segs[2]);
+      return segs.join('|');
+    }
+    return s;
+  };
 
   const isAuditEffectiveYm = ym => typeof ym === 'string' && /^\d{4}-\d{2}$/.test(ym) && ym >= FEEDBACK_AUDIT_EFFECTIVE_YM;
   const isAuditEffectiveDay = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= FEEDBACK_AUDIT_EFFECTIVE_DAY;
@@ -3485,27 +3552,337 @@
   };
   function makeScheduleSlotKey(rec) {
     if (!rec || typeof rec !== 'object') return '';
+    if (rec.slot_key) return normalizeSlotKey(rec.slot_key);
     const d = String(rec.date || rec.lessonDate || '').trim().slice(0, 10);
     const tm = /(\d{1,2}):(\d{2})/.exec(String(rec.time || ''));
     const st = tm ? tm[1].padStart(2, '0') + ':' + tm[2] : '';
-    const teacher = plainName(rec.teacher || '').replace(/\s*老师$/, '');
-    const rawStudent = plainName(rec.student || rec.who || rec.learner || '');
+    const teacher = resolveBillingTeacherName(rec.teacher || '');
+    const rawStudent = plainName(rec.scheduled_student || rec.scheduledWho || rec.student || rec.who || rec.learner || '');
     const pTokens = parts(rawStudent).map(canonicalPersonToken).filter(Boolean).sort();
     const stuKey = pTokens.length ? pTokens.join('&') : stripCourseSuffix(rec.subject || rec.course || rec.kind || '').toLowerCase();
     return `${d}|${st}|${teacher}|${stuKey}`;
   }
-  function getExemptSetForYm(ym) {
-    const merged = new Set(readLocalExempt(ym));
+  function sessionRoster(s) {
+    const raw = plainName(s?.scheduled_student || s?.scheduledWho || s?.student || s?.who || s?.learner || '');
+    const seen = new Set();
+    const out = [];
+    for (const p of parts(raw)) {
+      const k = p.toLowerCase();
+      if (!p || seen.has(k)) continue;
+      seen.add(k);
+      out.push(p);
+    }
+    return out;
+  }
+  function sessionScheduledCount(s) {
+    const roster = sessionRoster(s);
+    const rawCnt = Number(s?.scheduled_count ?? s?.scheduledCount ?? s?.count ?? 0);
+    const cnt = Number.isFinite(rawCnt) && rawCnt > 0 ? Math.round(rawCnt) : 0;
+    return Math.max(cnt, roster.length, 1);
+  }
+  const isGroupSession = s => sessionScheduledCount(s) >= 2 || sessionRoster(s).length >= 2;
+  function readLocalAttendance(ym) {
+    if (attendanceLocalByYm.has(ym)) return attendanceLocalByYm.get(ym);
+    const map = new Map();
+    try {
+      const raw = JSON.parse(localStorage.getItem(ATTENDANCE_LS_KEY) || '{}');
+      const obj = raw?.[activeOwner || 'default']?.[ym];
+      if (obj && typeof obj === 'object') {
+        Object.entries(obj).forEach(([k, v]) => {
+          const nk = normalizeSlotKey(k);
+          if (nk && v && typeof v === 'object') map.set(nk, {...v, slot_key: nk});
+        });
+      }
+    } catch {}
+    attendanceLocalByYm.set(ym, map);
+    return map;
+  }
+  function writeLocalAttendance(ym, map) {
+    const next = new Map();
+    map.forEach((v, k) => {
+      const nk = normalizeSlotKey(k);
+      if (nk && v && typeof v === 'object') next.set(nk, {...v, slot_key: nk});
+    });
+    attendanceLocalByYm.set(ym, next);
+    try {
+      const raw = JSON.parse(localStorage.getItem(ATTENDANCE_LS_KEY) || '{}') || {};
+      const bucket = (raw[activeOwner || 'default'] ||= {});
+      bucket[ym] = Object.fromEntries(next.entries());
+      localStorage.setItem(ATTENDANCE_LS_KEY, JSON.stringify(raw));
+    } catch {}
+  }
+  function getAttendanceMapForYm(ym) {
+    const merged = new Map();
+    const cleared = attendanceClearedByYm.get(ym);
     const row = billingMonthsCache?.get(ym);
-    const cloudKeys = row?.meta?.feedback_exempt_keys;
-    if (Array.isArray(cloudKeys)) cloudKeys.forEach(k => { if (k) merged.add(String(k)); });
+    const cloudObj = row?.meta?.attendance_checks;
+    if (cloudObj && typeof cloudObj === 'object') {
+      Object.entries(cloudObj).forEach(([k, v]) => {
+        const nk = normalizeSlotKey(k);
+        if (nk && v && typeof v === 'object' && !cleared?.has(nk)) merged.set(nk, {...v, slot_key: nk});
+      });
+    }
+    readLocalAttendance(ym).forEach((v, k) => {
+      const nk = normalizeSlotKey(k);
+      if (nk && !cleared?.has(nk) && (!merged.has(nk) || String(v.verified_at || '') >= String(merged.get(nk)?.verified_at || ''))) {
+        merged.set(nk, {...v, slot_key: nk});
+      }
+    });
     return merged;
   }
-  const isSlotExempt = (ym, slotKey) => Boolean(slotKey && isAuditEffectiveYm(ym) && getExemptSetForYm(ym).has(slotKey));
+  const getAttendanceCheck = (ym, slotKey) => {
+    const nk = normalizeSlotKey(slotKey);
+    if (!ym || !nk) return null;
+    return getAttendanceMapForYm(ym).get(nk) || null;
+  };
+  function formatAttendanceNote(existingNote, check) {
+    const baseParts = String(existingNote || '')
+      .split(/[；;]/)
+      .map(s => s.trim())
+      .filter(s => s && !/^考勤[：:]/.test(s));
+    if (!check) return baseParts.join('；');
+    const actual = Math.max(0, Math.round(Number(check.actual_count ?? 0)));
+    const scheduled = Math.max(1, Math.round(Number(check.scheduled_count ?? 1)));
+    const absent = Array.isArray(check.absent) ? check.absent.map(x => String(x || '').trim()).filter(Boolean) : [];
+    const present = Array.isArray(check.present) ? check.present.map(x => String(x || '').trim()).filter(Boolean) : [];
+    const customNote = String(check.note || '').trim();
+    const extra = Math.max(0, actual - present.length);
+    if (actual === scheduled && absent.length === 0 && extra === 0 && !customNote) {
+      return baseParts.join('；');
+    }
+    const details = [];
+    if (absent.length) details.push(`缺：${absent.join('、')}`);
+    if (extra > 0 && present.length > 0) details.push(`临时+${extra}`);
+    if (customNote) details.push(customNote);
+    const suffix = details.length ? `（${details.join('，')}）` : '';
+    baseParts.push(`考勤：实到 ${actual}/${scheduled}人${suffix}`);
+    return baseParts.join('；');
+  }
+  function applyAttendanceToRecord(rec, check, slotKey) {
+    if (!rec || typeof rec !== 'object') return rec;
+    const next = {...rec};
+    const nk = normalizeSlotKey(slotKey || makeScheduleSlotKey(next));
+    if (!check) {
+      if (next.scheduled_count != null) next.count = Math.max(1, Math.round(Number(next.scheduled_count) || 1));
+      if (next.original_hours != null && Number(next.original_hours) > 0) {
+        next.hours = Number(next.original_hours);
+        delete next.original_hours;
+      }
+      next.note = formatAttendanceNote(next.note, null);
+      delete next.present_students;
+      delete next.absent_students;
+      delete next.attendance_verified;
+      return next;
+    }
+    const scheduledCount = Math.max(1, Math.round(Number(next.scheduled_count || check.scheduled_count || next.count || 1)));
+    const actual = Math.max(0, Math.round(Number(check.actual_count ?? scheduledCount)));
+    next.slot_key = nk;
+    next.scheduled_student = next.scheduled_student || check.scheduled_student || next.student || '';
+    next.scheduled_count = scheduledCount;
+    next.count = actual;
+    next.present_students = Array.isArray(check.present) ? [...check.present] : [];
+    next.absent_students = Array.isArray(check.absent) ? [...check.absent] : [];
+    next.attendance_verified = true;
+    if (actual === 0) {
+      if (Number(next.hours) > 0 && next.original_hours == null) next.original_hours = Number(next.hours);
+      next.hours = 0;
+    } else if (next.original_hours != null && Number(next.original_hours) > 0 && Number(next.hours) === 0) {
+      next.hours = Number(next.original_hours);
+      delete next.original_hours;
+    }
+    next.note = formatAttendanceNote(next.note, {...check, scheduled_count: scheduledCount, actual_count: actual});
+    return next;
+  }
+  function recomputeBillingMetaFromRecords(records, ym) {
+    if (typeof globalThis.wayonLedger?.recomputeMonthMetaFromRecords === 'function') {
+      return globalThis.wayonLedger.recomputeMonthMetaFromRecords(records, ym);
+    }
+    const toNum = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+    const tMap = new Map(), sMap = new Map();
+    let validRows = 0, totalHours = 0, completedRows = 0, completedHours = 0, upcomingRows = 0, upcomingHours = 0;
+    const validList = [], doneList = [];
+    for (const r of (Array.isArray(records) ? records : [])) {
+      const teacher = String(r?.teacher || '').trim();
+      const hrs = Math.max(0, Math.round(toNum(r?.hours) * 100) / 100);
+      if (!teacher || hrs <= 0) continue;
+      validRows += 1;
+      totalHours = Math.round((totalHours + hrs) * 100) / 100;
+      const isDone = r.phase === 'done';
+      const isUpcoming = r.phase === 'upcoming';
+      validList.push(r);
+      if (isDone) { completedRows += 1; completedHours = Math.round((completedHours + hrs) * 100) / 100; doneList.push(r); }
+      else if (isUpcoming) { upcomingRows += 1; upcomingHours = Math.round((upcomingHours + hrs) * 100) / 100; }
+      const cnt = Math.max(1, Math.round(toNum(r.count || 1)));
+      let te = tMap.get(teacher);
+      if (!te) { te = {teacher, total: 0, classes: 0, done_hours: 0, upcoming_hours: 0, done_classes: 0, upcoming_classes: 0, buckets: {}}; tMap.set(teacher, te); }
+      te.total = Math.round((te.total + hrs) * 100) / 100;
+      te.classes += 1;
+      if (isDone) { te.done_hours = Math.round((te.done_hours + hrs) * 100) / 100; te.done_classes += 1; }
+      else if (isUpcoming) { te.upcoming_hours = Math.round((te.upcoming_hours + hrs) * 100) / 100; te.upcoming_classes += 1; }
+      const bkey = BILLING_SPLIT_TEACHERS.has(teacher) ? `1对${cnt}` : (cnt === 1 ? '1对1' : '1对多');
+      te.buckets[bkey] = Math.round((toNum(te.buckets[bkey]) + hrs) * 100) / 100;
+      const st = String(r.student || '').trim() || '未注明';
+      let se = sMap.get(st);
+      if (!se) { se = {student: st, hours: 0, done_hours: 0, upcoming_hours: 0, classes: 0, teachers: new Set()}; sMap.set(st, se); }
+      se.hours = Math.round((se.hours + hrs) * 100) / 100;
+      if (isDone) se.done_hours = Math.round((se.done_hours + hrs) * 100) / 100;
+      else if (isUpcoming) se.upcoming_hours = Math.round((se.upcoming_hours + hrs) * 100) / 100;
+      se.classes += 1;
+      se.teachers.add(teacher);
+    }
+    const calcComm = list => {
+      const mo = Number(String(ym || '').split('-')[1]) || 0;
+      const pay_days = BILLING_BASE_PAY_DAYS[mo] || 21;
+      const base = pay_days * 4;
+      let h12 = 0, h3 = 0, classes = 0;
+      for (const r of list) {
+        const hrs = Math.max(0, Math.round(toNum(r.hours) * 100) / 100);
+        if (!String(r.teacher || '').trim() || hrs <= 0) continue;
+        classes += 1;
+        const cnt = Math.max(1, Math.round(toNum(r.count || 1)));
+        if (cnt <= 2) h12 = Math.round((h12 + hrs) * 100) / 100;
+        else h3 = Math.round((h3 + hrs) * 100) / 100;
+      }
+      const total = Math.round((h12 + h3 * 2) * 100) / 100;
+      const extra = Math.round(Math.max(0, total - base) * 100) / 100;
+      const tiers = Math.floor(extra / 20);
+      const rem = Math.round((extra % 20) * 100) / 100;
+      const gap = rem > 0 ? Math.round((20 - rem) * 100) / 100 : 0;
+      return {pay_days, base, classes, h12, h3, total, extra, tiers, rem, gap};
+    };
+    const teacher_breakdown = [...tMap.values()].sort((a, b) => (b.total - a.total) || a.teacher.localeCompare(b.teacher, 'zh'));
+    const student_breakdown = [...sMap.values()]
+      .map(v => ({student: v.student, hours: v.hours, done_hours: v.done_hours, upcoming_hours: v.upcoming_hours, classes: v.classes, teachers: [...v.teachers].sort((a, b) => a.localeCompare(b, 'zh'))}))
+      .sort((a, b) => (b.hours - a.hours) || a.student.localeCompare(b.student, 'zh'));
+    const out = {rows: validRows, hours: totalHours, completed_rows: completedRows, completed_hours: completedHours, upcoming_rows: upcomingRows, upcoming_hours: upcomingHours, teachers: teacher_breakdown.map(t => t.teacher), teacher_breakdown, student_breakdown};
+    if (ym) { out.commission = calcComm(validList); out.completed_commission = calcComm(doneList); }
+    return out;
+  }
+  async function saveAttendanceCheck(ym, slotKey, payload) {
+    const nk = normalizeSlotKey(slotKey);
+    if (!ym || !nk) return {syncedBilling: false, archivedSkipped: false, cloudError: ''};
+    const nextMap = getAttendanceMapForYm(ym);
+    const cleared = attendanceClearedByYm.get(ym) || new Set();
+    let entry = null;
+    if (payload) {
+      const roster = Array.isArray(payload.roster) ? payload.roster.map(x => String(x || '').trim()).filter(Boolean) : [];
+      const present = Array.isArray(payload.present) ? payload.present.map(x => String(x || '').trim()).filter(Boolean) : [];
+      const absent = Array.isArray(payload.absent) ? payload.absent.map(x => String(x || '').trim()).filter(Boolean) : roster.filter(n => !present.includes(n));
+      const scheduledCount = Math.max(1, Math.round(Number(payload.scheduled_count || roster.length || 1)));
+      const actualCount = Math.max(0, Math.min(20, Math.round(Number(payload.actual_count ?? present.length))));
+      entry = {
+        slot_key: nk,
+        date: String(payload.date || '').slice(0, 10),
+        time: String(payload.time || '').trim(),
+        teacher: resolveBillingTeacherName(payload.teacher || ''),
+        scheduled_student: String(payload.scheduled_student || roster.join('&')).trim(),
+        scheduled_count: scheduledCount,
+        roster,
+        present,
+        absent,
+        actual_count: actualCount,
+        note: String(payload.note || '').trim().slice(0, 120),
+        verified_at: new Date().toISOString(),
+      };
+      nextMap.set(nk, entry);
+      cleared.delete(nk);
+    } else {
+      nextMap.delete(nk);
+      cleared.add(nk);
+    }
+    attendanceClearedByYm.set(ym, cleared);
+    writeLocalAttendance(ym, nextMap);
+
+    const applyToMeta = metaObj => {
+      const meta = (metaObj && typeof metaObj === 'object') ? {...metaObj} : {};
+      const checksObj = (meta.attendance_checks && typeof meta.attendance_checks === 'object') ? {...meta.attendance_checks} : {};
+      for (const k of Object.keys(checksObj)) {
+        if (normalizeSlotKey(k) === nk && k !== nk) delete checksObj[k];
+      }
+      if (entry) checksObj[nk] = entry; else delete checksObj[nk];
+      meta.attendance_checks = checksObj;
+      let syncedBilling = false;
+      let archivedSkipped = false;
+      if (meta.is_forecast === false) {
+        archivedSkipped = true;
+      } else if (Array.isArray(meta.records)) {
+        let matched = false;
+        const nextRecords = meta.records.map(r => {
+          if (makeScheduleSlotKey(r) === nk) {
+            matched = true;
+            return applyAttendanceToRecord(r, entry, nk);
+          }
+          return r;
+        });
+        if (matched) {
+          meta.records = nextRecords;
+          Object.assign(meta, recomputeBillingMetaFromRecords(nextRecords, ym));
+          syncedBilling = true;
+        }
+      }
+      if (meta.feedback_audit && typeof meta.feedback_audit === 'object' && Array.isArray(index)) {
+        const summary = auditScheduleFeedback(Array.isArray(meta.records) ? meta.records : [], index, {yearMonth: ym, attendanceChecks: checksObj});
+        meta.feedback_audit = {
+          ...meta.feedback_audit,
+          missing_rows: summary.missing_rows,
+          missing_hours: summary.missing_hours,
+          exempt_rows: summary.exempt_rows,
+          by_date: summary.missing_by_day,
+          missing_by_day: summary.missing_by_day,
+          missing: summary.missing_items,
+          missing_items: summary.missing_items,
+          unverified_attendance_rows: summary.unverified_attendance_rows,
+          unverified_attendance_items: summary.unverified_attendance_items,
+          pending_rows: summary.pending_rows,
+          pending_by_day: summary.pending_by_day,
+        };
+      }
+      return {meta, syncedBilling, archivedSkipped};
+    };
+
+    let syncedBilling = false, archivedSkipped = false, cloudError = '';
+    const cachedRow = billingMonthsCache?.get(ym);
+    if (cachedRow && cachedRow.meta && typeof cachedRow.meta === 'object') {
+      const applied = applyToMeta(cachedRow.meta);
+      cachedRow.meta = applied.meta;
+      syncedBilling = applied.syncedBilling;
+      archivedSkipped = applied.archivedSkipped;
+    }
+
+    if (mode === 'cloud' && client() && activeOwner) {
+      try {
+        const {data} = await client().from('wayon_billing_months').select('id,meta').eq('year_month', ym).maybeSingle();
+        if (data?.id) {
+          const applied = applyToMeta(data.meta);
+          syncedBilling = applied.syncedBilling;
+          archivedSkipped = applied.archivedSkipped;
+          const upd = await client().from('wayon_billing_months').update({meta: applied.meta, verified_at: new Date().toISOString()}).eq('id', data.id);
+          if (upd?.error) throw upd.error;
+          if (billingMonthsCache?.has(ym)) billingMonthsCache.get(ym).meta = applied.meta;
+          if (syncedBilling) {
+            try { void globalThis.wayonLedger?.loadAcademic?.({force: true}); } catch {}
+          }
+        }
+      } catch (e) {
+        cloudError = String(e?.message || e || '同步失败');
+      }
+    }
+    return {syncedBilling, archivedSkipped, cloudError, entry};
+  }
+  function getExemptSetForYm(ym) {
+    const merged = new Set();
+    readLocalExempt(ym).forEach(k => { const nk = normalizeSlotKey(k); if (nk) merged.add(nk); });
+    const row = billingMonthsCache?.get(ym);
+    const cloudKeys = row?.meta?.feedback_exempt_keys;
+    if (Array.isArray(cloudKeys)) cloudKeys.forEach(k => { const nk = normalizeSlotKey(k); if (nk) merged.add(nk); });
+    return merged;
+  }
+  const isSlotExempt = (ym, slotKey) => Boolean(slotKey && isAuditEffectiveYm(ym) && getExemptSetForYm(ym).has(normalizeSlotKey(slotKey)));
   async function setSlotExempt(ym, slotKey, exempt) {
-    if (!ym || !slotKey) return;
+    const nk = normalizeSlotKey(slotKey);
+    if (!ym || !nk) return;
     const next = getExemptSetForYm(ym);
-    if (exempt) next.add(slotKey); else next.delete(slotKey);
+    if (exempt) next.add(nk); else next.delete(nk);
     writeLocalExempt(ym, next);
     const row = billingMonthsCache?.get(ym);
     if (row && row.meta && typeof row.meta === 'object') {
@@ -3590,12 +3967,19 @@
   function auditScheduleFeedback(records, lessons, opts = {}) {
     const ym = String(opts.yearMonth || (Array.isArray(records) && records[0]?.date ? String(records[0].date).slice(0, 7) : '') || '');
     if (!isAuditEffectiveYm(ym)) {
-      return {effective: false, year_month: ym, scheduled_rows: 0, matched_rows: 0, exempt_rows: 0, missing_rows: 0, missing_hours: 0, missing_by_day: {}, missing_items: [], exempt_items: []};
+      return {effective: false, year_month: ym, scheduled_rows: 0, matched_rows: 0, exempt_rows: 0, missing_rows: 0, missing_hours: 0, missing_by_day: {}, missing_items: [], exempt_items: [], unverified_attendance_rows: 0, unverified_attendance_by_day: {}, unverified_attendance_items: [], pending_rows: 0, pending_by_day: {}};
     }
     const refDay = opts.refDay || today();
     const nowHHMM = opts.nowHHMM || new Date().toLocaleTimeString('en-GB', {timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit'});
     const onlyCompleted = opts.onlyCompleted !== false;
-    const exemptSet = new Set(Array.isArray(opts.exemptKeys) ? opts.exemptKeys.map(String) : [...getExemptSetForYm(ym)]);
+    const exemptSet = new Set((Array.isArray(opts.exemptKeys) ? opts.exemptKeys : [...getExemptSetForYm(ym)]).map(normalizeSlotKey).filter(Boolean));
+    const attMap = new Map();
+    if (opts.attendanceChecks && typeof opts.attendanceChecks === 'object') {
+      const entries = opts.attendanceChecks instanceof Map ? [...opts.attendanceChecks.entries()] : Object.entries(opts.attendanceChecks);
+      entries.forEach(([k, v]) => { const nk = normalizeSlotKey(k); if (nk && v && typeof v === 'object') attMap.set(nk, v); });
+    } else {
+      getAttendanceMapForYm(ym).forEach((v, k) => attMap.set(k, v));
+    }
     const byDayLessons = new Map();
     (Array.isArray(lessons) ? lessons : []).forEach((l, idx) => {
       const d = String(l?.lesson_date || '');
@@ -3613,14 +3997,16 @@
         if (d > refDay) return;
         if (d === refDay && end && end > nowHHMM) return;
       }
-      const who = plainName(r?.student || stripCourseSuffix(r?.subject || '') || r?.subject || '');
+      const who = plainName(r?.scheduled_student || r?.student || stripCourseSuffix(r?.subject || '') || r?.subject || '');
       const course = String(r?.kind || r?.course || r?.subject || '').trim();
       const schedSubj = subjectOf(course);
       const slotKey = makeScheduleSlotKey(r);
+      const scheduledCount = sessionScheduledCount({who, scheduled_count: r?.scheduled_count, count: r?.count});
       activeRows.push({
         raw: r, date: d, time: String(r?.time || '').trim(), span: normSpan(r?.time || ''),
         who, course, schedSubj, teacher: plainName(r?.teacher || ''),
-        hours: Number(r?.hours) > 0 ? Number(r.hours) : 2, slotKey
+        hours: Number(r?.original_hours || r?.hours) > 0 ? Number(r.original_hours || r.hours) : 2,
+        slotKey, scheduledCount, isGroup: scheduledCount >= 2 || parts(who).length >= 2
       });
     });
     activeRows.sort((a, b) => (a.date + ' ' + a.time).localeCompare(b.date + ' ' + b.time));
@@ -3672,15 +4058,35 @@
     });
     const missingItems = [];
     const missingByDay = {};
+    const unverifiedAttItems = [];
+    const unverifiedAttByDay = {};
+    const pendingByDay = {};
     let missingHours = 0;
+    let pendingRows = 0;
     activeRows.forEach((row, i) => {
-      if (matchedIdx.has(i)) return;
-      missingItems.push({
-        date: row.date, time: row.time, student: row.who, subject: row.schedSubj,
-        course: row.course, teacher: row.teacher, hours: row.hours, slot_key: row.slotKey
-      });
-      missingByDay[row.date] = (missingByDay[row.date] || 0) + 1;
-      missingHours += row.hours;
+      const missingFb = !matchedIdx.has(i);
+      const missingAtt = row.isGroup && !attMap.has(row.slotKey);
+      if (missingFb) {
+        missingItems.push({
+          date: row.date, time: row.time, student: row.who, subject: row.schedSubj,
+          course: row.course, teacher: row.teacher, hours: row.hours, slot_key: row.slotKey,
+          scheduled_count: row.scheduledCount
+        });
+        missingByDay[row.date] = (missingByDay[row.date] || 0) + 1;
+        missingHours += row.hours;
+      }
+      if (missingAtt) {
+        unverifiedAttItems.push({
+          date: row.date, time: row.time, student: row.who, subject: row.schedSubj,
+          course: row.course, teacher: row.teacher, hours: row.hours, slot_key: row.slotKey,
+          scheduled_count: row.scheduledCount
+        });
+        unverifiedAttByDay[row.date] = (unverifiedAttByDay[row.date] || 0) + 1;
+      }
+      if (missingFb || missingAtt) {
+        pendingRows += 1;
+        pendingByDay[row.date] = (pendingByDay[row.date] || 0) + 1;
+      }
     });
     return {
       effective: true,
@@ -3692,7 +4098,12 @@
       missing_hours: Math.round(missingHours * 100) / 100,
       missing_by_day: missingByDay,
       missing_items: missingItems,
-      exempt_items: exemptItems
+      exempt_items: exemptItems,
+      unverified_attendance_rows: unverifiedAttItems.length,
+      unverified_attendance_by_day: unverifiedAttByDay,
+      unverified_attendance_items: unverifiedAttItems,
+      pending_rows: pendingRows,
+      pending_by_day: pendingByDay
     };
   }
   function monthScheduleRecords(ym) {
@@ -3718,8 +4129,8 @@
     return out;
   }
   function getMonthAuditSummary(ym, overrideRecords = null) {
-    if (!isAuditEffectiveYm(ym)) return {ready: true, effective: false, year_month: ym, missing_rows: 0, missing_hours: 0, missing_by_day: {}, missing_items: [], exempt_rows: 0};
-    if (!Array.isArray(index)) return {ready: false, effective: true, year_month: ym, missing_rows: 0, missing_hours: 0, missing_by_day: {}, missing_items: [], exempt_rows: 0};
+    if (!isAuditEffectiveYm(ym)) return {ready: true, effective: false, year_month: ym, missing_rows: 0, missing_hours: 0, missing_by_day: {}, missing_items: [], exempt_rows: 0, unverified_attendance_rows: 0, unverified_attendance_by_day: {}, unverified_attendance_items: [], pending_rows: 0, pending_by_day: {}};
+    if (!Array.isArray(index)) return {ready: false, effective: true, year_month: ym, missing_rows: 0, missing_hours: 0, missing_by_day: {}, missing_items: [], exempt_rows: 0, unverified_attendance_rows: 0, unverified_attendance_by_day: {}, unverified_attendance_items: [], pending_rows: 0, pending_by_day: {}};
     const recs = Array.isArray(overrideRecords) ? overrideRecords : monthScheduleRecords(ym);
     const res = auditScheduleFeedback(recs, index, {yearMonth: ym, onlyCompleted: true});
     return {...res, ready: true};
@@ -3727,24 +4138,38 @@
 
   const stateWarnText = () => ({signedout: '未登录', none: '离线'}[mode] || '离线');
   function sessionsFor(day) {
+    const ym = String(day || '').slice(0, 7);
+    const row = billingMonthsCache?.get(ym);
+    const cloudRecs = Array.isArray(row?.meta?.records) ? row.meta.records.filter(r => r?.date === day && !/取消|已取消|请假取消/.test(String(r?.status || ''))) : [];
+    const cloudByKey = new Map();
+    cloudRecs.forEach(r => {
+      const k = makeScheduleSlotKey(r);
+      if (k && !cloudByKey.has(k)) cloudByKey.set(k, r);
+    });
     let all = {}; try { all = DATA._sess || {}; } catch {}
     const direct = all[day] || [];
     if (direct.length) {
       return direct.map(s => {
         const item = {who: plainName(s[0]), time: s[1] || '', course: s[2] || '', teacher: s[3] || '', way: s[4] || ''};
         item.slotKey = makeScheduleSlotKey({date: day, student: item.who, time: item.time, kind: item.course, teacher: item.teacher});
+        const matchedRec = cloudByKey.get(item.slotKey);
+        if (matchedRec) {
+          item.scheduledWho = plainName(matchedRec.scheduled_student || matchedRec.student || item.who);
+          item.scheduledCount = sessionScheduledCount({who: item.scheduledWho, scheduled_count: matchedRec.scheduled_count, count: matchedRec.count});
+        } else {
+          item.scheduledWho = item.who;
+          item.scheduledCount = sessionScheduledCount({who: item.who, count: s[5]});
+        }
         return item;
       });
     }
-    const ym = String(day || '').slice(0, 7);
-    const row = billingMonthsCache?.get(ym);
-    const recs = Array.isArray(row?.meta?.records) ? row.meta.records.filter(r => r?.date === day && !/取消|已取消|请假取消/.test(String(r?.status || ''))) : [];
-    return recs.map(r => {
-      const who = plainName(r.student || stripCourseSuffix(r.subject || '') || r.subject || '');
+    return cloudRecs.map(r => {
+      const scheduledWho = plainName(r.scheduled_student || r.student || stripCourseSuffix(r.subject || '') || r.subject || '');
       const course = String(r.kind || r.subject || '').trim();
       const teacher = plainName(r.teacher || '');
       const way = /线上/.test(String(r.location || '')) ? '线上' : '线下';
-      return {who, time: String(r.time || '').trim(), course, teacher, way, slotKey: makeScheduleSlotKey(r)};
+      const scheduledCount = sessionScheduledCount({who: scheduledWho, scheduled_count: r.scheduled_count, count: r.count});
+      return {who: scheduledWho, scheduledWho, scheduledCount, time: String(r.time || '').trim(), course, teacher, way, slotKey: makeScheduleSlotKey(r)};
     });
   }
   async function renderPanel() {
@@ -3755,8 +4180,8 @@
     root.textContent = '';
     const head = make('div', 'fb-head fb-topbar');
     const tabs = make('div', 'fb-tabs');
-    const topTabTips = {today: '查看今日课堂反馈收集进度', all: '按学生查看历史课堂反馈'};
-    [['today', '今日收集'], ['all', '全部反馈']].forEach(([k, label]) => {
+    const topTabTips = {today: '查看今日班课人数核实与课堂反馈收集进度', all: '按学生查看历史课堂反馈'};
+    [['today', '今日考勤'], ['all', '全部反馈']].forEach(([k, label]) => {
       const b = btn(view === k ? 'on' : '', label, () => {
         if (view !== k) learnerQuery = '';
         calOpen = false; view = k; learnerOpen = null; renderPanel();
@@ -3955,7 +4380,7 @@
     if (idx < 0 || idx >= untimed.length) return {learner, subject, done: []};
     return {learner, subject, done: idx === unmatched.length - 1 ? untimed.slice(idx) : [untimed[idx]]};
   }
-  // Red count on the sidebar button: today's lessons that still have no feedback (same as「差 N 节」on 今日收集).
+  // Red count on the sidebar button: today's lessons that still need feedback or group-class headcount verification.
   let badgeBusy = false, lastBadgeTodo = '';
   const sessionEnd = time => {
     const m = /[-–—~～至]\s*(\d{1,2}):(\d{2})/.exec(String(time || ''));
@@ -3971,7 +4396,11 @@
         const day = today(), ym = day.slice(0, 7);
         if (mode === 'cloud') await loadBillingSchedules(Boolean(force));
         const got = (await lessonIndex(Boolean(force && mode === 'cloud'))).filter(l => l.lesson_date === day), learners = allLearners(), sess = sessionsFor(day);
-        n = sess.filter(s => !isSlotExempt(ym, s.slotKey) && !collected(s, got, learners, sess).done.length).length;
+        n = sess.filter(s => {
+          const needsFb = !isSlotExempt(ym, s.slotKey) && !collected(s, got, learners, sess).done.length;
+          const needsAtt = isAuditEffectiveDay(day) && isGroupSession(s) && !getAttendanceCheck(ym, s.slotKey);
+          return needsFb || needsAtt;
+        }).length;
       }
     } catch { n = 0; } finally { badgeBusy = false; }
     const text = n ? String(n) : '';
@@ -3979,12 +4408,179 @@
     const b = document.getElementById('nav-feedback');
     if (b && (b.dataset.todo || '') !== text) { if (text) b.dataset.todo = text; else delete b.dataset.todo; }
   }
+  function buildAttendancePanel(info, existing, onClose) {
+    const dayIso = info.lessonDate || info.date || collectDay || today();
+    const ym = dayIso.slice(0, 7);
+    const slotKey = normalizeSlotKey(info.slotKey || info.slot_key || makeScheduleSlotKey(info));
+    const roster = sessionRoster(info);
+    const scheduledCount = sessionScheduledCount(info);
+    const presentSet = new Set(
+      existing && Array.isArray(existing.present)
+        ? existing.present
+        : roster
+    );
+    let actualCount = existing && Number.isFinite(Number(existing.actual_count))
+      ? Math.max(0, Math.min(20, Math.round(Number(existing.actual_count))))
+      : (roster.length ? presentSet.size : scheduledCount);
+
+    const panel = make('div', 'fb-att-panel');
+    panel.setAttribute('role', 'region');
+    panel.setAttribute('aria-label', '核实班课实到人数');
+
+    const top = make('div', 'fb-att-top');
+    const title = make('span', 'fb-att-title', `班课考勤核实（排课 1对${scheduledCount}）`);
+    const summaryEl = make('span', 'fb-att-summary', '');
+    top.append(title, summaryEl);
+    panel.append(top);
+
+    const countVal = make('span', 'fb-att-count-val', '');
+    const minusBtn = btn('', '−', null, '减少实到人数', '减少实到人数');
+    const plusBtn = btn('', '+', null, '增加实到人数', '增加实到人数');
+    const saveBtn = btn('fb-btn pri', '', null, '确认实到人数');
+
+    const syncUi = () => {
+      const absentNames = roster.filter(n => !presentSet.has(n));
+      const extra = roster.length ? Math.max(0, actualCount - presentSet.size) : 0;
+      countVal.textContent = `${actualCount} 人`;
+      minusBtn.disabled = actualCount <= 0;
+      plusBtn.disabled = actualCount >= 20;
+      const partsNote = [`实到 ${actualCount}/${scheduledCount} 人`];
+      if (absentNames.length) partsNote.push(`缺席：${absentNames.join('、')}`);
+      if (extra > 0) partsNote.push(`含临时 +${extra}`);
+      if (actualCount === 0) partsNote.push('全员缺席（课时计 0）');
+      summaryEl.textContent = partsNote.join(' · ');
+      saveBtn.textContent = actualCount === scheduledCount && absentNames.length === 0
+        ? `确认全到（${actualCount}人）`
+        : `确认实到 ${actualCount} 人`;
+    };
+
+    if (roster.length) {
+      const rosterRow = make('div', 'fb-att-roster');
+      const supportsHas = (() => { try { return typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('selector(:has(*))'); } catch { return true; } })();
+      roster.forEach(name => {
+        const chip = make('label', 'fb-att-chip' + (presentSet.has(name) ? ' is-present' : ''));
+        const cb = make('input', 'fb-att-cb');
+        cb.type = 'checkbox';
+        cb.checked = presentSet.has(name);
+        cb.value = name;
+        const nameEl = make('span', 'fb-att-name', name);
+        const absEl = make('em', 'fb-att-absent', '缺');
+        cb.onchange = () => {
+          if (cb.checked) presentSet.add(name);
+          else presentSet.delete(name);
+          if (!supportsHas) chip.classList.toggle('is-present', cb.checked);
+          else chip.classList.toggle('is-present', cb.checked);
+          actualCount = presentSet.size;
+          syncUi();
+        };
+        chip.append(cb, nameEl, absEl);
+        rosterRow.append(chip);
+      });
+      panel.append(rosterRow);
+    }
+
+    const bar = make('div', 'fb-att-bar');
+    const stepper = make('div', 'fb-att-stepper');
+    minusBtn.onclick = e => { e.stopPropagation(); if (actualCount > 0) { actualCount -= 1; syncUi(); } };
+    plusBtn.onclick = e => { e.stopPropagation(); if (actualCount < 20) { actualCount += 1; syncUi(); } };
+    stepper.append(minusBtn, countVal, plusBtn);
+
+    const noteInp = make('input', 'fb-att-note');
+    noteInp.type = 'text';
+    noteInp.maxLength = 120;
+    noteInp.placeholder = '备注（选填，如请假/插班）';
+    noteInp.value = existing?.note || '';
+    noteInp.setAttribute('aria-label', '考勤备注');
+
+    const actions = make('div', 'fb-att-actions');
+    if (existing) {
+      const clearBtn = btn('fb-btn', '清除核实', async e => {
+        e.stopPropagation();
+        clearBtn.disabled = true; saveBtn.disabled = true;
+        const res = await saveAttendanceCheck(ym, slotKey, null);
+        if (res.cloudError) flash('清除失败：' + res.cloudError, true);
+        else flash(res.syncedBilling ? '已清除人数核实并恢复原排课人数' : '已清除人数核实');
+        onClose?.();
+        renderPanel();
+        void updateBadge();
+      }, '清除人数核实');
+      actions.append(clearBtn);
+    }
+    const cancelBtn = btn('fb-btn', '取消', e => { e.stopPropagation(); onClose?.(); });
+    saveBtn.onclick = async e => {
+      e.stopPropagation();
+      saveBtn.disabled = true;
+      const present = roster.filter(n => presentSet.has(n));
+      const absent = roster.filter(n => !presentSet.has(n));
+      const res = await saveAttendanceCheck(ym, slotKey, {
+        date: dayIso,
+        time: info.time || '',
+        teacher: info.teacher || '',
+        scheduled_student: info.scheduledWho || info.student || info.who || info.learner || roster.join('&'),
+        scheduled_count: scheduledCount,
+        roster,
+        present,
+        absent,
+        actual_count: actualCount,
+        note: noteInp.value.trim(),
+      });
+      if (res.cloudError) {
+        flash('云端保存失败，已暂存本机：' + res.cloudError, true);
+      } else if (res.archivedSkipped) {
+        flash(`已记录实到 ${actualCount}/${scheduledCount} 人（已归档月份不自动改写总表）`);
+      } else if (res.syncedBilling) {
+        flash(`已核实实到 ${actualCount}/${scheduledCount} 人，已同步教务课时`);
+      } else {
+        flash(`已核实实到 ${actualCount}/${scheduledCount} 人`);
+      }
+      onClose?.();
+      renderPanel();
+      void updateBadge();
+    };
+    actions.append(cancelBtn, saveBtn);
+    bar.append(stepper, noteInp, actions);
+    panel.append(bar);
+    syncUi();
+    return panel;
+  }
+  function makeAttendanceTriggerBtn(s, attCheck, onToggle) {
+    const scheduledCount = sessionScheduledCount(s);
+    const b = make('button', 'fb-att-btn ' + (!attCheck ? 'todo' : (attCheck.actual_count === scheduledCount && !(attCheck.absent?.length) ? 'ok' : 'changed')));
+    b.type = 'button';
+    b.setAttribute('aria-expanded', 'false');
+    if (!attCheck) {
+      const ico = make('span', '');
+      ico.innerHTML = SVG_ICON.users;
+      b.append(ico, document.createTextNode('核实人数'));
+      b.setAttribute('aria-label', `核实班课人数（排课 1对${scheduledCount}）`);
+      b.dataset.tip = b.title = `班课 1对${scheduledCount} · 点击核实实到人数并同步教务课时`;
+    } else {
+      const actual = Math.max(0, Math.round(Number(attCheck.actual_count ?? scheduledCount)));
+      const absent = Array.isArray(attCheck.absent) ? attCheck.absent : [];
+      const full = actual === scheduledCount && absent.length === 0;
+      const label = full ? `✓ 实到 ${actual}人` : `✓ 实到 ${actual}/${scheduledCount}人`;
+      b.append(document.createTextNode(label));
+      const tipParts = [`已核实实到 ${actual}/${scheduledCount} 人`];
+      if (Array.isArray(attCheck.present) && attCheck.present.length) tipParts.push(`到课：${attCheck.present.join('、')}`);
+      if (absent.length) tipParts.push(`缺席：${absent.join('、')}`);
+      if (attCheck.note) tipParts.push(`备注：${attCheck.note}`);
+      tipParts.push('点击修改');
+      b.setAttribute('aria-label', label);
+      b.dataset.tip = b.title = tipParts.join(' · ');
+    }
+    b.onclick = e => {
+      e.preventDefault();
+      e.stopPropagation();
+      onToggle(b);
+    };
+    return b;
+  }
   function buildCalendarPopover(viewedDay, onClose) {
     const activeYm = calMonth || viewedDay.slice(0, 7);
     const audit = getMonthAuditSummary(activeYm);
     const pop = make('div', 'fb-cal-pop');
     pop.setAttribute('role', 'dialog');
-    pop.setAttribute('aria-label', '选择收集日期');
+    pop.setAttribute('aria-label', '选择考勤日期');
     const head = make('div', 'fb-cal-head');
     const [yrStr, moStr] = activeYm.split('-');
     head.append(make('span', 'fb-cal-title', `${Number(yrStr)}年${Number(moStr)}月`));
@@ -4012,12 +4608,18 @@
       cell.type = 'button';
       cell.dataset.date = iso;
       cell.append(make('span', '', String(cellDt.getUTCDate())));
-      const missCnt = inMonth ? (audit.missing_by_day?.[iso] || 0) : (getMonthAuditSummary(iso.slice(0, 7)).missing_by_day?.[iso] || 0);
-      if (missCnt > 0 && isAuditEffectiveDay(iso)) {
+      const dayAudit = inMonth ? audit : getMonthAuditSummary(iso.slice(0, 7));
+      const missFb = dayAudit.missing_by_day?.[iso] || 0;
+      const missAtt = dayAudit.unverified_attendance_by_day?.[iso] || 0;
+      const pendCnt = dayAudit.pending_by_day?.[iso] ?? missFb;
+      if (pendCnt > 0 && isAuditEffectiveDay(iso)) {
         const dot = make('span', 'fb-cal-dot');
         dot.setAttribute('aria-hidden', 'true');
         cell.append(dot);
-        cell.title = `${md(iso)} · 差 ${missCnt} 节`;
+        const tips = [];
+        if (missFb > 0) tips.push(`差 ${missFb} 节反馈`);
+        if (missAtt > 0) tips.push(`${missAtt} 节班课待核人数`);
+        cell.title = `${md(iso)} · ${tips.join(' · ') || ('差 ' + pendCnt + ' 节')}`;
       } else {
         cell.title = iso;
       }
@@ -4033,13 +4635,14 @@
     pop.append(grid);
 
     const foot = make('div', 'fb-cal-foot');
+    const monthPend = audit.pending_rows ?? audit.missing_rows;
     if (!isAuditEffectiveYm(activeYm)) {
       foot.append(make('span', 'fb-cal-foot-note', '12月起标红点'));
-    } else if (audit.missing_rows > 0) {
+    } else if (monthPend > 0) {
       const listBtn = make('button', 'fb-cal-foot-btn warn');
       listBtn.type = 'button';
       const dot = make('span', 'fb-pill-dot');
-      listBtn.append(dot, document.createTextNode(`本月差 ${audit.missing_rows} 节`));
+      listBtn.append(dot, document.createTextNode(`本月差 ${monthPend} 节`));
       listBtn.onclick = e => {
         e.stopPropagation();
         auditTargetYm = activeYm;
@@ -4067,55 +4670,111 @@
     const card = make('div', 'fb-card fb-audit-card');
     const head = make('div', 'fb-audit-head');
     const titleRow = make('div', 'fb-audit-title');
-    titleRow.append(make('span', 'fb-pill-dot'), document.createTextNode(`未收反馈（${ym} · 差 ${audit.missing_rows} 节）`));
+    const pendCount = audit.pending_rows ?? audit.missing_rows;
+    const summaryBits = [];
+    if (audit.missing_rows > 0) summaryBits.push(`缺反馈 ${audit.missing_rows} 节`);
+    if (audit.unverified_attendance_rows > 0) summaryBits.push(`班课待核人数 ${audit.unverified_attendance_rows} 节`);
+    const headingText = summaryBits.length
+      ? `考勤待核对（${ym} · ${summaryBits.join(' · ')}）`
+      : `考勤待核对（${ym} · 差 ${pendCount} 节）`;
+    titleRow.append(make('span', 'fb-pill-dot'), document.createTextNode(headingText));
     const hideBtn = iconBtn('fb-audit-close', SVG_ICON.close, () => { auditChecklistOpen = false; renderPanel(); }, '收起核对清单', '收起');
     head.append(titleRow, hideBtn);
     card.append(head);
 
     const list = make('div', 'fb-audit-list');
     const learners = allLearners();
-    audit.missing_items.forEach(it => {
-      const itemWrap = make('div', 'fb-audit-item');
-      const row = make('div', 'fb-audit-row');
-      const dateBtn = btn('fb-audit-date', md(it.date) + weekday(it.date), () => {
-        collectDay = it.date;
-        calMonth = it.date.slice(0, 7);
-        calOpen = false;
-        renderPanel();
+    if (audit.missing_items.length > 0) {
+      if (audit.unverified_attendance_rows > 0) {
+        list.append(make('div', 'fb-audit-subhead', `未收课堂反馈（${audit.missing_items.length} 节）`));
+      }
+      audit.missing_items.forEach(it => {
+        const itemWrap = make('div', 'fb-audit-item');
+        const row = make('div', 'fb-audit-row');
+        const dateBtn = btn('fb-audit-date', md(it.date) + weekday(it.date), () => {
+          collectDay = it.date;
+          calMonth = it.date.slice(0, 7);
+          calOpen = false;
+          renderPanel();
+        });
+        dateBtn.title = '切换到该日';
+        row.append(
+          dateBtn,
+          make('span', 'fb-audit-time', it.time || '—'),
+          subjectChip(it.course || it.subject),
+          make('span', 'fb-audit-who', String(it.student || '').replace(/\//g, '、')),
+          make('span', 'fb-audit-teacher', it.teacher || '')
+        );
+        const acts = make('div', 'fb-audit-acts');
+        const pasteSlot = make('div', 'fb-audit-paste');
+        pasteSlot.hidden = true;
+        const pasteBtn = iconBtn('fb-paste-btn', SVG_ICON.paste, () => {
+          if (!pasteSlot.hidden) { pasteSlot.hidden = true; pasteSlot.textContent = ''; return; }
+          const learner = resolveLearner(it.student, learners);
+          pasteSlot.replaceChildren(pasteForm(
+            {learner, subject: it.subject, course: it.course, time: it.time, lessonDate: it.date},
+            null,
+            () => { pasteSlot.hidden = true; pasteSlot.textContent = ''; },
+            true
+          ));
+          pasteSlot.hidden = false;
+        }, '粘贴反馈', '粘贴反馈');
+        const exBtn = iconBtn('fb-exempt-btn', SVG_ICON.skip, async () => {
+          exBtn.disabled = true;
+          await setSlotExempt(ym, it.slot_key, true);
+          flash('已标免收');
+          renderPanel();
+        }, '标记免收', '免收');
+        acts.append(pasteBtn, exBtn);
+        row.append(acts);
+        itemWrap.append(row, pasteSlot);
+        list.append(itemWrap);
       });
-      dateBtn.title = '切换到该日';
-      row.append(
-        dateBtn,
-        make('span', 'fb-audit-time', it.time || '—'),
-        subjectChip(it.course || it.subject),
-        make('span', 'fb-audit-who', String(it.student || '').replace(/\//g, '、')),
-        make('span', 'fb-audit-teacher', it.teacher || '')
-      );
-      const acts = make('div', 'fb-audit-acts');
-      const pasteSlot = make('div', 'fb-audit-paste');
-      pasteSlot.hidden = true;
-      const pasteBtn = iconBtn('fb-paste-btn', SVG_ICON.paste, () => {
-        if (!pasteSlot.hidden) { pasteSlot.hidden = true; pasteSlot.textContent = ''; return; }
-        const learner = resolveLearner(it.student, learners);
-        pasteSlot.replaceChildren(pasteForm(
-          {learner, subject: it.subject, course: it.course, time: it.time, lessonDate: it.date},
+    }
+    if (Array.isArray(audit.unverified_attendance_items) && audit.unverified_attendance_items.length > 0) {
+      list.append(make('div', 'fb-audit-subhead', `班课待核实人数（${audit.unverified_attendance_items.length} 节）`));
+      audit.unverified_attendance_items.forEach(it => {
+        const itemWrap = make('div', 'fb-audit-item');
+        const row = make('div', 'fb-audit-row');
+        const dateBtn = btn('fb-audit-date', md(it.date) + weekday(it.date), () => {
+          collectDay = it.date;
+          calMonth = it.date.slice(0, 7);
+          calOpen = false;
+          renderPanel();
+        });
+        dateBtn.title = '切换到该日';
+        const cnt = Math.max(2, Number(it.scheduled_count || parts(it.student).length || 2));
+        row.append(
+          dateBtn,
+          make('span', 'fb-audit-time', it.time || '—'),
+          subjectChip(it.course || it.subject),
+          make('span', 'fb-audit-who', String(it.student || '').replace(/\//g, '、')),
+          make('span', 'fb-group-tag', `1对${cnt}`),
+          make('span', 'fb-audit-teacher', it.teacher || '')
+        );
+        const acts = make('div', 'fb-audit-acts');
+        const attSlot = make('div', 'fb-att-slot');
+        attSlot.hidden = true;
+        const attBtn = makeAttendanceTriggerBtn(
+          {who: it.student, scheduledWho: it.student, scheduledCount: cnt, time: it.time, teacher: it.teacher, slotKey: it.slot_key, lessonDate: it.date},
           null,
-          () => { pasteSlot.hidden = true; pasteSlot.textContent = ''; },
-          true
-        ));
-        pasteSlot.hidden = false;
-      }, '粘贴反馈', '粘贴反馈');
-      const exBtn = iconBtn('fb-exempt-btn', SVG_ICON.skip, async () => {
-        exBtn.disabled = true;
-        await setSlotExempt(ym, it.slot_key, true);
-        flash('已标免收');
-        renderPanel();
-      }, '标记免收', '免收');
-      acts.append(pasteBtn, exBtn);
-      row.append(acts);
-      itemWrap.append(row, pasteSlot);
-      list.append(itemWrap);
-    });
+          trigger => {
+            if (!attSlot.hidden) { attSlot.hidden = true; attSlot.textContent = ''; trigger.setAttribute('aria-expanded', 'false'); return; }
+            attSlot.replaceChildren(buildAttendancePanel(
+              {who: it.student, scheduledWho: it.student, scheduledCount: cnt, time: it.time, teacher: it.teacher, slotKey: it.slot_key, lessonDate: it.date},
+              null,
+              () => { attSlot.hidden = true; attSlot.textContent = ''; trigger.setAttribute('aria-expanded', 'false'); }
+            ));
+            attSlot.hidden = false;
+            trigger.setAttribute('aria-expanded', 'true');
+          }
+        );
+        acts.append(attBtn);
+        row.append(acts);
+        itemWrap.append(row, attSlot);
+        list.append(itemWrap);
+      });
+    }
     card.append(list);
 
     if (audit.exempt_rows > 0) {
@@ -4169,10 +4828,11 @@
     const day = make('button', 'fb-search fb-date-pill');
     day.type = 'button';
     day.value = collectDay;
-    day.setAttribute('aria-label', '收集日期');
+    day.setAttribute('aria-label', '考勤日期');
     day.setAttribute('aria-expanded', String(calOpen));
-    const hasPillRedDot = Boolean(pillAudit.effective && pillAudit.missing_rows > 0);
-    day.title = hasPillRedDot ? `${pillAudit.year_month} 差 ${pillAudit.missing_rows} 节` : '收集日期';
+    const pillPend = pillAudit.pending_rows ?? pillAudit.missing_rows;
+    const hasPillRedDot = Boolean(pillAudit.effective && pillPend > 0);
+    day.title = hasPillRedDot ? `${pillAudit.year_month} 差 ${pillPend} 节待处理` : '考勤日期';
     day.dataset.tip = day.title;
     day.append(make('span', 'fb-date-text', collectDay.replace(/-/g, '/')));
     if (hasPillRedDot) {
@@ -4197,31 +4857,56 @@
     root.append(manualSlot);
 
     const activeAudit = checkYm === viewedYm ? viewedMonthAudit : getMonthAuditSummary(checkYm);
-    const shouldAutoOpenChecklist = auditChecklistOpen === null && isMonthEndWindow(today()) && activeAudit.effective && activeAudit.missing_rows > 0;
-    if ((auditChecklistOpen || shouldAutoOpenChecklist) && activeAudit.effective && activeAudit.missing_rows > 0) {
+    const activePend = activeAudit.pending_rows ?? activeAudit.missing_rows;
+    const shouldAutoOpenChecklist = auditChecklistOpen === null && isMonthEndWindow(today()) && activeAudit.effective && activePend > 0;
+    if ((auditChecklistOpen || shouldAutoOpenChecklist) && activeAudit.effective && activePend > 0) {
       root.append(buildAuditChecklistCard(checkYm, activeAudit));
     }
 
     const sess = sessionsFor(collectDay), learners = allLearners();
     const got = index.filter(l => l.lesson_date === collectDay);
-    let missing = 0;
+    let missingFb = 0, missingAtt = 0, pendingTotal = 0;
     if (!sess.length) root.append(make('div', 'fb-card fb-meta', '今日暂无排课'));
     sess.forEach(s => {
       const exempt = isSlotExempt(viewedYm, s.slotKey);
       const {learner, subject, done} = collected(s, got, learners, sess);
-      if (!done.length && !exempt) missing++;
-      root.append(collectCard({learner, subject, time: s.time, course: s.course, teacher: s.teacher, done, exempt, slotKey: s.slotKey, lessonDate: collectDay}));
+      const isGroup = isGroupSession(s);
+      const attCheck = isGroup ? getAttendanceCheck(viewedYm, s.slotKey) : null;
+      const needsFb = !done.length && !exempt;
+      const needsAtt = isGroup && isAuditEffectiveDay(collectDay) && !attCheck;
+      if (needsFb) missingFb++;
+      if (needsAtt) missingAtt++;
+      if (needsFb || needsAtt) pendingTotal++;
+      root.append(collectCard({
+        learner, subject, who: s.who, scheduledWho: s.scheduledWho || s.who, scheduledCount: s.scheduledCount,
+        time: s.time, course: s.course, teacher: s.teacher, done, exempt, slotKey: s.slotKey,
+        lessonDate: collectDay, isGroup, attCheck
+      }));
     });
     if (head) {
       if (sess.length) {
-        head.append(make('span', 'fb-pill ' + (missing ? 'todo' : 'ok'), missing ? '差 ' + missing + ' 节' : '✓ 已收齐'));
+        const pillText = pendingTotal === 0
+          ? '✓ 已收齐'
+          : (missingFb === 0 && missingAtt > 0 ? `待核人数 ${missingAtt} 节` : `差 ${pendingTotal} 节`);
+        const p = make('span', 'fb-pill ' + (pendingTotal ? 'todo' : 'ok'), pillText);
+        if (missingFb > 0 && missingAtt > 0) {
+          p.title = p.dataset.tip = `待收反馈 ${missingFb} 节 · 班课待核人数 ${missingAtt} 节`;
+        } else if (missingAtt > 0) {
+          p.title = p.dataset.tip = `有 ${missingAtt} 节班课待核实实到人数`;
+        }
+        head.append(p);
       }
-      if (viewedMonthAudit.effective && viewedMonthAudit.missing_rows > 0) {
+      const viewedPend = viewedMonthAudit.pending_rows ?? viewedMonthAudit.missing_rows;
+      if (viewedMonthAudit.effective && viewedPend > 0) {
         const mPill = make('button', 'fb-pill month-audit');
         mPill.type = 'button';
-        mPill.append(make('span', 'fb-pill-dot'), document.createTextNode(`本月差 ${viewedMonthAudit.missing_rows}`));
-        mPill.setAttribute('aria-label', '本月未收集核对清单');
-        mPill.dataset.tip = mPill.title = '本月未收集核对清单';
+        mPill.append(make('span', 'fb-pill-dot'), document.createTextNode(`本月差 ${viewedPend}`));
+        const tipParts = [];
+        if (viewedMonthAudit.missing_rows > 0) tipParts.push(`未收反馈 ${viewedMonthAudit.missing_rows} 节`);
+        if (viewedMonthAudit.unverified_attendance_rows > 0) tipParts.push(`班课待核人数 ${viewedMonthAudit.unverified_attendance_rows} 节`);
+        const mTip = tipParts.length ? `本月考勤核对：${tipParts.join(' · ')}` : '本月考勤核对清单';
+        mPill.setAttribute('aria-label', mTip);
+        mPill.dataset.tip = mPill.title = mTip;
         mPill.onclick = () => {
           auditTargetYm = viewedYm;
           auditChecklistOpen = !(auditChecklistOpen || shouldAutoOpenChecklist);
@@ -4235,18 +4920,60 @@
   // Subject colour chips (same hue per subject everywhere on the feedback pages).
   const SUBJECT_TONE = {听力: 'blue', 阅读: 'green', 写作: 'amber', 口语: 'purple', 读写: 'teal', 托福: 'pink', SAT: 'coral', 语法: 'gray', 校内: 'gray'};
   const subjectChip = name => make('span', 'fb-chip tone-' + (SUBJECT_TONE[subjectOf(name)] || 'gray'), subjectOf(name));
-  // One card per scheduled lesson: time column on left, subject chip · student · teacher, icon action on right.
+  // One card per scheduled lesson: time column on left, subject chip · student · [1对N] · teacher, attendance + feedback actions on right.
   function collectCard(s) {
+    const dayIso = s.lessonDate || collectDay || today();
+    const ym = dayIso.slice(0, 7);
+    const isGroup = s.isGroup != null ? Boolean(s.isGroup) : isGroupSession(s);
+    const scheduledCount = sessionScheduledCount(s);
+    const attCheck = isGroup ? (s.attCheck !== undefined ? s.attCheck : getAttendanceCheck(ym, s.slotKey)) : null;
     const [t1, t2] = String(s.time || '').split(/\s*[-–—~～至]\s*/);
     const timeCol = () => { const c = make('div', 'fb-time'); c.append(make('b', '', t1 || '—'), make('small', '', t2 || '')); return c; };
-    const headLine = right => { const h = make('div', 'fb-collect-head'); h.append(subjectChip(s.course || s.subject), make('span', 'fb-who', String(s.learner || '').replace(/\//g, '、')), make('span', 'fb-teacher', s.teacher || ''), ...right); return h; };
+    const headLine = right => {
+      const h = make('div', 'fb-collect-head');
+      h.append(subjectChip(s.course || s.subject), make('span', 'fb-who', String(s.learner || '').replace(/\//g, '、')));
+      if (isGroup) h.append(make('span', 'fb-group-tag', `1对${scheduledCount}`));
+      h.append(make('span', 'fb-teacher', s.teacher || ''), ...right);
+      return h;
+    };
+    const buildAttControl = (attSlot, onOpenCard, onCloseCard) => {
+      if (!isGroup) return null;
+      return makeAttendanceTriggerBtn(s, attCheck, trigger => {
+        if (!attSlot.hidden) {
+          attSlot.hidden = true;
+          attSlot.textContent = '';
+          trigger.setAttribute('aria-expanded', 'false');
+          onCloseCard?.();
+          return;
+        }
+        attSlot.replaceChildren(buildAttendancePanel(s, attCheck, () => {
+          attSlot.hidden = true;
+          attSlot.textContent = '';
+          trigger.setAttribute('aria-expanded', 'false');
+          onCloseCard?.();
+        }));
+        attSlot.hidden = false;
+        trigger.setAttribute('aria-expanded', 'true');
+        onOpenCard?.();
+      });
+    };
     if (s.done.length) {
       const card = make('details', 'fb-collect done'), sum = make('summary');
       const words = make('span', 'fb-done-note');
       const no = s.done.map(l => lessonNo(l.title)).find(Boolean);
       words.append(make('span', '', '✓'), document.createTextNode(' ' + (no ? 'L' + no + ' · ' : '') + '已收集'));
-      sum.append(timeCol(), headLine([words, make('span', 'fb-chev', '')])); card.append(sum);
+      const attSlot = make('div', 'fb-att-slot');
+      attSlot.hidden = true;
+      let openedByAtt = false;
+      const attBtn = buildAttControl(
+        attSlot,
+        () => { if (!card.open) { openedByAtt = true; card.open = true; } },
+        () => { if (openedByAtt) { openedByAtt = false; card.open = false; } }
+      );
+      sum.append(timeCol(), headLine([...(attBtn ? [attBtn] : []), words, make('span', 'fb-chev', '')]));
+      card.append(sum);
       const body = make('div', 'fb-collect-body');
+      body.append(attSlot);
       s.done.forEach(l => body.append(lessonDetails(l)));
       const more = iconBtn('fb-more-btn', SVG_ICON.plus, () => { more.remove(); body.append(pasteForm(s, () => {}, null, true)); }, '再补一段', '再补一段');
       body.append(more);
@@ -4255,24 +4982,31 @@
       Promise.all(s.done.map(l => lessonWords(l.id))).then(ls => { const n = ls.reduce((k, w) => k + w.length, 0); words.lastChild.textContent = ' ' + (no ? 'L' + no + ' · ' : '') + n + ' 词'; }).catch(() => {});
       return card;
     }
-    const dayIso = s.lessonDate || collectDay || today();
-    const ym = dayIso.slice(0, 7);
     if (s.exempt && isAuditEffectiveDay(dayIso)) {
       const card = make('div', 'fb-collect done exempt'), top = make('div', 'fb-collect-top');
+      const attSlot = make('div', 'fb-att-slot');
+      attSlot.hidden = true;
+      const attBtn = buildAttControl(attSlot);
       const note = make('span', 'fb-done-note', '✓ 免收');
       const undo = iconBtn('fb-exempt-btn', SVG_ICON.undo, async () => {
         undo.disabled = true;
         await setSlotExempt(ym, s.slotKey, false);
         renderPanel();
       }, '取消免收', '取消免收');
-      top.append(timeCol(), headLine([note, undo]));
-      card.append(top);
+      const acts = make('div', 'fb-collect-acts');
+      if (attBtn) acts.append(attBtn);
+      acts.append(note, undo);
+      top.append(timeCol(), headLine([acts]));
+      card.append(top, attSlot);
       return card;
     }
     const card = make('div', 'fb-collect'), top = make('div', 'fb-collect-top');
+    const attSlot = make('div', 'fb-att-slot');
+    attSlot.hidden = true;
     const slot = make('div', 'fb-collect-body');
     const status = make('span', 'fb-wait', '');
     const acts = make('div', 'fb-collect-acts');
+    const attBtn = buildAttControl(attSlot);
     const canExempt = Boolean(s.slotKey && isAuditEffectiveDay(dayIso));
     const exBtn = canExempt ? iconBtn('fb-exempt-btn', SVG_ICON.skip, async () => {
       exBtn.disabled = true;
@@ -4292,10 +5026,11 @@
         acts.append(openBtn);
       }, true));
     }, '粘贴反馈', '粘贴反馈');
+    if (attBtn) acts.append(attBtn);
     if (exBtn) acts.append(exBtn);
     acts.append(openBtn);
     const headRow = headLine([status, acts]);
-    top.append(timeCol(), headRow); card.append(top, slot);
+    top.append(timeCol(), headRow); card.append(top, attSlot, slot);
     return card;
   }
   function manualCard() {
@@ -8823,7 +9558,7 @@
     try {
       const tabs = document.getElementById('tabs'), list = document.getElementById('list');
       if (tabs && list) {
-        if (!root) { root = make('section'); root.id = 'feedback-panel'; root.hidden = !open; root.setAttribute('aria-label', '课堂反馈'); list.before(root); }
+        if (!root) { root = make('section'); root.id = 'feedback-panel'; root.hidden = !open; root.setAttribute('aria-label', '考勤'); list.before(root); }
         const notice = list.parentNode && [...list.parentNode.children].find(e => e.classList.contains('wayon-sync-notice'));
         if (notice && root.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING) notice.after(root);
         if (!libraryRoot) {
@@ -8836,7 +9571,7 @@
         }
         let b = document.getElementById('nav-feedback');
         if (!b) {
-          b = make('button', 'wayon-icon-control' + (open ? ' on' : '')); b.id = 'nav-feedback'; b.type = 'button'; b.title = '课堂反馈'; b.dataset.tip = '课堂反馈'; b.setAttribute('aria-label', '课堂反馈'); b.setAttribute('aria-pressed', String(open));
+          b = make('button', 'wayon-icon-control' + (open ? ' on' : '')); b.id = 'nav-feedback'; b.type = 'button'; b.title = '考勤与课堂反馈'; b.dataset.tip = '考勤与课堂反馈'; b.setAttribute('aria-label', '考勤与课堂反馈'); b.setAttribute('aria-pressed', String(open));
           if (lastBadgeTodo) b.dataset.todo = lastBadgeTodo;
           b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5 M8 8h8 M8 12h5"/></svg>';
           b.onclick = () => {
@@ -8916,7 +9651,7 @@
     let wait = 0;
     const isEditingFeedback = () => Boolean(
       isDragSelectingWords ||
-      (open && root?.querySelector('.fb-edit, .fb-paste, .fb-word-edit, .fb-wedit, .fb-vrow-edit, .fb-vocab-addbar, .fb-vrow.is-picked')) ||
+      (open && root?.querySelector('.fb-edit, .fb-paste, .fb-att-panel, .fb-word-edit, .fb-wedit, .fb-vrow-edit, .fb-vocab-addbar, .fb-vrow.is-picked')) ||
       (libraryOpen && libraryRoot?.querySelector('.fb-vrow-edit, .fb-vocab-addbar, .fb-vrow.is-picked'))
     );
     const refreshAfterAuthOrData = () => {
@@ -8928,7 +9663,7 @@
         if (prevOwner && activeOwner !== prevOwner) {
           index = null; allVocabCache = null; bodies.clear(); customWords.clear(); vocabCache.clear(); listCache.clear();
           ignored = null; kinds = null; kindNames.clear(); dayActiveQuiz.clear(); suppCloudCache.clear(); sessionCloudCache.clear(); freshSuppLists.clear();
-          billingMonthsCache = null; billingMonthsLoading = null; exemptLocalByYm.clear();
+          billingMonthsCache = null; billingMonthsLoading = null; exemptLocalByYm.clear(); attendanceLocalByYm.clear(); attendanceClearedByYm.clear();
         }
         dayActiveLoaded.clear();
         void updateBadge();
@@ -8979,7 +9714,7 @@
   const isInteractingFeedback = () => Boolean(
     isDragSelectingWords ||
     (open && root && (
-      root.querySelector?.('.fb-edit, .fb-paste, .fb-word-edit, .fb-wedit, .fb-vrow-edit, .fb-vocab-addbar, .fb-vrow.is-picked') ||
+      root.querySelector?.('.fb-edit, .fb-paste, .fb-att-panel, .fb-word-edit, .fb-wedit, .fb-vrow-edit, .fb-vocab-addbar, .fb-vrow.is-picked') ||
       (document.activeElement && root.contains?.(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName || ''))
     )) ||
     (libraryOpen && libraryRoot && (
@@ -9031,7 +9766,7 @@
     }
   }
   globalThis.wayonVocab = {parseFeedback, lessonNo, subjectOf, learnersFor};
-  Object.assign(globalThis.wayonVocab, {close, openLibrary, closeLibrary, renderLibraryPanel, shareDailyBundleForStudent, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, isMonthEndWindow, speakableQuizText, splitQuizSpeakSegments, youdaoDictVoiceUrl, getVocabAccent, setVocabAccent, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab, displayStudent, addPronunciationWords, copyPlain, flash, syncExtraQuizCards});
+  Object.assign(globalThis.wayonVocab, {close, openLibrary, closeLibrary, renderLibraryPanel, shareDailyBundleForStudent, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, resolveBillingTeacherName, normalizeSlotKey, sessionRoster, sessionScheduledCount, isGroupSession, getAttendanceCheck, saveAttendanceCheck, formatAttendanceNote, applyAttendanceToRecord, recomputeBillingMetaFromRecords, isMonthEndWindow, speakableQuizText, splitQuizSpeakSegments, youdaoDictVoiceUrl, getVocabAccent, setVocabAccent, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab, displayStudent, addPronunciationWords, copyPlain, flash, syncExtraQuizCards});
   globalThis.wayonLibrary = {open: openLibrary, close: closeLibrary, isOpen: () => libraryOpen, getView: () => libraryView};
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true}); else start();
 })();

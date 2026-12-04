@@ -67,7 +67,9 @@
     }
     for (const r of records) {
       if (!r || typeof r !== 'object') continue;
-      const tokens = splitStudentTokens(r.student);
+      const tokens = (r.attendance_verified && Array.isArray(r.present_students))
+        ? r.present_students.map(cleanStudentToken).filter(Boolean)
+        : splitStudentTokens(r.student);
       if (!tokens.some(t => targets.has(t))) continue;
       const orig = Math.max(0, Math.round(num(r.hours) * 100) / 100);
       if (orig <= 0) continue;
@@ -3412,9 +3414,10 @@
 
   function normalizeSheetRow(raw, rid) {
     const r = raw && typeof raw === 'object' ? raw : {};
-    const cntVal = Math.max(1, Math.round(num(r.count ?? 1)));
+    const verifiedZero = Boolean(r.attendance_verified && Math.round(num(r.count)) === 0);
+    const cntVal = verifiedZero ? 0 : Math.max(1, Math.round(num(r.count ?? 1)));
     const hrsVal = Math.max(0, Math.round(num(r.hours ?? 0) * 100) / 100);
-    return {
+    const out = {
       _rid: rid || ('r' + (sheetRidSeq++)),
       date: String(r.date ?? '').trim(),
       weekday: String(r.weekday ?? '').trim(),
@@ -3429,6 +3432,14 @@
       note: String(r.note ?? '').trim(),
       phase: r.phase === 'done' || r.phase === 'upcoming' ? r.phase : '',
     };
+    if (r.slot_key) out.slot_key = String(r.slot_key).trim();
+    if (r.scheduled_student) out.scheduled_student = String(r.scheduled_student).trim();
+    if (r.scheduled_count != null) out.scheduled_count = Math.max(1, Math.round(num(r.scheduled_count) || 1));
+    if (Array.isArray(r.present_students)) out.present_students = r.present_students.map(x => String(x || '').trim()).filter(Boolean);
+    if (Array.isArray(r.absent_students)) out.absent_students = r.absent_students.map(x => String(x || '').trim()).filter(Boolean);
+    if (r.attendance_verified) out.attendance_verified = true;
+    if (r.original_hours != null && num(r.original_hours) > 0) out.original_hours = Math.round(num(r.original_hours) * 100) / 100;
+    return out;
   }
 
   function cloneSheetRecords(records) {
@@ -3438,6 +3449,7 @@
 
   function stripSheetRecords(records) {
     return (records || []).map(r => {
+      const verifiedZero = Boolean(r.attendance_verified && Math.round(num(r.count)) === 0);
       const out = {
         date: String(r.date ?? '').trim(),
         weekday: String(r.weekday ?? '').trim(),
@@ -3447,11 +3459,18 @@
         subject: String(r.subject ?? '').trim(),
         student: String(r.student ?? '').trim(),
         location: String(r.location ?? '').trim(),
-        count: Math.max(1, Math.round(num(r.count ?? 1))),
+        count: verifiedZero ? 0 : Math.max(1, Math.round(num(r.count ?? 1))),
         hours: Math.max(0, Math.round(num(r.hours ?? 0) * 100) / 100),
         note: String(r.note ?? '').trim(),
       };
       if (r.phase === 'done' || r.phase === 'upcoming') out.phase = r.phase;
+      if (r.slot_key) out.slot_key = String(r.slot_key).trim();
+      if (r.scheduled_student) out.scheduled_student = String(r.scheduled_student).trim();
+      if (r.scheduled_count != null) out.scheduled_count = Math.max(1, Math.round(num(r.scheduled_count) || 1));
+      if (Array.isArray(r.present_students)) out.present_students = [...r.present_students];
+      if (Array.isArray(r.absent_students)) out.absent_students = [...r.absent_students];
+      if (r.attendance_verified) out.attendance_verified = true;
+      if (r.original_hours != null && num(r.original_hours) > 0) out.original_hours = Math.round(num(r.original_hours) * 100) / 100;
       return out;
     });
   }
@@ -8610,6 +8629,7 @@
     computeLongTermForecast,
     parseGroupClassStatus,
     computeCommissionFromRecords,
+    recomputeMonthMetaFromRecords: (records, ym) => recomputeBillingBreakdown(records, {yearMonth: ym || ''}),
     loadAll: loadAcademic,
     loadAcademic,
     loadPrivate,
