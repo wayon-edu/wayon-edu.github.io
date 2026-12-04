@@ -3127,6 +3127,7 @@
     .fb-vocab-dock-sep{width:1px;height:18px;background:var(--line-strong,rgba(24,24,27,.14));flex:none}
     .fb-vocab-dock-acts{display:inline-flex;align-items:center;gap:6px;flex:none}
     .fb-vocab-list.has-dock{margin-bottom:76px}
+    body:has(.fb-vocab-dock:not([hidden])) .vx-toast{bottom:82px}
     .fb-vrow-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-width:0}
     .fb-vrow-head b{font-size:15px;font-weight:650;color:var(--fg);overflow-wrap:anywhere}
     .fb-vrow-pos{font-size:11px;font-weight:600;padding:1px 6px;border-radius:999px;background:var(--code-bg);color:var(--muted)}
@@ -6538,6 +6539,14 @@
     }
     return box;
   }
+  function refreshVocabLists() {
+    (document.querySelectorAll?.('.vq') || []).forEach(v => {
+      if (!v?.dataset?.student || v.contains?.(document.activeElement)) return;
+      const paste = v.querySelector?.('.vq-paste textarea');
+      if (paste && paste.value && paste.value.trim()) return;
+      void fillLists(v, v.dataset.student);
+    });
+  }
   function decorateQuiz() {
     const box = ensureQuizBox(); if (!box) return;
     if (!box.dataset.day) box.dataset.day = curDay();
@@ -8763,12 +8772,6 @@
       (open && root?.querySelector('.fb-edit, .fb-paste, .fb-word-edit, .fb-wedit, .fb-vrow-edit, .fb-vocab-addbar, .fb-vrow.is-picked')) ||
       (libraryOpen && libraryRoot?.querySelector('.fb-vrow-edit, .fb-vocab-addbar, .fb-vrow.is-picked'))
     );
-    const refreshVocabLists = () => document.querySelectorAll('.vq').forEach(v => {
-      if (!v.dataset.student || v.contains(document.activeElement)) return;
-      const paste = v.querySelector('.vq-paste textarea');
-      if (paste && paste.value && paste.value.trim()) return;
-      void fillLists(v, v.dataset.student);
-    });
     const refreshAfterAuthOrData = () => {
       if (wait) { clearInterval(wait); wait = 0; }
       const prevOwner = activeOwner;
