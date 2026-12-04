@@ -12,9 +12,11 @@
   const MAX_MEANING_LEN = 400;
   const MAX_NOTES_PER_ITEM = 10;
   const MAX_NOTE_LEN = 500;
-  // Unambiguous lowercase alphanumeric alphabet (31 chars, ~49.5 bits of entropy at len=10)
+  // Unambiguous lowercase alphanumeric alphabet (31 chars, ~49.5 bits at len=10, ~59.4 bits at len=12)
   const CODE_ALPHABET = '23456789abcdefghjkmnpqrstuvwxyz';
   const CODE_LEN = 10;
+  const PORTAL_CODE_LEN = 12;
+  const DEFAULT_PORTAL_TITLE = '每日读背';
 
   const POS_ALIAS = { j: 'adj', a: 'adj', ad: 'adv', pp: 'phr' };
   const KNOWN_SUBJECTS = [
@@ -194,7 +196,9 @@
       }
       const notes = normalizeNotes(notesSource);
 
+      const subject = extractNeutralSubject(raw.subject || meta?.subject || '');
       const entry = { word };
+      if (subject) entry.subject = subject;
       if (pos) entry.pos = pos;
       if (meaning) entry.meaning = meaning;
       if (section) entry.section = section;
@@ -359,7 +363,7 @@
     return /[A-Za-z]/.test(s) ? s : '';
   }
 
-  function buildShareUrl(code, baseUrl) {
+  function resolveBaseTargetUrl(baseUrl) {
     let base = String(baseUrl || '').trim();
     if (!base) {
       const origin = typeof globalThis.location === 'object' ? String(globalThis.location.origin || '') : '';
@@ -374,9 +378,23 @@
       : new URL('vocab-list.html', base.endsWith('/') ? base : base + '/');
     target.search = '';
     target.hash = '';
+    return target;
+  }
+
+  function buildShareUrl(code, baseUrl) {
+    const target = resolveBaseTargetUrl(baseUrl);
     const cleanCode = String(code || '').trim();
     if (cleanCode) {
       target.searchParams.set('s', cleanCode);
+    }
+    return target.toString();
+  }
+
+  function buildPortalUrl(code, baseUrl) {
+    const target = resolveBaseTargetUrl(baseUrl);
+    const cleanCode = String(code || '').trim();
+    if (cleanCode) {
+      target.searchParams.set('p', cleanCode);
     }
     return target.toString();
   }
@@ -534,6 +552,7 @@
       finalGroupMeta.push({ label: g.label, count: g.items.length });
       for (const it of g.items) {
         const entry = { kind: 'vocab', group: g.label, word: it.word };
+        if (it.subject) entry.subject = it.subject;
         if (it.pos) entry.pos = it.pos;
         if (it.meaning) entry.meaning = it.meaning;
         if (it.section) entry.section = it.section;
@@ -596,6 +615,7 @@
         it.section || '',
         it.heading || '',
         Array.isArray(it.notes) && it.notes.length ? it.notes : null,
+        it.subject || '',
       ];
       while (tuple.length > 1) {
         const last = tuple[tuple.length - 1];
@@ -657,6 +677,7 @@
           section: typeof r[3] === 'string' ? r[3] : '',
           heading: typeof r[4] === 'string' ? r[4] : '',
           notes: Array.isArray(r[5]) ? r[5] : [],
+          subject: typeof r[6] === 'string' ? r[6] : '',
         }));
     } else if (Array.isArray(parsed.items)) {
       rawTitle = typeof parsed.title === 'string' ? parsed.title : '';
@@ -794,9 +815,20 @@
     return ok;
   }
 
-  // ---------- Lightweight Teacher Floating Share Banner (with optional title edit) ----------
+  // ---------- Apple Liquid Glass Teacher Floating Share Banner ----------
   let bannerTimer = 0;
   let bannerEl = null;
+
+  const VSHARE_SVG = {
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>',
+    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l2.5-2.5a5 5 0 0 0-7.07-7.07l-1.42 1.41"/><path d="M14 11a5 5 0 0 0-7.54-.54l-2.5 2.5a5 5 0 0 0 7.07 7.07l1.41-1.41"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg>',
+    preview: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 14L20 4"/><path d="M19 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+  };
 
   function ensureBannerStyle() {
     if (typeof document === 'undefined' || !document.head) return;
@@ -804,95 +836,355 @@
     const style = document.createElement('style');
     style.id = 'wayon-vocab-share-style';
     style.textContent = `
+      @keyframes wayonVshareIn {
+        from { opacity: 0; transform: translate(-50%, 10px) scale(0.97); }
+        to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      }
       .wayon-vshare-toast {
         position: fixed;
         left: 50%;
         bottom: max(20px, env(safe-area-inset-bottom, 0px) + 12px);
         transform: translateX(-50%);
         z-index: 9999;
-        width: min(460px, calc(100vw - 28px));
-        padding: 12px 14px;
-        border-radius: 16px;
-        background: var(--card-elevated, var(--card, #ffffff));
+        width: min(540px, calc(100vw - 24px));
+        padding: 10px 12px 10px 13px;
+        border-radius: 24px;
+        background: linear-gradient(180deg, var(--apple-glass-bar-top, rgba(255, 255, 255, 0.90)) 0%, var(--apple-glass-bar-bot, rgba(255, 255, 255, 0.80)) 100%);
+        backdrop-filter: blur(26px) saturate(190%);
+        -webkit-backdrop-filter: blur(26px) saturate(190%);
         color: var(--fg, #18181b);
-        border: 1px solid var(--line-strong, rgba(24, 24, 27, 0.14));
-        box-shadow: 0 14px 36px -8px rgba(15, 23, 42, 0.22), 0 2px 8px rgba(15, 23, 42, 0.08);
-        font-family: var(--sans, -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif);
+        border: 1px solid var(--wayon-panel-border, rgba(24, 24, 27, 0.10));
+        box-shadow: 0 16px 40px -8px rgba(15, 23, 42, 0.18), 0 2px 10px rgba(15, 23, 42, 0.06), inset 0 1px 0 var(--apple-card-rim, rgba(255, 255, 255, 0.92));
+        font-family: var(--sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif);
         font-size: 13px;
-        line-height: 1.45;
+        line-height: 1.4;
+        box-sizing: border-box;
+        animation: wayonVshareIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
       }
-      .wayon-vshare-top {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 10px;
-      }
-      .wayon-vshare-title {
-        font-weight: 600;
-        color: var(--fg, #18181b);
-      }
-      .wayon-vshare-sub {
-        margin-top: 2px;
-        font-size: 12px;
-        color: var(--muted, #6e6e73);
-        overflow-wrap: anywhere;
-      }
-      .wayon-vshare-close {
-        flex: none;
-        width: 26px;
-        height: 26px;
-        border: 0;
+      .wayon-vshare-toast.is-notice {
+        width: auto;
+        max-width: min(440px, calc(100vw - 24px));
         border-radius: 999px;
-        background: transparent;
-        color: var(--muted, #6e6e73);
-        font-size: 16px;
-        line-height: 1;
-        cursor: pointer;
+        padding: 8px 10px 8px 13px;
       }
-      .wayon-vshare-close:hover { background: var(--line, rgba(24, 24, 27, 0.08)); color: var(--fg, #18181b); }
-      .wayon-vshare-actions {
-        margin-top: 10px;
+      @media (min-width: 900px) {
+        body.wayon-workbench .wayon-vshare-toast {
+          left: calc(50% + 36px);
+        }
+      }
+      body:has(.fb-vocab-dock:not([hidden])) .wayon-vshare-toast {
+        bottom: 86px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .wayon-vshare-toast { animation: none; }
+      }
+      .wayon-vshare-main {
         display: flex;
         align-items: center;
-        flex-wrap: wrap;
-        gap: 7px;
+        gap: 11px;
+        min-width: 0;
       }
-      .wayon-vshare-btn {
-        min-height: 30px;
-        padding: 4px 11px;
+      .wayon-vshare-badge {
+        flex: none;
+        width: 30px;
+        height: 30px;
         border-radius: 999px;
-        border: 1px solid var(--line-strong, rgba(24, 24, 27, 0.14));
-        background: var(--code-bg, #f5f5f7);
-        color: var(--fg, #18181b);
-        font-size: 12px;
-        font-weight: 550;
-        text-decoration: none;
         display: inline-flex;
         align-items: center;
-        cursor: pointer;
+        justify-content: center;
+        background: var(--done-bg, rgba(31, 122, 58, 0.12));
+        color: var(--done-dark, #1f7a3a);
       }
-      .wayon-vshare-btn.pri {
-        background: #2855a3;
-        color: #ffffff;
+      .wayon-vshare-badge.is-neutral {
+        background: var(--code-bg, rgba(24, 24, 27, 0.07));
+        color: var(--fg, #18181b);
+      }
+      .wayon-vshare-badge svg {
+        width: 15px;
+        height: 15px;
+        display: block;
+      }
+      .wayon-vshare-copy {
+        flex: 1;
+        min-width: 0;
+      }
+      .wayon-vshare-head {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+      }
+      .wayon-vshare-title {
+        font-size: 13.5px;
+        font-weight: 620;
+        letter-spacing: -0.01em;
+        color: var(--fg, #18181b);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .wayon-vshare-pill {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        height: 18px;
+        padding: 0 7px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        font-weight: 620;
+        letter-spacing: 0.01em;
+        background: var(--done-bg, rgba(31, 122, 58, 0.12));
+        color: var(--done-dark, #1f7a3a);
+      }
+      .wayon-vshare-pill.is-muted {
+        background: var(--code-bg, rgba(24, 24, 27, 0.07));
+        color: var(--muted, #6e6e73);
+      }
+      .wayon-vshare-sub {
+        margin-top: 1px;
+        font-size: 12px;
+        color: var(--muted, #6e6e73);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .wayon-vshare-actions {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .wayon-vshare-sep {
+        width: 1px;
+        height: 18px;
+        margin: 0 1px;
+        background: var(--line-strong, rgba(24, 24, 27, 0.12));
+        flex: none;
+      }
+      .wayon-vshare-icon {
+        position: relative;
+        flex: none;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border-radius: 999px;
+        border: 1px solid var(--line, rgba(24, 24, 27, 0.10));
+        background: var(--apple-surface, rgba(255, 255, 255, 0.72));
+        color: var(--fg, #18181b);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+      }
+      .wayon-vshare-icon svg {
+        width: 15px;
+        height: 15px;
+        display: block;
+        pointer-events: none;
+      }
+      .wayon-vshare-icon:hover {
+        background: var(--wayon-btn-hover, rgba(24, 24, 27, 0.08));
+        border-color: var(--line-strong, rgba(24, 24, 27, 0.18));
+      }
+      .wayon-vshare-icon:active {
+        transform: scale(0.94);
+      }
+      .wayon-vshare-icon:focus-visible {
+        outline: 2px solid var(--wayon-ink, #18181b);
+        outline-offset: 2px;
+      }
+      .wayon-vshare-icon.pri {
+        background: var(--wayon-ink, #18181b);
+        color: var(--wayon-ink-fg, #ffffff);
+        border-color: transparent;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+      }
+      .wayon-vshare-icon.pri:hover {
+        opacity: 0.9;
+        background: var(--wayon-ink, #18181b);
         border-color: transparent;
       }
-      .wayon-vshare-btn.pri:hover { background: #1f4587; }
-      .wayon-vshare-edit {
-        margin-top: 10px;
+      .wayon-vshare-icon[data-copied="1"] {
+        background: var(--done-bg, #edf7ef);
+        color: var(--done-dark, #1f7a3a);
+        border-color: var(--done-border, rgba(31, 122, 58, 0.24));
+        box-shadow: none;
+      }
+      .wayon-vshare-icon.wayon-vshare-close {
+        width: 30px;
+        height: 30px;
+        border-color: transparent;
+        background: transparent;
+        color: var(--muted, #6e6e73);
+      }
+      .wayon-vshare-icon.wayon-vshare-close:hover {
+        background: var(--code-bg, rgba(24, 24, 27, 0.08));
+        color: var(--fg, #18181b);
+        border-color: transparent;
+      }
+      .wayon-vshare-icon[data-tip]::after {
+        content: attr(data-tip);
+        position: absolute;
+        left: 50%;
+        bottom: calc(100% + 8px);
+        transform: translateX(-50%) translateY(3px);
+        padding: 4px 9px;
+        border-radius: 8px;
+        background: rgba(24, 24, 27, 0.92);
+        color: #ffffff;
+        font-size: 11.5px;
+        font-weight: 500;
+        line-height: 1.3;
+        white-space: nowrap;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.14s ease, transform 0.14s ease;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+        z-index: 2;
+      }
+      .wayon-vshare-icon[data-tip]:hover::after,
+      .wayon-vshare-icon[data-tip]:focus-visible::after {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+      .wayon-vshare-edit,
+      .wayon-vshare-confirm {
+        margin-top: 9px;
+        padding-top: 9px;
+        border-top: 1px solid var(--line, rgba(24, 24, 27, 0.09));
         display: flex;
-        gap: 6px;
+        gap: 7px;
         align-items: center;
+      }
+      .wayon-vshare-edit[hidden],
+      .wayon-vshare-confirm[hidden] {
+        display: none !important;
       }
       .wayon-vshare-input {
         flex: 1;
         min-width: 0;
         height: 34px;
-        padding: 4px 10px;
-        border-radius: 10px;
-        border: 1px solid var(--line-strong, rgba(24, 24, 27, 0.18));
-        background: var(--code-bg, #f5f5f7);
+        padding: 0 13px;
+        border-radius: 999px;
+        border: 1px solid var(--line-strong, rgba(24, 24, 27, 0.16));
+        background: var(--code-bg, rgba(24, 24, 27, 0.05));
         color: var(--fg, #18181b);
+        font-family: inherit;
         font-size: 13px;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      .wayon-vshare-input:focus {
+        border-color: var(--wayon-ink, #18181b);
+        box-shadow: 0 0 0 2.5px rgba(24, 24, 27, 0.10);
+      }
+      .wayon-vshare-pill-btn {
+        flex: none;
+        height: 34px;
+        padding: 0 14px;
+        border-radius: 999px;
+        border: 1px solid var(--line-strong, rgba(24, 24, 27, 0.14));
+        background: var(--apple-surface, rgba(255, 255, 255, 0.72));
+        color: var(--fg, #18181b);
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 560;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.15s ease, opacity 0.15s ease;
+      }
+      .wayon-vshare-pill-btn:hover {
+        background: var(--wayon-btn-hover, rgba(24, 24, 27, 0.08));
+      }
+      .wayon-vshare-pill-btn.pri {
+        background: var(--wayon-ink, #18181b);
+        color: var(--wayon-ink-fg, #ffffff);
+        border-color: transparent;
+      }
+      .wayon-vshare-pill-btn.pri:hover {
+        opacity: 0.9;
+        background: var(--wayon-ink, #18181b);
+      }
+      .wayon-vshare-pill-btn.danger {
+        background: #d93025;
+        color: #ffffff;
+        border-color: transparent;
+      }
+      .wayon-vshare-pill-btn.danger:hover {
+        opacity: 0.92;
+      }
+      .wayon-vshare-confirm-text {
+        flex: 1;
+        min-width: 0;
+        font-size: 12.5px;
+        color: var(--muted, #6e6e73);
+      }
+      @media (max-width: 599px) {
+        .wayon-vshare-toast {
+          padding: 10px 11px;
+          border-radius: 22px;
+        }
+        .wayon-vshare-main {
+          flex-wrap: wrap;
+          row-gap: 8px;
+        }
+        .wayon-vshare-copy {
+          flex: 1 1 180px;
+        }
+        .wayon-vshare-actions {
+          margin-left: auto;
+        }
+        .wayon-vshare-icon {
+          width: 38px;
+          height: 38px;
+        }
+        .wayon-vshare-icon[data-tip]::after {
+          display: none;
+        }
+      }
+      :root[data-theme="dark"] .wayon-vshare-toast {
+        background: linear-gradient(180deg, rgba(36, 37, 43, 0.90) 0%, rgba(24, 25, 30, 0.84) 100%);
+        border-color: rgba(255, 255, 255, 0.14);
+        box-shadow: 0 18px 44px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        color: #f4f4f5;
+      }
+      :root[data-theme="dark"] .wayon-vshare-icon {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.12);
+        color: #f4f4f5;
+      }
+      :root[data-theme="dark"] .wayon-vshare-icon.pri,
+      :root[data-theme="dark"] .wayon-vshare-pill-btn.pri {
+        background: #f4f4f5;
+        color: #18181b;
+      }
+      :root[data-theme="dark"] .wayon-vshare-icon[data-tip]::after {
+        background: rgba(244, 244, 245, 0.95);
+        color: #18181b;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) .wayon-vshare-toast {
+          background: linear-gradient(180deg, rgba(36, 37, 43, 0.90) 0%, rgba(24, 25, 30, 0.84) 100%);
+          border-color: rgba(255, 255, 255, 0.14);
+          box-shadow: 0 18px 44px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+          color: #f4f4f5;
+        }
+        :root:not([data-theme="light"]) .wayon-vshare-icon {
+          background: rgba(255, 255, 255, 0.08);
+          border-color: rgba(255, 255, 255, 0.12);
+          color: #f4f4f5;
+        }
+        :root:not([data-theme="light"]) .wayon-vshare-icon.pri,
+        :root:not([data-theme="light"]) .wayon-vshare-pill-btn.pri {
+          background: #f4f4f5;
+          color: #18181b;
+        }
+        :root:not([data-theme="light"]) .wayon-vshare-icon[data-tip]::after {
+          background: rgba(244, 244, 245, 0.95);
+          color: #18181b;
+        }
       }
     `;
     document.head.append(style);
@@ -912,26 +1204,34 @@
     dismissShareBanner();
 
     const wrap = document.createElement('div');
-    wrap.className = 'wayon-vshare-toast';
+    wrap.className = 'wayon-vshare-toast is-notice';
     wrap.setAttribute('role', 'status');
     wrap.setAttribute('aria-live', 'polite');
 
-    const top = document.createElement('div');
-    top.className = 'wayon-vshare-top';
-    const textWrap = document.createElement('div');
+    const main = document.createElement('div');
+    main.className = 'wayon-vshare-main';
+
+    const badge = document.createElement('span');
+    badge.className = 'wayon-vshare-badge is-neutral';
+    badge.innerHTML = VSHARE_SVG.info;
+
+    const copyCol = document.createElement('div');
+    copyCol.className = 'wayon-vshare-copy';
     const heading = document.createElement('div');
     heading.className = 'wayon-vshare-title';
     heading.textContent = message;
-    textWrap.append(heading);
+    copyCol.append(heading);
 
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
-    closeBtn.className = 'wayon-vshare-close';
-    closeBtn.textContent = '×';
+    closeBtn.className = 'wayon-vshare-icon wayon-vshare-close wayon-icon-btn';
+    closeBtn.innerHTML = VSHARE_SVG.close;
     closeBtn.setAttribute('aria-label', '关闭提示');
+    closeBtn.dataset.tip = '关闭';
     closeBtn.onclick = dismissShareBanner;
-    top.append(textWrap, closeBtn);
-    wrap.append(top);
+
+    main.append(badge, copyCol, closeBtn);
+    wrap.append(main);
     document.body.append(wrap);
     bannerEl = wrap;
 
@@ -941,7 +1241,20 @@
     }, 3200);
   }
 
-  function showShareBanner({ url, title, count, copied, fallback, headingText, previewLabel, onRename }) {
+  function showShareBanner({
+    url,
+    title,
+    count,
+    copied,
+    fallback,
+    portal = false,
+    badgeText = '',
+    headingText = '',
+    subtitleText = '',
+    previewLabel = '',
+    onRename,
+    onResetLink,
+  }) {
     if (typeof document === 'undefined' || !document.body) return;
     ensureBannerStyle();
     dismissShareBanner();
@@ -951,51 +1264,67 @@
     wrap.setAttribute('role', 'status');
     wrap.setAttribute('aria-live', 'polite');
 
-    const top = document.createElement('div');
-    top.className = 'wayon-vshare-top';
+    const main = document.createElement('div');
+    main.className = 'wayon-vshare-main';
+
+    const badge = document.createElement('span');
+    badge.className = copied ? 'wayon-vshare-badge' : 'wayon-vshare-badge is-neutral';
+    badge.innerHTML = copied ? VSHARE_SVG.check : VSHARE_SVG.link;
+
     const textWrap = document.createElement('div');
+    textWrap.className = 'wayon-vshare-copy';
+
+    const headRow = document.createElement('div');
+    headRow.className = 'wayon-vshare-head';
     const heading = document.createElement('div');
     heading.className = 'wayon-vshare-title';
     heading.textContent = headingText || (copied
       ? (fallback ? '已复制离线发音链接' : '已复制发音链接') + ' · ' + count + ' 项'
-      : '发音链接已生成 · ' + count + ' 项（点下方按钮复制）');
+      : '发音链接已生成 · ' + count + ' 项');
+    headRow.append(heading);
+
+    const pillLabel = badgeText || (portal ? '常驻' : (fallback ? '离线' : ''));
+    if (pillLabel) {
+      const pill = document.createElement('span');
+      pill.className = portal ? 'wayon-vshare-pill' : 'wayon-vshare-pill is-muted';
+      pill.textContent = pillLabel;
+      headRow.append(pill);
+    }
+
     const sub = document.createElement('div');
     sub.className = 'wayon-vshare-sub';
-    sub.textContent = title;
-    textWrap.append(heading, sub);
-
-    const closeBtn = document.createElement('button');
-    closeBtn.type = 'button';
-    closeBtn.className = 'wayon-vshare-close';
-    closeBtn.textContent = '×';
-    closeBtn.setAttribute('aria-label', '关闭提示');
-    closeBtn.onclick = dismissShareBanner;
-    top.append(textWrap, closeBtn);
+    const resolvedSub = subtitleText || title || '';
+    sub.textContent = resolvedSub;
+    if (resolvedSub) sub.title = resolvedSub;
+    textWrap.append(headRow, sub);
 
     const actions = document.createElement('div');
     actions.className = 'wayon-vshare-actions';
 
     const copyBtn = document.createElement('button');
     copyBtn.type = 'button';
-    copyBtn.className = 'wayon-vshare-btn pri';
-    copyBtn.textContent = copied ? '再次复制' : '复制链接';
-    copyBtn.onclick = async () => {
-      const ok = await copyText(url);
-      copyBtn.textContent = ok ? '已复制 ✓' : '复制失败';
-      scheduleAutoHide(4500);
-    };
+    copyBtn.className = 'wayon-vshare-icon pri wayon-icon-btn';
+    copyBtn.innerHTML = VSHARE_SVG.copy;
+    const copyTip = copied ? '再次复制链接' : '复制链接';
+    copyBtn.setAttribute('aria-label', copyTip);
+    copyBtn.dataset.tip = copyTip;
 
     const previewLink = document.createElement('a');
-    previewLink.className = 'wayon-vshare-btn';
+    previewLink.className = 'wayon-vshare-icon wayon-icon-btn';
     previewLink.href = url;
     previewLink.target = '_blank';
     previewLink.rel = 'noopener noreferrer';
-    previewLink.textContent = previewLabel || '预览词单';
+    previewLink.innerHTML = VSHARE_SVG.preview;
+    const resolvedPreviewTip = previewLabel || (portal ? '预览学生主页' : '预览词单');
+    previewLink.setAttribute('aria-label', resolvedPreviewTip);
+    previewLink.dataset.tip = resolvedPreviewTip;
 
     const renameBtn = document.createElement('button');
     renameBtn.type = 'button';
-    renameBtn.className = 'wayon-vshare-btn';
-    renameBtn.textContent = '改标题';
+    renameBtn.className = 'wayon-vshare-icon wayon-icon-btn';
+    renameBtn.innerHTML = VSHARE_SVG.edit;
+    renameBtn.setAttribute('aria-label', portal ? '修改页面标题' : '修改词单标题');
+    renameBtn.dataset.tip = portal ? '改标题（不改链接）' : '修改标题';
 
     const editRow = document.createElement('form');
     editRow.className = 'wayon-vshare-edit';
@@ -1004,53 +1333,322 @@
     input.type = 'text';
     input.className = 'wayon-vshare-input';
     input.maxLength = MAX_TITLE_LEN;
-    input.value = title;
+    input.value = title || '';
     input.placeholder = '输入不含学生姓名的中性标题';
-    input.setAttribute('aria-label', '词单标题');
+    input.setAttribute('aria-label', '页面标题');
     const saveBtn = document.createElement('button');
     saveBtn.type = 'submit';
-    saveBtn.className = 'wayon-vshare-btn pri';
-    saveBtn.textContent = '更新链接';
+    saveBtn.className = 'wayon-vshare-pill-btn pri';
+    saveBtn.textContent = portal ? '保存标题' : '更新链接';
     editRow.append(input, saveBtn);
+
+    let confirmRow = null;
+    let resetBtn = null;
+    if (typeof onResetLink === 'function') {
+      resetBtn = document.createElement('button');
+      resetBtn.type = 'button';
+      resetBtn.className = 'wayon-vshare-icon wayon-icon-btn';
+      resetBtn.innerHTML = VSHARE_SVG.reset;
+      resetBtn.setAttribute('aria-label', '重置常驻链接');
+      resetBtn.dataset.tip = '重置链接';
+
+      confirmRow = document.createElement('div');
+      confirmRow.className = 'wayon-vshare-confirm';
+      confirmRow.hidden = true;
+      const cText = document.createElement('span');
+      cText.className = 'wayon-vshare-confirm-text';
+      cText.textContent = '重置后，学生此前收藏的旧链接将立即失效';
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'wayon-vshare-pill-btn';
+      cancelBtn.textContent = '取消';
+      const confirmBtn = document.createElement('button');
+      confirmBtn.type = 'button';
+      confirmBtn.className = 'wayon-vshare-pill-btn danger';
+      confirmBtn.textContent = '确认重置';
+      confirmRow.append(cText, cancelBtn, confirmBtn);
+
+      resetBtn.onclick = () => {
+        clearTimeout(bannerTimer);
+        editRow.hidden = true;
+        confirmRow.hidden = !confirmRow.hidden;
+      };
+      cancelBtn.onclick = () => {
+        confirmRow.hidden = true;
+        scheduleAutoHide(5000);
+      };
+      confirmBtn.onclick = async () => {
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = '重置中…';
+        try {
+          await onResetLink();
+        } finally {
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = '确认重置';
+        }
+      };
+    }
+
+    const sep = document.createElement('span');
+    sep.className = 'wayon-vshare-sep';
+    sep.setAttribute('aria-hidden', 'true');
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'wayon-vshare-icon wayon-vshare-close wayon-icon-btn';
+    closeBtn.innerHTML = VSHARE_SVG.close;
+    closeBtn.setAttribute('aria-label', '关闭提示');
+    closeBtn.dataset.tip = '关闭';
+    closeBtn.onclick = dismissShareBanner;
+
+    const isSubPanelOpen = () => !editRow.hidden || Boolean(confirmRow && !confirmRow.hidden);
+
+    const scheduleAutoHide = (ms) => {
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => {
+        if (bannerEl === wrap && !isSubPanelOpen()) dismissShareBanner();
+      }, ms);
+    };
+
+    copyBtn.onclick = async () => {
+      const ok = await copyText(url);
+      copyBtn.innerHTML = ok ? VSHARE_SVG.check : VSHARE_SVG.copy;
+      if (ok) {
+        copyBtn.dataset.copied = '1';
+        copyBtn.dataset.tip = '已复制';
+      } else {
+        delete copyBtn.dataset.copied;
+        copyBtn.dataset.tip = '复制失败，请重试';
+      }
+      clearTimeout(copyBtn._restoreTimer);
+      copyBtn._restoreTimer = setTimeout(() => {
+        if (!copyBtn.isConnected) return;
+        copyBtn.innerHTML = VSHARE_SVG.copy;
+        delete copyBtn.dataset.copied;
+        copyBtn.dataset.tip = copyTip;
+      }, 1600);
+      scheduleAutoHide(4800);
+    };
 
     renameBtn.onclick = () => {
       clearTimeout(bannerTimer);
+      if (confirmRow) confirmRow.hidden = true;
       editRow.hidden = !editRow.hidden;
       if (!editRow.hidden) {
         input.focus();
         input.select?.();
       }
     };
+
     editRow.onsubmit = async (e) => {
       e.preventDefault();
       const nextTitle = sanitizeTitle(input.value);
       if (!nextTitle) return;
       saveBtn.disabled = true;
-      saveBtn.textContent = '生成中…';
+      saveBtn.textContent = portal ? '保存中…' : '生成中…';
       try {
         await onRename?.(nextTitle);
       } finally {
         saveBtn.disabled = false;
-        saveBtn.textContent = '更新链接';
+        saveBtn.textContent = portal ? '保存标题' : '更新链接';
       }
     };
 
     actions.append(copyBtn, previewLink, renameBtn);
-    wrap.append(top, actions, editRow);
+    if (resetBtn) actions.append(resetBtn);
+    actions.append(sep, closeBtn);
+
+    main.append(badge, textWrap, actions);
+    wrap.append(main, editRow);
+    if (confirmRow) wrap.append(confirmRow);
     document.body.append(wrap);
     bannerEl = wrap;
 
-    const scheduleAutoHide = (ms) => {
-      clearTimeout(bannerTimer);
-      bannerTimer = setTimeout(() => {
-        if (bannerEl === wrap && editRow.hidden) dismissShareBanner();
-      }, ms);
-    };
     wrap.addEventListener('pointerenter', () => clearTimeout(bannerTimer));
     wrap.addEventListener('pointerleave', () => {
-      if (editRow.hidden) scheduleAutoHide(4000);
+      if (!isSubPanelOpen()) scheduleAutoHide(4200);
     });
-    scheduleAutoHide(copied ? 6500 : 12000);
+    scheduleAutoHide(copied ? 7000 : 12000);
+  }
+
+  async function persistStudentPortal(sb, { student, title }) {
+    const cleanStudent = String(student || '').trim().slice(0, 80);
+    if (!cleanStudent) throw new Error('缺少学生标识');
+    const cleanTitle = sanitizeTitle(title) || DEFAULT_PORTAL_TITLE;
+
+    const found = await sb
+      .from('wayon_student_portals')
+      .select('code, title')
+      .eq('student', cleanStudent)
+      .maybeSingle();
+    if (!found.error && found.data?.code) {
+      return {
+        code: found.data.code,
+        title: sanitizeTitle(found.data.title) || DEFAULT_PORTAL_TITLE,
+        reused: true,
+      };
+    }
+
+    let lastError = found.error || null;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const candidate = generateShareCode(PORTAL_CODE_LEN);
+      const res = await sb
+        .from('wayon_student_portals')
+        .insert({ student: cleanStudent, code: candidate, title: cleanTitle })
+        .select('code, title')
+        .single();
+      if (!res.error && res.data?.code) {
+        return {
+          code: res.data.code,
+          title: sanitizeTitle(res.data.title) || cleanTitle,
+          reused: false,
+        };
+      }
+      lastError = res.error;
+      if (isDuplicateError(res.error)) {
+        const raced = await sb
+          .from('wayon_student_portals')
+          .select('code, title')
+          .eq('student', cleanStudent)
+          .maybeSingle();
+        if (!raced.error && raced.data?.code) {
+          return {
+            code: raced.data.code,
+            title: sanitizeTitle(raced.data.title) || DEFAULT_PORTAL_TITLE,
+            reused: true,
+          };
+        }
+        continue;
+      }
+      break;
+    }
+    throw lastError || new Error('创建学生常驻链接失败');
+  }
+
+  async function updateStudentPortalTitle(sb, { student, title }) {
+    const cleanStudent = String(student || '').trim().slice(0, 80);
+    const cleanTitle = sanitizeTitle(title) || DEFAULT_PORTAL_TITLE;
+    if (!cleanStudent) throw new Error('缺少学生标识');
+    const res = await sb
+      .from('wayon_student_portals')
+      .update({ title: cleanTitle })
+      .eq('student', cleanStudent)
+      .select('code, title')
+      .single();
+    if (res.error || !res.data?.code) {
+      throw res.error || new Error('更新常驻页面标题失败');
+    }
+    return {
+      code: res.data.code,
+      title: sanitizeTitle(res.data.title) || cleanTitle,
+    };
+  }
+
+  async function resetStudentPortalCode(sb, { student }) {
+    const cleanStudent = String(student || '').trim().slice(0, 80);
+    if (!cleanStudent) throw new Error('缺少学生标识');
+    let lastError = null;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const candidate = generateShareCode(PORTAL_CODE_LEN);
+      const res = await sb
+        .from('wayon_student_portals')
+        .update({ code: candidate })
+        .eq('student', cleanStudent)
+        .select('code, title')
+        .single();
+      if (!res.error && res.data?.code) {
+        return {
+          code: res.data.code,
+          title: sanitizeTitle(res.data.title) || DEFAULT_PORTAL_TITLE,
+        };
+      }
+      lastError = res.error;
+      if (isDuplicateError(res.error)) continue;
+      break;
+    }
+    throw lastError || new Error('重置常驻链接失败');
+  }
+
+  /**
+   * Creates or reuses ONE permanent fixed zero-PII webpage URL per student.
+   * Students bookmark this single link once; refreshing it any day dynamically fetches
+   * all words (课前/课后/补充/错词) and 晨读 passages added by the teacher.
+   */
+  async function shareStudentPortal(opts = {}) {
+    const cleanStudent = String(opts?.student || '').trim().slice(0, 80);
+    if (!cleanStudent) throw new Error('缺少学生标识');
+    const sb = opts?.client || globalThis.wayonSupabaseClient?.client || null;
+    if (!sb || typeof sb.from !== 'function') {
+      throw new Error('常驻链接需要登录云端后使用');
+    }
+
+    const saved = await persistStudentPortal(sb, {
+      student: cleanStudent,
+      title: opts?.title,
+    });
+    const url = buildPortalUrl(saved.code, opts?.baseUrl);
+    const payload = buildDailyBundlePayload({
+      vocabGroups: opts?.vocabGroups,
+      readingPassages: opts?.readingPassages,
+      day: opts?.day,
+    });
+    const copied = opts?.copy === false ? false : await copyText(url);
+    const subText = payload.empty
+      ? '今日暂未添加内容 · 添加后学生刷新即见'
+      : '今日 ' + payload.partsSummary + ' · 收藏后刷新自动更新';
+
+    if (opts?.showUi !== false && typeof document !== 'undefined' && document.body) {
+      const renderPortalBanner = ({ curUrl, curTitle, curCopied, curHeading }) => {
+        showShareBanner({
+          url: curUrl,
+          title: curTitle,
+          count: payload.items.length,
+          copied: curCopied,
+          portal: true,
+          badgeText: '常驻',
+          headingText: curHeading || (curCopied ? '已复制常驻链接' : '常驻链接已生成'),
+          subtitleText: subText,
+          previewLabel: '预览学生主页',
+          onRename: async (nextTitle) => {
+            const updated = await updateStudentPortalTitle(sb, { student: cleanStudent, title: nextTitle });
+            const sameUrl = buildPortalUrl(updated.code, opts?.baseUrl);
+            const recopied = opts?.copy === false ? false : await copyText(sameUrl);
+            renderPortalBanner({
+              curUrl: sameUrl,
+              curTitle: updated.title,
+              curCopied: recopied,
+              curHeading: '已更新标题（链接不变）',
+            });
+          },
+          onResetLink: async () => {
+            const rotated = await resetStudentPortalCode(sb, { student: cleanStudent });
+            const nextUrl = buildPortalUrl(rotated.code, opts?.baseUrl);
+            const recopied = opts?.copy === false ? false : await copyText(nextUrl);
+            renderPortalBanner({
+              curUrl: nextUrl,
+              curTitle: rotated.title,
+              curCopied: recopied,
+              curHeading: recopied ? '已重置并复制新链接' : '已重置常驻链接',
+            });
+          },
+        });
+      };
+      renderPortalBanner({ curUrl: url, curTitle: saved.title, curCopied: copied, curHeading: '' });
+    }
+
+    return {
+      portal: true,
+      empty: false,
+      url,
+      code: saved.code,
+      copied,
+      title: saved.title,
+      reused: saved.reused,
+      count: payload.items.length,
+      vocabCount: payload.vocabCount,
+      readingCount: payload.readingCount,
+      partsSummary: payload.partsSummary,
+    };
   }
 
   async function persistShareCloud(sb, { title, items, sha }) {
@@ -1233,11 +1831,15 @@
   globalThis.wayonVocabShare = {
     shareList,
     shareDailyBundle,
+    shareStudentPortal,
+    updateStudentPortalTitle,
+    resetStudentPortalCode,
     buildDailyBundlePayload,
     normalizeShareItems,
     buildDefaultTitle,
     speakableWordText,
     buildShareUrl,
+    buildPortalUrl,
     encodeFallbackHash,
     decodeFallbackHash,
     computeContentHash,

@@ -153,6 +153,7 @@
     }
     const word = String(raw.word || '').trim().slice(0, 200);
     if (!word) return null;
+    const subject = String(raw.subject || '').trim().slice(0, 24);
     const pos = String(raw.pos || '').trim().slice(0, 24);
     const meaning = String(raw.meaning || '').trim().slice(0, 400);
     const section = String(raw.section || '').trim().slice(0, 24);
@@ -166,6 +167,7 @@
     const out = { word };
     if (raw.kind === 'vocab' || group) out.kind = 'vocab';
     if (group) out.group = group;
+    if (subject) out.subject = subject;
     if (pos) out.pos = pos;
     if (meaning) out.meaning = meaning;
     if (section) out.section = section;
@@ -212,6 +214,7 @@
           section: typeof r[3] === 'string' ? r[3] : '',
           heading: typeof r[4] === 'string' ? r[4] : '',
           notes: Array.isArray(r[5]) ? r[5] : [],
+          subject: typeof r[6] === 'string' ? r[6] : '',
         }));
     } else if (Array.isArray(parsed.items)) {
       rawTitle = typeof parsed.title === 'string' ? parsed.title : '';
@@ -551,6 +554,116 @@
     return groups;
   }
 
+  const DEFAULT_VOCAB_HEADING_RE = /^(?:词汇句子补充|词汇补充|课堂核心生词|课堂生词|核心生词|生词|词汇|基础词汇)$/i;
+  const SPECIAL_SECTION_HEADING = {
+    '用法': '【用法】',
+    '搭配': '【固定搭配】',
+    '同义替换': '【同义替换】',
+    '一词多义': '【一词多义】',
+    '发音': '【发音】',
+    '句子背诵': '【句子背诵】',
+  };
+
+  function normalizeMergedHeading(item) {
+    const cleanBare = raw => String(raw || '')
+      .replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '')
+      .replace(/^[【\[（(]+|[】\]）)]?\s*[:：]*$/g, '')
+      .trim();
+    const sec = String(item?.section || '').trim();
+    if (sec && SPECIAL_SECTION_HEADING[sec]) return SPECIAL_SECTION_HEADING[sec];
+    const rawHead = String(item?.heading || '').trim();
+    if (rawHead) {
+      const bare = cleanBare(rawHead);
+      if (!bare || DEFAULT_VOCAB_HEADING_RE.test(bare)) return '';
+      return '【' + bare + '】';
+    }
+    if (sec === '词汇') return '';
+    if (sec) return '【' + sec + '】';
+    return '';
+  }
+
+  /**
+   * Groups vocab items by subject first (口语/阅读/听力...), putting plain vocabulary
+   * directly under each subject (heading === '') and merging special 【...】 categories below.
+   * Returns visual-order `orderedItems` so sequential audio playback flows top-to-bottom.
+   */
+  function groupItemsBySubjectAndSection(items) {
+    const list = Array.isArray(items) ? items : [];
+    const hasSubjects = list.some(it => Boolean(String(it?.subject || '').trim()));
+    const subjectBuckets = new Map();
+    const otherBucket = [];
+
+    for (const item of list) {
+      const subj = String(item?.subject || '').trim();
+      if (!hasSubjects) {
+        if (!subjectBuckets.has('')) subjectBuckets.set('', []);
+        subjectBuckets.get('').push(item);
+      } else if (subj) {
+        if (!subjectBuckets.has(subj)) subjectBuckets.set(subj, []);
+        subjectBuckets.get(subj).push(item);
+      } else {
+        otherBucket.push(item);
+      }
+    }
+    if (hasSubjects && otherBucket.length) {
+      subjectBuckets.set('其他', otherBucket);
+    }
+
+    const orderedItems = [];
+    const subjects = [];
+    for (const [subject, bucket] of subjectBuckets.entries()) {
+      const plainItems = [];
+      const specialMap = new Map();
+      for (const item of bucket) {
+        const heading = normalizeMergedHeading(item);
+        if (!heading) {
+          plainItems.push(item);
+        } else {
+          if (!specialMap.has(heading)) specialMap.set(heading, []);
+          specialMap.get(heading).push(item);
+        }
+      }
+
+      const sections = [];
+      const pushSection = (heading, arr) => {
+        const entries = arr.map(item => {
+          const index = orderedItems.length;
+          orderedItems.push(item);
+          return { item, index };
+        });
+        sections.push({ heading, entries });
+      };
+      if (plainItems.length) pushSection('', plainItems);
+      for (const [heading, arr] of specialMap.entries()) {
+        pushSection(heading, arr);
+      }
+      subjects.push({
+        subject,
+        count: bucket.length,
+        sections,
+      });
+    }
+
+    return { hasSubjects, subjects, orderedItems };
+  }
+
+  function formatShortMonthDay(isoDay) {
+    const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(isoDay || '').trim());
+    if (!m) return '';
+    return Number(m[2]) + '月' + Number(m[3]) + '日';
+  }
+
+  function formatDayChipLabel(isoDay, todayIso, isEmptyToday = false) {
+    const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(isoDay || '').trim());
+    if (!m) return String(isoDay || '');
+    const mon = Number(m[2]);
+    const day = Number(m[3]);
+    if (isoDay === todayIso) {
+      return isEmptyToday ? '今天 ' + mon + '/' + day + '（暂无）' : '今天 ' + mon + '/' + day;
+    }
+    return mon + '月' + day + '日';
+  }
+
   function isPurePronunciationItem(item) {
     return item?.section === '发音' && !item?.meaning;
   }
@@ -575,11 +688,17 @@
   function resolveQueryParams(search, hash) {
     const params = new URLSearchParams(String(search || ''));
     const code = String(params.get('s') || '').trim();
+    const portalCode = String(params.get('p') || '').trim();
+    const dayRaw = String(params.get('d') || '').trim();
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(dayRaw) ? dayRaw : '';
     const rawHash = String(hash || '').trim();
     const hasHashData = /(?:^#|[#&])d=/.test(rawHash);
     return {
       code,
       validCode: /^[A-Za-z0-9]{8,16}$/.test(code),
+      portalCode,
+      validPortalCode: /^[A-Za-z0-9]{10,16}$/.test(portalCode),
+      day,
       hasHashData,
       rawHash,
     };
@@ -659,6 +778,48 @@
     };
   }
 
+  async function fetchStudentPortalByCode(code, day = null, fetchFn = globalThis.fetch) {
+    const cfg = await loadPublicConfig(fetchFn);
+    const endpoint = cfg.url + '/rest/v1/rpc/wayon_get_student_portal';
+    const cleanDay = typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day.trim()) ? day.trim() : null;
+    const res = await fetchFn(endpoint, {
+      method: 'POST',
+      cache: 'no-store',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'apikey': cfg.key,
+        'Authorization': 'Bearer ' + cfg.key,
+      },
+      body: JSON.stringify({ p_code: code, p_day: cleanDay }),
+    });
+    if (!res.ok) {
+      throw new Error('HTTP ' + res.status);
+    }
+    const data = await res.json();
+    if (!data || typeof data !== 'object' || !Array.isArray(data.items)) {
+      return null;
+    }
+    const items = data.items.map(sanitizeIncomingItem).filter(Boolean).slice(0, 300);
+    const title = String(data.title || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 120) || '每日读背';
+    const recentDays = Array.isArray(data.recent_days)
+      ? data.recent_days.map(d => String(d || '').trim()).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).slice(0, 14)
+      : [];
+    const today = /^\d{4}-\d{2}-\d{2}$/.test(String(data.today || '')) ? String(data.today) : '';
+    const activeDay = /^\d{4}-\d{2}-\d{2}$/.test(String(data.active_day || '')) ? String(data.active_day) : today;
+    return {
+      portal: true,
+      code: String(data.code || code),
+      title,
+      today,
+      active_day: activeDay,
+      has_today: Boolean(data.has_today),
+      recent_days: recentDays,
+      items,
+      updated_at: data.updated_at || null,
+    };
+  }
+
   // Export pure helpers immediately for tests & inspection
   globalThis.wayonVocabList = {
     STORAGE_KEYS,
@@ -672,10 +833,13 @@
     decodeFallbackHash,
     parseBundlePayload,
     groupItemsBySection,
+    groupItemsBySubjectAndSection,
+    normalizeMergedHeading,
     isPurePronunciationItem,
     resolveQueryParams,
     pickNaturalVoice,
     fetchSharedListByCode,
+    fetchStudentPortalByCode,
     normalizeWordKey,
     lookupWordEntry,
     buildParagraphSegments,
@@ -692,6 +856,7 @@
   const els = {
     brandName: document.querySelector?.('.brand-name') || null,
     footerText: document.getElementById('site-footer-text'),
+    portalRefreshBtn: document.getElementById('portal-refresh-btn'),
     themeBtn: document.getElementById('theme-toggle-btn'),
     headerCount: document.getElementById('header-count-badge'),
     accentUsBtn: document.getElementById('accent-us-btn'),
@@ -707,10 +872,18 @@
     retryBtn: document.getElementById('retry-btn'),
     listView: document.getElementById('list-view'),
     metaCount: document.getElementById('meta-count'),
+    metaLive: document.getElementById('meta-live'),
     metaDate: document.getElementById('meta-date'),
     metaOffline: document.getElementById('meta-offline'),
     listTitle: document.getElementById('list-title'),
     listHint: document.getElementById('list-hint'),
+    portalNotice: document.getElementById('portal-notice'),
+    portalDaysWrap: document.getElementById('portal-days-wrap'),
+    portalDays: document.getElementById('portal-days'),
+    portalEmptyState: document.getElementById('portal-empty-state'),
+    portalEmptyTitle: document.getElementById('portal-empty-title'),
+    portalEmptyMessage: document.getElementById('portal-empty-message'),
+    portalEmptyRefreshBtn: document.getElementById('portal-empty-refresh-btn'),
     bundleTabsWrap: document.getElementById('bundle-tabs-wrap'),
     bundleTabs: document.getElementById('bundle-tabs'),
     listRoot: document.getElementById('vocab-list-root'),
@@ -789,6 +962,13 @@
 
   const state = {
     title: '重点词汇清单',
+    isPortal: false,
+    portalCode: '',
+    portalToday: '',
+    portalActiveDay: '',
+    portalRecentDays: [],
+    portalLastFetchAt: 0,
+    portalLoading: false,
     isBundle: false,
     bundleTabs: [],
     activeTabId: '',
@@ -2162,20 +2342,20 @@
   }
 
   function renderVocabItemsIntoRoot(items) {
-    state.items = items;
-    state.itemEls = new Array(items.length);
+    const grouped = groupItemsBySubjectAndSection(items);
+    state.items = grouped.orderedItems;
+    state.itemEls = new Array(grouped.orderedItems.length);
     state.currentIndex = -1;
     state.speakingIndex = -1;
 
     const root = els.listRoot;
     root.textContent = '';
-    const groups = groupItemsBySection(items);
 
-    for (const group of groups) {
+    const buildSectionCard = (group, headingTag) => {
       const sectionEl = document.createElement('section');
       sectionEl.className = 'vl-section';
       if (group.heading) {
-        const h = document.createElement('h2');
+        const h = document.createElement(headingTag);
         h.className = 'vl-section-head';
         const labelSpan = document.createElement('span');
         labelSpan.textContent = group.heading;
@@ -2288,7 +2468,40 @@
       }
 
       sectionEl.append(ul);
-      root.append(sectionEl);
+      return sectionEl;
+    };
+
+    if (grouped.hasSubjects) {
+      for (const subjGroup of grouped.subjects) {
+        const groupWrap = document.createElement('div');
+        groupWrap.className = 'vl-subject-group';
+        groupWrap.dataset.subject = subjGroup.subject;
+
+        const head = document.createElement('h2');
+        head.className = 'vl-subject-head';
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'vl-subject-title';
+        titleSpan.textContent = subjGroup.subject + ' 👇';
+        const countSpan = document.createElement('span');
+        countSpan.className = 'vl-subject-count';
+        countSpan.textContent = subjGroup.count + ' 项';
+        head.append(titleSpan, countSpan);
+
+        const sectionsWrap = document.createElement('div');
+        sectionsWrap.className = 'vl-subject-sections';
+        for (const sec of subjGroup.sections) {
+          sectionsWrap.append(buildSectionCard(sec, 'h3'));
+        }
+        groupWrap.append(head, sectionsWrap);
+        root.append(groupWrap);
+      }
+      return;
+    }
+
+    for (const subjGroup of grouped.subjects) {
+      for (const sec of subjGroup.sections) {
+        root.append(buildSectionCard(sec, 'h2'));
+      }
     }
   }
 
@@ -2330,13 +2543,17 @@
     }
   }
 
-  function renderVocabList({ title, items, created_at, offline = false }) {
+  function renderVocabList({ title, items, created_at, offline = false, portal = false }) {
     state.title = title;
     const bundle = parseBundlePayload(items);
     state.isBundle = bundle.isBundle;
     state.bundleTabs = bundle.tabs;
 
-    if (bundle.isBundle) {
+    if (portal) {
+      document.title = title + ' · 每日读背';
+      if (els.brandName) els.brandName.textContent = '每日读背';
+      if (els.footerText) els.footerText.textContent = 'Wayon 维安教育 · 每日读背';
+    } else if (bundle.isBundle) {
       document.title = title + ' · 今日读背';
       if (els.brandName) els.brandName.textContent = '今日读背';
       if (els.footerText) els.footerText.textContent = 'Wayon 维安教育 · 今日读背';
@@ -2365,13 +2582,20 @@
       }
     }
 
-    const dateLabel = formatCreatedDate(created_at);
+    const dateLabel = portal ? '' : formatCreatedDate(created_at);
     if (els.metaDate) {
       els.metaDate.textContent = dateLabel;
       els.metaDate.hidden = !dateLabel;
     }
     if (els.metaOffline) {
       els.metaOffline.hidden = !offline;
+    }
+    if (!portal) {
+      if (els.portalRefreshBtn) els.portalRefreshBtn.hidden = true;
+      if (els.metaLive) els.metaLive.hidden = true;
+      if (els.portalNotice) els.portalNotice.hidden = true;
+      if (els.portalDaysWrap) els.portalDaysWrap.hidden = true;
+      if (els.portalEmptyState) els.portalEmptyState.hidden = true;
     }
 
     if (els.loadingState) els.loadingState.hidden = true;
@@ -2427,6 +2651,167 @@
     syncAccentUi();
   }
 
+  // ---------- Live Permanent Student Portal Runtime ----------
+  function renderPortalData(data) {
+    state.isPortal = true;
+    state.portalToday = data.today || '';
+    state.portalActiveDay = data.active_day || data.today || '';
+    state.portalRecentDays = Array.isArray(data.recent_days) ? data.recent_days : [];
+
+    if (els.portalRefreshBtn) els.portalRefreshBtn.hidden = false;
+    if (els.metaLive) els.metaLive.hidden = false;
+    if (els.metaDate) els.metaDate.hidden = true;
+    if (els.metaOffline) els.metaOffline.hidden = true;
+
+    // Build recent day chips (always include today first so student can check today's updates anytime)
+    const chipDays = [];
+    if (state.portalToday && !state.portalRecentDays.includes(state.portalToday)) {
+      chipDays.push(state.portalToday);
+    }
+    for (const d of state.portalRecentDays) {
+      if (d && !chipDays.includes(d)) chipDays.push(d);
+    }
+    if (state.portalActiveDay && !chipDays.includes(state.portalActiveDay)) {
+      chipDays.unshift(state.portalActiveDay);
+    }
+
+    if (els.portalDaysWrap && els.portalDays) {
+      els.portalDays.textContent = '';
+      if (chipDays.length > 0) {
+        for (const dayStr of chipDays) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'portal-day-btn';
+          btn.setAttribute('role', 'tab');
+          btn.dataset.day = dayStr;
+          const isSelected = dayStr === state.portalActiveDay;
+          btn.setAttribute('aria-selected', String(isSelected));
+          const isEmptyToday = dayStr === state.portalToday && !data.has_today && !isSelected;
+          btn.textContent = formatDayChipLabel(dayStr, state.portalToday, isEmptyToday);
+          btn.addEventListener('click', () => {
+            if (dayStr === state.portalActiveDay) {
+              void loadPortalDay(dayStr, { manual: true });
+            } else {
+              void loadPortalDay(dayStr, { manual: false });
+            }
+          });
+          els.portalDays.append(btn);
+        }
+        els.portalDaysWrap.hidden = false;
+      } else {
+        els.portalDaysWrap.hidden = true;
+      }
+    }
+
+    const activeDayLabel = formatShortMonthDay(state.portalActiveDay);
+    const showFallbackNotice = !data.has_today && Boolean(state.portalActiveDay) && state.portalActiveDay !== state.portalToday && data.items.length > 0;
+    if (els.portalNotice) {
+      if (showFallbackNotice) {
+        els.portalNotice.textContent = '今日暂未布置新内容，当前展示最近一次（' + activeDayLabel + '）任务 · 老师添加后点右上角刷新即可查看';
+        els.portalNotice.hidden = false;
+      } else {
+        els.portalNotice.textContent = '';
+        els.portalNotice.hidden = true;
+      }
+    }
+
+    const baseTitle = data.title || '每日读背';
+    const displayTitle = activeDayLabel && !/^\d{1,2}月\d{1,2}日/.test(baseTitle)
+      ? activeDayLabel + ' · ' + baseTitle
+      : baseTitle;
+
+    if (data.items.length > 0) {
+      if (els.portalEmptyState) els.portalEmptyState.hidden = true;
+      renderVocabList({
+        title: displayTitle,
+        items: data.items,
+        created_at: data.updated_at,
+        offline: false,
+        portal: true,
+      });
+      return;
+    }
+
+    // Calm empty state (selected day or brand-new portal has no items yet)
+    stopPlayback({ keepActive: false });
+    stopReadingAudio();
+    state.title = displayTitle;
+    state.items = [];
+    state.itemEls = [];
+    state.isBundle = false;
+    state.bundleTabs = [];
+
+    document.title = displayTitle + ' · 每日读背';
+    if (els.brandName) els.brandName.textContent = '每日读背';
+    if (els.footerText) els.footerText.textContent = 'Wayon 维安教育 · 每日读背';
+    if (els.listTitle) els.listTitle.textContent = displayTitle;
+    if (els.listHint) els.listHint.textContent = '收藏本页后，每天刷新即可自动同步最新单词与晨读';
+    if (els.metaCount) els.metaCount.textContent = '暂无任务';
+    if (els.headerCount) els.headerCount.hidden = true;
+    if (els.loadingState) els.loadingState.hidden = true;
+    if (els.errorState) els.errorState.hidden = true;
+    if (els.listView) els.listView.hidden = false;
+    if (els.bundleTabsWrap) els.bundleTabsWrap.hidden = true;
+    if (els.vocabListRoot || els.listRoot) {
+      if (els.listRoot) {
+        els.listRoot.textContent = '';
+        els.listRoot.hidden = true;
+      }
+    }
+    if (els.readingView) els.readingView.hidden = true;
+    if (els.playerDock) els.playerDock.hidden = true;
+    if (els.mrPlayerDock) els.mrPlayerDock.hidden = true;
+    if (els.maskSwitch) els.maskSwitch.hidden = true;
+    if (els.portalEmptyTitle) {
+      els.portalEmptyTitle.textContent = state.portalActiveDay && state.portalActiveDay !== state.portalToday
+        ? activeDayLabel + ' 暂无读背内容'
+        : '今日暂未布置读背内容';
+    }
+    if (els.portalEmptyState) els.portalEmptyState.hidden = false;
+    syncAccentUi();
+  }
+
+  async function loadPortalDay(targetDay = null, { manual = false, initial = false } = {}) {
+    if (!state.portalCode || state.portalLoading) return;
+    state.portalLoading = true;
+    if (els.portalRefreshBtn) {
+      els.portalRefreshBtn.disabled = true;
+      els.portalRefreshBtn.classList.add('is-loading');
+    }
+    if (els.portalEmptyRefreshBtn) els.portalEmptyRefreshBtn.disabled = true;
+    try {
+      const result = await fetchStudentPortalByCode(state.portalCode, targetDay);
+      if (!result) {
+        if (initial) {
+          showError('链接不存在或已重置', '未找到对应学习主页，请联系老师获取最新常驻链接。', false);
+        } else {
+          showToast('链接已失效，请联系老师获取新链接');
+        }
+        return;
+      }
+      if (!initial) {
+        stopPlayback({ keepActive: false });
+        stopReadingAudio();
+      }
+      state.portalLastFetchAt = Date.now();
+      renderPortalData(result);
+      if (manual) showToast('已刷新最新内容');
+    } catch {
+      if (initial) {
+        showError('加载学习主页失败', '网络波动或服务暂不可用，请稍后重试。', true);
+      } else {
+        showToast('刷新失败，请稍后重试');
+      }
+    } finally {
+      state.portalLoading = false;
+      if (els.portalRefreshBtn) {
+        els.portalRefreshBtn.disabled = false;
+        els.portalRefreshBtn.classList.remove('is-loading');
+      }
+      if (els.portalEmptyRefreshBtn) els.portalEmptyRefreshBtn.disabled = false;
+    }
+  }
+
   // ---------- Boot ----------
   async function boot() {
     syncAccentUi();
@@ -2438,6 +2823,17 @@
     if (els.listView) els.listView.hidden = true;
 
     const query = resolveQueryParams(globalThis.location?.search, globalThis.location?.hash);
+
+    if (query.portalCode) {
+      if (!query.validPortalCode) {
+        showError('链接格式不正确', '请核对老师发送的完整常驻链接后重新打开。', false);
+        return;
+      }
+      state.isPortal = true;
+      state.portalCode = query.portalCode;
+      await loadPortalDay(query.day || null, { initial: true });
+      return;
+    }
 
     if (query.code) {
       if (!query.validCode) {
@@ -2486,5 +2882,20 @@
   }
 
   els.retryBtn?.addEventListener('click', () => { void boot(); });
+  els.portalRefreshBtn?.addEventListener('click', () => {
+    void loadPortalDay(null, { manual: true });
+  });
+  els.portalEmptyRefreshBtn?.addEventListener('click', () => {
+    void loadPortalDay(null, { manual: true });
+  });
+  document.addEventListener?.('visibilitychange', () => {
+    if (!state.isPortal || !state.portalCode || state.portalLoading) return;
+    if (document.visibilityState !== 'visible') return;
+    const isReadingPlaying = Boolean(els.mrAudio && !els.mrAudio.paused);
+    if (state.playing || isReadingPlaying) return;
+    if (Date.now() - state.portalLastFetchAt > 60000) {
+      void loadPortalDay(null, { manual: false });
+    }
+  });
   void boot();
 })();

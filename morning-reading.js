@@ -2526,7 +2526,7 @@
 
     // Circular 34px right-aligned actions inside .vq-bar: [🔗 今日整合链接, 🕒 历史, ＋ 选篇 (black circle)]
     actions.classList?.add('mr-bar-actions');
-    const bundleTip = '复制今日整合链接（全部单词 + 晨读美文）';
+    const bundleTip = '复制学生常驻链接（收藏后每天刷新自动更新）';
     const bundleBtn = makeIconBtn('vq-bundle-share mr-pane-bundle', SVG.link, async e => {
       e?.stopPropagation?.();
       if (typeof onShareDailyBundle === 'function') {

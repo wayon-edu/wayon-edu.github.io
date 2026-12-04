@@ -918,38 +918,113 @@
       })), opts);
     } catch { return p.text || ''; }
   }
-  // "听力L4", a blank line, then the headings and one word per line (the teacher's original line when the word is unchanged).
+  const DEFAULT_VOCAB_HEAD_RE = /^(?:词汇句子补充|词汇补充|课堂核心生词|课堂生词|核心生词|生词|词汇|基础词汇)$/i;
+  const COPY_SPECIAL_HEADING = {
+    '发音': '【发音】',
+    '一词多义': '【一词多义】',
+    '用法': '【用法】',
+    '搭配': '【固定搭配】',
+    '同义替换': '【同义替换】',
+    '句子背诵': '【句子背诵】',
+  };
+  function itemSubject(w) {
+    const raw = w?.subject || (w?.lesson_id ? (index || []).find(l => l.id === w.lesson_id)?.subject : '') || '';
+    return raw ? subjectOf(raw) : '';
+  }
+  function normalizeCopyHeading(w) {
+    const meta = entryMeta(w);
+    const sec = entrySection(w);
+    const rawHead = entryHeading(w);
+    const cleanBare = raw => String(raw || '')
+      .replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '')
+      .replace(/^[【\[（(]+|[】\]）)]?\s*[:：]*$/g, '')
+      .trim();
+    if (meta?.custom_heading && rawHead) {
+      const bare = cleanBare(rawHead);
+      if (!bare || DEFAULT_VOCAB_HEAD_RE.test(bare)) return '';
+      return '【' + bare + '】';
+    }
+    if (sec && COPY_SPECIAL_HEADING[sec]) return COPY_SPECIAL_HEADING[sec];
+    if (sec === '词汇') return '';
+    if (rawHead) {
+      const bare = cleanBare(rawHead);
+      if (!bare || DEFAULT_VOCAB_HEAD_RE.test(bare)) return '';
+      return '【' + bare + '】';
+    }
+    return '';
+  }
+  function groupWordsBySubjectAndSection(ws) {
+    const list = Array.isArray(ws) ? ws : [];
+    const prepared = list.map(w => ({
+      w,
+      subject: itemSubject(w),
+      heading: normalizeCopyHeading(w),
+    }));
+    const hasSubjects = prepared.some(x => Boolean(x.subject));
+    const subjectBuckets = new Map();
+    const otherEntries = [];
+    for (const entry of prepared) {
+      if (!hasSubjects) {
+        if (!subjectBuckets.has('')) subjectBuckets.set('', []);
+        subjectBuckets.get('').push(entry);
+      } else if (entry.subject) {
+        if (!subjectBuckets.has(entry.subject)) subjectBuckets.set(entry.subject, []);
+        subjectBuckets.get(entry.subject).push(entry);
+      } else {
+        otherEntries.push(entry);
+      }
+    }
+    if (hasSubjects && otherEntries.length) {
+      subjectBuckets.set('其他', otherEntries);
+    }
+    const subjects = [];
+    for (const [subject, entries] of subjectBuckets.entries()) {
+      const plainItems = [];
+      const specialMap = new Map();
+      for (const entry of entries) {
+        if (!entry.heading) {
+          plainItems.push(entry.w);
+        } else {
+          if (!specialMap.has(entry.heading)) specialMap.set(entry.heading, []);
+          specialMap.get(entry.heading).push(entry.w);
+        }
+      }
+      const sections = [];
+      if (plainItems.length) sections.push({heading: '', items: plainItems});
+      for (const [heading, items] of specialMap.entries()) {
+        sections.push({heading, items});
+      }
+      subjects.push({subject, sections});
+    }
+    return {hasSubjects, subjects};
+  }
+  // Grouped by subject first (e.g. "口语👇", "阅读👇"), plain vocab directly under subject, special 【...】 categories merged below.
   function wordsCopyText(title, ws, opts = {}) {
-    const line = w => { const m = entryMeta(w); return m && m.line && m.word === w.word && m.pos === (w.pos || '') && m.meaning === (w.meaning || '') ? m.line : [w.word, (w.pos ? normPos(w.pos) + '.' : '') + (w.meaning || '')].filter(Boolean).join(' '); };
-    const lines = [title, ''];
-    const {grouped, groups} = groupItemsByLesson(ws, opts);
-    if (grouped) {
-      for (const group of groups) {
-        if (lines[lines.length - 1] !== '') lines.push('');
-        const grpHead = '【' + (group.tag || '其他') + '】';
-        lines.push(grpHead);
-        let previous = '';
-        for (const {it: w} of group.entries) {
-          const heading = entryHeading(w);
-          if (heading && heading !== previous) {
-            if (lines[lines.length - 1] !== '' && lines[lines.length - 1] !== grpHead) lines.push('');
-            lines.push(heading);
-          }
-          if (heading) previous = heading;
+    const stripKeycap = s => String(s || '').replace(/^(?:[0-9#*]\uFE0F?\u20E3|🔟)+\s*/u, '');
+    const line = w => {
+      const m = entryMeta(w);
+      const raw = m && m.line && m.word === w.word && m.pos === (w.pos || '') && m.meaning === (w.meaning || '')
+        ? m.line
+        : [w.word, (w.pos ? normPos(w.pos) + '.' : '') + (w.meaning || '')].filter(Boolean).join(' ');
+      return stripKeycap(raw);
+    };
+    const {hasSubjects, subjects} = groupWordsBySubjectAndSection(ws);
+    const lines = hasSubjects ? [title] : [title, ''];
+    for (const subjGroup of subjects) {
+      if (hasSubjects && subjGroup.subject) {
+        lines.push('', '', subjGroup.subject + '👇', '');
+      }
+      for (const sec of subjGroup.sections) {
+        if (sec.heading) {
+          if (lines[lines.length - 1] !== '') lines.push('');
+          lines.push(sec.heading);
+        }
+        for (const w of sec.items) {
           const outLine = line(w);
           lines.push(outLine, ...copyNotes(w, outLine));
         }
       }
-      return lines.join('\n').trim();
     }
-    let previous = '';
-    ws.forEach(w => {   // the teacher's headings (🖊词汇句子补充, 【一词多义】…) stay, with a blank line before each
-      const heading = entryHeading(w);
-      if (heading && heading !== previous) { if (lines[lines.length - 1] !== '') lines.push(''); lines.push(heading); }
-      if (heading) previous = heading;
-      const outLine = line(w);
-      lines.push(outLine, ...copyNotes(w, outLine));
-    });
     return lines.join('\n').trim();
   }
 
@@ -4290,7 +4365,11 @@
   async function invokeVocabShare(items, opts = {}, triggerBtn = null) {
     const shareApi = globalThis.wayonVocabShare;
     if (typeof shareApi?.shareList !== 'function') { flash('发音链接模块未就绪', true); return null; }
-    const list = Array.isArray(items) ? items : [];
+    const list = (Array.isArray(items) ? items : []).map(it => {
+      if (!it || typeof it !== 'object' || it.subject) return it;
+      const subj = itemSubject(it);
+      return subj ? { ...it, subject: subj } : it;
+    });
     if (!list.length) { flash('当前词单没有可分享的词条', true); return null; }
     if (triggerBtn) triggerBtn.disabled = true;
     try {
@@ -4330,12 +4409,17 @@
   };
   async function shareDailyBundleForStudent(student, day, cachedLists = null, triggerBtn = null) {
     const shareApi = globalThis.wayonVocabShare;
-    if (typeof shareApi?.shareDailyBundle !== 'function') {
-      flash('整合链接模块未就绪', true);
+    const usePortal = mode === 'cloud' && typeof shareApi?.shareStudentPortal === 'function';
+    if (!usePortal && typeof shareApi?.shareDailyBundle !== 'function') {
+      flash('链接分享模块未就绪', true);
       return null;
     }
     if (triggerBtn) triggerBtn.disabled = true;
     try {
+      if (mode === 'cloud') {
+        try { await flushAllPendingSaves(); } catch {}
+      }
+      const cleanStudent = displayStudent(student) || String(student || '').trim();
       let liveLists = null;
       try { liveLists = await getLists(day, student); } catch {}
       const curLists = {
@@ -4345,7 +4429,16 @@
       const vocabGroups = [];
       for (const p of ['课前', '课后', '补充', '错词']) {
         const arr = Array.isArray(curLists?.[p]) ? curLists[p] : [];
-        if (arr.length) vocabGroups.push({ label: p, items: arr });
+        if (arr.length) {
+          vocabGroups.push({
+            label: p,
+            items: arr.map(it => {
+              if (!it || typeof it !== 'object' || it.subject) return it;
+              const subj = itemSubject(it);
+              return subj ? { ...it, subject: subj } : it;
+            }),
+          });
+        }
       }
       let readingPassages = [];
       try {
@@ -4356,12 +4449,20 @@
             .filter(r => Number.isInteger(r.passage_id) && r.passage_id >= 1 && r.passage_id <= 150);
         }
       } catch {}
-      const res = await shareApi.shareDailyBundle({
-        vocabGroups,
-        readingPassages,
-        day,
-        client: mode === 'cloud' ? client() : null,
-      });
+      const res = usePortal
+        ? await shareApi.shareStudentPortal({
+            student: cleanStudent,
+            day,
+            vocabGroups,
+            readingPassages,
+            client: client(),
+          })
+        : await shareApi.shareDailyBundle({
+            vocabGroups,
+            readingPassages,
+            day,
+            client: mode === 'cloud' ? client() : null,
+          });
       if (triggerBtn && res?.url) {
         triggerBtn.innerHTML = SVG_ICON.check;
         triggerBtn.dataset.copied = '1';
@@ -4373,7 +4474,7 @@
       }
       return res;
     } catch (e) {
-      flash('生成今日整合链接失败：' + (e?.message || e), true);
+      flash('生成常驻链接失败：' + (e?.message || e), true);
       return null;
     } finally {
       if (triggerBtn) triggerBtn.disabled = false;
@@ -5817,7 +5918,7 @@
       const selList = [
         iconBtn('pri fb-vocab-to-quiz', SVG_ICON.quizAdd, () => openAddToTodayQuizModal(group.display, group.primary, rows), '加入今日抽背', '加入今日抽背 (' + rows.length + ')'),
         iconBtn('fb-vocab-copy-sel', SVG_ICON.copy, async () => {
-          const ok = await copyPlain(wordsCopyText(group.display + ' 选词', rows));
+          const ok = await copyPlain(wordsCopyText(group.display + '-' + md(today()) + '选词', rows));
           flash(ok ? '已复制 ' + rows.length + ' 词' : '复制失败', !ok);
         }, '复制所选', '复制所选 (' + rows.length + ')'),
       ];
@@ -7022,8 +7123,8 @@
       'vq-bundle-share',
       SVG_ICON.shareLink,
       () => shareDailyBundleForStudent(student, day, listsLoadFailed ? null : lists, bundleShareBtn),
-      '复制今日整合链接',
-      '复制今日整合链接（全部单词 + 晨读美文）'
+      '复制学生常驻链接',
+      '复制学生常驻链接（收藏后每天刷新自动更新）'
     );
     actions.append(bundleShareBtn);
     const prevShownInMulti = (phase === '补充' && previousResult?.value && suppCompleted.some(r => sessionKey(r) === sessionKey(previousResult.value)))
