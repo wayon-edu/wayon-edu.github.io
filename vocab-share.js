@@ -16,7 +16,7 @@
   const CODE_ALPHABET = '23456789abcdefghjkmnpqrstuvwxyz';
   const CODE_LEN = 10;
   const PORTAL_CODE_LEN = 12;
-  const DEFAULT_PORTAL_TITLE = '每日读背';
+  const DEFAULT_PORTAL_TITLE = '每日积累';
 
   const POS_ALIAS = { j: 'adj', a: 'adj', ad: 'adv', pp: 'phr' };
   const KNOWN_SUBJECTS = [

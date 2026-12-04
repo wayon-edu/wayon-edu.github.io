@@ -589,7 +589,8 @@
    */
   function groupItemsBySubjectAndSection(items) {
     const list = Array.isArray(items) ? items : [];
-    const hasSubjects = list.some(it => Boolean(String(it?.subject || '').trim()));
+    const distinctSubjects = new Set(list.map(it => String(it?.subject || '').trim()).filter(Boolean));
+    const hasSubjects = distinctSubjects.size >= 2;
     const subjectBuckets = new Map();
     const otherBucket = [];
 
@@ -801,7 +802,8 @@
       return null;
     }
     const items = data.items.map(sanitizeIncomingItem).filter(Boolean).slice(0, 300);
-    const title = String(data.title || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 120) || '每日读背';
+    const rawTitle = String(data.title || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 120);
+    const title = (!rawTitle || rawTitle === '每日读背') ? '每日积累' : rawTitle;
     const recentDays = Array.isArray(data.recent_days)
       ? data.recent_days.map(d => String(d || '').trim()).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).slice(0, 14)
       : [];
@@ -2552,9 +2554,9 @@
     state.bundleTabs = bundle.tabs;
 
     if (portal) {
-      document.title = title + ' · 每日读背';
-      if (els.brandName) els.brandName.textContent = '每日读背';
-      if (els.footerText) els.footerText.textContent = 'Wayon 维安教育 · 每日读背';
+      document.title = title || '每日积累';
+      if (els.brandName) els.brandName.textContent = '每日积累';
+      if (els.footerText) els.footerText.textContent = 'Wayon 维安教育 · 每日积累';
     } else if (bundle.isBundle) {
       document.title = title + ' · 今日读背';
       if (els.brandName) els.brandName.textContent = '今日读背';
@@ -2745,10 +2747,8 @@
       }
     }
 
-    const baseTitle = data.title || '每日读背';
-    const displayTitle = activeDayLabel && !/^\d{1,2}月\d{1,2}日/.test(baseTitle)
-      ? activeDayLabel + ' · ' + baseTitle
-      : baseTitle;
+    const rawPortalTitle = String(data.title || '').trim();
+    const displayTitle = (!rawPortalTitle || rawPortalTitle === '每日读背') ? '每日积累' : rawPortalTitle;
 
     if (data.items.length > 0) {
       if (els.portalEmptyState) els.portalEmptyState.hidden = true;
@@ -2771,9 +2771,9 @@
     state.isBundle = false;
     state.bundleTabs = [];
 
-    document.title = displayTitle + ' · 每日读背';
-    if (els.brandName) els.brandName.textContent = '每日读背';
-    if (els.footerText) els.footerText.textContent = 'Wayon 维安教育 · 每日读背';
+    document.title = displayTitle;
+    if (els.brandName) els.brandName.textContent = '每日积累';
+    if (els.footerText) els.footerText.textContent = 'Wayon 维安教育 · 每日积累';
     if (els.listTitle) els.listTitle.textContent = displayTitle;
     if (els.listHint) els.listHint.textContent = '收藏本页后，每天刷新即可自动同步最新单词与晨读';
     if (els.metaCount) els.metaCount.textContent = '暂无任务';
@@ -2794,8 +2794,8 @@
     if (els.maskSwitch) els.maskSwitch.hidden = true;
     if (els.portalEmptyTitle) {
       els.portalEmptyTitle.textContent = state.portalActiveDay && state.portalActiveDay !== state.portalToday
-        ? activeDayLabel + ' 暂无读背内容'
-        : '今日暂未布置读背内容';
+        ? activeDayLabel + ' 暂无积累内容'
+        : '今日暂未布置积累内容';
     }
     if (els.portalEmptyState) els.portalEmptyState.hidden = false;
     syncAccentUi();

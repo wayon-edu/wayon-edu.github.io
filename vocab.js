@@ -998,20 +998,48 @@
     }
     return {hasSubjects, subjects};
   }
-  // Grouped by subject first (e.g. "口语👇", "阅读👇"), plain vocab directly under subject, special 【...】 categories merged below.
+  // Single-lesson lists keep their original teacher order/headings with zero redundant subject header.
+  // Multi-lesson / multi-subject combined lists group by subject first (e.g. "口语👇", "阅读👇"),
+  // with plain vocab directly under each subject and merged special 【...】 categories below.
   function wordsCopyText(title, ws, opts = {}) {
-    const stripKeycap = s => String(s || '').replace(/^(?:[0-9#*]\uFE0F?\u20E3|🔟)+\s*/u, '');
-    const line = w => {
+    const list = Array.isArray(ws) ? ws : [];
+    const rawLine = w => {
       const m = entryMeta(w);
-      const raw = m && m.line && m.word === w.word && m.pos === (w.pos || '') && m.meaning === (w.meaning || '')
+      return m && m.line && m.word === w.word && m.pos === (w.pos || '') && m.meaning === (w.meaning || '')
         ? m.line
         : [w.word, (w.pos ? normPos(w.pos) + '.' : '') + (w.meaning || '')].filter(Boolean).join(' ');
-      return stripKeycap(raw);
     };
-    const {hasSubjects, subjects} = groupWordsBySubjectAndSection(ws);
-    const lines = hasSubjects ? [title] : [title, ''];
+    const distinctLessonIds = new Set(list.map(w => w?.lesson_id).filter(Boolean));
+    const distinctSubjects = new Set(list.map(itemSubject).filter(Boolean));
+    const isCombined = distinctLessonIds.size >= 2 || distinctSubjects.size >= 2;
+
+    if (!isCombined) {
+      const lines = [title, ''];
+      let previous = '';
+      for (const w of list) {
+        const heading = entryHeading(w);
+        if (heading && heading !== previous) {
+          if (lines[lines.length - 1] !== '') lines.push('');
+          lines.push(heading);
+        }
+        if (heading) previous = heading;
+        const outLine = rawLine(w);
+        lines.push(outLine, ...copyNotes(w, outLine));
+      }
+      return lines.join('\n').trim();
+    }
+
+    const stripKeycap = s => String(s || '').replace(/^(?:[0-9#*]\uFE0F?\u20E3|🔟)+\s*/u, '');
+    const line = w => stripKeycap(rawLine(w));
+    const {hasSubjects, subjects} = groupWordsBySubjectAndSection(list);
+    const titleStr = String(title || '');
+    const showSubjectHeaders = hasSubjects && (
+      distinctSubjects.size >= 2 ||
+      (subjects.length === 1 && Boolean(subjects[0].subject) && !titleStr.includes(subjects[0].subject))
+    );
+    const lines = showSubjectHeaders ? [title] : [title, ''];
     for (const subjGroup of subjects) {
-      if (hasSubjects && subjGroup.subject) {
+      if (showSubjectHeaders && subjGroup.subject) {
         lines.push('', '', subjGroup.subject + '👇', '');
       }
       for (const sec of subjGroup.sections) {
