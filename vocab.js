@@ -2739,7 +2739,7 @@
     #feedback-panel,#library-panel{width:100%}#feedback-panel[hidden],#library-panel[hidden]{display:none!important}
     .lib-passages-body{width:100%}
     .fb-head{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;margin-bottom:14px}
-    .fb-head.fb-topbar{min-height:52px;padding:8px 10px;border-radius:var(--wayon-r-bar,26px);background:var(--wayon-panel-bg,var(--card));border:1px solid var(--wayon-panel-border,var(--line));box-shadow:var(--wayon-panel-shadow,var(--shadow-card));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-sizing:border-box}
+    .fb-head.fb-topbar{position:relative;z-index:30;min-height:52px;padding:8px 10px;border-radius:var(--wayon-r-bar,26px);background:var(--wayon-panel-bg,var(--card));border:1px solid var(--wayon-panel-border,var(--line));box-shadow:var(--wayon-panel-shadow,var(--shadow-card));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-sizing:border-box}
     .fb-topbar-right{margin-left:auto;display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;min-width:0}
     .fb-topbar-right.fb-search-group{flex:1 1 auto;justify-content:flex-end}
     .fb-topbar .fb-today-bar{margin:0 0 0 auto;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;display:inline-flex;align-items:center;gap:8px;flex:0 0 auto}

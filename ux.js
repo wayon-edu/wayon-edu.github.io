@@ -2449,6 +2449,8 @@
     /* Unified 26px floating liquid-glass single-row pill topbar for 反馈 (#feedback-panel) & 资料 (#library-panel) */
     body.wayon-workbench #feedback-panel .fb-topbar,
     body.wayon-workbench #library-panel .fb-topbar{
+      position:relative!important;
+      z-index:30!important;
       display:flex!important;
       align-items:center!important;
       justify-content:flex-start!important;
