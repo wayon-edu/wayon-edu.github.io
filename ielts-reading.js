@@ -4,7 +4,7 @@
 (() => {
   if (globalThis.wayonIeltsReading || typeof document === 'undefined') return;
 
-  const ASSET_VER = '20261204-08';
+  const ASSET_VER = '20261204-09';
   const STANDALONE_URL = './ielts-reading.html';
   const SPLIT_STORAGE_KEY = 'wayon-ielts-split-ratio';
   const LOCAL_DRAFT_PREFIX = 'wayon-ielts-local-v1:';
@@ -244,6 +244,8 @@
       splitRatio: 50,
       syncing: false,
     };
+
+    let lastDragHighlightTs = 0;
 
     const noteKey = (testCode, qNum) => `${testCode}:${Number(qNum)}`;
 
@@ -807,6 +809,58 @@
       });
     }
 
+    // ---------- Shared Highlight Renderer & Word-Safe Selection Helpers ----------
+    function appendHighlightedSegments(targetEl, rawText, marksList) {
+      const segs = coreMod.applyParagraphHighlights(rawText, marksList);
+      for (const seg of segs) {
+        if (!seg.marks.length) {
+          targetEl.append(document.createTextNode(seg.text));
+        } else {
+          const chromatic = [...seg.marks].reverse().find((m) => m.color && m.color !== 'gray');
+          const hasGray = seg.marks.some((m) => m.color === 'gray');
+          const primaryColor = chromatic ? coreMod.normalizeHighlightColor(chromatic.color) : 'gray';
+          const cls = `ir-mark ir-mark-${primaryColor}` + (chromatic && hasGray ? ' ir-mark-has-gray' : '');
+          const span = make('mark', cls, seg.text);
+          span.title = primaryColor === coreMod.QUESTION_DEFAULT_COLOR ? '点击移除此下划线' : '点击移除此高亮';
+          span.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            hideSelectionPopover();
+            if (!state.activeAttempt) return;
+            const dropIds = new Set(seg.marks.map((m) => m.id));
+            state.activeAttempt.highlights = (state.activeAttempt.highlights || []).filter((h) => !dropIds.has(h.id));
+            saveAttemptLocal(state.activeAttempt);
+            render();
+          });
+          const qMark = seg.marks.find((m) => m.q);
+          if (qMark) span.append(make('span', 'ir-mark-q', `Q${qMark.q}`));
+          targetEl.append(span);
+        }
+      }
+    }
+
+    function buildQuestionMarksMap(passageNum) {
+      const map = new Map();
+      const all = Array.isArray(state.activeAttempt?.highlights) ? state.activeAttempt.highlights : [];
+      for (const h of all) {
+        if (h?.target !== 'question') continue;
+        if (passageNum != null && Number(h.passage_num) !== Number(passageNum)) continue;
+        const key = String(h.scope_key || '');
+        if (!key) continue;
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push(h);
+      }
+      return map;
+    }
+
+    function makeHighlightableText(text, scopeKey, qMarksByScope, tag = 'span', extraClass = '') {
+      const raw = String(text ?? '');
+      const el = make(tag, extraClass ? `ir-qtxt ${extraClass}` : 'ir-qtxt');
+      el.dataset.qscope = scopeKey;
+      el.dataset.rawText = raw;
+      appendHighlightedSegments(el, raw, qMarksByScope.get(scopeKey) || []);
+      return el;
+    }
+
     // ---------- Left Pane: Passage + 7-Color Highlights (zero hint clutter!) ----------
     function renderLeftPassagePane(test, passage, groupColors) {
       const pane = make('section', 'ir-pane ir-pane-left');
@@ -815,14 +869,15 @@
       const highlights = Array.isArray(state.activeAttempt?.highlights)
         ? state.activeAttempt.highlights
         : [];
-      const passageHighlights = highlights.filter((h) => Number(h.passage_num) === Number(passage.passage_num));
+      const passageAllHighlights = highlights.filter((h) => Number(h.passage_num) === Number(passage.passage_num));
+      const passageHighlights = passageAllHighlights.filter((h) => h.target !== 'question');
 
       const meta = make('div', 'ir-passage-meta');
       meta.append(make('span', 'ir-passage-kicker', `READING PASSAGE ${passage.passage_num}`));
 
-      if (passageHighlights.length) {
+      if (passageAllHighlights.length) {
         const hlTools = make('div', 'ir-hl-tools');
-        hlTools.append(makeBtn('ir-btn sm ghost', `清除本篇高亮 (${passageHighlights.length})`, () => {
+        hlTools.append(makeBtn('ir-btn sm ghost', `清除本篇高亮 (${passageAllHighlights.length})`, () => {
           if (!state.activeAttempt) return;
           state.activeAttempt.highlights = (state.activeAttempt.highlights || [])
             .filter((h) => Number(h.passage_num) !== Number(passage.passage_num));
@@ -847,30 +902,7 @@
         txtEl.dataset.paraIdx = String(paraIdx);
 
         const paraHls = passageHighlights.filter((h) => Number(h.para_idx) === paraIdx);
-        const segs = coreMod.applyParagraphHighlights(para.text, paraHls);
-        for (const seg of segs) {
-          if (!seg.marks.length) {
-            txtEl.append(document.createTextNode(seg.text));
-          } else {
-            const chromatic = [...seg.marks].reverse().find((m) => m.color && m.color !== 'gray');
-            const hasGray = seg.marks.some((m) => m.color === 'gray');
-            const primaryColor = chromatic ? coreMod.normalizeHighlightColor(chromatic.color) : 'gray';
-            const cls = `ir-mark ir-mark-${primaryColor}` + (chromatic && hasGray ? ' ir-mark-has-gray' : '');
-            const span = make('mark', cls, seg.text);
-            span.title = '点击移除此高亮';
-            span.addEventListener('click', (ev) => {
-              ev.stopPropagation();
-              if (!state.activeAttempt) return;
-              const dropIds = new Set(seg.marks.map((m) => m.id));
-              state.activeAttempt.highlights = (state.activeAttempt.highlights || []).filter((h) => !dropIds.has(h.id));
-              saveAttemptLocal(state.activeAttempt);
-              render();
-            });
-            const qMark = seg.marks.find((m) => m.q);
-            if (qMark) span.append(make('span', 'ir-mark-q', `Q${qMark.q}`));
-            txtEl.append(span);
-          }
-        }
+        appendHighlightedSegments(txtEl, para.text, paraHls);
         pEl.append(txtEl);
         parasWrap.append(pEl);
       });
@@ -878,6 +910,7 @@
       parasWrap.addEventListener('mouseup', () => {
         setTimeout(() => showPassageSelectionTools(test, passage, parasWrap, groupColors), 10);
       });
+      pane.addEventListener('scroll', hideSelectionPopover, { passive: true });
       pane.append(parasWrap);
 
       // Gray-highlighted vocab strip at bottom of passage
@@ -903,7 +936,7 @@
           del.addEventListener('click', () => {
             if (!state.activeAttempt) return;
             state.activeAttempt.highlights = (state.activeAttempt.highlights || [])
-              .filter((h) => !(h.color === 'gray' && Number(h.passage_num) === Number(passage.passage_num) && String(h.text).trim() === w));
+              .filter((h) => !(h.target !== 'question' && h.color === 'gray' && Number(h.passage_num) === Number(passage.passage_num) && String(h.text).trim() === w));
             saveAttemptLocal(state.activeAttempt);
             render();
           });
@@ -926,13 +959,25 @@
       return frag.textContent.length;
     }
 
+    function positionPopoverAboveRect(pop, rect) {
+      document.body.append(pop);
+      const popRect = pop.getBoundingClientRect();
+      const top = rect.top - popRect.height - 8 >= 10
+        ? rect.top - popRect.height - 8
+        : Math.min(window.innerHeight - popRect.height - 10, rect.bottom + 8);
+      const left = Math.min(window.innerWidth - popRect.width - 10, Math.max(10, rect.left + rect.width / 2 - popRect.width / 2));
+      pop.style.top = `${top}px`;
+      pop.style.left = `${left}px`;
+      selPopEl = pop;
+    }
+
     function showPassageSelectionTools(test, passage, parasWrap, groupColors) {
       hideSelectionPopover();
       const sel = window.getSelection?.();
       if (!sel || sel.isCollapsed || !sel.rangeCount) return;
       const range = sel.getRangeAt(0);
       const selectedText = String(sel.toString() || '').trim();
-      if (!selectedText || selectedText.length < 2) return;
+      if (!selectedText) return;
       if (!parasWrap.contains(range.commonAncestorContainer)) return;
 
       const startEl = (range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement)?.closest?.('.ir-para-txt');
@@ -941,32 +986,47 @@
       const rect = range.getBoundingClientRect();
       const pop = make('div', 'ir-sel-pop');
 
+      const computeSnappedParaRange = () => {
+        if (!startEl || startEl !== endEl) return null;
+        const paraIdx = Number(startEl.dataset.paraIdx);
+        const rawParaText = String((passage.paragraphs || [])[paraIdx]?.text ?? '');
+        const rawStart = computeOffsetInPara(startEl, range.startContainer, range.startOffset);
+        const rawEnd = computeOffsetInPara(startEl, range.endContainer, range.endOffset);
+        const { start, end } = coreMod.expandRangeToWordBoundaries(rawParaText, rawStart, rawEnd);
+        if (end <= start) return null;
+        return { paraIdx, rawParaText, start, end, text: rawParaText.slice(start, end) };
+      };
+
       const addHighlightInstant = (color, linkQ = null) => {
         hideSelectionPopover();
         if (!startEl || startEl !== endEl) {
           showToast('高亮请在同一自然段内划选', true);
-          return;
+          return null;
         }
-        const paraIdx = Number(startEl.dataset.paraIdx);
-        const start = computeOffsetInPara(startEl, range.startContainer, range.startOffset);
-        const end = computeOffsetInPara(startEl, range.endContainer, range.endOffset);
-        if (end <= start) return;
+        const snapped = computeSnappedParaRange();
+        if (!snapped) return null;
         const att = state.activeAttempt || ensureActiveAttemptLocal(test.test_code);
-        if (!att) return;
-        att.highlights = Array.isArray(att.highlights) ? att.highlights : [];
-        att.highlights.push({
-          id: genUuid(),
-          passage_num: passage.passage_num,
-          para_idx: paraIdx,
-          start,
-          end,
-          color: coreMod.normalizeHighlightColor(color),
-          q: linkQ,
-          text: selectedText.slice(0, 600),
-        });
+        if (!att) return null;
+        const { highlights: nextHls } = coreMod.coalesceHighlightRanges(
+          att.highlights || [],
+          {
+            id: genUuid(),
+            target: 'passage',
+            passage_num: passage.passage_num,
+            para_idx: snapped.paraIdx,
+            start: snapped.start,
+            end: snapped.end,
+            color: coreMod.normalizeHighlightColor(color),
+            q: linkQ,
+            text: snapped.text.slice(0, 600),
+          },
+          snapped.rawParaText
+        );
+        att.highlights = nextHls;
         sel.removeAllRanges();
         saveAttemptLocal(att);
         render();
+        return snapped.text;
       };
 
       // Build map of color -> question group info on this passage for tooltips
@@ -987,13 +1047,13 @@
         sw.setAttribute('aria-label', tip);
         sw.addEventListener('click', () => {
           const linkQ = (!c.isVocab && state.viewMode === 'analysis') ? state.activeNoteQ : null;
-          addHighlightInstant(c.id, linkQ);
+          const snappedText = addHighlightInstant(c.id, linkQ) || selectedText;
           if (c.isVocab && state.viewMode === 'analysis' && state.activeNoteQ) {
             const activeNote = state.notes.find((n) => n.test_code === test.test_code && Number(n.question_num) === Number(state.activeNoteQ));
             if (activeNote) {
               const cur = Array.isArray(activeNote.vocab_marks) ? [...activeNote.vocab_marks] : [];
-              if (!cur.includes(selectedText)) {
-                cur.push(selectedText);
+              if (!cur.includes(snappedText)) {
+                cur.push(snappedText);
                 activeNote.vocab_marks = cur;
                 saveNoteLocal(activeNote);
                 render();
@@ -1013,9 +1073,11 @@
           actBtn.type = 'button';
           actBtn.append(make('span', 'ir-btn-txt', `填入 Q${activeNote.question_num} 答案句`));
           actBtn.addEventListener('click', () => {
+            const snapped = computeSnappedParaRange();
+            const chosen = snapped?.text || selectedText;
             activeNote.evidence_sentence = activeNote.evidence_sentence
-              ? `${activeNote.evidence_sentence}\n${selectedText}`
-              : selectedText;
+              ? `${activeNote.evidence_sentence}\n${chosen}`
+              : chosen;
             saveNoteLocal(activeNote);
             if (startEl && startEl === endEl) {
               addHighlightInstant(qColor, activeNote.question_num);
@@ -1030,23 +1092,157 @@
         }
       }
 
-      document.body.append(pop);
-      const popRect = pop.getBoundingClientRect();
-      const top = Math.max(10, rect.top - popRect.height - 8);
-      const left = Math.min(window.innerWidth - popRect.width - 10, Math.max(10, rect.left + rect.width / 2 - popRect.width / 2));
-      pop.style.top = `${top}px`;
-      pop.style.left = `${left}px`;
-      selPopEl = pop;
+      positionPopoverAboveRect(pop, rect);
+    }
+
+    // ---------- Right Pane Selection: Instant Red Underline + Optional Color Switcher ----------
+    function showQuestionColorSwitcher(rect, att, prevHighlights, chunks) {
+      hideSelectionPopover();
+      if (!rect || !att || !chunks.length) return;
+      const pop = make('div', 'ir-sel-pop');
+
+      const recolor = (newColor) => {
+        hideSelectionPopover();
+        const normColor = coreMod.normalizeHighlightColor(newColor);
+        let nextHls = prevHighlights.map((h) => ({ ...h }));
+        for (const ch of chunks) {
+          const res = coreMod.coalesceHighlightRanges(
+            nextHls,
+            {
+              id: genUuid(),
+              target: 'question',
+              passage_num: ch.passageNum,
+              scope_key: ch.scopeKey,
+              start: ch.start,
+              end: ch.end,
+              color: normColor,
+              q: null,
+              text: ch.rawText.slice(ch.start, ch.end).slice(0, 600),
+            },
+            ch.rawText
+          );
+          nextHls = res.highlights;
+        }
+        att.highlights = nextHls;
+        saveAttemptLocal(att);
+        render();
+      };
+
+      const ulBtn = make('button', 'ir-sel-swatch is-active-color', 'A');
+      ulBtn.type = 'button';
+      ulBtn.dataset.color = coreMod.QUESTION_DEFAULT_COLOR;
+      ulBtn.title = '红线下划线（默认）';
+      ulBtn.setAttribute('aria-label', '红线下划线（默认）');
+      ulBtn.addEventListener('click', () => hideSelectionPopover());
+      pop.append(ulBtn, make('span', 'ir-sel-sep'));
+
+      for (const c of coreMod.HIGHLIGHT_COLORS) {
+        const sw = make('button', 'ir-sel-swatch');
+        sw.type = 'button';
+        sw.dataset.color = c.id;
+        sw.title = `改为${c.label}高亮`;
+        sw.setAttribute('aria-label', `改为${c.label}高亮`);
+        sw.addEventListener('click', () => recolor(c.id));
+        pop.append(sw);
+      }
+
+      pop.append(make('span', 'ir-sel-sep'));
+      const undoBtn = make('button', 'ir-sel-undo');
+      undoBtn.type = 'button';
+      undoBtn.append(make('span', 'ir-btn-txt', '撤销'));
+      undoBtn.addEventListener('click', () => {
+        hideSelectionPopover();
+        att.highlights = prevHighlights.map((h) => ({ ...h }));
+        saveAttemptLocal(att);
+        render();
+      });
+      pop.append(undoBtn);
+
+      positionPopoverAboveRect(pop, rect);
+    }
+
+    function wireRightPaneHighlighting(pane, test, passage) {
+      pane.addEventListener('scroll', hideSelectionPopover, { passive: true });
+      pane.addEventListener('mouseup', (ev) => {
+        if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+        if (ev.target?.closest?.('input, textarea, select, .ir-pick-chk, .ir-sel-pop, .ir-choice-btn, .ir-btn')) return;
+        setTimeout(() => {
+          const sel = window.getSelection?.();
+          if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+          const range = sel.getRangeAt(0);
+          if (!pane.contains(range.commonAncestorContainer)) return;
+          const rawSel = String(sel.toString() || '').trim();
+          if (!rawSel) return;
+
+          const qtxtEls = [...pane.querySelectorAll('.ir-qtxt')].filter((el) => {
+            try { return range.intersectsNode(el); } catch { return false; }
+          });
+          if (!qtxtEls.length) return;
+
+          const rect = range.getBoundingClientRect();
+          const chunks = [];
+          for (const el of qtxtEls) {
+            const scopeKey = el.dataset.qscope;
+            const rawText = el.dataset.rawText ?? el.textContent ?? '';
+            if (!scopeKey || !rawText) continue;
+            const rawStart = el.contains(range.startContainer)
+              ? computeOffsetInPara(el, range.startContainer, range.startOffset)
+              : 0;
+            const rawEnd = el.contains(range.endContainer)
+              ? computeOffsetInPara(el, range.endContainer, range.endOffset)
+              : rawText.length;
+            const { start, end } = coreMod.expandRangeToWordBoundaries(rawText, rawStart, rawEnd);
+            if (end > start) {
+              const pNum = Number(el.dataset.passageNum || passage.passage_num) || Number(passage.passage_num);
+              chunks.push({ scopeKey, rawText, start, end, passageNum: pNum });
+            }
+          }
+          if (!chunks.length) return;
+
+          const att = state.activeAttempt || ensureActiveAttemptLocal(test.test_code);
+          if (!att) return;
+          const prevHighlights = (Array.isArray(att.highlights) ? att.highlights : []).map((h) => ({ ...h }));
+          let nextHls = prevHighlights.map((h) => ({ ...h }));
+          for (const ch of chunks) {
+            const res = coreMod.coalesceHighlightRanges(
+              nextHls,
+              {
+                id: genUuid(),
+                target: 'question',
+                passage_num: ch.passageNum,
+                scope_key: ch.scopeKey,
+                start: ch.start,
+                end: ch.end,
+                color: coreMod.QUESTION_DEFAULT_COLOR,
+                q: null,
+                text: ch.rawText.slice(ch.start, ch.end).slice(0, 600),
+              },
+              ch.rawText
+            );
+            nextHls = res.highlights;
+          }
+          att.highlights = nextHls;
+          lastDragHighlightTs = Date.now();
+          sel.removeAllRanges();
+          saveAttemptLocal(att);
+          render();
+          showQuestionColorSwitcher(rect, att, prevHighlights, chunks);
+        }, 10);
+      });
     }
 
     // ---------- Right Pane: Practice / Second-Pass Mode ----------
-    function renderInlineBlanksText(text, answers, resultMap, locked, onAnswerChange) {
+    function renderInlineBlanksText(text, scopePrefix, qMarksByScope, answers, resultMap, locked, onAnswerChange) {
       const frag = document.createDocumentFragment();
       const re = /\{\{(\d+)\}\}/g;
       let last = 0;
+      let segIdx = 0;
       let m;
       while ((m = re.exec(text)) !== null) {
-        if (m.index > last) frag.append(document.createTextNode(text.slice(last, m.index)));
+        if (m.index > last) {
+          frag.append(makeHighlightableText(text.slice(last, m.index), `${scopePrefix}:${segIdx}`, qMarksByScope));
+          segIdx += 1;
+        }
         const qNum = Number(m[1]);
         const res = resultMap?.[String(qNum)];
         const inp = make('input', 'ir-inline-input');
@@ -1060,7 +1256,9 @@
         frag.append(inp);
         last = re.lastIndex;
       }
-      if (last < text.length) frag.append(document.createTextNode(text.slice(last)));
+      if (last < text.length) {
+        frag.append(makeHighlightableText(text.slice(last), `${scopePrefix}:${segIdx}`, qMarksByScope));
+      }
       return frag;
     }
 
@@ -1143,27 +1341,24 @@
         pane.append(banner);
       }
 
-      const colorLabelMap = new Map(coreMod.HIGHLIGHT_COLORS.map((c) => [c.id, c.label]));
+      const qMarksByScope = buildQuestionMarksMap(passage.passage_num);
 
       for (const group of passage.groups || []) {
         const gid = String(group.id || '');
         const gColor = groupColors.byGroupId.get(gid) || 'yellow';
-        const gColorName = colorLabelMap.get(gColor) || gColor;
 
         const box = make('article', 'ir-qgroup');
         box.dataset.gcolor = gColor;
         const gHead = make('div', 'ir-qgroup-head');
-        gHead.append(make('h3', 'ir-qgroup-title', group.title || `Questions ${group.range?.[0]}–${group.range?.[1]}`));
-
-        // Top-right color swatch badge right above the question-type label (per user screenshot)
-        const gMeta = make('div', 'ir-qgroup-meta');
-        const swBadge = make('span', 'ir-qgroup-swatch', gColorName);
-        swBadge.title = `本题组对应左侧高亮色：${gColorName}`;
-        gMeta.append(swBadge, make('span', 'ir-qgroup-type', coreMod.formatQuestionTypeLabel(group.type)));
-        gHead.append(gMeta);
+        gHead.append(
+          make('h3', 'ir-qgroup-title', group.title || `Questions ${group.range?.[0]}–${group.range?.[1]}`),
+          make('span', 'ir-qgroup-type', coreMod.formatQuestionTypeLabel(group.type))
+        );
         box.append(gHead);
 
-        if (group.instruction) box.append(make('p', 'ir-qgroup-inst', group.instruction));
+        if (group.instruction) {
+          box.append(makeHighlightableText(group.instruction, `qinst:${gid}`, qMarksByScope, 'p', 'ir-qgroup-inst'));
+        }
         if (group.nb_reuse) box.append(make('div', 'ir-nb', 'NB  You may use any letter more than once.'));
 
         if (Array.isArray(group.options) && ['matching_headings', 'matching_features', 'matching_endings', 'fill_summary_bank'].includes(group.type)) {
@@ -1172,7 +1367,7 @@
           const ul = make('ul', 'ir-opt-ref-list');
           for (const opt of group.options) {
             const li = make('li');
-            li.append(make('b', '', opt.key), document.createTextNode(opt.text));
+            li.append(make('b', '', opt.key), makeHighlightableText(opt.text, `qopt:${gid}:${opt.key}`, qMarksByScope));
             ul.append(li);
           }
           ref.append(ul);
@@ -1187,20 +1382,24 @@
           if (Array.isArray(group.table.headers) && group.table.headers.length) {
             const thead = make('thead');
             const tr = make('tr');
-            for (const h of group.table.headers) tr.append(make('th', '', h));
+            group.table.headers.forEach((h, ci) => {
+              const th = make('th');
+              th.append(makeHighlightableText(String(h), `qth:${gid}:${ci}`, qMarksByScope));
+              tr.append(th);
+            });
             thead.append(tr);
             tbl.append(thead);
           }
           const tbody = make('tbody');
-          for (const row of group.table.rows || []) {
+          (group.table.rows || []).forEach((row, ri) => {
             const tr = make('tr');
-            for (const cell of row) {
+            row.forEach((cell, ci) => {
               const td = make('td');
-              td.append(renderInlineBlanksText(String(cell), answers, resultMap, submitted, setAns));
+              td.append(renderInlineBlanksText(String(cell), `qcell:${gid}:${ri}:${ci}`, qMarksByScope, answers, resultMap, submitted, setAns));
               tr.append(td);
-            }
+            });
             tbody.append(tr);
-          }
+          });
           tbl.append(tbody);
           wrap.append(tbl);
           box.append(wrap);
@@ -1213,12 +1412,12 @@
         } else if (gtype === 'fill_summary' || gtype === 'fill_summary_bank') {
           const sumBox = make('div', 'ir-summary-box');
           if (group.content_title) sumBox.append(make('div', 'ir-summary-title', group.content_title));
-          for (const paraSeg of String(group.content || '').split('\n\n')) {
+          String(group.content || '').split('\n\n').forEach((paraSeg, pi) => {
             const p = make('p');
             p.style.margin = '0 0 8px';
-            p.append(renderInlineBlanksText(paraSeg.trim(), answers, resultMap, submitted, setAns));
+            p.append(renderInlineBlanksText(paraSeg.trim(), `qsum:${gid}:${pi}`, qMarksByScope, answers, resultMap, submitted, setAns));
             sumBox.append(p);
-          }
+          });
           box.append(sumBox);
           if (submitted) {
             for (const q of group.questions || []) {
@@ -1229,16 +1428,20 @@
         } else if (gtype === 'mcq_multi') {
           const qNums = (group.questions || []).map((q) => Number(q.num));
           const maxPick = qNums.length || 2;
-          if (group.shared_stem) box.append(make('p', '', group.shared_stem));
+          if (group.shared_stem) box.append(makeHighlightableText(group.shared_stem, `qshared:${gid}`, qMarksByScope, 'p'));
           const selectedLetters = new Set(qNums.map((n) => String(answers[String(n)] || '').trim().toUpperCase()).filter(Boolean));
           const optWrap = make('div', 'ir-mcq-opts');
           for (const opt of group.options || []) {
             const key = String(opt.key).toUpperCase();
-            const b = make('button', selectedLetters.has(key) ? 'ir-mcq-opt on' : 'ir-mcq-opt');
-            b.type = 'button';
-            b.disabled = submitted;
-            b.append(make('b', '', `${opt.key}.`), make('span', 'ir-btn-txt', opt.text));
-            b.addEventListener('click', () => {
+            const isOn = selectedLetters.has(key);
+            const b = make('div', isOn ? 'ir-mcq-opt on' : 'ir-mcq-opt');
+            b.setAttribute('role', 'button');
+            b.setAttribute('tabindex', submitted ? '-1' : '0');
+            b.setAttribute('aria-pressed', String(isOn));
+            if (submitted) b.setAttribute('aria-disabled', 'true');
+            b.append(make('b', '', `${opt.key}.`), makeHighlightableText(opt.text, `qmcq:${gid}:${opt.key}`, qMarksByScope, 'span', 'ir-btn-txt'));
+            const togglePick = () => {
+              if (submitted) return;
               if (selectedLetters.has(key)) selectedLetters.delete(key);
               else {
                 if (selectedLetters.size >= maxPick) {
@@ -1250,6 +1453,14 @@
               const arr = [...selectedLetters];
               qNums.forEach((n, idx) => setAns(n, arr[idx] || ''));
               render();
+            };
+            b.addEventListener('click', () => {
+              if (Date.now() - lastDragHighlightTs < 250) return;
+              if (String(window.getSelection?.()?.toString() || '').trim()) return;
+              togglePick();
+            });
+            b.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePick(); }
             });
             optWrap.append(b);
           }
@@ -1270,9 +1481,9 @@
             const stemWrap = make('div', 'ir-qstem');
             const hasInlineBlank = /\{\{\d+\}\}/.test(String(q.stem || ''));
             if (hasInlineBlank) {
-              stemWrap.append(renderInlineBlanksText(String(q.stem), answers, resultMap, submitted, setAns));
+              stemWrap.append(renderInlineBlanksText(String(q.stem), `qstem:${q.num}`, qMarksByScope, answers, resultMap, submitted, setAns));
             } else {
-              stemWrap.textContent = String(q.stem || '');
+              stemWrap.append(makeHighlightableText(String(q.stem || ''), `qstem:${q.num}`, qMarksByScope));
             }
             main.append(stemWrap);
             row.append(main);
@@ -1295,11 +1506,25 @@
               const wrap = make('div', 'ir-mcq-opts');
               for (const opt of q.options || []) {
                 const isOn = curVal.toUpperCase() === String(opt.key).toUpperCase();
-                const b = make('button', isOn ? 'ir-mcq-opt on' : 'ir-mcq-opt');
-                b.type = 'button';
-                b.disabled = submitted;
-                b.append(make('b', '', `${opt.key}.`), make('span', 'ir-btn-txt', opt.text));
-                b.addEventListener('click', () => { setAns(q.num, isOn ? '' : opt.key); render(); });
+                const b = make('div', isOn ? 'ir-mcq-opt on' : 'ir-mcq-opt');
+                b.setAttribute('role', 'button');
+                b.setAttribute('tabindex', submitted ? '-1' : '0');
+                b.setAttribute('aria-pressed', String(isOn));
+                if (submitted) b.setAttribute('aria-disabled', 'true');
+                b.append(make('b', '', `${opt.key}.`), makeHighlightableText(opt.text, `qmcq:${q.num}:${opt.key}`, qMarksByScope, 'span', 'ir-btn-txt'));
+                const togglePick = () => {
+                  if (submitted) return;
+                  setAns(q.num, isOn ? '' : opt.key);
+                  render();
+                };
+                b.addEventListener('click', () => {
+                  if (Date.now() - lastDragHighlightTs < 250) return;
+                  if (String(window.getSelection?.()?.toString() || '').trim()) return;
+                  togglePick();
+                });
+                b.addEventListener('keydown', (e) => {
+                  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePick(); }
+                });
                 wrap.append(b);
               }
               row.append(wrap);
@@ -1337,6 +1562,7 @@
         pane.append(box);
       }
 
+      wireRightPaneHighlighting(pane, test, passage);
       return pane;
     }
 
@@ -1509,14 +1735,43 @@
         head.append(titleWrap, headBtns);
         card.append(head);
 
+        const allQMarksByScope = buildQuestionMarksMap(null);
         const stemBox = make('div', 'ir-ecard-stem');
-        stemBox.append(make('b', '', `Q${note.question_num}: `), document.createTextNode(note.question_stem || qInfo?.stem || ''));
+        stemBox.append(make('b', '', `Q${note.question_num}: `));
+        const rawStem = String(note.question_stem || qInfo?.stem || '');
+        if (/\{\{\d+\}\}/.test(rawStem)) {
+          const re = /\{\{(\d+)\}\}/g;
+          let last = 0;
+          let segIdx = 0;
+          let m;
+          while ((m = re.exec(rawStem)) !== null) {
+            if (m.index > last) {
+              const sp = makeHighlightableText(rawStem.slice(last, m.index), `qstem:${note.question_num}:${segIdx}`, allQMarksByScope);
+              sp.dataset.passageNum = String(note.passage_num);
+              stemBox.append(sp);
+              segIdx += 1;
+            }
+            stemBox.append(make('span', 'ir-meta-badge', `____`));
+            last = re.lastIndex;
+          }
+          if (last < rawStem.length) {
+            const sp = makeHighlightableText(rawStem.slice(last), `qstem:${note.question_num}:${segIdx}`, allQMarksByScope);
+            sp.dataset.passageNum = String(note.passage_num);
+            stemBox.append(sp);
+          }
+        } else {
+          const sp = makeHighlightableText(rawStem, `qstem:${note.question_num}`, allQMarksByScope);
+          sp.dataset.passageNum = String(note.passage_num);
+          stemBox.append(sp);
+        }
         if (qInfo?.options?.length) {
           const ul = make('ul', 'ir-opt-ref-list');
           ul.style.marginTop = '6px';
           for (const o of qInfo.options) {
             const li = make('li');
-            li.append(make('b', '', `${o.key}.`), document.createTextNode(o.text));
+            const sp = makeHighlightableText(o.text, `qmcq:${note.question_num}:${o.key}`, allQMarksByScope);
+            sp.dataset.passageNum = String(note.passage_num);
+            li.append(make('b', '', `${o.key}.`), sp);
             ul.append(li);
           }
           stemBox.append(ul);
@@ -1711,6 +1966,7 @@
         pane.append(card);
       }
 
+      wireRightPaneHighlighting(pane, test, passage);
       return pane;
     }
 

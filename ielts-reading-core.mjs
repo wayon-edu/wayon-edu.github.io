@@ -12,8 +12,11 @@ export const HIGHLIGHT_COLORS = [
 
 export const GROUP_COLOR_IDS = HIGHLIGHT_COLORS.filter((c) => !c.isVocab).map((c) => c.id);
 
+export const QUESTION_DEFAULT_COLOR = 'red-underline';
+
 export function normalizeHighlightColor(raw) {
   const s = String(raw || '').trim().toLowerCase();
+  if (s === QUESTION_DEFAULT_COLOR) return QUESTION_DEFAULT_COLOR;
   return HIGHLIGHT_COLORS.some((c) => c.id === s) ? s : 'yellow';
 }
 
@@ -283,9 +286,122 @@ export function gradeTest(test, userAnswers = {}, scope = 'full', wrongFilterNum
   return { score, total, band, byQuestion, wrongNums };
 }
 
+const isLatinWordChar = (ch) => /[A-Za-z0-9]/.test(ch || '');
+const isInnerWordJoiner = (ch) => ch === "'" || ch === '\u2019' || ch === '-';
+
 /**
- * Split a paragraph string into non-overlapping segments for yellow (evidence) & gray (vocab) highlights.
- * Each highlight: { id, passage_num, para_idx, start, end, color: 'yellow'|'gray', q?: number, text }
+ * Trim edge whitespace and expand selection boundaries outward if they cut through
+ * the middle of an English word, contraction (shouldn't), hyphenated compound (soil-free),
+ * or comma-formatted number (14,000). Chinese / non-Latin text is left exact.
+ */
+export function expandRangeToWordBoundaries(text, rawStart, rawEnd) {
+  const src = String(text ?? '');
+  const len = src.length;
+  let start = Math.max(0, Math.min(len, Number(rawStart) || 0));
+  let end = Math.max(start, Math.min(len, Number(rawEnd) || 0));
+
+  while (start < end && /\s/.test(src[start])) start += 1;
+  while (end > start && /\s/.test(src[end - 1])) end -= 1;
+  if (end <= start) return { start, end };
+
+  const isJoinerBetween = (idx) => {
+    if (idx <= 0 || idx >= len - 1) return false;
+    const ch = src[idx];
+    if (isInnerWordJoiner(ch)) return isLatinWordChar(src[idx - 1]) && isLatinWordChar(src[idx + 1]);
+    if (ch === ',') return /\d/.test(src[idx - 1]) && /\d/.test(src[idx + 1]);
+    return false;
+  };
+
+  const startsMidWord = start > 0 && (
+    (isLatinWordChar(src[start - 1]) && isLatinWordChar(src[start])) ||
+    (isJoinerBetween(start - 1) && isLatinWordChar(src[start])) ||
+    (isLatinWordChar(src[start - 1]) && isJoinerBetween(start))
+  );
+  if (startsMidWord) {
+    while (start > 0) {
+      if (isLatinWordChar(src[start - 1]) || isJoinerBetween(start - 1)) start -= 1;
+      else break;
+    }
+  }
+
+  const endsMidWord = end < len && (
+    (isLatinWordChar(src[end - 1]) && isLatinWordChar(src[end])) ||
+    (isLatinWordChar(src[end - 1]) && isJoinerBetween(end)) ||
+    (isJoinerBetween(end - 1) && isLatinWordChar(src[end]))
+  );
+  if (endsMidWord) {
+    while (end < len) {
+      if (isLatinWordChar(src[end]) || isJoinerBetween(end)) end += 1;
+      else break;
+    }
+  }
+
+  return { start, end };
+}
+
+function highlightContainerKey(h) {
+  if (h?.target === 'question') return `q:${Number(h.passage_num) || 0}:${String(h.scope_key || '')}`;
+  return `p:${Number(h?.passage_num) || 0}:${Number(h?.para_idx) ?? -1}`;
+}
+
+/**
+ * Insert a new highlight into an attempt's highlight list, merging overlapping/adjacent
+ * ranges that share the exact same container, color, and linked question number.
+ */
+export function coalesceHighlightRanges(existingList = [], incoming, fullContainerText = '') {
+  const list = Array.isArray(existingList) ? existingList : [];
+  if (!incoming || !(Number(incoming.end) > Number(incoming.start))) {
+    return { highlights: [...list], activeId: null };
+  }
+  const incColor = normalizeHighlightColor(incoming.color);
+  const incKey = highlightContainerKey(incoming);
+  const incQ = incoming.q ?? null;
+
+  let mergedStart = Number(incoming.start);
+  let mergedEnd = Number(incoming.end);
+  const kept = [];
+
+  for (const h of list) {
+    const sameBucket = highlightContainerKey(h) === incKey
+      && normalizeHighlightColor(h.color) === incColor
+      && (h.q ?? null) === incQ;
+    const hStart = Number(h.start) || 0;
+    const hEnd = Number(h.end) || 0;
+    if (sameBucket && hStart <= mergedEnd && hEnd >= mergedStart) {
+      mergedStart = Math.min(mergedStart, hStart);
+      mergedEnd = Math.max(mergedEnd, hEnd);
+    } else {
+      kept.push(h);
+    }
+  }
+
+  const mergedText = fullContainerText
+    ? String(fullContainerText).slice(mergedStart, mergedEnd).slice(0, 600)
+    : String(incoming.text || '').slice(0, 600);
+
+  const mergedEntry = {
+    ...incoming,
+    color: incColor,
+    start: mergedStart,
+    end: mergedEnd,
+    text: mergedText,
+  };
+  kept.push(mergedEntry);
+  return { highlights: kept, activeId: mergedEntry.id || null };
+}
+
+function segmentVisualSignature(marks) {
+  if (!marks || !marks.length) return '';
+  const chromatic = [...marks].reverse().find((m) => m.color && m.color !== 'gray');
+  const hasGray = marks.some((m) => m.color === 'gray');
+  const primary = chromatic ? normalizeHighlightColor(chromatic.color) : 'gray';
+  const qMark = marks.find((m) => m.q);
+  return `${primary}|${hasGray ? 'g' : ''}|${qMark ? qMark.q : ''}`;
+}
+
+/**
+ * Split a text string into non-overlapping segments for highlights, coalescing adjacent
+ * segments with identical visual presentation so overlapping same-color marks never split words.
  */
 export function applyParagraphHighlights(text, highlights = []) {
   const src = String(text ?? '');
@@ -314,9 +430,23 @@ export function applyParagraphHighlights(text, highlights = []) {
     const b = sorted[i + 1];
     if (b <= a) continue;
     const marks = clean.filter((h) => h.start <= a && h.end >= b);
-    segs.push({ start: a, end: b, text: src.slice(a, b), marks });
+    const sig = segmentVisualSignature(marks);
+    const prev = segs[segs.length - 1];
+    if (prev && prev._sig === sig) {
+      prev.end = b;
+      prev.text = src.slice(prev.start, b);
+      const seenIds = new Set(prev.marks.map((m) => m.id));
+      for (const m of marks) {
+        if (!seenIds.has(m.id)) {
+          prev.marks.push(m);
+          seenIds.add(m.id);
+        }
+      }
+    } else {
+      segs.push({ start: a, end: b, text: src.slice(a, b), marks: [...marks], _sig: sig });
+    }
   }
-  return segs;
+  return segs.map(({ _sig, ...rest }) => rest);
 }
 
 export function formatDuration(sec) {
