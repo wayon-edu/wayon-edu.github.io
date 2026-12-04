@@ -4,7 +4,7 @@
 (() => {
   if (globalThis.wayonIeltsReading || typeof document === 'undefined') return;
 
-  const ASSET_VER = '20261204-09';
+  const ASSET_VER = '20261204-10';
   const STANDALONE_URL = './ielts-reading.html';
   const SPLIT_STORAGE_KEY = 'wayon-ielts-split-ratio';
   const LOCAL_DRAFT_PREFIX = 'wayon-ielts-local-v1:';
@@ -1718,8 +1718,9 @@
         const [stLabel, stTone] = statusTextMap[note.status] || statusTextMap.draft;
         titleWrap.append(
           make('span', 'ir-code-badge', `Q${note.question_num}`),
-          make('span', '', coreMod.formatQuestionTypeLabel(note.question_type || qInfo?.group_type)),
-          make('span', 'ir-meta-badge', `Passage ${note.passage_num}`),
+          make('span', 'ir-ecard-qtype', coreMod.formatQuestionTypeLabel(note.question_type || qInfo?.group_type)),
+          make('span', 'ir-ecard-meta-dot', '·'),
+          make('span', '', `Passage ${note.passage_num}`),
           make('span', `ir-meta-badge ${stTone}`.trim(), stLabel)
         );
         const headBtns = make('div', 'ir-ws-group');
@@ -1735,9 +1736,11 @@
         head.append(titleWrap, headBtns);
         card.append(head);
 
+        // Tier 1: Question Hero (Enlarged Bold English Stem + Minimalist Answer Compare)
+        const hero = make('div', 'ir-ecard-hero');
         const allQMarksByScope = buildQuestionMarksMap(null);
         const stemBox = make('div', 'ir-ecard-stem');
-        stemBox.append(make('b', '', `Q${note.question_num}: `));
+        stemBox.append(make('span', 'ir-ecard-qprefix', `Q${note.question_num}.`));
         const rawStem = String(note.question_stem || qInfo?.stem || '');
         if (/\{\{\d+\}\}/.test(rawStem)) {
           const re = /\{\{(\d+)\}\}/g;
@@ -1751,7 +1754,9 @@
               stemBox.append(sp);
               segIdx += 1;
             }
-            stemBox.append(make('span', 'ir-meta-badge', `____`));
+            const blankSlot = make('span', 'ir-ecard-blank');
+            blankSlot.setAttribute('aria-label', '填空处');
+            stemBox.append(blankSlot);
             last = re.lastIndex;
           }
           if (last < rawStem.length) {
@@ -1766,7 +1771,6 @@
         }
         if (qInfo?.options?.length) {
           const ul = make('ul', 'ir-opt-ref-list');
-          ul.style.marginTop = '6px';
           for (const o of qInfo.options) {
             const li = make('li');
             const sp = makeHighlightableText(o.text, `qmcq:${note.question_num}:${o.key}`, allQMarksByScope);
@@ -1777,31 +1781,40 @@
           stemBox.append(ul);
         } else if (qInfo?.group_options?.length && ['matching_features', 'matching_headings', 'matching_endings', 'fill_summary_bank'].includes(qInfo.group_type)) {
           const optLine = make('div', '');
-          optLine.style.cssText = 'margin-top:6px;font-size:12px;color:var(--ir-fg2)';
+          optLine.style.cssText = 'margin-top:8px;font-size:12.5px;font-weight:450;color:var(--ir-fg2)';
           optLine.textContent = (qInfo.options_title ? `${qInfo.options_title}: ` : '选项: ') +
             qInfo.group_options.map((o) => `${o.key} ${o.text}`).join(' ｜ ');
           stemBox.append(optLine);
         }
-        card.append(stemBox);
+        hero.append(stemBox);
 
         const ansRow = make('div', 'ir-ecard-ansrow');
-        const uaLbl = make('label', '', '你的作答 ❌');
+        const wrongWrap = make('label', 'ir-wrong-wrap');
+        wrongWrap.title = '当时错答（可选）';
         const uaInp = make('input');
         uaInp.type = 'text';
         uaInp.placeholder = '输入当时错答（可选）';
+        uaInp.setAttribute('aria-label', `Q${note.question_num} 当时错答`);
         uaInp.value = note.user_answer || '';
         uaInp.addEventListener('input', () => { note.user_answer = uaInp.value; saveNoteLocal(note); });
-        ansRow.append(
-          uaLbl,
-          uaInp,
-          make('span', 'ir-meta-badge ok', `官方正解 🟢 ${note.official_answer || qInfo?.display_answer || ''}`)
-        );
-        card.append(ansRow);
+        wrongWrap.append(make('span', 'ir-wrong-x', '×'), uaInp);
 
+        const officialPill = make('span', 'ir-official-pill');
+        officialPill.title = '正确答案';
+        officialPill.append(
+          make('span', 'ir-official-dot'),
+          document.createTextNode(String(note.official_answer || qInfo?.display_answer || ''))
+        );
+        ansRow.append(wrongWrap, make('span', 'ir-ans-arrow', '→'), officialPill);
+        hero.append(ansRow);
+        card.append(hero);
+
+        // Tier 2: Passage Evidence Quote (Distinct Editorial Georgia Serif Surface)
+        const evWrap = make('div', 'ir-ecard-evidence');
         const evField = make('div', 'ir-field');
         const evHead = make('div', 'ir-field-head');
         const evId = `ir-ev-${note.question_num}`;
-        const evLbl = make('label', '', '🔍 原文答案句准星（完整无删节原句）');
+        const evLbl = make('label', 'ir-field-lbl is-quote', '原文答案句');
         evLbl.setAttribute('for', evId);
         const evBtn = makeBtn('ir-btn sm ghost', '← 填入左侧选中文字', () => {
           const selText = String(window.getSelection?.()?.toString() || '').trim();
@@ -1817,42 +1830,53 @@
         evHead.append(evLbl, evBtn);
         const evTa = make('textarea', 'ir-textarea is-evidence');
         evTa.id = evId;
-        evTa.placeholder = '在左侧文章划选原句点击「填入答案句」，或直接粘贴完整原文答案句…';
+        evTa.placeholder = '划选左侧原句点击填入，或直接粘贴原文答案句…';
         evTa.value = note.evidence_sentence || '';
         evTa.addEventListener('input', () => { note.evidence_sentence = evTa.value; saveNoteLocal(note); });
         evField.append(evHead, evTa);
-        card.append(evField);
+        evWrap.append(evField);
+        card.append(evWrap);
+
+        // Tier 3: Grouped Chinese Translation Workbench
+        const transGroup = make('div', 'ir-trans-group');
 
         const qtField = make('div', 'ir-field');
         const qtId = `ir-qt-${note.question_num}`;
         const qtHead = make('div', 'ir-field-head');
-        const qtLbl = make('label', '', '✍️ 【题目翻译】（请在此作答）');
+        const qtLbl = make('label', 'ir-field-lbl', '题目翻译');
         qtLbl.setAttribute('for', qtId);
         qtHead.append(qtLbl);
         const qtTa = make('textarea', 'ir-textarea');
         qtTa.id = qtId;
-        qtTa.placeholder = '输入你对英文题干的中文翻译…';
+        qtTa.placeholder = '翻译英文题干…';
         qtTa.value = note.question_translation || '';
         qtTa.addEventListener('input', () => { note.question_translation = qtTa.value; saveNoteLocal(note); });
         qtField.append(qtHead, qtTa);
-        card.append(qtField);
+        transGroup.append(qtField);
 
         const etField = make('div', 'ir-field');
         const etId = `ir-et-${note.question_num}`;
         const etHead = make('div', 'ir-field-head');
-        const etLbl = make('label', '', '✍️ 【答案句翻译】（请在此作答）');
+        const etLbl = make('label', 'ir-field-lbl', '答案句翻译');
         etLbl.setAttribute('for', etId);
         etHead.append(etLbl);
         const etTa = make('textarea', 'ir-textarea');
         etTa.id = etId;
-        etTa.placeholder = '输入你对原文答案句的中文翻译（不会翻的词可直接保留英文，方便我批改时扫盲入库）…';
+        etTa.placeholder = '翻译原文答案句（不会翻的词可直接保留英文）…';
         etTa.value = note.evidence_translation || '';
         etTa.addEventListener('input', () => { note.evidence_translation = etTa.value; saveNoteLocal(note); });
         etField.append(etHead, etTa);
-        card.append(etField);
+        transGroup.append(etField);
 
+        card.append(transGroup);
+
+        // Tier 4: Quiet Reflection Metadata (Error Tags + 生词积累 + 备注)
+        const metaZone = make('div', 'ir-ecard-meta-zone');
+
+        const tagField = make('div', 'ir-field');
+        const tagHead = make('div', 'ir-field-head');
+        tagHead.append(make('span', 'ir-field-lbl', '错因标签'));
         const tagRow = make('div', 'ir-tag-row');
-        tagRow.append(make('span', 'ir-meta-badge', '错因标签'));
         const activeTags = new Set(Array.isArray(note.error_tags) ? note.error_tags : []);
         for (const t of coreMod.ERROR_TAGS) {
           const isOn = activeTags.has(t.code);
@@ -1865,11 +1889,12 @@
           }, { pressed: isOn });
           tagRow.append(tb);
         }
-        card.append(tagRow);
+        tagField.append(tagHead, tagRow);
+        metaZone.append(tagField);
 
         const vField = make('div', 'ir-field');
         const vHead = make('div', 'ir-field-head');
-        vHead.append(make('label', '', '📝 卡点生词 / 表达（后续与背词库打通）'));
+        vHead.append(make('label', 'ir-field-lbl', '生词积累'));
         vField.append(vHead);
         const vChips = make('div', 'ir-chip-list');
         const vList = Array.isArray(note.vocab_marks) ? note.vocab_marks : [];
@@ -1907,17 +1932,19 @@
           }
         });
         vAddRow.append(vInp, makeBtn('ir-btn sm', '添加', doAddVocab));
-        vField.append(vChips, vAddRow);
-        card.append(vField);
+        if (vList.length) vField.append(vChips);
+        vField.append(vAddRow);
+        metaZone.append(vField);
 
         const snField = make('div', 'ir-field');
-        const snTa = make('textarea', 'ir-textarea');
-        snTa.style.minBlockSize = '2lh';
-        snTa.placeholder = '个人思路 / 备注（可选，比如当时为什么错选了 NG）…';
+        const snTa = make('textarea', 'ir-textarea is-note');
+        snTa.placeholder = '个人思路 / 备注（可选）…';
         snTa.value = note.self_note || '';
         snTa.addEventListener('input', () => { note.self_note = snTa.value; saveNoteLocal(note); });
         snField.append(snTa);
-        card.append(snField);
+        metaZone.append(snField);
+
+        card.append(metaZone);
 
         const foot = make('div', 'ir-ecard-foot');
         const nextStatus = note.status === 'ready_for_review' ? 'draft' : 'ready_for_review';
@@ -1933,7 +1960,7 @@
           },
           { svg: SVG.check }
         );
-        foot.append(toggleBtn, make('span', 'ir-meta-badge', note.source_mode === 'manual_pick' ? '手挑题号' : '来自做题记录'));
+        foot.append(toggleBtn, make('span', 'ir-ecard-source', note.source_mode === 'manual_pick' ? '手挑题号' : '来自做题记录'));
         card.append(foot);
 
         const rev = note.ai_review && typeof note.ai_review === 'object' ? note.ai_review : null;
