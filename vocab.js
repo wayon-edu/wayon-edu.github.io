@@ -2800,7 +2800,7 @@
     @keyframes fbRise{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
     .vx-overlay.fb-confirm{animation:fbFade .18s ease}.vx-box.fb-confirm-box{animation:fbPop .28s cubic-bezier(.32,.72,0,1)}
     .fb-busy{animation:fbRise .28s cubic-bezier(.32,.72,0,1)}
-    @media (prefers-reduced-motion: reduce){.fb-swipe-inner,.fb-swipe-act{transition:none}.vx-overlay.fb-confirm,.vx-box.fb-confirm-box,.fb-busy{animation:none}.fb-icon-btn.fb-ai-btn.is-busy svg{animation:none}}
+    @media (prefers-reduced-motion: reduce){.fb-swipe-inner,.fb-swipe-act{transition:none}.vx-overlay.fb-confirm,.vx-box.fb-confirm-box,.fb-busy,.fb-vocab-dock{animation:none}.fb-icon-btn.fb-ai-btn.is-busy svg{animation:none}}
     .fb-no-input{width:72px}.fb-add-bottom-wrap{display:flex;justify-content:center;padding:6px 0}
     .fb-adding:empty{display:none}.fb-adding{padding:12px 0 0;border-style:dashed}
     .fb-edit-text{width:100%;box-sizing:border-box;min-height:220px;font:14px/1.75 var(--sans);padding:12px 14px;border:1px solid color-mix(in srgb,var(--wayon-ink,#18181b) 35%,transparent);border-radius:var(--wayon-r-inner,12px);background:var(--card);color:var(--fg);resize:vertical}
@@ -3117,6 +3117,16 @@
     .vx-row input[type=checkbox]{touch-action:none}
     .fb-vrow-main{min-width:0;display:flex;flex-direction:column;gap:2px;cursor:pointer}
     .is-drag-selecting,.is-drag-selecting *{user-select:none!important;-webkit-user-select:none!important;cursor:ns-resize!important}
+    .vx-drag-hud{position:fixed;top:0;left:0;z-index:2147483605;pointer-events:none;padding:6px 12px;border-radius:999px;background:var(--wayon-ink,#18181b);color:var(--wayon-ink-fg,#fff);font:620 13px/1.2 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 10px 28px rgba(0,0,0,.22),0 2px 6px rgba(0,0,0,.12);will-change:transform}
+    .vx-drag-hud[hidden]{display:none!important}
+    .fb-sel-count{background:var(--wayon-ink,#18181b);color:var(--wayon-ink-fg,#fff);font-weight:620;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .fb-vocab-dock{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;display:inline-flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:7px 10px 7px 16px;border-radius:999px;border:1px solid var(--wayon-panel-border,var(--line,rgba(24,24,27,.1)));background:linear-gradient(180deg,var(--apple-glass-bar-top,rgba(255,255,255,.88)) 0%,var(--apple-glass-bar-bot,rgba(255,255,255,.78)) 100%);backdrop-filter:blur(24px) saturate(190%);-webkit-backdrop-filter:blur(24px) saturate(190%);box-shadow:0 12px 34px rgba(15,23,42,.16),0 2px 8px rgba(15,23,42,.08);animation:fbPop .18s cubic-bezier(.32,.72,0,1)}
+    @media(min-width:900px){body.wayon-workbench .fb-vocab-dock{left:calc(50% + 36px)}}
+    .fb-vocab-dock[hidden]{display:none!important}
+    .fb-vocab-dock-count{font-size:13.5px;font-weight:650;color:var(--fg,#18181b);font-variant-numeric:tabular-nums;white-space:nowrap}
+    .fb-vocab-dock-sep{width:1px;height:18px;background:var(--line-strong,rgba(24,24,27,.14));flex:none}
+    .fb-vocab-dock-acts{display:inline-flex;align-items:center;gap:6px;flex:none}
+    .fb-vocab-list.has-dock{margin-bottom:76px}
     .fb-vrow-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-width:0}
     .fb-vrow-head b{font-size:15px;font-weight:650;color:var(--fg);overflow-wrap:anywhere}
     .fb-vrow-pos{font-size:11px;font-weight:600;padding:1px 6px;border-radius:999px;background:var(--code-bg);color:var(--muted)}
@@ -5528,9 +5538,47 @@
       try { search.setSelectionRange?.(search.value.length, search.value.length); } catch {}
     }
   }
-  function bindDragWordSelect(container, {rowSelector, ignoreSelector, getRowChecked, setRowChecked, onFinish}) {
+  function bindDragWordSelect(container, {rowSelector, ignoreSelector, getRowChecked, setRowChecked, getSelectedCount, onFinish}) {
     let active = null, lastAnchorRow = null, suppressClick = false, rafId = 0, syncGuard = false;
     const getRows = () => [...(container.querySelectorAll?.(rowSelector) || [])];
+    const readSelectedTotal = rows => typeof getSelectedCount === 'function'
+      ? getSelectedCount()
+      : (rows || getRows()).filter(r => getRowChecked(r)).length;
+    const ensureDragHud = () => {
+      if (!document.body) return null;
+      let hud = document.getElementById?.('wayon-drag-hud');
+      if (!hud) {
+        hud = make('div', 'vx-drag-hud');
+        hud.id = 'wayon-drag-hud';
+        hud.hidden = true;
+        hud.setAttribute('aria-hidden', 'true');
+        document.body.append(hud);
+      }
+      return hud;
+    };
+    const updateDragHud = st => {
+      const hud = ensureDragHud();
+      if (!hud || !st) return;
+      const total = readSelectedTotal(st.rows);
+      const delta = total - st.beforeCount;
+      let label = '已选 ' + total + ' 词';
+      if (st.beforeCount > 0 && delta > 0) label += ' · +' + delta;
+      else if (st.beforeCount > 0 && delta < 0) label += ' · ' + delta;
+      hud.textContent = label;
+      hud.dataset.mode = st.targetVal ? 'add' : 'remove';
+      hud.hidden = false;
+      const vw = globalThis.innerWidth || 1200;
+      const vh = globalThis.innerHeight || 800;
+      const hw = hud.offsetWidth || 104;
+      const hh = hud.offsetHeight || 30;
+      const tx = Math.max(8, Math.min(vw - hw - 8, (st.lastX || 0) + 18));
+      const ty = (st.lastY || 0) < 52 ? Math.min(vh - hh - 8, (st.lastY || 0) + 22) : Math.max(8, (st.lastY || 0) - 40);
+      if (hud.style) hud.style.transform = 'translate3d(' + Math.round(tx) + 'px,' + Math.round(ty) + 'px,0)';
+    };
+    const hideDragHud = () => {
+      const hud = document.getElementById?.('wayon-drag-hud');
+      if (hud) hud.hidden = true;
+    };
     const findRowFromTarget = t => t?.closest ? t.closest(rowSelector) : null;
     const findRowAtPoint = (x, y, rows) => {
       if (typeof document.elementFromPoint === 'function') {
@@ -5577,6 +5625,7 @@
         if (idx >= 0 && idx !== active.curIdx) {
           active.curIdx = idx;
           applyRange(rows, active.startIdx, idx, active.targetVal, active.snapshot);
+          updateDragHud(active);
         }
       }
       return true;
@@ -5606,13 +5655,17 @@
         active.curIdx = idx;
         applyRange(rows, active.startIdx, idx, active.targetVal, active.snapshot);
       }
-      if (active.moved) scheduleAutoScroll();
+      if (active.moved) {
+        updateDragHud(active);
+        scheduleAutoScroll();
+      }
     };
     const endDrag = e => {
       if (!active || (e?.pointerId !== undefined && active.pointerId !== undefined && e.pointerId !== active.pointerId)) return;
       const finished = active;
       active = null;
       stopAutoScroll();
+      hideDragHud();
       isDragSelectingWords = false;
       document.body?.classList?.remove('is-drag-selecting');
       globalThis.window?.removeEventListener?.('pointermove', onMove, true);
@@ -5646,6 +5699,7 @@
         }
       }
       e.preventDefault?.();
+      const beforeCount = readSelectedTotal(rows);
       const snapshot = new Map(rows.map(r => [r, getRowChecked(r)]));
       active = {
         pointerId: e.pointerId,
@@ -5655,6 +5709,7 @@
         curIdx: startIdx,
         targetVal,
         snapshot,
+        beforeCount,
         startY: e.clientY || 0,
         lastX: e.clientX || 0,
         lastY: e.clientY || 0,
@@ -5724,8 +5779,12 @@
     const addSlot = make('div');
     const listWrap = make('div', 'fb-vocab-list');
     const moreWrap = make('div', 'fb-load-more-wrap');
+    const dock = make('div', 'fb-vocab-dock');
+    dock.hidden = true;
+    dock.setAttribute('role', 'region');
+    dock.setAttribute('aria-label', '批量选词操作');
     if (multiSource) host.append(sourceBar);
-    host.append(filterBar, addSlot, listWrap, moreWrap);
+    host.append(filterBar, addSlot, listWrap, moreWrap, dock);
 
     const currentRows = () => {
       const pickedSources = vocabDetailSource === '__ALL__' ? sources : sources.filter(s => s.key === vocabDetailSource);
@@ -5753,11 +5812,7 @@
       });
     };
 
-    const paintSelectionBar = () => {
-      selActs.textContent = '';
-      if (!selectedIds.size) return;
-      const rows = [...selectedIds].map(id => selectedRowById.get(id)).filter(Boolean);
-      const allVisPicked = lastVisibleRows.length > 0 && lastVisibleRows.every(r => selectedIds.has(r.id));
+    const buildSelectionButtons = (rows, allVisPicked) => {
       const selList = [
         iconBtn('pri fb-vocab-to-quiz', SVG_ICON.quizAdd, () => openAddToTodayQuizModal(group.display, group.primary, rows), '加入今日抽背', '加入今日抽背 (' + rows.length + ')'),
         iconBtn('fb-vocab-copy-sel', SVG_ICON.copy, async () => {
@@ -5786,7 +5841,25 @@
           paintSelectionBar();
         }, '清空已选', '清空已选 (' + rows.length + ')')
       );
-      selActs.append(...selList);
+      return selList;
+    };
+
+    const paintSelectionBar = () => {
+      selActs.textContent = '';
+      dock.textContent = '';
+      if (!selectedIds.size) {
+        dock.hidden = true;
+        listWrap.classList.remove('has-dock');
+        return;
+      }
+      const rows = [...selectedIds].map(id => selectedRowById.get(id)).filter(Boolean);
+      const allVisPicked = lastVisibleRows.length > 0 && lastVisibleRows.every(r => selectedIds.has(r.id));
+      selActs.append(make('span', 'fb-pill fb-sel-count', '已选 ' + rows.length), ...buildSelectionButtons(rows, allVisPicked));
+      const dockActs = make('div', 'fb-vocab-dock-acts');
+      dockActs.append(...buildSelectionButtons(rows, allVisPicked));
+      dock.append(make('span', 'fb-vocab-dock-count', '已选 ' + rows.length + ' 词'), make('span', 'fb-vocab-dock-sep'), dockActs);
+      dock.hidden = false;
+      listWrap.classList.add('has-dock');
     };
 
     bindDragWordSelect(listWrap, {
@@ -5802,6 +5875,7 @@
         const cb = rowEl.querySelector?.('input[type="checkbox"]');
         if (cb) cb.checked = on;
       },
+      getSelectedCount: () => selectedIds.size,
       onFinish: paintSelectionBar,
     });
 
@@ -7672,6 +7746,7 @@
         });
         rowEl.dispatchEvent?.(new Event('wordchange', {bubbles: true}));
       },
+      getSelectedCount: () => chosenByKey.size,
       onFinish: () => { recount(); },
     });
     let lastClickedKey = null;
@@ -7939,6 +8014,7 @@
         if (cb) cb.checked = on;
         rowEl.dispatchEvent?.(new Event('wordchange', {bubbles: true}));
       },
+      getSelectedCount: () => chosen.size + unlinkedCount,
       onFinish: () => { recount(); paintQuickPicks(); },
     });
     const lessonWordCache = new Map();
