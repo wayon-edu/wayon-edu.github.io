@@ -879,6 +879,8 @@
     listHint: document.getElementById('list-hint'),
     portalNotice: document.getElementById('portal-notice'),
     portalDaysWrap: document.getElementById('portal-days-wrap'),
+    portalDateTrigger: document.getElementById('portal-date-trigger'),
+    portalDateLabel: document.getElementById('portal-date-label'),
     portalDays: document.getElementById('portal-days'),
     portalEmptyState: document.getElementById('portal-empty-state'),
     portalEmptyTitle: document.getElementById('portal-empty-title'),
@@ -2591,6 +2593,7 @@
       els.metaOffline.hidden = !offline;
     }
     if (!portal) {
+      closePortalDateMenu();
       if (els.portalRefreshBtn) els.portalRefreshBtn.hidden = true;
       if (els.metaLive) els.metaLive.hidden = true;
       if (els.portalNotice) els.portalNotice.hidden = true;
@@ -2652,6 +2655,18 @@
   }
 
   // ---------- Live Permanent Student Portal Runtime ----------
+  function closePortalDateMenu() {
+    if (els.portalDays) els.portalDays.hidden = true;
+    if (els.portalDateTrigger) els.portalDateTrigger.setAttribute('aria-expanded', 'false');
+  }
+
+  function togglePortalDateMenu() {
+    if (!els.portalDays || !els.portalDateTrigger) return;
+    const nextOpen = Boolean(els.portalDays.hidden);
+    els.portalDays.hidden = !nextOpen;
+    els.portalDateTrigger.setAttribute('aria-expanded', String(nextOpen));
+  }
+
   function renderPortalData(data) {
     state.isPortal = true;
     state.portalToday = data.today || '';
@@ -2663,7 +2678,7 @@
     if (els.metaDate) els.metaDate.hidden = true;
     if (els.metaOffline) els.metaOffline.hidden = true;
 
-    // Build recent day chips (always include today first so student can check today's updates anytime)
+    // Build compact top-right date picker popover (always include today first)
     const chipDays = [];
     if (state.portalToday && !state.portalRecentDays.includes(state.portalToday)) {
       chipDays.push(state.portalToday);
@@ -2675,6 +2690,11 @@
       chipDays.unshift(state.portalActiveDay);
     }
 
+    closePortalDateMenu();
+    if (els.portalDateLabel && state.portalActiveDay) {
+      els.portalDateLabel.textContent = formatDayChipLabel(state.portalActiveDay, state.portalToday, false);
+    }
+
     if (els.portalDaysWrap && els.portalDays) {
       els.portalDays.textContent = '';
       if (chipDays.length > 0) {
@@ -2682,13 +2702,23 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'portal-day-btn';
-          btn.setAttribute('role', 'tab');
+          btn.setAttribute('role', 'option');
           btn.dataset.day = dayStr;
           const isSelected = dayStr === state.portalActiveDay;
           btn.setAttribute('aria-selected', String(isSelected));
           const isEmptyToday = dayStr === state.portalToday && !data.has_today && !isSelected;
-          btn.textContent = formatDayChipLabel(dayStr, state.portalToday, isEmptyToday);
+          const lbl = document.createElement('span');
+          lbl.textContent = formatDayChipLabel(dayStr, state.portalToday, isEmptyToday);
+          btn.append(lbl);
+          if (isSelected) {
+            const chk = document.createElement('span');
+            chk.className = 'portal-day-check';
+            chk.setAttribute('aria-hidden', 'true');
+            chk.textContent = '✓';
+            btn.append(chk);
+          }
           btn.addEventListener('click', () => {
+            closePortalDateMenu();
             if (dayStr === state.portalActiveDay) {
               void loadPortalDay(dayStr, { manual: true });
             } else {
@@ -2882,6 +2912,20 @@
   }
 
   els.retryBtn?.addEventListener('click', () => { void boot(); });
+  els.portalDateTrigger?.addEventListener('click', (e) => {
+    e?.stopPropagation?.();
+    togglePortalDateMenu();
+  });
+  document.addEventListener?.('click', (e) => {
+    if (els.portalDays && !els.portalDays.hidden) {
+      if (!e?.target?.closest?.('.portal-date-picker')) closePortalDateMenu();
+    }
+  });
+  document.addEventListener?.('keydown', (e) => {
+    if (e?.key === 'Escape' && els.portalDays && !els.portalDays.hidden) {
+      closePortalDateMenu();
+    }
+  });
   els.portalRefreshBtn?.addEventListener('click', () => {
     void loadPortalDay(null, { manual: true });
   });
