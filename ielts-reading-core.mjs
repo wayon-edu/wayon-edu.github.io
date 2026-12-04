@@ -1,0 +1,372 @@
+// Pure logic core for Wayon IELTS Academic Reading (browser + Node unit-testable, zero DOM).
+
+export const ERROR_TAGS = [
+  { code: 'V', label: '[V] 生词与同义替换', short: '生词/替换' },
+  { code: 'L', label: '[L] 定位词失效/盲区', short: '定位盲区' },
+  { code: 'S', label: '[S] 长难句/从句混淆', short: '长难句' },
+  { code: 'T', label: '[T] 题型策略失误', short: '题型策略' },
+];
+
+export const QUESTION_TYPE_LABELS = {
+  tfng: '判断题 TFNG',
+  ynng: '判断题 YNNG',
+  mcq_single: '单选题',
+  mcq_multi: '多选题',
+  matching_info: '段落信息匹配',
+  matching_headings: 'Heading 匹配',
+  matching_features: '特征/人名配对',
+  matching_endings: '句首配句尾',
+  fill_sentence: '句子填空',
+  fill_summary: '摘要填空',
+  fill_summary_bank: '选词库填空',
+  fill_table: '表格填空',
+  fill_diagram: '流程图填空',
+  short_answer: '简答题',
+};
+
+export function formatQuestionTypeLabel(type) {
+  return QUESTION_TYPE_LABELS[String(type || '')] || String(type || '阅读题');
+}
+
+export function clampSplitRatio(ratio) {
+  const n = Number(ratio);
+  if (!Number.isFinite(n)) return 50;
+  return Math.round(Math.min(74, Math.max(26, n)) * 10) / 10;
+}
+
+export function normalizeAnswerText(raw, type = '') {
+  let s = String(raw ?? '')
+    .replace(/[\u2018\u2019\u2032]/g, "'")
+    .replace(/[\u2010\u2011\u2012\u2013\u2014]/g, '-')
+    .trim()
+    .replace(/\.+$/g, '')
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+  if (!s) return '';
+
+  if (type === 'tfng') {
+    if (s === 't' || s === 'true') return 'true';
+    if (s === 'f' || s === 'false') return 'false';
+    if (s === 'ng' || s === 'not given' || s === 'notgiven') return 'not given';
+  }
+  if (type === 'ynng') {
+    if (s === 'y' || s === 'yes') return 'yes';
+    if (s === 'n' || s === 'no') return 'no';
+    if (s === 'ng' || s === 'not given' || s === 'notgiven') return 'not given';
+  }
+  if (
+    type === 'mcq_single' ||
+    type === 'mcq_multi' ||
+    type === 'matching_info' ||
+    type === 'matching_headings' ||
+    type === 'matching_features' ||
+    type === 'matching_endings' ||
+    type === 'fill_summary_bank'
+  ) {
+    return s.replace(/^([a-z]|[ivx]+)\.?$/, '$1');
+  }
+  return s;
+}
+
+function numericSpaceLoose(s) {
+  return s.replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/(\d)\s+([a-z%€$£])/g, '$1$2');
+}
+
+/**
+ * Expand official Cambridge IELTS answer patterns such as:
+ * - "(food) consumption" -> ["consumption", "food consumption"]
+ * - "flavour / flavor" -> ["flavour", "flavor"]
+ * - "1,000 kg" -> ["1,000 kg", "1000 kg", "1000kg"]
+ */
+export function expandAnswerVariants(rawAnswers, type = '') {
+  const list = Array.isArray(rawAnswers) ? rawAnswers : [rawAnswers];
+  const out = new Set();
+
+  const expandOptionalParens = (text) => {
+    const match = text.match(/\(([^()]+)\)/);
+    if (!match) return [text];
+    const without = (text.slice(0, match.index) + text.slice(match.index + match[0].length)).replace(/\s+/g, ' ').trim();
+    const withInner = (text.slice(0, match.index) + match[1] + text.slice(match.index + match[0].length)).replace(/\s+/g, ' ').trim();
+    return [...expandOptionalParens(without), ...expandOptionalParens(withInner)];
+  };
+
+  for (const item of list) {
+    const raw = String(item ?? '').trim();
+    if (!raw) continue;
+    const slashParts = raw.includes(' / ') ? raw.split(' / ') : [raw];
+    for (const part of slashParts) {
+      for (const expanded of expandOptionalParens(part)) {
+        const norm = normalizeAnswerText(expanded, type);
+        if (!norm) continue;
+        out.add(norm);
+        const loose = numericSpaceLoose(norm);
+        if (loose) out.add(loose);
+      }
+    }
+  }
+  return out;
+}
+
+export function extractQuestionIndex(test) {
+  const map = new Map();
+  const ordered = [];
+  const passages = Array.isArray(test?.passages) ? test.passages : [];
+  for (const p of passages) {
+    const pnum = Number(p.passage_num) || 1;
+    for (const g of p.groups || []) {
+      const qNumsInGroup = (g.questions || []).map((q) => Number(q.num)).filter(Number.isFinite);
+      for (const q of g.questions || []) {
+        const num = Number(q.num);
+        if (!Number.isFinite(num)) continue;
+        const entry = {
+          num,
+          passage_num: pnum,
+          passage_title: String(p.title || ''),
+          group_id: String(g.id || `p${pnum}-g`),
+          group_type: String(g.type || ''),
+          group_title: String(g.title || ''),
+          group_instruction: String(g.instruction || ''),
+          word_limit: String(g.word_limit || ''),
+          stem: String(q.stem || ''),
+          options: Array.isArray(q.options) ? q.options : null,
+          group_options: Array.isArray(g.options) ? g.options : null,
+          options_title: String(g.options_title || ''),
+          shared_stem: String(g.shared_stem || ''),
+          multi_answers: Array.isArray(g.multi_answers) ? g.multi_answers : null,
+          group_qnums: qNumsInGroup,
+          answers: Array.isArray(q.answers) ? q.answers : [],
+          display_answer: String(q.display_answer || (Array.isArray(q.answers) ? q.answers[0] : '') || ''),
+        };
+        map.set(num, entry);
+        ordered.push(entry);
+      }
+    }
+  }
+  ordered.sort((a, b) => a.num - b.num);
+  return { map, ordered };
+}
+
+export function scoreToAcademicBand(score, total = 40) {
+  if (!total || total <= 0) return 0;
+  const scaled = total === 40 ? Number(score) : Math.round((Number(score) / total) * 40);
+  if (scaled >= 39) return 9.0;
+  if (scaled >= 37) return 8.5;
+  if (scaled >= 35) return 8.0;
+  if (scaled >= 33) return 7.5;
+  if (scaled >= 30) return 7.0;
+  if (scaled >= 27) return 6.5;
+  if (scaled >= 23) return 6.0;
+  if (scaled >= 19) return 5.5;
+  if (scaled >= 15) return 5.0;
+  if (scaled >= 13) return 4.5;
+  if (scaled >= 10) return 4.0;
+  if (scaled >= 8) return 3.5;
+  if (scaled >= 6) return 3.0;
+  if (scaled >= 4) return 2.5;
+  if (scaled >= 2) return 2.0;
+  return scaled >= 1 ? 1.0 : 0.0;
+}
+
+export function gradeTest(test, userAnswers = {}, scope = 'full', wrongFilterNums = null) {
+  const { ordered } = extractQuestionIndex(test);
+  const filterSet = Array.isArray(wrongFilterNums) && wrongFilterNums.length
+    ? new Set(wrongFilterNums.map(Number))
+    : null;
+
+  const targetQuestions = ordered.filter((q) => {
+    if (scope === 'P1') return q.passage_num === 1;
+    if (scope === 'P2') return q.passage_num === 2;
+    if (scope === 'P3') return q.passage_num === 3;
+    if (scope === 'wrong_only' && filterSet) return filterSet.has(q.num);
+    return true;
+  });
+
+  const byQuestion = {};
+  const wrongNums = [];
+  let score = 0;
+
+  // Track mcq_multi groups so unordered choices receive accurate credit without double-counting duplicates
+  const multiConsumed = new Map();
+
+  for (const q of targetQuestions) {
+    const rawUser = String(userAnswers?.[String(q.num)] ?? userAnswers?.[q.num] ?? '').trim();
+    const normUser = normalizeAnswerText(rawUser, q.group_type);
+    const looseUser = numericSpaceLoose(normUser);
+    let correct = false;
+
+    if (q.group_type === 'mcq_multi') {
+      const expectedSet = expandAnswerVariants(q.multi_answers || q.answers, 'mcq_multi');
+      const used = multiConsumed.get(q.group_id) || new Set();
+      if (normUser && expectedSet.has(normUser) && !used.has(normUser)) {
+        correct = true;
+        used.add(normUser);
+      }
+      multiConsumed.set(q.group_id, used);
+    } else {
+      const accepted = expandAnswerVariants(q.answers, q.group_type);
+      if (normUser && (accepted.has(normUser) || accepted.has(looseUser))) {
+        correct = true;
+      }
+    }
+
+    if (correct) score += 1;
+    else wrongNums.push(q.num);
+
+    byQuestion[String(q.num)] = {
+      num: q.num,
+      passage_num: q.passage_num,
+      group_type: q.group_type,
+      user_answer: rawUser,
+      official_answer: q.display_answer,
+      correct,
+    };
+  }
+
+  const total = targetQuestions.length;
+  const band = scoreToAcademicBand(score, total);
+  return { score, total, band, byQuestion, wrongNums };
+}
+
+/**
+ * Split a paragraph string into non-overlapping segments for yellow (evidence) & gray (vocab) highlights.
+ * Each highlight: { id, passage_num, para_idx, start, end, color: 'yellow'|'gray', q?: number, text }
+ */
+export function applyParagraphHighlights(text, highlights = []) {
+  const src = String(text ?? '');
+  if (!src || !Array.isArray(highlights) || !highlights.length) {
+    return [{ start: 0, end: src.length, text: src, marks: [] }];
+  }
+  const clean = highlights
+    .map((h) => ({
+      ...h,
+      start: Math.max(0, Math.min(src.length, Number(h.start) || 0)),
+      end: Math.max(0, Math.min(src.length, Number(h.end) || 0)),
+    }))
+    .filter((h) => h.end > h.start);
+
+  if (!clean.length) return [{ start: 0, end: src.length, text: src, marks: [] }];
+
+  const pts = new Set([0, src.length]);
+  for (const h of clean) {
+    pts.add(h.start);
+    pts.add(h.end);
+  }
+  const sorted = [...pts].sort((a, b) => a - b);
+  const segs = [];
+  for (let i = 0; i < sorted.length - 1; i++) {
+    const a = sorted[i];
+    const b = sorted[i + 1];
+    if (b <= a) continue;
+    const marks = clean.filter((h) => h.start <= a && h.end >= b);
+    segs.push({ start: a, end: b, text: src.slice(a, b), marks });
+  }
+  return segs;
+}
+
+export function formatDuration(sec) {
+  const s = Math.max(0, Math.floor(Number(sec) || 0));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+
+export function buildReviewPromptCommand(testCode, notes = []) {
+  const sorted = [...(notes || [])].sort((a, b) => (Number(a.question_num) || 0) - (Number(b.question_num) || 0));
+  const pending = sorted.filter((n) => n.status !== 'reviewed');
+  const target = pending.length ? pending : sorted;
+  const nums = target.map((n) => `Q${n.question_num}`).join('、');
+  if (!nums) return `帮我批改网页里的 ${testCode} 阅读错题分析`;
+  return `帮我批改网页里的 ${testCode} 阅读错题分析（共 ${target.length} 题：${nums}），批改后写回网页并同步生词与复盘记录`;
+}
+
+/**
+ * Generate Obsidian Markdown card matching ielts-error-analysis SOP Phase 2 / Phase 3 format.
+ */
+export function buildObsidianErrorCardMarkdown(test, notes = [], { today = '' } = {}) {
+  const code = String(test?.test_code || '').trim() || 'IELTS';
+  const dateStr = today || new Date().toISOString().slice(0, 10);
+  const { map: qMap } = extractQuestionIndex(test || { passages: [] });
+  const sorted = [...(notes || [])].sort((a, b) => (Number(a.question_num) || 0) - (Number(b.question_num) || 0));
+  const allReviewed = sorted.length > 0 && sorted.every((n) => n.status === 'reviewed');
+
+  const lines = [
+    '---',
+    'type: 阅读错题精析',
+    `test: ${code}`,
+    `date: ${dateStr}`,
+    'wrong_questions:',
+    ...sorted.map((n) => `  - "P${n.passage_num} Q${n.question_num}"`),
+    `status: ${allReviewed ? '🟢已完成复盘' : '⬜待复盘'}`,
+    '---',
+    '',
+    `# 📖 「${code}」阅读错题深度自测与精析卡`,
+    '',
+  ];
+
+  sorted.forEach((note, idx) => {
+    const qInfo = qMap.get(Number(note.question_num));
+    const qType = formatQuestionTypeLabel(note.question_type || qInfo?.group_type);
+    const stem = String(note.question_stem || qInfo?.stem || '').trim();
+    const userAns = String(note.user_answer || '').trim() || '（未填）';
+    const officialAns = String(note.official_answer || qInfo?.display_answer || '').trim();
+    const evidence = String(note.evidence_sentence || '').trim() || '（待补充完整原文答案句）';
+    const qTrans = String(note.question_translation || '').trim() || '（请在此填写）';
+    const eTrans = String(note.evidence_translation || '').trim() || '（请在此填写）';
+    const tags = Array.isArray(note.error_tags) && note.error_tags.length
+      ? note.error_tags.map((t) => `\`[${t}]\``).join(' ')
+      : '';
+    const vocabList = Array.isArray(note.vocab_marks) ? note.vocab_marks.filter(Boolean) : [];
+    const rev = note.ai_review && typeof note.ai_review === 'object' ? note.ai_review : null;
+
+    lines.push('---', '');
+    lines.push(`## 🚨 错题 ${idx + 1}：Q${note.question_num} ${qType} (Passage ${note.passage_num})`);
+    lines.push('');
+    lines.push('> [!question] 英文题干还原');
+    lines.push(`> > **Q${note.question_num}**: ${stem}`);
+    if (qInfo?.options?.length) {
+      for (const o of qInfo.options) lines.push(`> > - **${o.key}**. ${o.text}`);
+    } else if (qInfo?.group_options?.length && ['matching_features', 'matching_headings', 'matching_endings', 'fill_summary_bank'].includes(qInfo.group_type)) {
+      const optSummary = qInfo.group_options.map((o) => `${o.key}: ${o.text}`).join(' ｜ ');
+      lines.push(`> > - 选项：${optSummary}`);
+    }
+    lines.push(`> - **你的作答**：\`${userAns}\` ❌ ｜ **官方正解**：\`${officialAns}\` 🟢`);
+    if (tags) lines.push(`> - **错因标签**：${tags}`);
+    lines.push('');
+    lines.push(`> [!quote] 🔍 原文答案句准星（Passage ${note.passage_num} · 完整无删节上下文原句）`);
+    lines.push(`> > *"${evidence}"*`);
+    lines.push('');
+    lines.push(rev && (rev.question_optimal_translation || rev.evidence_optimal_translation)
+      ? '> [!pencil] ✍️ 学员实战翻译与导师精批'
+      : '> [!pencil] ✍️ 学员实战解析（请在此作答）');
+    lines.push(`> - **【题目翻译】：** ${qTrans}`);
+    if (rev?.question_optimal_translation || rev?.question_critique) {
+      lines.push('> > [!danger]- 🔴 题目翻译 · 导师精批与最优翻译（点击展开）');
+      if (rev.question_optimal_translation) lines.push(`> > - 🎯 **【导师最优翻译】：** ${rev.question_optimal_translation}`);
+      if (rev.question_critique) lines.push(`> > - 🔴 **【红笔纠偏】：** ${rev.question_critique}`);
+    }
+    lines.push(`> - **【答案句翻译】：** ${eTrans}`);
+    if (rev?.evidence_optimal_translation || rev?.evidence_critique) {
+      lines.push('> > [!danger]- 🔴 答案句翻译 · 导师精批与最优翻译（点击展开）');
+      if (rev.evidence_optimal_translation) lines.push(`> > - 🎯 **【导师最优翻译】：** ${rev.evidence_optimal_translation}`);
+      if (rev.evidence_critique) lines.push(`> > - 🔴 **【红笔纠偏】：** ${rev.evidence_critique}`);
+    }
+    if (note.self_note) {
+      lines.push(`> - **【个人备注】：** ${note.self_note}`);
+    }
+    if (vocabList.length) {
+      lines.push(`> - **【标灰生词】：** ${vocabList.map((v) => `\`${typeof v === 'string' ? v : v.word}\``).join('、')}`);
+    }
+    if (rev?.paraphrase_alignment) {
+      lines.push('', '> [!quote] 🔁 同义替换与考点对齐', `> ${String(rev.paraphrase_alignment).replace(/\n/g, '\n> ')}`);
+    }
+    if (rev?.derivation) {
+      lines.push('', '> [!tip] 🎓 考点剖析与结果推导过程', `> ${String(rev.derivation).replace(/\n/g, '\n> ')}`);
+    }
+    if (rev?.teaching_tip) {
+      lines.push('', '> [!summary] 👨‍🏫 教学资产归档（未来授课切片）', `> - **备课点穴语**：*“${rev.teaching_tip}”*`);
+    }
+    lines.push('');
+  });
+
+  return lines.join('\n');
+}

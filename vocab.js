@@ -3838,8 +3838,12 @@
     libraryRoot.textContent = '';
     const head = make('div', 'fb-head fb-topbar');
     const tabs = make('div', 'fb-tabs');
-    const libTabTips = {vocab: '查看学生生词本与词库管理', passages: '浏览 150 篇托福晨读美文并派发给学生'};
-    [['vocab', '词库'], ['passages', '美文']].forEach(([k, label]) => {
+    const libTabTips = {
+      vocab: '查看学生生词本与词库管理',
+      passages: '浏览 150 篇托福晨读美文并派发给学生',
+      ielts: '个人雅思阅读题库：二刷做题、左右分栏拖动与错题分析',
+    };
+    [['vocab', '词库'], ['passages', '美文'], ['ielts', '题库']].forEach(([k, label]) => {
       const b = btnSpan(libraryView === k ? 'on' : '', label, () => {
         if (libraryView !== k) vocabQuery = '';
         libraryView = k;
@@ -3858,6 +3862,20 @@
       head.append(tabs);
     }
     libraryRoot.append(head);
+
+    if (libraryView === 'ielts') {
+      const topbarRight = make('div', 'fb-topbar-right fb-search-group');
+      head.append(topbarRight);
+      const body = make('div', 'lib-ielts-body');
+      libraryRoot.append(body);
+      const irApi = globalThis.wayonIeltsReading;
+      if (typeof irApi?.renderLibraryBank === 'function') {
+        irApi.renderLibraryBank(body, topbarRight);
+      } else {
+        body.append(make('div', 'fb-card fb-meta', '雅思阅读题库模块加载中，请稍候刷新重试'));
+      }
+      return;
+    }
 
     if (libraryView === 'passages') {
       const topbarRight = make('div', 'fb-topbar-right fb-search-group');
@@ -8761,7 +8779,7 @@
     globalThis.wayonMemo?.close?.();
     globalThis.wayonMockExams?.close?.();
     globalThis.wayonAircon?.close?.();
-    if (subView === 'vocab' || subView === 'passages') {
+    if (subView === 'vocab' || subView === 'passages' || subView === 'ielts') {
       if (libraryView !== subView) { vocabQuery = ''; vocabGroupOpen = null; }
       libraryView = subView;
     }

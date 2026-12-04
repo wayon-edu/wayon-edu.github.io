@@ -1,0 +1,1909 @@
+// Wayon IELTS Reading Bank · Embedded in「资料 › 题库」& Standalone Fullscreen (ielts-reading.html).
+// Owner-only private tables: public.wayon_ielts_tests, wayon_ielts_attempts, wayon_ielts_error_notes.
+(() => {
+  if (globalThis.wayonIeltsReading || typeof document === 'undefined') return;
+
+  const ASSET_VER = '20261204-07';
+  const STANDALONE_URL = './ielts-reading.html';
+  const SPLIT_STORAGE_KEY = 'wayon-ielts-split-ratio';
+  const CLOUD_TIMEOUT_MS = 14000;
+
+  const SVG = {
+    external: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5"/><path d="M10 14L19 5"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg>',
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>',
+    refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg>',
+  };
+
+  let corePromise = null;
+  let coreMod = null;
+  function loadCore() {
+    if (coreMod) return Promise.resolve(coreMod);
+    if (!corePromise) {
+      corePromise = import(`./ielts-reading-core.mjs?v=${ASSET_VER}`)
+        .catch(() => import('./ielts-reading-core.mjs'))
+        .then((m) => { coreMod = m; return m; });
+    }
+    return corePromise;
+  }
+
+  function ensureStyles() {
+    if (document.getElementById('wayon-ielts-reading-css')) return;
+    const link = document.createElement('link');
+    link.id = 'wayon-ielts-reading-css';
+    link.rel = 'stylesheet';
+    link.href = `./ielts-reading.css?v=${ASSET_VER}`;
+    document.head?.append(link);
+  }
+
+  const make = (tag, cls, text) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined && text !== null) el.textContent = String(text);
+    return el;
+  };
+
+  // Wrap button label in <span class="ir-btn-txt"> so legacy workbench button translator skips it.
+  const makeBtn = (cls, text, onclick, { svg, tip, label, pressed, disabled } = {}) => {
+    const b = make('button', cls);
+    b.type = 'button';
+    if (svg) {
+      const ic = make('span', 'ir-ic');
+      ic.innerHTML = svg;
+      b.append(ic);
+    }
+    if (text !== undefined && text !== '') b.append(make('span', 'ir-btn-txt', text));
+    if (onclick) b.addEventListener('click', onclick);
+    if (label) b.setAttribute('aria-label', label);
+    if (pressed !== undefined) b.setAttribute('aria-pressed', String(Boolean(pressed)));
+    if (disabled) b.disabled = true;
+    const t = tip || (text ? '' : label) || '';
+    if (t) { b.dataset.tip = t; b.title = t; }
+    return b;
+  };
+
+  const makeIconLink = (cls, href, svg, label) => {
+    const a = make('a', cls);
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.innerHTML = svg;
+    a.setAttribute('aria-label', label);
+    a.dataset.tip = label;
+    a.title = label;
+    return a;
+  };
+
+  const withTimeout = (p, ms = CLOUD_TIMEOUT_MS) => Promise.race([
+    p,
+    new Promise((_, rej) => setTimeout(() => rej(new Error('云端连接超时，请点击重试')), ms)),
+  ]);
+
+  let toastTimer = 0;
+  let toastEl = null;
+  function showToast(msg, bad = false) {
+    if (typeof globalThis.wayonVocab?.flash === 'function' && !document.body?.classList.contains('ir-standalone-page')) {
+      globalThis.wayonVocab.flash(msg, bad);
+      return;
+    }
+    if (!toastEl) {
+      toastEl = make('div', 'ir-toast');
+      toastEl.setAttribute('role', 'status');
+      toastEl.setAttribute('aria-live', 'polite');
+      document.body?.append(toastEl);
+    }
+    toastEl.textContent = String(msg || '');
+    toastEl.classList.toggle('bad', Boolean(bad));
+    toastEl.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { if (toastEl) toastEl.hidden = true; }, 2200);
+  }
+
+  async function copyPlain(text) {
+    const val = String(text || '');
+    if (!val) return false;
+    if (typeof globalThis.wayonVocab?.copyPlain === 'function') {
+      try { return await globalThis.wayonVocab.copyPlain(val); } catch {}
+    }
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(val);
+        return true;
+      }
+    } catch {}
+    try {
+      const ta = make('textarea');
+      ta.value = val;
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.append(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch { return false; }
+  }
+
+  function readSplitRatio() {
+    try {
+      const raw = globalThis.localStorage?.getItem(SPLIT_STORAGE_KEY);
+      return coreMod ? coreMod.clampSplitRatio(raw || 50) : 50;
+    } catch { return 50; }
+  }
+  function saveSplitRatio(ratio) {
+    try { globalThis.localStorage?.setItem(SPLIT_STORAGE_KEY, String(ratio)); } catch {}
+  }
+
+  function wireSafariLightDismiss(dialog) {
+    if (!dialog || ('closedBy' in HTMLDialogElement.prototype)) return;
+    const isOutside = (e) => {
+      const r = dialog.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    dialog.addEventListener('pointerdown', (e) => { pressedOutside = isOutside(e); });
+    dialog.addEventListener('pointerup', (e) => {
+      if (pressedOutside && isOutside(e)) dialog.close();
+      pressedOutside = false;
+    });
+  }
+
+  function openConfirmDialog(title, message, confirmLabel = '确认') {
+    return new Promise((resolve) => {
+      const dlg = make('dialog', 'ir-dialog');
+      dlg.setAttribute('closedby', 'any');
+      dlg.setAttribute('aria-label', title);
+      const head = make('div', 'ir-dialog-head');
+      head.append(make('h1', '', title), makeBtn('ir-icon-btn', '', () => dlg.close('cancel'), { svg: SVG.close, label: '关闭' }));
+      const body = make('div', 'ir-dialog-body');
+      body.append(make('p', '', message));
+      const foot = make('div', 'ir-dialog-foot');
+      const cancelBtn = makeBtn('ir-btn', '取消', () => dlg.close('cancel'));
+      cancelBtn.setAttribute('autofocus', '');
+      const okBtn = makeBtn('ir-btn pri', confirmLabel, () => dlg.close('ok'));
+      foot.append(cancelBtn, okBtn);
+      dlg.append(head, body, foot);
+      wireSafariLightDismiss(dlg);
+      dlg.addEventListener('close', () => {
+        const rv = dlg.returnValue;
+        dlg.returnValue = '';
+        dlg.remove();
+        resolve(rv === 'ok');
+      });
+      document.body.append(dlg);
+      dlg.showModal();
+    });
+  }
+
+  // ---------- Floating Text-Selection Popover ----------
+  let selPopEl = null;
+  function hideSelectionPopover() {
+    if (selPopEl) { selPopEl.remove(); selPopEl = null; }
+  }
+
+  // ---------- App Controller (instantiated per mount: embedded or standalone) ----------
+  function createController({ container, topbarRight, clientGetter, isStandalone }) {
+    const state = {
+      ownerId: null,
+      loading: false,
+      error: '',
+      tests: [],           // summary rows (with passages)
+      attempts: [],        // all attempts for owner
+      notes: [],           // all error notes for owner
+      query: '',
+      bookFilter: 'all',
+
+      // Active workspace
+      activeTestCode: null,
+      viewMode: 'catalog', // 'catalog' | 'practice' | 'analysis'
+      passageNum: 1,
+      activeAttempt: null, // currently open attempt object
+      postSubmitPicked: new Set(), // question nums checked for error analysis right after submit
+      pickerOpen: false,
+      analysisFilter: 'all', // 'all' | 'passage'
+      activeNoteQ: null,   // focused error-note question_num (for 1-click "填入当前题答案句")
+      saveStatus: '',
+      saveBad: false,
+      timerRunning: false,
+      timerHandle: 0,
+      splitRatio: 50,
+    };
+
+    const debounceTimers = new Map();
+    const setDebounce = (key, fn, ms = 750) => {
+      clearTimeout(debounceTimers.get(key));
+      debounceTimers.set(key, setTimeout(() => {
+        debounceTimers.delete(key);
+        void fn();
+      }, ms));
+    };
+
+    const stopTimer = () => {
+      if (state.timerHandle) {
+        clearInterval(state.timerHandle);
+        state.timerHandle = 0;
+      }
+      state.timerRunning = false;
+    };
+
+    const getTestByCode = (code) => state.tests.find((t) => t.test_code === code) || null;
+    const getAttemptsForTest = (code) => state.attempts
+      .filter((a) => a.test_code === code)
+      .sort((a, b) => (Number(b.round_no) || 0) - (Number(a.round_no) || 0));
+    const getNotesForTest = (code) => state.notes
+      .filter((n) => n.test_code === code)
+      .sort((a, b) => (Number(a.question_num) || 0) - (Number(b.question_num) || 0));
+
+    function updateUrlIfStandalone() {
+      if (!isStandalone || !globalThis.history?.replaceState) return;
+      const u = new URL(window.location.href);
+      if (state.activeTestCode && state.viewMode !== 'catalog') {
+        u.searchParams.set('test', state.activeTestCode);
+        u.searchParams.set('mode', state.viewMode);
+        u.searchParams.set('p', String(state.passageNum));
+      } else {
+        u.searchParams.delete('test');
+        u.searchParams.delete('mode');
+        u.searchParams.delete('p');
+      }
+      window.history.replaceState(null, '', u.toString());
+    }
+
+    function setSaveStatus(text, bad = false) {
+      state.saveStatus = text;
+      state.saveBad = bad;
+      const el = container.querySelector('.ir-save-state');
+      if (el) {
+        el.textContent = text;
+        el.classList.toggle('ok', !bad && text.includes('已'));
+        el.classList.toggle('bad', bad);
+      }
+    }
+
+    async function loadAllData(force = false) {
+      await loadCore();
+      state.splitRatio = readSplitRatio();
+      const client = clientGetter();
+      if (!client) {
+        state.ownerId = null;
+        state.error = '请先登录工作台后查看私人题库';
+        render();
+        return false;
+      }
+      state.loading = true;
+      state.error = '';
+      if (!state.tests.length || force) render();
+
+      try {
+        const { data: sessData } = await withTimeout(client.auth.getSession());
+        const uid = sessData?.session?.user?.id || null;
+        if (!uid) {
+          state.ownerId = null;
+          state.loading = false;
+          state.error = '请先登录管理员账号后访问私人题库';
+          render();
+          return false;
+        }
+        state.ownerId = uid;
+
+        const [tRes, aRes, nRes] = await Promise.all([
+          withTimeout(client.from('wayon_ielts_tests').select('*').order('book', { ascending: false }).order('test_num', { ascending: true })),
+          withTimeout(client.from('wayon_ielts_attempts').select('*').order('round_no', { ascending: false })),
+          withTimeout(client.from('wayon_ielts_error_notes').select('*').order('question_num', { ascending: true })),
+        ]);
+        if (tRes.error) throw new Error(tRes.error.message || '读取题库失败');
+        if (aRes.error) throw new Error(aRes.error.message || '读取刷题记录失败');
+        if (nRes.error) throw new Error(nRes.error.message || '读取错题记录失败');
+
+        state.tests = Array.isArray(tRes.data) ? tRes.data : [];
+        state.attempts = Array.isArray(aRes.data) ? aRes.data : [];
+        state.notes = Array.isArray(nRes.data) ? nRes.data : [];
+        state.loading = false;
+        state.error = '';
+        render();
+        return true;
+      } catch (err) {
+        state.loading = false;
+        state.error = String(err?.message || err || '加载失败');
+        render();
+        return false;
+      }
+    }
+
+    // ---------- Cloud Persistence ----------
+    async function ensureActiveAttempt(testCode, { createNew = false, scope = 'full' } = {}) {
+      const client = clientGetter();
+      if (!client || !state.ownerId) return null;
+      const existing = getAttemptsForTest(testCode);
+      if (!createNew && existing.length) {
+        state.activeAttempt = existing[0];
+        return state.activeAttempt;
+      }
+      const nextRound = existing.length ? Math.max(...existing.map((a) => Number(a.round_no) || 0)) + 1 : 1;
+      setSaveStatus('正在新建刷题轮次…');
+      const { data, error } = await withTimeout(
+        client.from('wayon_ielts_attempts').insert({
+          owner_id: state.ownerId,
+          test_code: testCode,
+          round_no: nextRound,
+          scope,
+          status: 'in_progress',
+          answers: {},
+          results: {},
+          highlights: [],
+          elapsed_sec: 0,
+        }).select('*').single()
+      );
+      if (error) {
+        setSaveStatus('新建轮次失败', true);
+        showToast('新建刷题记录失败：' + error.message, true);
+        return null;
+      }
+      state.attempts.unshift(data);
+      state.activeAttempt = data;
+      setSaveStatus(`已开启第 ${nextRound} 刷`);
+      return data;
+    }
+
+    async function persistActiveAttempt(immediate = false) {
+      const att = state.activeAttempt;
+      if (!att || !att.id) return;
+      const run = async () => {
+        const client = clientGetter();
+        if (!client) return;
+        setSaveStatus('保存中…');
+        const payload = {
+          answers: att.answers || {},
+          results: att.results || {},
+          highlights: att.highlights || [],
+          status: att.status,
+          score: att.score ?? null,
+          total: att.total ?? null,
+          band: att.band ?? null,
+          elapsed_sec: Math.max(0, Math.floor(Number(att.elapsed_sec) || 0)),
+          submitted_at: att.submitted_at || null,
+        };
+        const { data, error } = await withTimeout(
+          client.from('wayon_ielts_attempts').update(payload).eq('id', att.id).select('*').single()
+        );
+        if (error) {
+          setSaveStatus('云端保存失败', true);
+          showToast('保存失败：' + error.message, true);
+          return;
+        }
+        Object.assign(att, data);
+        setSaveStatus('已保存云端');
+      };
+      if (immediate) {
+        clearTimeout(debounceTimers.get('attempt:' + att.id));
+        await run();
+      } else {
+        setDebounce('attempt:' + att.id, run, 800);
+      }
+    }
+
+    async function upsertErrorNote(test, qNum, { sourceMode = 'manual_pick', attempt = null, patch = null } = {}) {
+      const client = clientGetter();
+      if (!client || !state.ownerId || !test) return null;
+      const { map } = coreMod.extractQuestionIndex(test);
+      const qInfo = map.get(Number(qNum));
+      if (!qInfo) return null;
+
+      const existing = state.notes.find((n) => n.test_code === test.test_code && Number(n.question_num) === Number(qNum));
+      const attemptAnswer = attempt?.answers?.[String(qNum)] ?? attempt?.results?.byQuestion?.[String(qNum)]?.user_answer ?? '';
+      const passageGrayVocab = (attempt?.highlights || [])
+        .filter((h) => h.color === 'gray' && Number(h.passage_num) === qInfo.passage_num && h.text)
+        .map((h) => String(h.text).trim())
+        .filter(Boolean);
+      const linkedYellow = (attempt?.highlights || [])
+        .filter((h) => h.color === 'yellow' && Number(h.q) === Number(qNum) && h.text)
+        .map((h) => String(h.text).trim())
+        .join(' ');
+
+      const row = {
+        owner_id: state.ownerId,
+        test_code: test.test_code,
+        passage_num: qInfo.passage_num,
+        question_num: qInfo.num,
+        question_type: qInfo.group_type,
+        attempt_id: attempt?.id || existing?.attempt_id || null,
+        source_mode: existing ? existing.source_mode : sourceMode,
+        user_answer: existing?.user_answer || String(attemptAnswer || ''),
+        official_answer: qInfo.display_answer,
+        question_stem: qInfo.stem,
+        evidence_sentence: existing?.evidence_sentence || linkedYellow || '',
+        question_translation: existing?.question_translation || '',
+        evidence_translation: existing?.evidence_translation || '',
+        error_tags: Array.isArray(existing?.error_tags) ? existing.error_tags : [],
+        vocab_marks: Array.isArray(existing?.vocab_marks) && existing.vocab_marks.length
+          ? existing.vocab_marks
+          : [...new Set(passageGrayVocab)].slice(0, 30),
+        self_note: existing?.self_note || '',
+        status: existing?.status || 'draft',
+        ...(patch || {}),
+      };
+
+      setSaveStatus('保存错题分析中…');
+      const { data, error } = await withTimeout(
+        client.from('wayon_ielts_error_notes')
+          .upsert(row, { onConflict: 'owner_id,test_code,question_num' })
+          .select('*')
+          .single()
+      );
+      if (error) {
+        setSaveStatus('保存错题失败', true);
+        showToast('错题分析保存失败：' + error.message, true);
+        return null;
+      }
+      const idx = state.notes.findIndex((n) => n.id === data.id || (n.test_code === data.test_code && Number(n.question_num) === Number(data.question_num)));
+      if (idx >= 0) state.notes[idx] = data;
+      else state.notes.push(data);
+      setSaveStatus('已保存云端');
+      return data;
+    }
+
+    async function saveNotePatch(note, patch, immediate = false) {
+      Object.assign(note, patch);
+      const run = async () => {
+        const client = clientGetter();
+        if (!client || !note.id) return;
+        setSaveStatus('保存中…');
+        const { data, error } = await withTimeout(
+          client.from('wayon_ielts_error_notes').update({
+            user_answer: note.user_answer ?? '',
+            evidence_sentence: note.evidence_sentence ?? '',
+            question_translation: note.question_translation ?? '',
+            evidence_translation: note.evidence_translation ?? '',
+            error_tags: Array.isArray(note.error_tags) ? note.error_tags : [],
+            vocab_marks: Array.isArray(note.vocab_marks) ? note.vocab_marks : [],
+            self_note: note.self_note ?? '',
+            status: note.status || 'draft',
+          }).eq('id', note.id).select('*').single()
+        );
+        if (error) {
+          setSaveStatus('保存失败', true);
+          showToast('保存失败：' + error.message, true);
+          return;
+        }
+        Object.assign(note, data);
+        setSaveStatus('已保存云端');
+      };
+      if (immediate) {
+        clearTimeout(debounceTimers.get('note:' + note.id));
+        await run();
+      } else {
+        setDebounce('note:' + note.id, run, 650);
+      }
+    }
+
+    async function deleteErrorNote(note) {
+      const hasInput = Boolean(
+        (note.question_translation || '').trim() ||
+        (note.evidence_translation || '').trim() ||
+        (note.evidence_sentence || '').trim() ||
+        (note.self_note || '').trim()
+      );
+      if (hasInput) {
+        const ok = await openConfirmDialog('移除错题分析', `确定移除 Q${note.question_num} 的错题分析记录吗？你已填写的翻译和笔记会一并删除。`, '确认移除');
+        if (!ok) return;
+      }
+      const client = clientGetter();
+      if (!client) return;
+      const { error } = await withTimeout(client.from('wayon_ielts_error_notes').delete().eq('id', note.id));
+      if (error) { showToast('移除失败：' + error.message, true); return; }
+      state.notes = state.notes.filter((n) => n.id !== note.id);
+      if (state.activeNoteQ === Number(note.question_num)) state.activeNoteQ = null;
+      showToast(`已移除 Q${note.question_num} 错题分析`);
+      render();
+    }
+
+    // ---------- Navigation Actions ----------
+    async function openTestWorkspace(testCode, mode = 'practice', passageNum = 1, { newRound = false } = {}) {
+      stopTimer();
+      hideSelectionPopover();
+      const test = getTestByCode(testCode);
+      if (!test) return;
+      state.activeTestCode = testCode;
+      state.viewMode = mode === 'analysis' ? 'analysis' : 'practice';
+      state.passageNum = Math.min(test.passages.length, Math.max(1, Number(passageNum) || 1));
+      state.saveStatus = '';
+      state.postSubmitPicked.clear();
+
+      if (state.viewMode === 'practice') {
+        await ensureActiveAttempt(testCode, { createNew: newRound });
+        if (state.activeAttempt?.status === 'submitted') {
+          const wrongs = state.activeAttempt.results?.wrongNums || [];
+          wrongs.forEach((n) => state.postSubmitPicked.add(Number(n)));
+          getNotesForTest(testCode).forEach((n) => state.postSubmitPicked.add(Number(n.question_num)));
+        }
+      } else {
+        const existingAtts = getAttemptsForTest(testCode);
+        state.activeAttempt = existingAtts[0] || null;
+        const notes = getNotesForTest(testCode);
+        state.pickerOpen = notes.length === 0;
+        if (notes.length && !state.activeNoteQ) {
+          state.activeNoteQ = Number(notes[0].question_num);
+          state.passageNum = Number(notes[0].passage_num) || 1;
+        }
+      }
+      updateUrlIfStandalone();
+      render();
+    }
+
+    function backToCatalog() {
+      stopTimer();
+      hideSelectionPopover();
+      state.activeTestCode = null;
+      state.viewMode = 'catalog';
+      state.activeAttempt = null;
+      state.activeNoteQ = null;
+      updateUrlIfStandalone();
+      render();
+    }
+
+    // ---------- Resizable Split Divider Wiring ----------
+    function wireSplitter(splitEl, splitterEl) {
+      const applyRatio = (r) => {
+        const clamped = coreMod.clampSplitRatio(r);
+        state.splitRatio = clamped;
+        splitEl.style.setProperty('--ir-left', `${clamped}%`);
+        splitterEl.setAttribute('aria-valuenow', String(Math.round(clamped)));
+      };
+      applyRatio(state.splitRatio);
+
+      let dragging = false;
+      const updateFromClientX = (clientX) => {
+        const rect = splitEl.getBoundingClientRect();
+        if (!rect.width) return;
+        const pct = ((clientX - rect.left) / rect.width) * 100;
+        applyRatio(pct);
+      };
+
+      splitterEl.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        e.preventDefault();
+        dragging = true;
+        splitEl.classList.add('is-dragging');
+        try { splitterEl.setPointerCapture(e.pointerId); } catch {}
+        updateFromClientX(e.clientX);
+      });
+      splitterEl.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        updateFromClientX(e.clientX);
+      });
+      const endDrag = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        splitEl.classList.remove('is-dragging');
+        try { splitterEl.releasePointerCapture(e.pointerId); } catch {}
+        saveSplitRatio(state.splitRatio);
+      };
+      splitterEl.addEventListener('pointerup', endDrag);
+      splitterEl.addEventListener('pointercancel', endDrag);
+      splitterEl.addEventListener('dblclick', () => {
+        applyRatio(50);
+        saveSplitRatio(50);
+        showToast('已重置为 50% / 50% 分栏');
+      });
+      splitterEl.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); applyRatio(state.splitRatio - 3); saveSplitRatio(state.splitRatio); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); applyRatio(state.splitRatio + 3); saveSplitRatio(state.splitRatio); }
+        else if (e.key === 'Home') { e.preventDefault(); applyRatio(50); saveSplitRatio(50); }
+      });
+    }
+
+    // ---------- Left Pane: Passage + Yellow/Gray Highlights ----------
+    function renderLeftPassagePane(test, passage) {
+      const pane = make('section', 'ir-pane ir-pane-left');
+      pane.setAttribute('aria-label', `Passage ${passage.passage_num} 原文`);
+
+      const highlights = Array.isArray(state.activeAttempt?.highlights)
+        ? state.activeAttempt.highlights
+        : [];
+      const passageHighlights = highlights.filter((h) => Number(h.passage_num) === Number(passage.passage_num));
+
+      const meta = make('div', 'ir-passage-meta');
+      meta.append(make('span', 'ir-passage-kicker', `READING PASSAGE ${passage.passage_num}`));
+
+      const hlTools = make('div', 'ir-hl-tools');
+      hlTools.append(
+        make('span', 'ir-meta-badge', '选中原文可 🟡标黄定位 / ⬜标灰生词')
+      );
+      if (passageHighlights.length) {
+        hlTools.append(makeBtn('ir-btn sm ghost', `清除本篇高亮 (${passageHighlights.length})`, async () => {
+          if (!state.activeAttempt) return;
+          state.activeAttempt.highlights = (state.activeAttempt.highlights || [])
+            .filter((h) => Number(h.passage_num) !== Number(passage.passage_num));
+          await persistActiveAttempt(true);
+          render();
+        }));
+      }
+      meta.append(hlTools);
+      pane.append(meta);
+
+      if (passage.instruction) pane.append(make('p', 'ir-passage-inst', passage.instruction));
+      pane.append(make('h2', 'ir-passage-title', passage.title));
+      if (passage.subtitle) pane.append(make('p', 'ir-passage-sub', passage.subtitle));
+
+      const parasWrap = make('div', 'ir-paras-wrap');
+      (passage.paragraphs || []).forEach((para, paraIdx) => {
+        const pEl = make('div', 'ir-para');
+        pEl.dataset.paraIdx = String(paraIdx);
+        if (para.label) pEl.append(make('span', 'ir-para-lbl', para.label));
+
+        const txtEl = make('div', 'ir-para-txt');
+        txtEl.dataset.paraIdx = String(paraIdx);
+
+        const paraHls = passageHighlights.filter((h) => Number(h.para_idx) === paraIdx);
+        const segs = coreMod.applyParagraphHighlights(para.text, paraHls);
+        for (const seg of segs) {
+          if (!seg.marks.length) {
+            txtEl.append(document.createTextNode(seg.text));
+          } else {
+            const hasY = seg.marks.some((m) => m.color === 'yellow');
+            const hasG = seg.marks.some((m) => m.color === 'gray');
+            const cls = hasY && hasG ? 'ir-mark ir-mark-both' : hasY ? 'ir-mark ir-mark-yellow' : 'ir-mark ir-mark-gray';
+            const span = make('mark', cls, seg.text);
+            span.title = '点击移除此高亮';
+            span.addEventListener('click', async (ev) => {
+              ev.stopPropagation();
+              if (!state.activeAttempt) return;
+              const dropIds = new Set(seg.marks.map((m) => m.id));
+              state.activeAttempt.highlights = (state.activeAttempt.highlights || []).filter((h) => !dropIds.has(h.id));
+              await persistActiveAttempt(true);
+              render();
+            });
+            const qMark = seg.marks.find((m) => m.q);
+            if (qMark) span.append(make('span', 'ir-mark-q', `Q${qMark.q}`));
+            txtEl.append(span);
+          }
+        }
+        pEl.append(txtEl);
+        parasWrap.append(pEl);
+      });
+
+      // Selection listener -> floating yellow/gray/evidence toolbar
+      parasWrap.addEventListener('mouseup', () => {
+        setTimeout(() => showPassageSelectionTools(test, passage, parasWrap), 10);
+      });
+      pane.append(parasWrap);
+
+      // Gray-highlighted vocab strip at bottom of passage
+      const grayWords = [...new Set(
+        passageHighlights.filter((h) => h.color === 'gray' && h.text).map((h) => String(h.text).trim())
+      )];
+      if (grayWords.length) {
+        const strip = make('div', 'ir-vocab-strip');
+        const head = make('div', 'ir-vocab-strip-head');
+        head.append(
+          make('span', '', `本篇标灰生词 (${grayWords.length})`),
+          makeBtn('ir-btn sm', '复制词表', async () => {
+            const ok = await copyPlain(grayWords.join('\n'));
+            if (ok) showToast(`已复制 ${grayWords.length} 个标灰生词`);
+          }, { svg: SVG.copy })
+        );
+        const chips = make('div', 'ir-chip-list');
+        grayWords.forEach((w) => {
+          const c = make('span', 'ir-chip', w);
+          const del = make('button', '', '×');
+          del.type = 'button';
+          del.title = '移除该生词高亮';
+          del.addEventListener('click', async () => {
+            if (!state.activeAttempt) return;
+            state.activeAttempt.highlights = (state.activeAttempt.highlights || [])
+              .filter((h) => !(h.color === 'gray' && Number(h.passage_num) === Number(passage.passage_num) && String(h.text).trim() === w));
+            await persistActiveAttempt(true);
+            render();
+          });
+          c.append(del);
+          chips.append(c);
+        });
+        strip.append(head, chips);
+        pane.append(strip);
+      }
+
+      return pane;
+    }
+
+    function computeOffsetInPara(txtContainer, node, offset) {
+      const range = document.createRange();
+      range.setStart(txtContainer, 0);
+      range.setEnd(node, offset);
+      // Clone range and strip any .ir-mark-q badge text so offsets stay aligned with raw paragraph text
+      const frag = range.cloneContents();
+      frag.querySelectorAll?.('.ir-mark-q').forEach((n) => n.remove());
+      return frag.textContent.length;
+    }
+
+    function showPassageSelectionTools(test, passage, parasWrap) {
+      hideSelectionPopover();
+      const sel = window.getSelection?.();
+      if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+      const range = sel.getRangeAt(0);
+      const selectedText = String(sel.toString() || '').trim();
+      if (!selectedText || selectedText.length < 2) return;
+      if (!parasWrap.contains(range.commonAncestorContainer)) return;
+
+      const startEl = (range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement)?.closest?.('.ir-para-txt');
+      const endEl = (range.endContainer.nodeType === 1 ? range.endContainer : range.endContainer.parentElement)?.closest?.('.ir-para-txt');
+
+      const rect = range.getBoundingClientRect();
+      const pop = make('div', 'ir-sel-pop');
+
+      const addHighlight = async (color, linkQ = null) => {
+        hideSelectionPopover();
+        if (!startEl || startEl !== endEl) {
+          showToast('高亮请在同一自然段内划选', true);
+          return;
+        }
+        const paraIdx = Number(startEl.dataset.paraIdx);
+        const start = computeOffsetInPara(startEl, range.startContainer, range.startOffset);
+        const end = computeOffsetInPara(startEl, range.endContainer, range.endOffset);
+        if (end <= start) return;
+        const att = state.activeAttempt || await ensureActiveAttempt(test.test_code);
+        if (!att) return;
+        att.highlights = Array.isArray(att.highlights) ? att.highlights : [];
+        att.highlights.push({
+          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+          passage_num: passage.passage_num,
+          para_idx: paraIdx,
+          start,
+          end,
+          color,
+          q: linkQ,
+          text: selectedText.slice(0, 600),
+        });
+        sel.removeAllRanges();
+        await persistActiveAttempt(true);
+        render();
+      };
+
+      pop.append(
+        makeBtn('', '🟡 标黄定位', () => void addHighlight('yellow', state.viewMode === 'analysis' ? state.activeNoteQ : null)),
+        makeBtn('', '⬜ 标灰生词', async () => {
+          await addHighlight('gray', null);
+          if (state.viewMode === 'analysis' && state.activeNoteQ) {
+            const activeNote = state.notes.find((n) => n.test_code === test.test_code && Number(n.question_num) === Number(state.activeNoteQ));
+            if (activeNote) {
+              const cur = Array.isArray(activeNote.vocab_marks) ? [...activeNote.vocab_marks] : [];
+              if (!cur.includes(selectedText)) {
+                cur.push(selectedText);
+                await saveNotePatch(activeNote, { vocab_marks: cur }, true);
+                render();
+              }
+            }
+          }
+        })
+      );
+
+      if (state.viewMode === 'analysis' && state.activeNoteQ) {
+        const activeNote = state.notes.find((n) => n.test_code === test.test_code && Number(n.question_num) === Number(state.activeNoteQ));
+        if (activeNote) {
+          pop.append(makeBtn('', `📌 填入 Q${activeNote.question_num} 答案句`, async () => {
+            const nextEv = activeNote.evidence_sentence
+              ? `${activeNote.evidence_sentence}\n${selectedText}`
+              : selectedText;
+            await saveNotePatch(activeNote, { evidence_sentence: nextEv }, true);
+            if (startEl && startEl === endEl) {
+              await addHighlight('yellow', activeNote.question_num);
+            } else {
+              hideSelectionPopover();
+              sel.removeAllRanges();
+              render();
+            }
+            showToast(`已填入 Q${activeNote.question_num} 原文答案句`);
+          }));
+        }
+      }
+
+      document.body.append(pop);
+      const popRect = pop.getBoundingClientRect();
+      const top = Math.max(10, rect.top - popRect.height - 8);
+      const left = Math.min(window.innerWidth - popRect.width - 10, Math.max(10, rect.left + rect.width / 2 - popRect.width / 2));
+      pop.style.top = `${top}px`;
+      pop.style.left = `${left}px`;
+      selPopEl = pop;
+    }
+
+    // ---------- Right Pane: Practice / Second-Pass Mode ----------
+    function renderInlineBlanksText(text, answers, resultMap, locked, onAnswerChange) {
+      const frag = document.createDocumentFragment();
+      const re = /\{\{(\d+)\}\}/g;
+      let last = 0;
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        if (m.index > last) frag.append(document.createTextNode(text.slice(last, m.index)));
+        const qNum = Number(m[1]);
+        const res = resultMap?.[String(qNum)];
+        const inp = make('input', 'ir-inline-input');
+        inp.type = 'text';
+        inp.placeholder = `Q${qNum}`;
+        inp.setAttribute('aria-label', `第 ${qNum} 题答案`);
+        inp.value = String(answers?.[String(qNum)] ?? '');
+        inp.disabled = locked;
+        if (res) inp.classList.add(res.correct ? 'is-ok' : 'is-bad');
+        inp.addEventListener('input', () => onAnswerChange(qNum, inp.value));
+        frag.append(inp);
+        last = re.lastIndex;
+      }
+      if (last < text.length) frag.append(document.createTextNode(text.slice(last)));
+      return frag;
+    }
+
+    function renderPostSubmitFeedback(qNum, res, compact = false) {
+      if (!res) return null;
+      const bar = make('div', compact ? 'ir-qfeedback compact' : 'ir-qfeedback');
+      const status = make('span', res.correct ? 'ir-ans-ok' : 'ir-ans-bad');
+      status.textContent = res.correct
+        ? `✓ Q${qNum} 正确（${res.official_answer}）`
+        : `✗ Q${qNum} 你的答案：${res.user_answer || '未填'} ｜ 官方正解：${res.official_answer}`;
+      const picked = state.postSubmitPicked.has(Number(qNum));
+      const lbl = make('label', picked ? 'ir-pick-chk is-picked' : 'ir-pick-chk');
+      const chk = make('input');
+      chk.type = 'checkbox';
+      chk.checked = picked;
+      chk.addEventListener('change', () => {
+        if (chk.checked) state.postSubmitPicked.add(Number(qNum));
+        else state.postSubmitPicked.delete(Number(qNum));
+        lbl.classList.toggle('is-picked', chk.checked);
+        const btn = container.querySelector('.ir-enter-analysis-btn .ir-btn-txt');
+        if (btn) btn.textContent = `进入错题分析（已选 ${state.postSubmitPicked.size} 题）`;
+      });
+      lbl.append(chk, make('span', '', '加入错题分析'));
+      bar.append(status, lbl);
+      return bar;
+    }
+
+    function renderRightPracticePane(test, passage) {
+      const pane = make('section', 'ir-pane ir-pane-right');
+      pane.setAttribute('aria-label', `Passage ${passage.passage_num} 题目区`);
+
+      const att = state.activeAttempt;
+      const answers = att?.answers || {};
+      const submitted = att?.status === 'submitted';
+      const resultMap = submitted ? (att?.results?.byQuestion || {}) : null;
+
+      const setAns = (qNum, val) => {
+        if (!state.activeAttempt || state.activeAttempt.status === 'submitted') return;
+        state.activeAttempt.answers = { ...(state.activeAttempt.answers || {}), [String(qNum)]: val };
+        void persistActiveAttempt(false);
+      };
+
+      // Post-submit score + pick-for-analysis banner
+      if (submitted && att) {
+        const banner = make('div', 'ir-result-banner');
+        const left = make('div', 'ir-result-score');
+        left.append(
+          make('strong', '', `${att.score ?? 0} / ${att.total ?? test.question_count}`),
+          make('span', 'ir-meta-badge ok', `预估 Band ${Number(att.band || 0).toFixed(1)}`),
+          make('span', 'ir-meta-badge', `第 ${att.round_no} 刷 · 用时 ${coreMod.formatDuration(att.elapsed_sec)}`)
+        );
+        const right = make('div', 'ir-ws-group');
+        const goBtn = makeBtn(
+          'ir-btn blue ir-enter-analysis-btn',
+          `进入错题分析（已选 ${state.postSubmitPicked.size} 题）`,
+          async () => {
+            const nums = [...state.postSubmitPicked].sort((a, b) => a - b);
+            if (!nums.length) {
+              showToast('请先勾选至少 1 道需要分析的题目', true);
+              return;
+            }
+            for (const qn of nums) {
+              await upsertErrorNote(test, qn, { sourceMode: 'from_attempt', attempt: att });
+            }
+            state.activeNoteQ = nums[0];
+            state.viewMode = 'analysis';
+            state.pickerOpen = false;
+            const firstInfo = coreMod.extractQuestionIndex(test).map.get(nums[0]);
+            if (firstInfo) state.passageNum = firstInfo.passage_num;
+            updateUrlIfStandalone();
+            render();
+            showToast(`已生成 ${nums.length} 道错题分析卡`);
+          },
+          { svg: SVG.edit }
+        );
+        const secondPassBtn = makeBtn('ir-btn', '再开一轮二刷', () => void openTestWorkspace(test.test_code, 'practice', state.passageNum, { newRound: true }), { svg: SVG.plus });
+        right.append(goBtn, secondPassBtn);
+        banner.append(left, right);
+        pane.append(banner);
+      }
+
+      for (const group of passage.groups || []) {
+        const box = make('article', 'ir-qgroup');
+        const gHead = make('div', 'ir-qgroup-head');
+        gHead.append(
+          make('h3', 'ir-qgroup-title', group.title || `Questions ${group.range?.[0]}–${group.range?.[1]}`),
+          make('span', 'ir-qgroup-type', coreMod.formatQuestionTypeLabel(group.type))
+        );
+        box.append(gHead);
+        if (group.instruction) box.append(make('p', 'ir-qgroup-inst', group.instruction));
+        if (group.nb_reuse) box.append(make('div', 'ir-nb', 'NB  You may use any letter more than once.'));
+
+        // Reference options box for matching / summary bank
+        if (Array.isArray(group.options) && ['matching_headings', 'matching_features', 'matching_endings', 'fill_summary_bank'].includes(group.type)) {
+          const ref = make('div', 'ir-opt-ref');
+          if (group.options_title) ref.append(make('div', 'ir-opt-ref-title', group.options_title));
+          const ul = make('ul', 'ir-opt-ref-list');
+          for (const opt of group.options) {
+            const li = make('li');
+            li.append(make('b', '', opt.key), document.createTextNode(opt.text));
+            ul.append(li);
+          }
+          ref.append(ul);
+          box.append(ref);
+        }
+
+        const gtype = group.type;
+        if (gtype === 'fill_table' && group.table) {
+          if (group.table.caption) box.append(make('div', 'ir-summary-title', group.table.caption));
+          const wrap = make('div', 'ir-qtable-wrap');
+          const tbl = make('table', 'ir-qtable');
+          if (Array.isArray(group.table.headers) && group.table.headers.length) {
+            const thead = make('thead');
+            const tr = make('tr');
+            for (const h of group.table.headers) tr.append(make('th', '', h));
+            thead.append(tr);
+            tbl.append(thead);
+          }
+          const tbody = make('tbody');
+          for (const row of group.table.rows || []) {
+            const tr = make('tr');
+            for (const cell of row) {
+              const td = make('td');
+              td.append(renderInlineBlanksText(String(cell), answers, resultMap, submitted, setAns));
+              tr.append(td);
+            }
+            tbody.append(tr);
+          }
+          tbl.append(tbody);
+          wrap.append(tbl);
+          box.append(wrap);
+          if (submitted) {
+            for (const q of group.questions || []) {
+              const fb = renderPostSubmitFeedback(q.num, resultMap?.[String(q.num)], true);
+              if (fb) box.append(fb);
+            }
+          }
+        } else if (gtype === 'fill_summary' || gtype === 'fill_summary_bank') {
+          const sumBox = make('div', 'ir-summary-box');
+          if (group.content_title) sumBox.append(make('div', 'ir-summary-title', group.content_title));
+          for (const paraSeg of String(group.content || '').split('\n\n')) {
+            const p = make('p');
+            p.style.margin = '0 0 8px';
+            p.append(renderInlineBlanksText(paraSeg.trim(), answers, resultMap, submitted, setAns));
+            sumBox.append(p);
+          }
+          box.append(sumBox);
+          if (submitted) {
+            for (const q of group.questions || []) {
+              const fb = renderPostSubmitFeedback(q.num, resultMap?.[String(q.num)], true);
+              if (fb) box.append(fb);
+            }
+          }
+        } else if (gtype === 'mcq_multi') {
+          const qNums = (group.questions || []).map((q) => Number(q.num));
+          const maxPick = qNums.length || 2;
+          if (group.shared_stem) box.append(make('p', '', group.shared_stem));
+          const selectedLetters = new Set(qNums.map((n) => String(answers[String(n)] || '').trim().toUpperCase()).filter(Boolean));
+          const optWrap = make('div', 'ir-mcq-opts');
+          for (const opt of group.options || []) {
+            const key = String(opt.key).toUpperCase();
+            const b = make('button', selectedLetters.has(key) ? 'ir-mcq-opt on' : 'ir-mcq-opt');
+            b.type = 'button';
+            b.disabled = submitted;
+            b.append(make('b', '', `${opt.key}.`), make('span', 'ir-btn-txt', opt.text));
+            b.addEventListener('click', () => {
+              if (selectedLetters.has(key)) selectedLetters.delete(key);
+              else {
+                if (selectedLetters.size >= maxPick) {
+                  showToast(`本题最多选择 ${maxPick} 项`);
+                  return;
+                }
+                selectedLetters.add(key);
+              }
+              const arr = [...selectedLetters];
+              qNums.forEach((n, idx) => setAns(n, arr[idx] || ''));
+              render();
+            });
+            optWrap.append(b);
+          }
+          box.append(optWrap);
+          if (submitted) {
+            for (const q of group.questions || []) {
+              const fb = renderPostSubmitFeedback(q.num, resultMap?.[String(q.num)], true);
+              if (fb) box.append(fb);
+            }
+          }
+        } else {
+          if (group.content_title) box.append(make('div', 'ir-summary-title', group.content_title));
+          for (const q of group.questions || []) {
+            const res = resultMap?.[String(q.num)];
+            const row = make('div', 'ir-qrow' + (res ? (res.correct ? ' is-ok' : ' is-bad') : ''));
+            const main = make('div', 'ir-qrow-main');
+            main.append(make('span', 'ir-qnum', String(q.num)));
+            const stemWrap = make('div', 'ir-qstem');
+            const hasInlineBlank = /\{\{\d+\}\}/.test(String(q.stem || ''));
+            if (hasInlineBlank) {
+              stemWrap.append(renderInlineBlanksText(String(q.stem), answers, resultMap, submitted, setAns));
+            } else {
+              stemWrap.textContent = String(q.stem || '');
+            }
+            main.append(stemWrap);
+            row.append(main);
+
+            const curVal = String(answers[String(q.num)] ?? '');
+
+            if (gtype === 'tfng' || gtype === 'ynng') {
+              const choices = gtype === 'tfng' ? ['TRUE', 'FALSE', 'NOT GIVEN'] : ['YES', 'NO', 'NOT GIVEN'];
+              const bar = make('div', 'ir-choice-bar');
+              for (const ch of choices) {
+                const isOn = curVal.toUpperCase() === ch;
+                const b = makeBtn(isOn ? 'ir-choice-btn on' : 'ir-choice-btn', ch, () => {
+                  setAns(q.num, isOn ? '' : ch);
+                  render();
+                }, { disabled: submitted, pressed: isOn });
+                bar.append(b);
+              }
+              row.append(bar);
+            } else if (gtype === 'mcq_single') {
+              const wrap = make('div', 'ir-mcq-opts');
+              for (const opt of q.options || []) {
+                const isOn = curVal.toUpperCase() === String(opt.key).toUpperCase();
+                const b = make('button', isOn ? 'ir-mcq-opt on' : 'ir-mcq-opt');
+                b.type = 'button';
+                b.disabled = submitted;
+                b.append(make('b', '', `${opt.key}.`), make('span', 'ir-btn-txt', opt.text));
+                b.addEventListener('click', () => { setAns(q.num, isOn ? '' : opt.key); render(); });
+                wrap.append(b);
+              }
+              row.append(wrap);
+            } else if (['matching_info', 'matching_headings', 'matching_features', 'matching_endings'].includes(gtype)) {
+              const bar = make('div', 'ir-choice-bar');
+              for (const opt of group.options || []) {
+                const isOn = curVal.toUpperCase() === String(opt.key).toUpperCase();
+                const b = makeBtn(isOn ? 'ir-choice-btn on' : 'ir-choice-btn', opt.key, () => {
+                  setAns(q.num, isOn ? '' : opt.key);
+                  render();
+                }, { disabled: submitted, pressed: isOn, tip: opt.text });
+                bar.append(b);
+              }
+              row.append(bar);
+            } else if (!hasInlineBlank) {
+              const bar = make('div', 'ir-choice-bar');
+              const inp = make('input', 'ir-inline-input');
+              inp.type = 'text';
+              inp.placeholder = `输入 Q${q.num} 答案`;
+              inp.value = curVal;
+              inp.disabled = submitted;
+              if (res) inp.classList.add(res.correct ? 'is-ok' : 'is-bad');
+              inp.addEventListener('input', () => setAns(q.num, inp.value));
+              bar.append(inp);
+              row.append(bar);
+            }
+
+            if (res) {
+              const fb = renderPostSubmitFeedback(q.num, res, false);
+              if (fb) row.append(fb);
+            }
+            box.append(row);
+          }
+        }
+        pane.append(box);
+      }
+
+      return pane;
+    }
+
+    // ---------- Right Pane: Error Analysis Mode (Pick Q1–40 + Translation Blanks) ----------
+    function renderRightAnalysisPane(test, passage) {
+      const pane = make('section', 'ir-pane ir-pane-right');
+      pane.setAttribute('aria-label', '错题分析与翻译自测区');
+
+      const { map: qMap, ordered } = coreMod.extractQuestionIndex(test);
+      const testNotes = getNotesForTest(test.test_code);
+      const noteByQ = new Map(testNotes.map((n) => [Number(n.question_num), n]));
+
+      // Question Number Matrix Picker (works even without doing the test!)
+      const picker = make('div', 'ir-picker-panel');
+      const pHead = make('div', 'ir-picker-head');
+      pHead.append(
+        make('span', 'ir-picker-title', `自由挑选题号加入错题分析（已选 ${testNotes.length} 题 · 不做题也可直接点选）`),
+        makeBtn('ir-btn sm ghost', state.pickerOpen ? '收起题号板' : '展开全部 1–40 题号', () => {
+          state.pickerOpen = !state.pickerOpen;
+          render();
+        })
+      );
+      picker.append(pHead);
+
+      if (state.pickerOpen) {
+        const rows = make('div', 'ir-picker-rows');
+        for (const p of test.passages || []) {
+          const pQuestions = ordered.filter((q) => q.passage_num === p.passage_num);
+          const r = make('div', 'ir-picker-row');
+          r.append(make('span', 'ir-picker-plbl', `P${p.passage_num}`));
+          const grid = make('div', 'ir-picker-grid');
+          for (const q of pQuestions) {
+            const existing = noteByQ.get(q.num);
+            const cls = [
+              'ir-qpick-btn',
+              existing ? 'is-selected' : '',
+              existing ? (existing.status === 'reviewed' ? 'st-reviewed' : existing.status === 'ready_for_review' ? 'st-ready' : 'st-draft') : '',
+            ].filter(Boolean).join(' ');
+            const b = makeBtn(cls, String(q.num), async () => {
+              if (existing) {
+                state.activeNoteQ = q.num;
+                state.passageNum = q.passage_num;
+                updateUrlIfStandalone();
+                render();
+                const cardEl = container.querySelector(`.ir-ecard[data-q="${q.num}"]`);
+                cardEl?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              } else {
+                const created = await upsertErrorNote(test, q.num, {
+                  sourceMode: state.activeAttempt?.status === 'submitted' ? 'from_attempt' : 'manual_pick',
+                  attempt: state.activeAttempt,
+                });
+                if (created) {
+                  state.activeNoteQ = q.num;
+                  state.passageNum = q.passage_num;
+                  updateUrlIfStandalone();
+                  render();
+                }
+              }
+            }, { tip: `Q${q.num} · ${coreMod.formatQuestionTypeLabel(q.group_type)}` });
+            grid.append(b);
+          }
+          r.append(grid);
+          rows.append(r);
+        }
+        picker.append(rows);
+      }
+      pane.append(picker);
+
+      // Action bar for filtering & handing off to Antigravity for manual grading
+      const bar = make('div', 'ir-analysis-bar');
+      const filtSeg = make('div', 'ir-seg');
+      [
+        ['all', `本套全部 (${testNotes.length})`],
+        ['passage', `仅 P${passage.passage_num} (${testNotes.filter((n) => Number(n.passage_num) === Number(passage.passage_num)).length})`],
+      ].forEach(([k, lbl]) => {
+        const b = makeBtn(state.analysisFilter === k ? 'on' : '', lbl, () => {
+          state.analysisFilter = k;
+          render();
+        });
+        filtSeg.append(b);
+      });
+      const actions = make('div', 'ir-ws-group');
+      actions.append(
+        makeBtn('ir-btn sm pri', '复制批改口令', async () => {
+          const cmd = coreMod.buildReviewPromptCommand(test.test_code, testNotes);
+          const ok = await copyPlain(cmd);
+          if (ok) showToast('已复制批改口令，直接粘贴到对话叫我批改即可');
+        }, { svg: SVG.copy, disabled: !testNotes.length }),
+        makeBtn('ir-btn sm', '导出 Obsidian 卡', async () => {
+          const md = coreMod.buildObsidianErrorCardMarkdown(test, testNotes);
+          const ok = await copyPlain(md);
+          if (ok) showToast('已复制 Obsidian 错题精析卡 Markdown');
+        }, { svg: SVG.book, disabled: !testNotes.length })
+      );
+      bar.append(filtSeg, actions);
+      pane.append(bar);
+
+      const shownNotes = state.analysisFilter === 'passage'
+        ? testNotes.filter((n) => Number(n.passage_num) === Number(passage.passage_num))
+        : testNotes;
+
+      if (!shownNotes.length) {
+        const empty = make('div', 'ir-empty-card');
+        empty.style.margin = '18px auto';
+        empty.append(
+          make('h3', '', '还没有选中要分析的错题'),
+          make('p', '', '你可以点击上方任意题号（1–40）直接开始做错题分析，也可以先切到「做题 / 二刷」完成一套后再批量勾选错题。')
+        );
+        pane.append(empty);
+        return pane;
+      }
+
+      const statusTextMap = {
+        draft: ['待填翻译', 'warn'],
+        ready_for_review: ['已填 · 待批改', ''],
+        reviewed: ['已完成复盘', 'ok'],
+      };
+
+      for (const note of shownNotes) {
+        const qInfo = qMap.get(Number(note.question_num));
+        const isActive = Number(state.activeNoteQ) === Number(note.question_num);
+        const card = make('article', isActive ? 'ir-ecard is-active' : 'ir-ecard');
+        card.dataset.q = String(note.question_num);
+        card.addEventListener('focusin', () => {
+          if (Number(state.activeNoteQ) !== Number(note.question_num)) {
+            state.activeNoteQ = Number(note.question_num);
+            container.querySelectorAll('.ir-ecard').forEach((el) => el.classList.toggle('is-active', el === card));
+            if (Number(note.passage_num) !== Number(state.passageNum)) {
+              state.passageNum = Number(note.passage_num);
+              updateUrlIfStandalone();
+              render();
+            }
+          }
+        });
+
+        // Header
+        const head = make('div', 'ir-ecard-head');
+        const titleWrap = make('div', 'ir-ecard-title');
+        const [stLabel, stTone] = statusTextMap[note.status] || statusTextMap.draft;
+        titleWrap.append(
+          make('span', 'ir-code-badge', `Q${note.question_num}`),
+          make('span', '', coreMod.formatQuestionTypeLabel(note.question_type || qInfo?.group_type)),
+          make('span', 'ir-meta-badge', `Passage ${note.passage_num}`),
+          make('span', `ir-meta-badge ${stTone}`.trim(), stLabel)
+        );
+        const headBtns = make('div', 'ir-ws-group');
+        if (Number(note.passage_num) !== Number(state.passageNum)) {
+          headBtns.append(makeBtn('ir-btn sm ghost', `看 P${note.passage_num} 原文`, () => {
+            state.activeNoteQ = Number(note.question_num);
+            state.passageNum = Number(note.passage_num);
+            updateUrlIfStandalone();
+            render();
+          }));
+        }
+        headBtns.append(makeBtn('ir-btn sm ghost', '移除', () => void deleteErrorNote(note)));
+        head.append(titleWrap, headBtns);
+        card.append(head);
+
+        // Question Stem & Options
+        const stemBox = make('div', 'ir-ecard-stem');
+        stemBox.append(make('b', '', `Q${note.question_num}: `), document.createTextNode(note.question_stem || qInfo?.stem || ''));
+        if (qInfo?.options?.length) {
+          const ul = make('ul', 'ir-opt-ref-list');
+          ul.style.marginTop = '6px';
+          for (const o of qInfo.options) {
+            const li = make('li');
+            li.append(make('b', '', `${o.key}.`), document.createTextNode(o.text));
+            ul.append(li);
+          }
+          stemBox.append(ul);
+        } else if (qInfo?.group_options?.length && ['matching_features', 'matching_headings', 'matching_endings', 'fill_summary_bank'].includes(qInfo.group_type)) {
+          const optLine = make('div', '');
+          optLine.style.cssText = 'margin-top:6px;font-size:12px;color:var(--ir-fg2)';
+          optLine.textContent = (qInfo.options_title ? `${qInfo.options_title}: ` : '选项: ') +
+            qInfo.group_options.map((o) => `${o.key} ${o.text}`).join(' ｜ ');
+          stemBox.append(optLine);
+        }
+        card.append(stemBox);
+
+        // User Answer vs Official Answer
+        const ansRow = make('div', 'ir-ecard-ansrow');
+        const uaLbl = make('label', '', '你的作答 ❌');
+        const uaInp = make('input');
+        uaInp.type = 'text';
+        uaInp.placeholder = '输入当时错答（可选）';
+        uaInp.value = note.user_answer || '';
+        uaInp.addEventListener('input', () => void saveNotePatch(note, { user_answer: uaInp.value }));
+        ansRow.append(
+          uaLbl,
+          uaInp,
+          make('span', 'ir-meta-badge ok', `官方正解 🟢 ${note.official_answer || qInfo?.display_answer || ''}`)
+        );
+        card.append(ansRow);
+
+        // Evidence Sentence Field
+        const evField = make('div', 'ir-field');
+        const evHead = make('div', 'ir-field-head');
+        const evId = `ir-ev-${note.question_num}`;
+        const evLbl = make('label', '', '🔍 原文答案句准星（完整无删节原句）');
+        evLbl.setAttribute('for', evId);
+        const evBtn = makeBtn('ir-btn sm ghost', '← 填入左侧选中文字', () => {
+          const selText = String(window.getSelection?.()?.toString() || '').trim();
+          if (!selText) {
+            showToast('请先在左侧文章里鼠标拖选答案句，再点此填入');
+            return;
+          }
+          evTa.value = evTa.value.trim() ? `${evTa.value.trim()}\n${selText}` : selText;
+          void saveNotePatch(note, { evidence_sentence: evTa.value }, true);
+          showToast(`已填入 Q${note.question_num} 原文答案句`);
+        });
+        evHead.append(evLbl, evBtn);
+        const evTa = make('textarea', 'ir-textarea is-evidence');
+        evTa.id = evId;
+        evTa.placeholder = '在左侧文章划选原句点击「填入答案句」，或直接粘贴完整原文答案句…';
+        evTa.value = note.evidence_sentence || '';
+        evTa.addEventListener('input', () => void saveNotePatch(note, { evidence_sentence: evTa.value }));
+        evField.append(evHead, evTa);
+        card.append(evField);
+
+        // 【题目翻译】 Blank
+        const qtField = make('div', 'ir-field');
+        const qtId = `ir-qt-${note.question_num}`;
+        const qtHead = make('div', 'ir-field-head');
+        const qtLbl = make('label', '', '✍️ 【题目翻译】（请在此作答）');
+        qtLbl.setAttribute('for', qtId);
+        qtHead.append(qtLbl);
+        const qtTa = make('textarea', 'ir-textarea');
+        qtTa.id = qtId;
+        qtTa.placeholder = '输入你对英文题干的中文翻译（自动保存至云端）…';
+        qtTa.value = note.question_translation || '';
+        qtTa.addEventListener('input', () => void saveNotePatch(note, { question_translation: qtTa.value }));
+        qtField.append(qtHead, qtTa);
+        card.append(qtField);
+
+        // 【答案句翻译】 Blank
+        const etField = make('div', 'ir-field');
+        const etId = `ir-et-${note.question_num}`;
+        const etHead = make('div', 'ir-field-head');
+        const etLbl = make('label', '', '✍️ 【答案句翻译】（请在此作答）');
+        etLbl.setAttribute('for', etId);
+        etHead.append(etLbl);
+        const etTa = make('textarea', 'ir-textarea');
+        etTa.id = etId;
+        etTa.placeholder = '输入你对原文答案句的中文翻译（不会翻的词可直接保留英文，方便我批改时扫盲入库）…';
+        etTa.value = note.evidence_translation || '';
+        etTa.addEventListener('input', () => void saveNotePatch(note, { evidence_translation: etTa.value }));
+        etField.append(etHead, etTa);
+        card.append(etField);
+
+        // Error Tags ([V] [L] [S] [T])
+        const tagRow = make('div', 'ir-tag-row');
+        tagRow.append(make('span', 'ir-meta-badge', '错因标签'));
+        const activeTags = new Set(Array.isArray(note.error_tags) ? note.error_tags : []);
+        for (const t of coreMod.ERROR_TAGS) {
+          const isOn = activeTags.has(t.code);
+          const tb = makeBtn(isOn ? 'ir-tag-btn on' : 'ir-tag-btn', t.label, async () => {
+            if (activeTags.has(t.code)) activeTags.delete(t.code);
+            else activeTags.add(t.code);
+            await saveNotePatch(note, { error_tags: [...activeTags] }, true);
+            render();
+          }, { pressed: isOn });
+          tagRow.append(tb);
+        }
+        card.append(tagRow);
+
+        // Vocab Marks (gray words for future vocab integration)
+        const vField = make('div', 'ir-field');
+        const vHead = make('div', 'ir-field-head');
+        vHead.append(make('label', '', '📝 卡点生词 / 表达（后续与背词库打通）'));
+        vField.append(vHead);
+        const vChips = make('div', 'ir-chip-list');
+        const vList = Array.isArray(note.vocab_marks) ? note.vocab_marks : [];
+        vList.forEach((word, wi) => {
+          const label = typeof word === 'string' ? word : String(word?.word || '');
+          if (!label) return;
+          const chip = make('span', 'ir-chip', label);
+          const rm = make('button', '', '×');
+          rm.type = 'button';
+          rm.addEventListener('click', async () => {
+            const next = vList.filter((_, idx) => idx !== wi);
+            await saveNotePatch(note, { vocab_marks: next }, true);
+            render();
+          });
+          chip.append(rm);
+          vChips.append(chip);
+        });
+        const vAddRow = make('div', 'ir-vocab-add-row');
+        const vInp = make('input');
+        vInp.type = 'text';
+        vInp.placeholder = '输入生词或短语按回车添加（如 radiocarbon dating）';
+        const doAddVocab = async () => {
+          const val = vInp.value.trim();
+          if (!val) return;
+          const next = [...vList, val];
+          vInp.value = '';
+          await saveNotePatch(note, { vocab_marks: next }, true);
+          render();
+        };
+        // IME-safe Enter handling per Modern Web Guidance
+        vInp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (e.isComposing || e.keyCode === 229) return;
+            void doAddVocab();
+          }
+        });
+        vAddRow.append(vInp, makeBtn('ir-btn sm', '添加', () => void doAddVocab()));
+        vField.append(vChips, vAddRow);
+        card.append(vField);
+
+        // Self Note
+        const snField = make('div', 'ir-field');
+        const snTa = make('textarea', 'ir-textarea');
+        snTa.style.minBlockSize = '2lh';
+        snTa.placeholder = '个人思路 / 备注（可选，比如当时为什么错选了 NG）…';
+        snTa.value = note.self_note || '';
+        snTa.addEventListener('input', () => void saveNotePatch(note, { self_note: snTa.value }));
+        snField.append(snTa);
+        card.append(snField);
+
+        // Card Footer
+        const foot = make('div', 'ir-ecard-foot');
+        const nextStatus = note.status === 'ready_for_review' ? 'draft' : 'ready_for_review';
+        const toggleBtn = makeBtn(
+          note.status === 'ready_for_review' ? 'ir-btn sm ok' : 'ir-btn sm pri',
+          note.status === 'ready_for_review' ? '✓ 已填好 · 等待批改（点击改回草稿）' : '填好了 · 标记待批改',
+          async () => {
+            await saveNotePatch(note, { status: nextStatus }, true);
+            render();
+            showToast(nextStatus === 'ready_for_review' ? `Q${note.question_num} 已标为待批改` : `Q${note.question_num} 已改回待填`);
+          },
+          { svg: SVG.check }
+        );
+        foot.append(toggleBtn, make('span', 'ir-meta-badge', note.source_mode === 'manual_pick' ? '手挑题号' : '来自做题记录'));
+        card.append(foot);
+
+        // Graded Review Write-back Display (populated when user asks Antigravity to grade manually)
+        const rev = note.ai_review && typeof note.ai_review === 'object' ? note.ai_review : null;
+        if (rev && Object.keys(rev).length) {
+          const revBox = make('div', 'ir-review-box');
+          revBox.append(make('strong', '', '🎓 导师精批回写记录'));
+          const addSec = (title, bodyText, open = false) => {
+            if (!bodyText) return;
+            const d = make('details', 'ir-review-details');
+            if (open) d.open = true;
+            d.append(make('summary', '', title), make('div', 'ir-review-details-body', bodyText));
+            revBox.append(d);
+          };
+          const qRev = [
+            rev.question_optimal_translation ? `🎯 导师最优翻译：${rev.question_optimal_translation}` : '',
+            rev.question_critique ? `🔴 红笔纠偏：${rev.question_critique}` : '',
+          ].filter(Boolean).join('\n\n');
+          const eRev = [
+            rev.evidence_optimal_translation ? `🎯 导师最优翻译：${rev.evidence_optimal_translation}` : '',
+            rev.evidence_critique ? `🔴 红笔纠偏：${rev.evidence_critique}` : '',
+          ].filter(Boolean).join('\n\n');
+          addSec('🔴 题目翻译 · 导师精批与最优翻译', qRev, true);
+          addSec('🔴 答案句翻译 · 导师精批与最优翻译', eRev, true);
+          addSec('🔁 同义替换与考点对齐', rev.paraphrase_alignment);
+          addSec('🎓 考点剖析与 4 步推导过程', rev.derivation);
+          addSec('👨‍🏫 教学资产 · 备课点穴语', rev.teaching_tip);
+          card.append(revBox);
+        }
+
+        pane.append(card);
+      }
+
+      return pane;
+    }
+
+    // ---------- Workspace View (Toolbar + Resizable Split Pane) ----------
+    function renderWorkspace(test) {
+      const passage = (test.passages || []).find((p) => Number(p.passage_num) === Number(state.passageNum)) || test.passages[0];
+      const testAttempts = getAttemptsForTest(test.test_code);
+      const testNotes = getNotesForTest(test.test_code);
+
+      const bar = make('div', 'ir-ws-bar');
+      const leftGrp = make('div', 'ir-ws-group');
+      leftGrp.append(
+        makeBtn('ir-btn sm ghost', '题库', backToCatalog, { svg: SVG.back, tip: '返回题库列表' }),
+        make('span', 'ir-code-badge', `C${test.book} T${test.test_num}`)
+      );
+
+      // Mode switch: 做题/二刷 vs 错题分析
+      const modeSeg = make('div', 'ir-seg');
+      modeSeg.append(
+        makeBtn(state.viewMode === 'practice' ? 'on' : '', '做题 / 二刷', () => void openTestWorkspace(test.test_code, 'practice', state.passageNum)),
+        makeBtn(state.viewMode === 'analysis' ? 'on' : '', `错题分析 (${testNotes.length})`, () => void openTestWorkspace(test.test_code, 'analysis', state.passageNum))
+      );
+      leftGrp.append(modeSeg);
+
+      // Passage switcher: P1 | P2 | P3
+      const pSeg = make('div', 'ir-seg');
+      for (const p of test.passages || []) {
+        const pn = Number(p.passage_num);
+        pSeg.append(makeBtn(pn === Number(passage.passage_num) ? 'on' : '', `P${pn}`, () => {
+          state.passageNum = pn;
+          updateUrlIfStandalone();
+          render();
+        }, { tip: p.title }));
+      }
+      leftGrp.append(pSeg);
+
+      const rightGrp = make('div', 'ir-ws-group');
+      const saveEl = make('span', 'ir-save-state' + (state.saveBad ? ' bad' : state.saveStatus.includes('已') ? ' ok' : ''), state.saveStatus);
+      rightGrp.append(saveEl);
+
+      if (state.viewMode === 'practice' && state.activeAttempt) {
+        // Round selector
+        if (testAttempts.length > 1) {
+          const sel = make('select', 'ir-pill');
+          sel.setAttribute('aria-label', '切换刷题轮次');
+          for (const a of testAttempts) {
+            const opt = make('option', '', `第 ${a.round_no} 刷${a.status === 'submitted' ? ` (${a.score}/${a.total})` : ' · 进行中'}`);
+            opt.value = a.id;
+            if (a.id === state.activeAttempt.id) opt.selected = true;
+            sel.append(opt);
+          }
+          sel.addEventListener('change', () => {
+            const found = testAttempts.find((a) => a.id === sel.value);
+            if (!found) return;
+            stopTimer();
+            state.activeAttempt = found;
+            state.postSubmitPicked.clear();
+            if (found.status === 'submitted') {
+              (found.results?.wrongNums || []).forEach((n) => state.postSubmitPicked.add(Number(n)));
+            }
+            render();
+          });
+          rightGrp.append(sel);
+        } else {
+          rightGrp.append(make('span', 'ir-meta-badge', `第 ${state.activeAttempt.round_no} 刷`));
+        }
+
+        // Timer
+        if (state.activeAttempt.status !== 'submitted') {
+          const timerBtn = make('button', 'ir-timer', `${state.timerRunning ? '⏸' : '▶'} ${coreMod.formatDuration(state.activeAttempt.elapsed_sec)}`);
+          timerBtn.type = 'button';
+          timerBtn.title = '点击开始或暂停计时';
+          timerBtn.addEventListener('click', () => {
+            if (state.timerRunning) {
+              stopTimer();
+              void persistActiveAttempt(false);
+              timerBtn.textContent = `▶ ${coreMod.formatDuration(state.activeAttempt.elapsed_sec)}`;
+            } else {
+              state.timerRunning = true;
+              state.timerHandle = setInterval(() => {
+                if (!state.activeAttempt || state.activeAttempt.status === 'submitted') { stopTimer(); return; }
+                state.activeAttempt.elapsed_sec = (Number(state.activeAttempt.elapsed_sec) || 0) + 1;
+                timerBtn.textContent = `⏸ ${coreMod.formatDuration(state.activeAttempt.elapsed_sec)}`;
+              }, 1000);
+              timerBtn.textContent = `⏸ ${coreMod.formatDuration(state.activeAttempt.elapsed_sec)}`;
+            }
+          });
+          rightGrp.append(timerBtn);
+
+          rightGrp.append(makeBtn('ir-btn sm pri', '交卷判分', async () => {
+            stopTimer();
+            const graded = coreMod.gradeTest(test, state.activeAttempt.answers || {}, 'full');
+            state.activeAttempt.status = 'submitted';
+            state.activeAttempt.results = graded;
+            state.activeAttempt.score = graded.score;
+            state.activeAttempt.total = graded.total;
+            state.activeAttempt.band = graded.band;
+            state.activeAttempt.submitted_at = new Date().toISOString();
+            state.postSubmitPicked.clear();
+            graded.wrongNums.forEach((n) => state.postSubmitPicked.add(Number(n)));
+            await persistActiveAttempt(true);
+            render();
+            showToast(`得分 ${graded.score}/${graded.total}（预估 Band ${graded.band.toFixed(1)}），可在下方勾选错题进入分析`);
+          }, { svg: SVG.check }));
+        } else {
+          rightGrp.append(makeBtn('ir-btn sm', '新建二刷', () => void openTestWorkspace(test.test_code, 'practice', state.passageNum, { newRound: true }), { svg: SVG.plus }));
+        }
+      }
+
+      if (!isStandalone) {
+        const popUrl = `${STANDALONE_URL}?test=${encodeURIComponent(test.test_code)}&mode=${encodeURIComponent(state.viewMode)}&p=${passage.passage_num}`;
+        rightGrp.append(makeIconLink('ir-icon-btn', popUrl, SVG.external, '新窗口全屏打开当前试卷'));
+      }
+
+      bar.append(leftGrp, rightGrp);
+
+      // Resizable Two-Pane Split Workspace
+      const split = make('div', 'ir-split');
+      const leftPane = renderLeftPassagePane(test, passage);
+      const splitter = make('div', 'ir-splitter');
+      splitter.setAttribute('role', 'separator');
+      splitter.setAttribute('aria-orientation', 'vertical');
+      splitter.setAttribute('aria-label', '拖动调整左右栏宽度（双击重置 50/50）');
+      splitter.setAttribute('aria-valuemin', '26');
+      splitter.setAttribute('aria-valuemax', '74');
+      splitter.setAttribute('tabindex', '0');
+      splitter.title = '左右拖动调整分栏比例（双击重置）';
+      const rightPane = state.viewMode === 'analysis'
+        ? renderRightAnalysisPane(test, passage)
+        : renderRightPracticePane(test, passage);
+
+      split.append(leftPane, splitter, rightPane);
+      wireSplitter(split, splitter);
+
+      container.append(bar, split);
+    }
+
+    // ---------- Catalog View (Cards inside 资料 › 题库 & Standalone Home) ----------
+    function renderCatalog() {
+      const books = [...new Set(state.tests.map((t) => Number(t.book)).filter(Boolean))].sort((a, b) => b - a);
+      const q = state.query.trim().toLowerCase();
+      const filtered = state.tests.filter((t) => {
+        if (state.bookFilter !== 'all' && Number(t.book) !== Number(state.bookFilter)) return false;
+        if (!q) return true;
+        const hay = `${t.test_code} c${t.book} t${t.test_num} ${t.title || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      const pendingReviewCount = state.notes.filter((n) => n.status === 'ready_for_review').length;
+      const draftCount = state.notes.filter((n) => n.status === 'draft').length;
+
+      const topBar = make('div', 'ir-catalog-bar');
+      const stats = make('div', 'ir-stats');
+      const addStat = (label, val) => {
+        const s = make('span');
+        s.append(document.createTextNode(label + ' '), make('b', '', String(val)));
+        stats.append(s);
+      };
+      addStat('已入库', `${state.tests.length} 套`);
+      addStat('刷题记录', `${state.attempts.filter((a) => a.status === 'submitted').length} 次`);
+      addStat('错题卡', `${state.notes.length} 题`);
+      if (pendingReviewCount) addStat('待批改', `${pendingReviewCount} 题`);
+      else if (draftCount) addStat('待填译文', `${draftCount} 题`);
+
+      const pills = make('div', 'ir-book-pills');
+      pills.append(makeBtn(state.bookFilter === 'all' ? 'ir-pill on' : 'ir-pill', '全部', () => { state.bookFilter = 'all'; render(); }));
+      for (const b of books) {
+        pills.append(makeBtn(Number(state.bookFilter) === b ? 'ir-pill on' : 'ir-pill', `C${b}`, () => { state.bookFilter = b; render(); }));
+      }
+      topBar.append(stats, pills);
+      container.append(topBar);
+
+      if (!filtered.length) {
+        const empty = make('div', 'ir-empty-card');
+        empty.append(
+          make('h3', '', state.tests.length ? '没有匹配的真题' : '题库暂未导入真题'),
+          make('p', '', state.tests.length
+            ? '试试清空搜索词或切换册数筛选。'
+            : '使用 Manager/scripts/ielts_reading_tools.py 导入 C14–C21 JSON 后会自动出现在这里。')
+        );
+        container.append(empty);
+        return;
+      }
+
+      const grid = make('div', 'ir-grid');
+      for (const test of filtered) {
+        const atts = getAttemptsForTest(test.test_code);
+        const submittedAtts = atts.filter((a) => a.status === 'submitted');
+        const notes = getNotesForTest(test.test_code);
+        const bestAtt = submittedAtts.length
+          ? submittedAtts.reduce((best, cur) => ((cur.score || 0) >= (best.score || 0) ? cur : best), submittedAtts[0])
+          : null;
+
+        const card = make('article', 'ir-card');
+        const cTop = make('div', 'ir-card-top');
+        const badges = make('div', 'ir-card-badges');
+        badges.append(
+          make('span', 'ir-code-badge', `C${test.book} T${test.test_num}`),
+          make('span', 'ir-meta-badge', `${test.question_count || 40} 题`)
+        );
+        if (bestAtt) {
+          badges.append(make('span', 'ir-meta-badge ok', `已刷 ${submittedAtts.length} 次 · 最高 ${bestAtt.score}/${bestAtt.total} (B${Number(bestAtt.band || 0).toFixed(1)})`));
+        } else if (atts.length) {
+          badges.append(make('span', 'ir-meta-badge warn', `第 ${atts[0].round_no} 刷进行中`));
+        }
+        if (notes.length) {
+          const readyCnt = notes.filter((n) => n.status === 'ready_for_review').length;
+          badges.append(make('span', readyCnt ? 'ir-meta-badge warn' : 'ir-meta-badge', `错题 ${notes.length}${readyCnt ? ` · 待批 ${readyCnt}` : ''}`));
+        }
+        cTop.append(badges);
+        if (!isStandalone) {
+          cTop.append(makeIconLink('ir-icon-btn', `${STANDALONE_URL}?test=${encodeURIComponent(test.test_code)}`, SVG.external, `新窗口全屏打开 ${test.test_code}`));
+        }
+        card.append(cTop);
+
+        const ul = make('ul', 'ir-card-passages');
+        for (const p of test.passages || []) {
+          const li = make('li');
+          li.append(make('span', 'ir-pnum', `P${p.passage_num}`), make('span', '', p.title));
+          ul.append(li);
+        }
+        card.append(ul);
+
+        const acts = make('div', 'ir-card-actions');
+        acts.append(
+          makeBtn('ir-btn sm pri', atts.length ? '继续 / 二刷' : '开始做题', () => void openTestWorkspace(test.test_code, 'practice', 1)),
+          makeBtn('ir-btn sm', notes.length ? `错题分析 (${notes.length})` : '直接错题分析', () => void openTestWorkspace(test.test_code, 'analysis', 1))
+        );
+        card.append(acts);
+        grid.append(card);
+      }
+      container.append(grid);
+    }
+
+    // ---------- Mount Topbar Controls (inside 资料 › 题库) ----------
+    function syncTopbarControls() {
+      if (!topbarRight) return;
+      topbarRight.textContent = '';
+      topbarRight.classList?.add('fb-search-group');
+      topbarRight.setAttribute?.('role', 'search');
+
+      const search = make('input', 'fb-search fb-top-search ir-lib-search');
+      search.type = 'search';
+      search.placeholder = '搜册号 / C18T1 / 文章标题';
+      search.setAttribute('aria-label', '搜索雅思阅读题库');
+      search.value = state.query;
+      search.addEventListener('input', () => {
+        state.query = search.value;
+        if (state.viewMode === 'catalog') renderBodyOnly();
+      });
+      search.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (e.isComposing || e.keyCode === 229) return;
+          search.blur();
+        }
+      });
+
+      const refreshBtn = makeBtn('wayon-icon-btn fb-icon-btn', '', () => void loadAllData(true), { svg: SVG.refresh, label: '刷新题库', tip: '刷新云端题库与错题记录' });
+      const openHref = state.activeTestCode && state.viewMode !== 'catalog'
+        ? `${STANDALONE_URL}?test=${encodeURIComponent(state.activeTestCode)}&mode=${encodeURIComponent(state.viewMode)}&p=${state.passageNum}`
+        : STANDALONE_URL;
+      const openLink = makeIconLink('wayon-icon-btn fb-icon-btn mr-lib-open-student', openHref, SVG.external, '新窗口独立全屏打开题库');
+      topbarRight.append(search, refreshBtn, openLink);
+    }
+
+    function renderBodyOnly() {
+      const prevKey = container.dataset.irViewKey || '';
+      const nextKey = `${state.activeTestCode || ''}:${state.viewMode}:${state.passageNum}`;
+      const preserveScroll = prevKey && prevKey === nextKey;
+      const prevLeftScroll = preserveScroll ? (container.querySelector('.ir-pane-left')?.scrollTop || 0) : 0;
+      const prevRightScroll = preserveScroll ? (container.querySelector('.ir-pane-right')?.scrollTop || 0) : 0;
+
+      container.textContent = '';
+      container.dataset.irViewKey = nextKey;
+      container.classList.toggle('is-workspace', state.viewMode !== 'catalog' && Boolean(state.activeTestCode));
+      if (isStandalone) {
+        const shell = container.closest('.ir-standalone-shell');
+        shell?.classList.toggle('is-catalog', state.viewMode === 'catalog' || !state.activeTestCode);
+      }
+
+      if (state.loading && !state.tests.length) {
+        const card = make('div', 'ir-empty-card');
+        card.append(make('h3', '', '正在读取私有题库…'), make('p', '', '正在从 Supabase 拉取你的真题、二刷进度与错题记录。'));
+        container.append(card);
+        return;
+      }
+      if (state.error) {
+        const card = make('div', 'ir-empty-card');
+        card.append(
+          make('h3', '', '无法载入题库'),
+          make('p', '', state.error),
+          makeBtn('ir-btn pri', '重试', () => void loadAllData(true))
+        );
+        container.append(card);
+        return;
+      }
+
+      if (state.viewMode !== 'catalog' && state.activeTestCode) {
+        const test = getTestByCode(state.activeTestCode);
+        if (test) {
+          renderWorkspace(test);
+          if (preserveScroll) {
+            const lp = container.querySelector('.ir-pane-left');
+            const rp = container.querySelector('.ir-pane-right');
+            if (lp) lp.scrollTop = prevLeftScroll;
+            if (rp) rp.scrollTop = prevRightScroll;
+          }
+          return;
+        }
+      }
+      renderCatalog();
+    }
+
+    function render() {
+      if (!isStandalone) syncTopbarControls();
+      renderBodyOnly();
+    }
+
+    return {
+      state,
+      loadAllData,
+      openTestWorkspace,
+      backToCatalog,
+      render,
+    };
+  }
+
+  // ---------- Embedded Workbench Entry: 资料 › 题库 ----------
+  function renderLibraryBank(container, topbarRight) {
+    ensureStyles();
+    container.className = 'ir-embed-root';
+    const ctrl = createController({
+      container,
+      topbarRight,
+      clientGetter: () => globalThis.wayonSupabaseClient?.client || null,
+      isStandalone: false,
+    });
+    void ctrl.loadAllData(false);
+    return ctrl;
+  }
+
+  // ---------- Standalone Page Entry: ielts-reading.html ----------
+  async function mountStandalone({ container, client, headerRight }) {
+    ensureStyles();
+    await loadCore();
+
+    const showSignIn = (msg = '') => {
+      container.textContent = '';
+      const card = make('form', 'ir-auth-card');
+      card.append(
+        make('h2', '', '登录 Wayon 私人题库'),
+        make('p', '', '剑桥阅读真题与错题记录仅存储在你的私人云端表，请使用工作台管理员账号登录。')
+      );
+      const emailInp = make('input');
+      emailInp.type = 'email';
+      emailInp.placeholder = '管理员邮箱';
+      emailInp.autocomplete = 'username';
+      emailInp.required = true;
+      const pwdInp = make('input');
+      pwdInp.type = 'password';
+      pwdInp.placeholder = '密码';
+      pwdInp.autocomplete = 'current-password';
+      pwdInp.required = true;
+      const errP = make('p', '', msg);
+      errP.style.color = 'var(--ir-bad-fg)';
+      errP.hidden = !msg;
+      const subBtn = make('button', 'ir-btn pri');
+      subBtn.type = 'submit';
+      subBtn.style.width = '100%';
+      subBtn.append(make('span', 'ir-btn-txt', '登录进入题库'));
+      card.append(emailInp, pwdInp, errP, subBtn);
+      card.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        subBtn.disabled = true;
+        errP.hidden = true;
+        const { error } = await client.auth.signInWithPassword({
+          email: emailInp.value.trim(),
+          password: pwdInp.value,
+        });
+        if (error) {
+          subBtn.disabled = false;
+          errP.textContent = '登录失败：' + error.message;
+          errP.hidden = false;
+          return;
+        }
+        await bootAuthed();
+      });
+      container.append(card);
+    };
+
+    const bootAuthed = async () => {
+      const { data } = await client.auth.getSession();
+      if (!data?.session?.user?.id) {
+        showSignIn();
+        return;
+      }
+      const ctrl = createController({
+        container,
+        topbarRight: null,
+        clientGetter: () => client,
+        isStandalone: true,
+      });
+      if (headerRight) {
+        headerRight.textContent = '';
+        const search = make('input', 'ir-pill');
+        search.type = 'search';
+        search.placeholder = '搜册号 / C18T1 / 标题';
+        search.style.cssText = 'min-width:190px;text-align:left;cursor:text';
+        const refreshBtn = makeBtn('ir-icon-btn', '', () => void ctrl.loadAllData(true), { svg: SVG.refresh, label: '刷新' });
+        const backBtn = make('a', 'ir-btn sm', '← 返回工作台');
+        backBtn.href = './';
+        headerRight.append(search, refreshBtn, backBtn);
+
+        search.addEventListener('input', () => {
+          ctrl.state.query = search.value;
+          if (ctrl.state.viewMode === 'catalog') ctrl.render();
+        });
+      }
+
+      const ok = await ctrl.loadAllData(true);
+      if (!ok) return;
+
+      const params = new URLSearchParams(window.location.search);
+      const tCode = (params.get('test') || '').trim().toUpperCase();
+      const mode = (params.get('mode') || 'practice').trim();
+      const pNum = Number(params.get('p') || 1) || 1;
+      if (tCode && ctrl.state.tests.some((t) => t.test_code === tCode)) {
+        await ctrl.openTestWorkspace(tCode, mode === 'analysis' ? 'analysis' : 'practice', pNum);
+      }
+    };
+
+    await bootAuthed();
+  }
+
+  document.addEventListener('mousedown', (e) => {
+    if (selPopEl && !selPopEl.contains(e.target)) hideSelectionPopover();
+  });
+
+  globalThis.wayonIeltsReading = {
+    renderLibraryBank,
+    mountStandalone,
+    loadCore,
+  };
+})();
