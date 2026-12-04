@@ -1,5 +1,61 @@
 // Pure logic core for Wayon IELTS Academic Reading (browser + Node unit-testable, zero DOM).
 
+export const HIGHLIGHT_COLORS = [
+  { id: 'yellow', label: '柠黄', isVocab: false },
+  { id: 'sky', label: '天蓝', isVocab: false },
+  { id: 'mint', label: '薄荷', isVocab: false },
+  { id: 'pink', label: '樱粉', isVocab: false },
+  { id: 'lavender', label: '浅紫', isVocab: false },
+  { id: 'peach', label: '杏橙', isVocab: false },
+  { id: 'gray', label: '生词灰', isVocab: true },
+];
+
+export const GROUP_COLOR_IDS = HIGHLIGHT_COLORS.filter((c) => !c.isVocab).map((c) => c.id);
+
+export function normalizeHighlightColor(raw) {
+  const s = String(raw || '').trim().toLowerCase();
+  return HIGHLIGHT_COLORS.some((c) => c.id === s) ? s : 'yellow';
+}
+
+/**
+ * Assign highlight colors to each question group of a passage strictly in ascending question-number order.
+ * Returns { byGroupId: Map<string, string>, byQuestionNum: Map<number, string>, orderedGroups: Array }
+ */
+export function assignPassageGroupColors(passage) {
+  const groups = Array.isArray(passage?.groups) ? passage.groups : [];
+  const withOrder = groups.map((g, idx) => {
+    const qNums = (g.questions || []).map((q) => Number(q.num)).filter(Number.isFinite);
+    const firstQ = qNums.length
+      ? Math.min(...qNums)
+      : (Array.isArray(g.range) && Number.isFinite(Number(g.range[0])) ? Number(g.range[0]) : idx + 1);
+    return { group: g, firstQ, idx };
+  });
+  withOrder.sort((a, b) => (a.firstQ - b.firstQ) || (a.idx - b.idx));
+
+  const byGroupId = new Map();
+  const byQuestionNum = new Map();
+  const orderedGroups = [];
+
+  withOrder.forEach((entry, orderIdx) => {
+    const colorId = GROUP_COLOR_IDS[orderIdx % GROUP_COLOR_IDS.length];
+    const gid = String(entry.group.id || `g-${orderIdx}`);
+    byGroupId.set(gid, colorId);
+    for (const q of entry.group.questions || []) {
+      const qn = Number(q.num);
+      if (Number.isFinite(qn)) byQuestionNum.set(qn, colorId);
+    }
+    orderedGroups.push({
+      id: gid,
+      color: colorId,
+      title: String(entry.group.title || ''),
+      type: String(entry.group.type || ''),
+      range: entry.group.range || [],
+    });
+  });
+
+  return { byGroupId, byQuestionNum, orderedGroups };
+}
+
 export const ERROR_TAGS = [
   { code: 'V', label: '[V] 生词与同义替换', short: '生词/替换' },
   { code: 'L', label: '[L] 定位词失效/盲区', short: '定位盲区' },

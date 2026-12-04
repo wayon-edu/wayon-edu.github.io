@@ -1,11 +1,13 @@
 // Wayon IELTS Reading Bank · Embedded in「资料 › 题库」& Standalone Fullscreen (ielts-reading.html).
 // Owner-only private tables: public.wayon_ielts_tests, wayon_ielts_attempts, wayon_ielts_error_notes.
+// Local-first zero-latency editing in localStorage + unified milestone cloud sync.
 (() => {
   if (globalThis.wayonIeltsReading || typeof document === 'undefined') return;
 
-  const ASSET_VER = '20261204-07';
+  const ASSET_VER = '20261204-08';
   const STANDALONE_URL = './ielts-reading.html';
   const SPLIT_STORAGE_KEY = 'wayon-ielts-split-ratio';
+  const LOCAL_DRAFT_PREFIX = 'wayon-ielts-local-v1:';
   const CLOUD_TIMEOUT_MS = 14000;
 
   const SVG = {
@@ -18,6 +20,8 @@
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
     book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M18 6l-1 14H7L6 6"/><path d="M10 11v5M14 11v5"/></svg>',
+    cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 6.8 8.7 3.8 3.8 0 0 0 7 18z"/></svg>',
   };
 
   let corePromise = null;
@@ -40,6 +44,13 @@
     link.href = `./ielts-reading.css?v=${ASSET_VER}`;
     document.head?.append(link);
   }
+
+  const genUuid = () => (globalThis.crypto?.randomUUID
+    ? globalThis.crypto.randomUUID()
+    : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+      const r = (Math.random() * 16) | 0;
+      return (c === 'x' ? r : ((r & 3) | 8)).toString(16);
+    }));
 
   const make = (tag, cls, text) => {
     const el = document.createElement(tag);
@@ -179,7 +190,30 @@
     });
   }
 
-  // ---------- Floating Text-Selection Popover ----------
+  // ---------- Local-First Storage Helpers (instant 0ms writes, survives refresh/offline) ----------
+  function draftKey(ownerId) {
+    return LOCAL_DRAFT_PREFIX + String(ownerId || 'anon');
+  }
+  function readLocalStore(ownerId) {
+    try {
+      const raw = globalThis.localStorage?.getItem(draftKey(ownerId));
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && typeof parsed === 'object') {
+        return {
+          attempts: parsed.attempts && typeof parsed.attempts === 'object' ? parsed.attempts : {},
+          notes: parsed.notes && typeof parsed.notes === 'object' ? parsed.notes : {},
+        };
+      }
+    } catch {}
+    return { attempts: {}, notes: {} };
+  }
+  function writeLocalStore(ownerId, store) {
+    try {
+      globalThis.localStorage?.setItem(draftKey(ownerId), JSON.stringify(store));
+    } catch {}
+  }
+
+  // ---------- Floating 7-Color Text-Selection Popover ----------
   let selPopEl = null;
   function hideSelectionPopover() {
     if (selPopEl) { selPopEl.remove(); selPopEl = null; }
@@ -191,36 +225,27 @@
       ownerId: null,
       loading: false,
       error: '',
-      tests: [],           // summary rows (with passages)
-      attempts: [],        // all attempts for owner
-      notes: [],           // all error notes for owner
+      tests: [],
+      attempts: [],
+      notes: [],
       query: '',
       bookFilter: 'all',
 
-      // Active workspace
       activeTestCode: null,
       viewMode: 'catalog', // 'catalog' | 'practice' | 'analysis'
       passageNum: 1,
-      activeAttempt: null, // currently open attempt object
-      postSubmitPicked: new Set(), // question nums checked for error analysis right after submit
+      activeAttempt: null,
+      postSubmitPicked: new Set(),
       pickerOpen: false,
       analysisFilter: 'all', // 'all' | 'passage'
-      activeNoteQ: null,   // focused error-note question_num (for 1-click "填入当前题答案句")
-      saveStatus: '',
-      saveBad: false,
+      activeNoteQ: null,
       timerRunning: false,
       timerHandle: 0,
       splitRatio: 50,
+      syncing: false,
     };
 
-    const debounceTimers = new Map();
-    const setDebounce = (key, fn, ms = 750) => {
-      clearTimeout(debounceTimers.get(key));
-      debounceTimers.set(key, setTimeout(() => {
-        debounceTimers.delete(key);
-        void fn();
-      }, ms));
-    };
+    const noteKey = (testCode, qNum) => `${testCode}:${Number(qNum)}`;
 
     const stopTimer = () => {
       if (state.timerHandle) {
@@ -238,6 +263,109 @@
       .filter((n) => n.test_code === code)
       .sort((a, b) => (Number(a.question_num) || 0) - (Number(b.question_num) || 0));
 
+    function hasDirtyDrafts(testCode = null) {
+      const store = readLocalStore(state.ownerId);
+      for (const a of Object.values(store.attempts)) {
+        if (a?._dirty && (!testCode || a.test_code === testCode)) return true;
+      }
+      for (const n of Object.values(store.notes)) {
+        if (n?._dirty && (!testCode || n.test_code === testCode)) return true;
+      }
+      return false;
+    }
+
+    function updateSyncDotUI() {
+      const dirty = hasDirtyDrafts(state.activeTestCode);
+      container.querySelectorAll('.ir-sync-btn').forEach((btn) => {
+        btn.classList.toggle('has-dirty', dirty);
+        const dot = btn.querySelector('.ir-sync-dot');
+        if (dot) dot.hidden = !dirty;
+      });
+    }
+
+    function saveAttemptLocal(att) {
+      if (!att || !att.id || !state.ownerId) return;
+      att._dirty = true;
+      att._localAt = new Date().toISOString();
+      const store = readLocalStore(state.ownerId);
+      store.attempts[att.id] = {
+        id: att.id,
+        owner_id: state.ownerId,
+        test_code: att.test_code,
+        round_no: att.round_no,
+        scope: att.scope || 'full',
+        status: att.status || 'in_progress',
+        answers: att.answers || {},
+        results: att.results || {},
+        highlights: att.highlights || [],
+        score: att.score ?? null,
+        total: att.total ?? null,
+        band: att.band ?? null,
+        elapsed_sec: Math.max(0, Math.floor(Number(att.elapsed_sec) || 0)),
+        started_at: att.started_at || att._localAt,
+        submitted_at: att.submitted_at || null,
+        _inCloud: Boolean(att._inCloud),
+        _dirty: true,
+        _localAt: att._localAt,
+      };
+      writeLocalStore(state.ownerId, store);
+      updateSyncDotUI();
+    }
+
+    function clearAttemptLocal(attemptId) {
+      if (!attemptId || !state.ownerId) return;
+      const store = readLocalStore(state.ownerId);
+      if (store.attempts[attemptId]) {
+        delete store.attempts[attemptId];
+        writeLocalStore(state.ownerId, store);
+      }
+      updateSyncDotUI();
+    }
+
+    function saveNoteLocal(note) {
+      if (!note || !state.ownerId) return;
+      const k = noteKey(note.test_code, note.question_num);
+      note._dirty = true;
+      note._localAt = new Date().toISOString();
+      const store = readLocalStore(state.ownerId);
+      store.notes[k] = {
+        id: note.id || genUuid(),
+        owner_id: state.ownerId,
+        test_code: note.test_code,
+        passage_num: note.passage_num,
+        question_num: Number(note.question_num),
+        question_type: note.question_type || '',
+        attempt_id: note.attempt_id || null,
+        source_mode: note.source_mode || 'manual_pick',
+        user_answer: note.user_answer ?? '',
+        official_answer: note.official_answer ?? '',
+        question_stem: note.question_stem ?? '',
+        evidence_sentence: note.evidence_sentence ?? '',
+        question_translation: note.question_translation ?? '',
+        evidence_translation: note.evidence_translation ?? '',
+        error_tags: Array.isArray(note.error_tags) ? note.error_tags : [],
+        vocab_marks: Array.isArray(note.vocab_marks) ? note.vocab_marks : [],
+        self_note: note.self_note ?? '',
+        status: note.status || 'draft',
+        ai_review: note.ai_review && typeof note.ai_review === 'object' ? note.ai_review : {},
+        _dirty: true,
+        _localAt: note._localAt,
+      };
+      writeLocalStore(state.ownerId, store);
+      updateSyncDotUI();
+    }
+
+    function clearNoteLocal(testCode, qNum) {
+      if (!state.ownerId) return;
+      const k = noteKey(testCode, qNum);
+      const store = readLocalStore(state.ownerId);
+      if (store.notes[k]) {
+        delete store.notes[k];
+        writeLocalStore(state.ownerId, store);
+      }
+      updateSyncDotUI();
+    }
+
     function updateUrlIfStandalone() {
       if (!isStandalone || !globalThis.history?.replaceState) return;
       const u = new URL(window.location.href);
@@ -253,14 +381,96 @@
       window.history.replaceState(null, '', u.toString());
     }
 
-    function setSaveStatus(text, bad = false) {
-      state.saveStatus = text;
-      state.saveBad = bad;
-      const el = container.querySelector('.ir-save-state');
-      if (el) {
-        el.textContent = text;
-        el.classList.toggle('ok', !bad && text.includes('已'));
-        el.classList.toggle('bad', bad);
+    // ---------- Unified Milestone Cloud Sync (silent by default) ----------
+    async function syncDirtyToCloud({ silent = true, testCode = null } = {}) {
+      if (state.syncing || !state.ownerId) return true;
+      const client = clientGetter();
+      if (!client) return false;
+      const store = readLocalStore(state.ownerId);
+      const dirtyAttempts = Object.values(store.attempts).filter((a) => {
+        if (!a?._dirty) return false;
+        if (testCode && a.test_code !== testCode) return false;
+        // Skip pushing completely untouched local draft rounds unless already submitted or already in cloud
+        const hasContent = a.status === 'submitted'
+          || a._inCloud
+          || Object.values(a.answers || {}).some((v) => String(v || '').trim() !== '')
+          || (Array.isArray(a.highlights) && a.highlights.length > 0);
+        return hasContent;
+      });
+      const dirtyNotes = Object.values(store.notes).filter((n) => n?._dirty && (!testCode || n.test_code === testCode));
+      if (!dirtyAttempts.length && !dirtyNotes.length) return true;
+
+      state.syncing = true;
+      try {
+        // 1. Upsert dirty attempts first (so error_notes.attempt_id FK resolves cleanly)
+        for (const a of dirtyAttempts) {
+          const payload = {
+            id: a.id,
+            owner_id: state.ownerId,
+            test_code: a.test_code,
+            round_no: a.round_no,
+            scope: a.scope || 'full',
+            status: a.status || 'in_progress',
+            answers: a.answers || {},
+            results: a.results || {},
+            highlights: a.highlights || [],
+            score: a.score ?? null,
+            total: a.total ?? null,
+            band: a.band ?? null,
+            elapsed_sec: Math.max(0, Math.floor(Number(a.elapsed_sec) || 0)),
+            started_at: a.started_at || new Date().toISOString(),
+            submitted_at: a.submitted_at || null,
+          };
+          const { data, error } = await withTimeout(
+            client.from('wayon_ielts_attempts').upsert(payload, { onConflict: 'id' }).select('*').single()
+          );
+          if (error) throw error;
+          const live = state.attempts.find((x) => x.id === data.id);
+          if (live) Object.assign(live, data, { _inCloud: true, _dirty: false });
+          delete store.attempts[a.id];
+        }
+
+        // 2. Upsert dirty error notes
+        const cloudAttemptIds = new Set(state.attempts.filter((x) => x._inCloud).map((x) => x.id));
+        for (const n of dirtyNotes) {
+          const payload = {
+            owner_id: state.ownerId,
+            test_code: n.test_code,
+            passage_num: n.passage_num,
+            question_num: Number(n.question_num),
+            question_type: n.question_type || '',
+            attempt_id: n.attempt_id && cloudAttemptIds.has(n.attempt_id) ? n.attempt_id : null,
+            source_mode: n.source_mode || 'manual_pick',
+            user_answer: n.user_answer ?? '',
+            official_answer: n.official_answer ?? '',
+            question_stem: n.question_stem ?? '',
+            evidence_sentence: n.evidence_sentence ?? '',
+            question_translation: n.question_translation ?? '',
+            evidence_translation: n.evidence_translation ?? '',
+            error_tags: Array.isArray(n.error_tags) ? n.error_tags : [],
+            vocab_marks: Array.isArray(n.vocab_marks) ? n.vocab_marks : [],
+            self_note: n.self_note ?? '',
+            status: n.status || 'draft',
+          };
+          const { data, error } = await withTimeout(
+            client.from('wayon_ielts_error_notes').upsert(payload, { onConflict: 'owner_id,test_code,question_num' }).select('*').single()
+          );
+          if (error) throw error;
+          const idx = state.notes.findIndex((x) => x.test_code === data.test_code && Number(x.question_num) === Number(data.question_num));
+          if (idx >= 0) Object.assign(state.notes[idx], data, { _dirty: false });
+          else state.notes.push({ ...data, _dirty: false });
+          delete store.notes[noteKey(n.test_code, n.question_num)];
+        }
+
+        writeLocalStore(state.ownerId, store);
+        updateSyncDotUI();
+        if (!silent) showToast('已同步至云端');
+        return true;
+      } catch (err) {
+        if (!silent) showToast('云端同步失败，改动已安全留在本地浏览器：' + (err?.message || err), true);
+        return false;
+      } finally {
+        state.syncing = false;
       }
     }
 
@@ -300,8 +510,37 @@
         if (nRes.error) throw new Error(nRes.error.message || '读取错题记录失败');
 
         state.tests = Array.isArray(tRes.data) ? tRes.data : [];
-        state.attempts = Array.isArray(aRes.data) ? aRes.data : [];
-        state.notes = Array.isArray(nRes.data) ? nRes.data : [];
+        const cloudAttempts = (Array.isArray(aRes.data) ? aRes.data : []).map((a) => ({ ...a, _inCloud: true, _dirty: false }));
+        const cloudNotes = (Array.isArray(nRes.data) ? nRes.data : []).map((n) => ({ ...n, _dirty: false }));
+
+        // Merge any newer unsynced local drafts so zero local work is ever lost across refreshes
+        const local = readLocalStore(uid);
+        const attMap = new Map(cloudAttempts.map((a) => [a.id, a]));
+        for (const la of Object.values(local.attempts)) {
+          if (!la?.id || !la._dirty) continue;
+          const ca = attMap.get(la.id);
+          if (!ca || String(la._localAt || '') > String(ca.updated_at || '')) {
+            attMap.set(la.id, { ...(ca || {}), ...la, _inCloud: Boolean(ca || la._inCloud), _dirty: true });
+          }
+        }
+        const noteMap = new Map(cloudNotes.map((n) => [noteKey(n.test_code, n.question_num), n]));
+        for (const ln of Object.values(local.notes)) {
+          if (!ln?.test_code || !ln._dirty) continue;
+          const k = noteKey(ln.test_code, ln.question_num);
+          const cn = noteMap.get(k);
+          if (!cn || String(ln._localAt || '') > String(cn.updated_at || '')) {
+            noteMap.set(k, { ...(cn || {}), ...ln, ai_review: cn?.ai_review && Object.keys(cn.ai_review).length ? cn.ai_review : (ln.ai_review || {}), _dirty: true });
+          }
+        }
+
+        state.attempts = [...attMap.values()].sort((a, b) => (Number(b.round_no) || 0) - (Number(a.round_no) || 0));
+        state.notes = [...noteMap.values()].sort((a, b) => (Number(a.question_num) || 0) - (Number(b.question_num) || 0));
+
+        // Keep activeAttempt reference aligned if currently inside a workspace
+        if (state.activeAttempt?.id) {
+          state.activeAttempt = state.attempts.find((a) => a.id === state.activeAttempt.id) || state.activeAttempt;
+        }
+
         state.loading = false;
         state.error = '';
         render();
@@ -314,81 +553,85 @@
       }
     }
 
-    // ---------- Cloud Persistence ----------
-    async function ensureActiveAttempt(testCode, { createNew = false, scope = 'full' } = {}) {
-      const client = clientGetter();
-      if (!client || !state.ownerId) return null;
+    // ---------- Local-First Attempt & Note Operations ----------
+    function createLocalAttempt(testCode, scope = 'full') {
+      const existing = getAttemptsForTest(testCode);
+      const nextRound = existing.length ? Math.max(...existing.map((a) => Number(a.round_no) || 0)) + 1 : 1;
+      const nowIso = new Date().toISOString();
+      const draft = {
+        id: genUuid(),
+        owner_id: state.ownerId,
+        test_code: testCode,
+        round_no: nextRound,
+        scope,
+        status: 'in_progress',
+        answers: {},
+        results: {},
+        highlights: [],
+        score: null,
+        total: null,
+        band: null,
+        elapsed_sec: 0,
+        started_at: nowIso,
+        submitted_at: null,
+        _inCloud: false,
+        _dirty: false,
+      };
+      state.attempts.unshift(draft);
+      state.activeAttempt = draft;
+      return draft;
+    }
+
+    function ensureActiveAttemptLocal(testCode, { createNew = false, scope = 'full' } = {}) {
       const existing = getAttemptsForTest(testCode);
       if (!createNew && existing.length) {
         state.activeAttempt = existing[0];
         return state.activeAttempt;
       }
-      const nextRound = existing.length ? Math.max(...existing.map((a) => Number(a.round_no) || 0)) + 1 : 1;
-      setSaveStatus('正在新建刷题轮次…');
-      const { data, error } = await withTimeout(
-        client.from('wayon_ielts_attempts').insert({
-          owner_id: state.ownerId,
-          test_code: testCode,
-          round_no: nextRound,
-          scope,
-          status: 'in_progress',
-          answers: {},
-          results: {},
-          highlights: [],
-          elapsed_sec: 0,
-        }).select('*').single()
+      return createLocalAttempt(testCode, scope);
+    }
+
+    async function deleteAttemptRound(test, att) {
+      if (!att || !test) return;
+      const label = att.status === 'submitted'
+        ? `第 ${att.round_no} 刷（${att.score ?? 0}/${att.total ?? test.question_count}）`
+        : `第 ${att.round_no} 刷（进行中）`;
+      const ok = await openConfirmDialog(
+        '删除刷题轮次',
+        `确定删除 ${test.test_code} 的「${label}」吗？删除后无法恢复，你已建立的错题分析卡片会保留。`,
+        '确认删除'
       );
-      if (error) {
-        setSaveStatus('新建轮次失败', true);
-        showToast('新建刷题记录失败：' + error.message, true);
-        return null;
-      }
-      state.attempts.unshift(data);
-      state.activeAttempt = data;
-      setSaveStatus(`已开启第 ${nextRound} 刷`);
-      return data;
-    }
+      if (!ok) return;
 
-    async function persistActiveAttempt(immediate = false) {
-      const att = state.activeAttempt;
-      if (!att || !att.id) return;
-      const run = async () => {
+      stopTimer();
+      if (att._inCloud) {
         const client = clientGetter();
-        if (!client) return;
-        setSaveStatus('保存中…');
-        const payload = {
-          answers: att.answers || {},
-          results: att.results || {},
-          highlights: att.highlights || [],
-          status: att.status,
-          score: att.score ?? null,
-          total: att.total ?? null,
-          band: att.band ?? null,
-          elapsed_sec: Math.max(0, Math.floor(Number(att.elapsed_sec) || 0)),
-          submitted_at: att.submitted_at || null,
-        };
-        const { data, error } = await withTimeout(
-          client.from('wayon_ielts_attempts').update(payload).eq('id', att.id).select('*').single()
-        );
-        if (error) {
-          setSaveStatus('云端保存失败', true);
-          showToast('保存失败：' + error.message, true);
-          return;
+        if (client) {
+          const { error } = await withTimeout(client.from('wayon_ielts_attempts').delete().eq('id', att.id));
+          if (error) {
+            showToast('删除失败：' + error.message, true);
+            return;
+          }
         }
-        Object.assign(att, data);
-        setSaveStatus('已保存云端');
-      };
-      if (immediate) {
-        clearTimeout(debounceTimers.get('attempt:' + att.id));
-        await run();
-      } else {
-        setDebounce('attempt:' + att.id, run, 800);
       }
+      clearAttemptLocal(att.id);
+      state.attempts = state.attempts.filter((a) => a.id !== att.id);
+      const remaining = getAttemptsForTest(test.test_code);
+      state.postSubmitPicked.clear();
+      if (remaining.length) {
+        state.activeAttempt = remaining[0];
+        if (state.activeAttempt.status === 'submitted') {
+          (state.activeAttempt.results?.wrongNums || []).forEach((n) => state.postSubmitPicked.add(Number(n)));
+        }
+      } else {
+        createLocalAttempt(test.test_code);
+      }
+      showToast(`已删除${label}`);
+      render();
     }
 
-    async function upsertErrorNote(test, qNum, { sourceMode = 'manual_pick', attempt = null, patch = null } = {}) {
-      const client = clientGetter();
-      if (!client || !state.ownerId || !test) return null;
+    function ensureErrorNoteLocal(test, qNum, { sourceMode = 'manual_pick', attempt = null, patch = null } = {}) {
+      if (!test || !state.ownerId) return null;
       const { map } = coreMod.extractQuestionIndex(test);
       const qInfo = map.get(Number(qNum));
       if (!qInfo) return null;
@@ -399,85 +642,42 @@
         .filter((h) => h.color === 'gray' && Number(h.passage_num) === qInfo.passage_num && h.text)
         .map((h) => String(h.text).trim())
         .filter(Boolean);
-      const linkedYellow = (attempt?.highlights || [])
-        .filter((h) => h.color === 'yellow' && Number(h.q) === Number(qNum) && h.text)
+      const linkedEvidence = (attempt?.highlights || [])
+        .filter((h) => h.color !== 'gray' && Number(h.q) === Number(qNum) && h.text)
         .map((h) => String(h.text).trim())
         .join(' ');
 
-      const row = {
+      const note = existing || {
+        id: genUuid(),
         owner_id: state.ownerId,
         test_code: test.test_code,
         passage_num: qInfo.passage_num,
         question_num: qInfo.num,
         question_type: qInfo.group_type,
-        attempt_id: attempt?.id || existing?.attempt_id || null,
-        source_mode: existing ? existing.source_mode : sourceMode,
-        user_answer: existing?.user_answer || String(attemptAnswer || ''),
+        attempt_id: attempt?.id || null,
+        source_mode: sourceMode,
+        user_answer: String(attemptAnswer || ''),
         official_answer: qInfo.display_answer,
         question_stem: qInfo.stem,
-        evidence_sentence: existing?.evidence_sentence || linkedYellow || '',
-        question_translation: existing?.question_translation || '',
-        evidence_translation: existing?.evidence_translation || '',
-        error_tags: Array.isArray(existing?.error_tags) ? existing.error_tags : [],
-        vocab_marks: Array.isArray(existing?.vocab_marks) && existing.vocab_marks.length
-          ? existing.vocab_marks
-          : [...new Set(passageGrayVocab)].slice(0, 30),
-        self_note: existing?.self_note || '',
-        status: existing?.status || 'draft',
-        ...(patch || {}),
+        evidence_sentence: linkedEvidence || '',
+        question_translation: '',
+        evidence_translation: '',
+        error_tags: [],
+        vocab_marks: [...new Set(passageGrayVocab)].slice(0, 30),
+        self_note: '',
+        status: 'draft',
+        ai_review: {},
       };
-
-      setSaveStatus('保存错题分析中…');
-      const { data, error } = await withTimeout(
-        client.from('wayon_ielts_error_notes')
-          .upsert(row, { onConflict: 'owner_id,test_code,question_num' })
-          .select('*')
-          .single()
-      );
-      if (error) {
-        setSaveStatus('保存错题失败', true);
-        showToast('错题分析保存失败：' + error.message, true);
-        return null;
-      }
-      const idx = state.notes.findIndex((n) => n.id === data.id || (n.test_code === data.test_code && Number(n.question_num) === Number(data.question_num)));
-      if (idx >= 0) state.notes[idx] = data;
-      else state.notes.push(data);
-      setSaveStatus('已保存云端');
-      return data;
-    }
-
-    async function saveNotePatch(note, patch, immediate = false) {
-      Object.assign(note, patch);
-      const run = async () => {
-        const client = clientGetter();
-        if (!client || !note.id) return;
-        setSaveStatus('保存中…');
-        const { data, error } = await withTimeout(
-          client.from('wayon_ielts_error_notes').update({
-            user_answer: note.user_answer ?? '',
-            evidence_sentence: note.evidence_sentence ?? '',
-            question_translation: note.question_translation ?? '',
-            evidence_translation: note.evidence_translation ?? '',
-            error_tags: Array.isArray(note.error_tags) ? note.error_tags : [],
-            vocab_marks: Array.isArray(note.vocab_marks) ? note.vocab_marks : [],
-            self_note: note.self_note ?? '',
-            status: note.status || 'draft',
-          }).eq('id', note.id).select('*').single()
-        );
-        if (error) {
-          setSaveStatus('保存失败', true);
-          showToast('保存失败：' + error.message, true);
-          return;
-        }
-        Object.assign(note, data);
-        setSaveStatus('已保存云端');
-      };
-      if (immediate) {
-        clearTimeout(debounceTimers.get('note:' + note.id));
-        await run();
+      if (existing) {
+        if (!existing.user_answer && attemptAnswer) existing.user_answer = String(attemptAnswer);
+        if (!existing.evidence_sentence && linkedEvidence) existing.evidence_sentence = linkedEvidence;
       } else {
-        setDebounce('note:' + note.id, run, 650);
+        state.notes.push(note);
+        state.notes.sort((a, b) => (Number(a.question_num) || 0) - (Number(b.question_num) || 0));
       }
+      if (patch) Object.assign(note, patch);
+      saveNoteLocal(note);
+      return note;
     }
 
     async function deleteErrorNote(note) {
@@ -492,10 +692,17 @@
         if (!ok) return;
       }
       const client = clientGetter();
-      if (!client) return;
-      const { error } = await withTimeout(client.from('wayon_ielts_error_notes').delete().eq('id', note.id));
-      if (error) { showToast('移除失败：' + error.message, true); return; }
-      state.notes = state.notes.filter((n) => n.id !== note.id);
+      if (client) {
+        const { error } = await withTimeout(
+          client.from('wayon_ielts_error_notes')
+            .delete()
+            .eq('test_code', note.test_code)
+            .eq('question_num', Number(note.question_num))
+        );
+        if (error) { showToast('移除失败：' + error.message, true); return; }
+      }
+      clearNoteLocal(note.test_code, note.question_num);
+      state.notes = state.notes.filter((n) => !(n.test_code === note.test_code && Number(n.question_num) === Number(note.question_num)));
       if (state.activeNoteQ === Number(note.question_num)) state.activeNoteQ = null;
       showToast(`已移除 Q${note.question_num} 错题分析`);
       render();
@@ -505,16 +712,18 @@
     async function openTestWorkspace(testCode, mode = 'practice', passageNum = 1, { newRound = false } = {}) {
       stopTimer();
       hideSelectionPopover();
+      if (state.activeTestCode && state.activeTestCode !== testCode) {
+        void syncDirtyToCloud({ silent: true, testCode: state.activeTestCode });
+      }
       const test = getTestByCode(testCode);
       if (!test) return;
       state.activeTestCode = testCode;
       state.viewMode = mode === 'analysis' ? 'analysis' : 'practice';
       state.passageNum = Math.min(test.passages.length, Math.max(1, Number(passageNum) || 1));
-      state.saveStatus = '';
       state.postSubmitPicked.clear();
 
       if (state.viewMode === 'practice') {
-        await ensureActiveAttempt(testCode, { createNew: newRound });
+        ensureActiveAttemptLocal(testCode, { createNew: newRound });
         if (state.activeAttempt?.status === 'submitted') {
           const wrongs = state.activeAttempt.results?.wrongNums || [];
           wrongs.forEach((n) => state.postSubmitPicked.add(Number(n)));
@@ -537,12 +746,14 @@
     function backToCatalog() {
       stopTimer();
       hideSelectionPopover();
+      const prevCode = state.activeTestCode;
       state.activeTestCode = null;
       state.viewMode = 'catalog';
       state.activeAttempt = null;
       state.activeNoteQ = null;
       updateUrlIfStandalone();
       render();
+      if (prevCode) void syncDirtyToCloud({ silent: true, testCode: prevCode });
     }
 
     // ---------- Resizable Split Divider Wiring ----------
@@ -596,8 +807,8 @@
       });
     }
 
-    // ---------- Left Pane: Passage + Yellow/Gray Highlights ----------
-    function renderLeftPassagePane(test, passage) {
+    // ---------- Left Pane: Passage + 7-Color Highlights (zero hint clutter!) ----------
+    function renderLeftPassagePane(test, passage, groupColors) {
       const pane = make('section', 'ir-pane ir-pane-left');
       pane.setAttribute('aria-label', `Passage ${passage.passage_num} 原文`);
 
@@ -609,20 +820,17 @@
       const meta = make('div', 'ir-passage-meta');
       meta.append(make('span', 'ir-passage-kicker', `READING PASSAGE ${passage.passage_num}`));
 
-      const hlTools = make('div', 'ir-hl-tools');
-      hlTools.append(
-        make('span', 'ir-meta-badge', '选中原文可 🟡标黄定位 / ⬜标灰生词')
-      );
       if (passageHighlights.length) {
-        hlTools.append(makeBtn('ir-btn sm ghost', `清除本篇高亮 (${passageHighlights.length})`, async () => {
+        const hlTools = make('div', 'ir-hl-tools');
+        hlTools.append(makeBtn('ir-btn sm ghost', `清除本篇高亮 (${passageHighlights.length})`, () => {
           if (!state.activeAttempt) return;
           state.activeAttempt.highlights = (state.activeAttempt.highlights || [])
             .filter((h) => Number(h.passage_num) !== Number(passage.passage_num));
-          await persistActiveAttempt(true);
+          saveAttemptLocal(state.activeAttempt);
           render();
         }));
+        meta.append(hlTools);
       }
-      meta.append(hlTools);
       pane.append(meta);
 
       if (passage.instruction) pane.append(make('p', 'ir-passage-inst', passage.instruction));
@@ -644,17 +852,18 @@
           if (!seg.marks.length) {
             txtEl.append(document.createTextNode(seg.text));
           } else {
-            const hasY = seg.marks.some((m) => m.color === 'yellow');
-            const hasG = seg.marks.some((m) => m.color === 'gray');
-            const cls = hasY && hasG ? 'ir-mark ir-mark-both' : hasY ? 'ir-mark ir-mark-yellow' : 'ir-mark ir-mark-gray';
+            const chromatic = [...seg.marks].reverse().find((m) => m.color && m.color !== 'gray');
+            const hasGray = seg.marks.some((m) => m.color === 'gray');
+            const primaryColor = chromatic ? coreMod.normalizeHighlightColor(chromatic.color) : 'gray';
+            const cls = `ir-mark ir-mark-${primaryColor}` + (chromatic && hasGray ? ' ir-mark-has-gray' : '');
             const span = make('mark', cls, seg.text);
             span.title = '点击移除此高亮';
-            span.addEventListener('click', async (ev) => {
+            span.addEventListener('click', (ev) => {
               ev.stopPropagation();
               if (!state.activeAttempt) return;
               const dropIds = new Set(seg.marks.map((m) => m.id));
               state.activeAttempt.highlights = (state.activeAttempt.highlights || []).filter((h) => !dropIds.has(h.id));
-              await persistActiveAttempt(true);
+              saveAttemptLocal(state.activeAttempt);
               render();
             });
             const qMark = seg.marks.find((m) => m.q);
@@ -666,9 +875,8 @@
         parasWrap.append(pEl);
       });
 
-      // Selection listener -> floating yellow/gray/evidence toolbar
       parasWrap.addEventListener('mouseup', () => {
-        setTimeout(() => showPassageSelectionTools(test, passage, parasWrap), 10);
+        setTimeout(() => showPassageSelectionTools(test, passage, parasWrap, groupColors), 10);
       });
       pane.append(parasWrap);
 
@@ -692,11 +900,11 @@
           const del = make('button', '', '×');
           del.type = 'button';
           del.title = '移除该生词高亮';
-          del.addEventListener('click', async () => {
+          del.addEventListener('click', () => {
             if (!state.activeAttempt) return;
             state.activeAttempt.highlights = (state.activeAttempt.highlights || [])
               .filter((h) => !(h.color === 'gray' && Number(h.passage_num) === Number(passage.passage_num) && String(h.text).trim() === w));
-            await persistActiveAttempt(true);
+            saveAttemptLocal(state.activeAttempt);
             render();
           });
           c.append(del);
@@ -713,13 +921,12 @@
       const range = document.createRange();
       range.setStart(txtContainer, 0);
       range.setEnd(node, offset);
-      // Clone range and strip any .ir-mark-q badge text so offsets stay aligned with raw paragraph text
       const frag = range.cloneContents();
       frag.querySelectorAll?.('.ir-mark-q').forEach((n) => n.remove());
       return frag.textContent.length;
     }
 
-    function showPassageSelectionTools(test, passage, parasWrap) {
+    function showPassageSelectionTools(test, passage, parasWrap, groupColors) {
       hideSelectionPopover();
       const sel = window.getSelection?.();
       if (!sel || sel.isCollapsed || !sel.rangeCount) return;
@@ -734,7 +941,7 @@
       const rect = range.getBoundingClientRect();
       const pop = make('div', 'ir-sel-pop');
 
-      const addHighlight = async (color, linkQ = null) => {
+      const addHighlightInstant = (color, linkQ = null) => {
         hideSelectionPopover();
         if (!startEl || startEl !== endEl) {
           showToast('高亮请在同一自然段内划选', true);
@@ -744,59 +951,82 @@
         const start = computeOffsetInPara(startEl, range.startContainer, range.startOffset);
         const end = computeOffsetInPara(startEl, range.endContainer, range.endOffset);
         if (end <= start) return;
-        const att = state.activeAttempt || await ensureActiveAttempt(test.test_code);
+        const att = state.activeAttempt || ensureActiveAttemptLocal(test.test_code);
         if (!att) return;
         att.highlights = Array.isArray(att.highlights) ? att.highlights : [];
         att.highlights.push({
-          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+          id: genUuid(),
           passage_num: passage.passage_num,
           para_idx: paraIdx,
           start,
           end,
-          color,
+          color: coreMod.normalizeHighlightColor(color),
           q: linkQ,
           text: selectedText.slice(0, 600),
         });
         sel.removeAllRanges();
-        await persistActiveAttempt(true);
+        saveAttemptLocal(att);
         render();
       };
 
-      pop.append(
-        makeBtn('', '🟡 标黄定位', () => void addHighlight('yellow', state.viewMode === 'analysis' ? state.activeNoteQ : null)),
-        makeBtn('', '⬜ 标灰生词', async () => {
-          await addHighlight('gray', null);
-          if (state.viewMode === 'analysis' && state.activeNoteQ) {
+      // Build map of color -> question group info on this passage for tooltips
+      const colorToGroup = new Map();
+      for (const og of groupColors.orderedGroups) {
+        if (!colorToGroup.has(og.color)) colorToGroup.set(og.color, og);
+      }
+
+      for (const c of coreMod.HIGHLIGHT_COLORS) {
+        const mapped = colorToGroup.get(c.id);
+        const sw = make('button', mapped ? 'ir-sel-swatch is-group-mapped' : 'ir-sel-swatch');
+        sw.type = 'button';
+        sw.dataset.color = c.id;
+        const tip = c.isVocab
+          ? `${c.label}（标灰记生词）`
+          : (mapped ? `${c.label} · ${mapped.title || ''} ${coreMod.formatQuestionTypeLabel(mapped.type)}`.trim() : c.label);
+        sw.title = tip;
+        sw.setAttribute('aria-label', tip);
+        sw.addEventListener('click', () => {
+          const linkQ = (!c.isVocab && state.viewMode === 'analysis') ? state.activeNoteQ : null;
+          addHighlightInstant(c.id, linkQ);
+          if (c.isVocab && state.viewMode === 'analysis' && state.activeNoteQ) {
             const activeNote = state.notes.find((n) => n.test_code === test.test_code && Number(n.question_num) === Number(state.activeNoteQ));
             if (activeNote) {
               const cur = Array.isArray(activeNote.vocab_marks) ? [...activeNote.vocab_marks] : [];
               if (!cur.includes(selectedText)) {
                 cur.push(selectedText);
-                await saveNotePatch(activeNote, { vocab_marks: cur }, true);
+                activeNote.vocab_marks = cur;
+                saveNoteLocal(activeNote);
                 render();
               }
             }
           }
-        })
-      );
+        });
+        pop.append(sw);
+      }
 
       if (state.viewMode === 'analysis' && state.activeNoteQ) {
         const activeNote = state.notes.find((n) => n.test_code === test.test_code && Number(n.question_num) === Number(state.activeNoteQ));
         if (activeNote) {
-          pop.append(makeBtn('', `📌 填入 Q${activeNote.question_num} 答案句`, async () => {
-            const nextEv = activeNote.evidence_sentence
+          pop.append(make('span', 'ir-sel-sep'));
+          const qColor = groupColors.byQuestionNum.get(Number(activeNote.question_num)) || 'yellow';
+          const actBtn = make('button', 'ir-sel-act');
+          actBtn.type = 'button';
+          actBtn.append(make('span', 'ir-btn-txt', `填入 Q${activeNote.question_num} 答案句`));
+          actBtn.addEventListener('click', () => {
+            activeNote.evidence_sentence = activeNote.evidence_sentence
               ? `${activeNote.evidence_sentence}\n${selectedText}`
               : selectedText;
-            await saveNotePatch(activeNote, { evidence_sentence: nextEv }, true);
+            saveNoteLocal(activeNote);
             if (startEl && startEl === endEl) {
-              await addHighlight('yellow', activeNote.question_num);
+              addHighlightInstant(qColor, activeNote.question_num);
             } else {
               hideSelectionPopover();
               sel.removeAllRanges();
               render();
             }
             showToast(`已填入 Q${activeNote.question_num} 原文答案句`);
-          }));
+          });
+          pop.append(actBtn);
         }
       }
 
@@ -858,7 +1088,7 @@
       return bar;
     }
 
-    function renderRightPracticePane(test, passage) {
+    function renderRightPracticePane(test, passage, groupColors) {
       const pane = make('section', 'ir-pane ir-pane-right');
       pane.setAttribute('aria-label', `Passage ${passage.passage_num} 题目区`);
 
@@ -867,13 +1097,13 @@
       const submitted = att?.status === 'submitted';
       const resultMap = submitted ? (att?.results?.byQuestion || {}) : null;
 
+      // Local-first 0ms save on every input/click (no cloud stutter!)
       const setAns = (qNum, val) => {
         if (!state.activeAttempt || state.activeAttempt.status === 'submitted') return;
         state.activeAttempt.answers = { ...(state.activeAttempt.answers || {}), [String(qNum)]: val };
-        void persistActiveAttempt(false);
+        saveAttemptLocal(state.activeAttempt);
       };
 
-      // Post-submit score + pick-for-analysis banner
       if (submitted && att) {
         const banner = make('div', 'ir-result-banner');
         const left = make('div', 'ir-result-score');
@@ -893,7 +1123,7 @@
               return;
             }
             for (const qn of nums) {
-              await upsertErrorNote(test, qn, { sourceMode: 'from_attempt', attempt: att });
+              ensureErrorNoteLocal(test, qn, { sourceMode: 'from_attempt', attempt: att });
             }
             state.activeNoteQ = nums[0];
             state.viewMode = 'analysis';
@@ -902,6 +1132,7 @@
             if (firstInfo) state.passageNum = firstInfo.passage_num;
             updateUrlIfStandalone();
             render();
+            void syncDirtyToCloud({ silent: true, testCode: test.test_code });
             showToast(`已生成 ${nums.length} 道错题分析卡`);
           },
           { svg: SVG.edit }
@@ -912,18 +1143,29 @@
         pane.append(banner);
       }
 
+      const colorLabelMap = new Map(coreMod.HIGHLIGHT_COLORS.map((c) => [c.id, c.label]));
+
       for (const group of passage.groups || []) {
+        const gid = String(group.id || '');
+        const gColor = groupColors.byGroupId.get(gid) || 'yellow';
+        const gColorName = colorLabelMap.get(gColor) || gColor;
+
         const box = make('article', 'ir-qgroup');
+        box.dataset.gcolor = gColor;
         const gHead = make('div', 'ir-qgroup-head');
-        gHead.append(
-          make('h3', 'ir-qgroup-title', group.title || `Questions ${group.range?.[0]}–${group.range?.[1]}`),
-          make('span', 'ir-qgroup-type', coreMod.formatQuestionTypeLabel(group.type))
-        );
+        gHead.append(make('h3', 'ir-qgroup-title', group.title || `Questions ${group.range?.[0]}–${group.range?.[1]}`));
+
+        // Top-right color swatch badge right above the question-type label (per user screenshot)
+        const gMeta = make('div', 'ir-qgroup-meta');
+        const swBadge = make('span', 'ir-qgroup-swatch', gColorName);
+        swBadge.title = `本题组对应左侧高亮色：${gColorName}`;
+        gMeta.append(swBadge, make('span', 'ir-qgroup-type', coreMod.formatQuestionTypeLabel(group.type)));
+        gHead.append(gMeta);
         box.append(gHead);
+
         if (group.instruction) box.append(make('p', 'ir-qgroup-inst', group.instruction));
         if (group.nb_reuse) box.append(make('div', 'ir-nb', 'NB  You may use any letter more than once.'));
 
-        // Reference options box for matching / summary bank
         if (Array.isArray(group.options) && ['matching_headings', 'matching_features', 'matching_endings', 'fill_summary_bank'].includes(group.type)) {
           const ref = make('div', 'ir-opt-ref');
           if (group.options_title) ref.append(make('div', 'ir-opt-ref-title', group.options_title));
@@ -1098,7 +1340,7 @@
       return pane;
     }
 
-    // ---------- Right Pane: Error Analysis Mode (Pick Q1–40 + Translation Blanks) ----------
+    // ---------- Right Pane: Error Analysis Mode (Pick Q1–40 + Local-First Translation Blanks) ----------
     function renderRightAnalysisPane(test, passage) {
       const pane = make('section', 'ir-pane ir-pane-right');
       pane.setAttribute('aria-label', '错题分析与翻译自测区');
@@ -1107,7 +1349,6 @@
       const testNotes = getNotesForTest(test.test_code);
       const noteByQ = new Map(testNotes.map((n) => [Number(n.question_num), n]));
 
-      // Question Number Matrix Picker (works even without doing the test!)
       const picker = make('div', 'ir-picker-panel');
       const pHead = make('div', 'ir-picker-head');
       pHead.append(
@@ -1133,7 +1374,7 @@
               existing ? 'is-selected' : '',
               existing ? (existing.status === 'reviewed' ? 'st-reviewed' : existing.status === 'ready_for_review' ? 'st-ready' : 'st-draft') : '',
             ].filter(Boolean).join(' ');
-            const b = makeBtn(cls, String(q.num), async () => {
+            const b = makeBtn(cls, String(q.num), () => {
               if (existing) {
                 state.activeNoteQ = q.num;
                 state.passageNum = q.passage_num;
@@ -1142,7 +1383,7 @@
                 const cardEl = container.querySelector(`.ir-ecard[data-q="${q.num}"]`);
                 cardEl?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
               } else {
-                const created = await upsertErrorNote(test, q.num, {
+                const created = ensureErrorNoteLocal(test, q.num, {
                   sourceMode: state.activeAttempt?.status === 'submitted' ? 'from_attempt' : 'manual_pick',
                   attempt: state.activeAttempt,
                 });
@@ -1163,7 +1404,7 @@
       }
       pane.append(picker);
 
-      // Action bar for filtering & handing off to Antigravity for manual grading
+      // Action bar with unified milestone Sync + Copy Review Prompt + Obsidian Export
       const bar = make('div', 'ir-analysis-bar');
       const filtSeg = make('div', 'ir-seg');
       [
@@ -1176,14 +1417,30 @@
         });
         filtSeg.append(b);
       });
+
       const actions = make('div', 'ir-ws-group');
+      const dirty = hasDirtyDrafts(test.test_code);
+      const syncBtn = make('button', dirty ? 'ir-sync-btn has-dirty' : 'ir-sync-btn');
+      syncBtn.type = 'button';
+      const dot = make('span', 'ir-sync-dot');
+      dot.hidden = !dirty;
+      const ic = make('span', 'ir-ic');
+      ic.innerHTML = SVG.cloud;
+      syncBtn.append(dot, ic, make('span', 'ir-btn-txt', '同步云端'));
+      syncBtn.title = '把当前全部错题翻译与高亮统一同步到云端';
+      syncBtn.addEventListener('click', () => void syncDirtyToCloud({ silent: false, testCode: test.test_code }));
+
       actions.append(
+        syncBtn,
         makeBtn('ir-btn sm pri', '复制批改口令', async () => {
+          // Milestone sync before handing off to Antigravity so Supabase has the exact latest translations!
+          await syncDirtyToCloud({ silent: true, testCode: test.test_code });
           const cmd = coreMod.buildReviewPromptCommand(test.test_code, testNotes);
           const ok = await copyPlain(cmd);
-          if (ok) showToast('已复制批改口令，直接粘贴到对话叫我批改即可');
+          if (ok) showToast('已同步云端并复制批改口令，直接粘贴叫我批改即可');
         }, { svg: SVG.copy, disabled: !testNotes.length }),
         makeBtn('ir-btn sm', '导出 Obsidian 卡', async () => {
+          await syncDirtyToCloud({ silent: true, testCode: test.test_code });
           const md = coreMod.buildObsidianErrorCardMarkdown(test, testNotes);
           const ok = await copyPlain(md);
           if (ok) showToast('已复制 Obsidian 错题精析卡 Markdown');
@@ -1230,7 +1487,6 @@
           }
         });
 
-        // Header
         const head = make('div', 'ir-ecard-head');
         const titleWrap = make('div', 'ir-ecard-title');
         const [stLabel, stTone] = statusTextMap[note.status] || statusTextMap.draft;
@@ -1253,7 +1509,6 @@
         head.append(titleWrap, headBtns);
         card.append(head);
 
-        // Question Stem & Options
         const stemBox = make('div', 'ir-ecard-stem');
         stemBox.append(make('b', '', `Q${note.question_num}: `), document.createTextNode(note.question_stem || qInfo?.stem || ''));
         if (qInfo?.options?.length) {
@@ -1274,14 +1529,13 @@
         }
         card.append(stemBox);
 
-        // User Answer vs Official Answer
         const ansRow = make('div', 'ir-ecard-ansrow');
         const uaLbl = make('label', '', '你的作答 ❌');
         const uaInp = make('input');
         uaInp.type = 'text';
         uaInp.placeholder = '输入当时错答（可选）';
         uaInp.value = note.user_answer || '';
-        uaInp.addEventListener('input', () => void saveNotePatch(note, { user_answer: uaInp.value }));
+        uaInp.addEventListener('input', () => { note.user_answer = uaInp.value; saveNoteLocal(note); });
         ansRow.append(
           uaLbl,
           uaInp,
@@ -1289,7 +1543,6 @@
         );
         card.append(ansRow);
 
-        // Evidence Sentence Field
         const evField = make('div', 'ir-field');
         const evHead = make('div', 'ir-field-head');
         const evId = `ir-ev-${note.question_num}`;
@@ -1302,7 +1555,8 @@
             return;
           }
           evTa.value = evTa.value.trim() ? `${evTa.value.trim()}\n${selText}` : selText;
-          void saveNotePatch(note, { evidence_sentence: evTa.value }, true);
+          note.evidence_sentence = evTa.value;
+          saveNoteLocal(note);
           showToast(`已填入 Q${note.question_num} 原文答案句`);
         });
         evHead.append(evLbl, evBtn);
@@ -1310,11 +1564,10 @@
         evTa.id = evId;
         evTa.placeholder = '在左侧文章划选原句点击「填入答案句」，或直接粘贴完整原文答案句…';
         evTa.value = note.evidence_sentence || '';
-        evTa.addEventListener('input', () => void saveNotePatch(note, { evidence_sentence: evTa.value }));
+        evTa.addEventListener('input', () => { note.evidence_sentence = evTa.value; saveNoteLocal(note); });
         evField.append(evHead, evTa);
         card.append(evField);
 
-        // 【题目翻译】 Blank
         const qtField = make('div', 'ir-field');
         const qtId = `ir-qt-${note.question_num}`;
         const qtHead = make('div', 'ir-field-head');
@@ -1323,13 +1576,12 @@
         qtHead.append(qtLbl);
         const qtTa = make('textarea', 'ir-textarea');
         qtTa.id = qtId;
-        qtTa.placeholder = '输入你对英文题干的中文翻译（自动保存至云端）…';
+        qtTa.placeholder = '输入你对英文题干的中文翻译…';
         qtTa.value = note.question_translation || '';
-        qtTa.addEventListener('input', () => void saveNotePatch(note, { question_translation: qtTa.value }));
+        qtTa.addEventListener('input', () => { note.question_translation = qtTa.value; saveNoteLocal(note); });
         qtField.append(qtHead, qtTa);
         card.append(qtField);
 
-        // 【答案句翻译】 Blank
         const etField = make('div', 'ir-field');
         const etId = `ir-et-${note.question_num}`;
         const etHead = make('div', 'ir-field-head');
@@ -1340,27 +1592,26 @@
         etTa.id = etId;
         etTa.placeholder = '输入你对原文答案句的中文翻译（不会翻的词可直接保留英文，方便我批改时扫盲入库）…';
         etTa.value = note.evidence_translation || '';
-        etTa.addEventListener('input', () => void saveNotePatch(note, { evidence_translation: etTa.value }));
+        etTa.addEventListener('input', () => { note.evidence_translation = etTa.value; saveNoteLocal(note); });
         etField.append(etHead, etTa);
         card.append(etField);
 
-        // Error Tags ([V] [L] [S] [T])
         const tagRow = make('div', 'ir-tag-row');
         tagRow.append(make('span', 'ir-meta-badge', '错因标签'));
         const activeTags = new Set(Array.isArray(note.error_tags) ? note.error_tags : []);
         for (const t of coreMod.ERROR_TAGS) {
           const isOn = activeTags.has(t.code);
-          const tb = makeBtn(isOn ? 'ir-tag-btn on' : 'ir-tag-btn', t.label, async () => {
+          const tb = makeBtn(isOn ? 'ir-tag-btn on' : 'ir-tag-btn', t.label, () => {
             if (activeTags.has(t.code)) activeTags.delete(t.code);
             else activeTags.add(t.code);
-            await saveNotePatch(note, { error_tags: [...activeTags] }, true);
+            note.error_tags = [...activeTags];
+            saveNoteLocal(note);
             render();
           }, { pressed: isOn });
           tagRow.append(tb);
         }
         card.append(tagRow);
 
-        // Vocab Marks (gray words for future vocab integration)
         const vField = make('div', 'ir-field');
         const vHead = make('div', 'ir-field-head');
         vHead.append(make('label', '', '📝 卡点生词 / 表达（后续与背词库打通）'));
@@ -1373,9 +1624,9 @@
           const chip = make('span', 'ir-chip', label);
           const rm = make('button', '', '×');
           rm.type = 'button';
-          rm.addEventListener('click', async () => {
-            const next = vList.filter((_, idx) => idx !== wi);
-            await saveNotePatch(note, { vocab_marks: next }, true);
+          rm.addEventListener('click', () => {
+            note.vocab_marks = vList.filter((_, idx) => idx !== wi);
+            saveNoteLocal(note);
             render();
           });
           chip.append(rm);
@@ -1385,53 +1636,51 @@
         const vInp = make('input');
         vInp.type = 'text';
         vInp.placeholder = '输入生词或短语按回车添加（如 radiocarbon dating）';
-        const doAddVocab = async () => {
+        const doAddVocab = () => {
           const val = vInp.value.trim();
           if (!val) return;
-          const next = [...vList, val];
+          note.vocab_marks = [...vList, val];
           vInp.value = '';
-          await saveNotePatch(note, { vocab_marks: next }, true);
+          saveNoteLocal(note);
           render();
         };
-        // IME-safe Enter handling per Modern Web Guidance
         vInp.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
             if (e.isComposing || e.keyCode === 229) return;
-            void doAddVocab();
+            doAddVocab();
           }
         });
-        vAddRow.append(vInp, makeBtn('ir-btn sm', '添加', () => void doAddVocab()));
+        vAddRow.append(vInp, makeBtn('ir-btn sm', '添加', doAddVocab));
         vField.append(vChips, vAddRow);
         card.append(vField);
 
-        // Self Note
         const snField = make('div', 'ir-field');
         const snTa = make('textarea', 'ir-textarea');
         snTa.style.minBlockSize = '2lh';
         snTa.placeholder = '个人思路 / 备注（可选，比如当时为什么错选了 NG）…';
         snTa.value = note.self_note || '';
-        snTa.addEventListener('input', () => void saveNotePatch(note, { self_note: snTa.value }));
+        snTa.addEventListener('input', () => { note.self_note = snTa.value; saveNoteLocal(note); });
         snField.append(snTa);
         card.append(snField);
 
-        // Card Footer
         const foot = make('div', 'ir-ecard-foot');
         const nextStatus = note.status === 'ready_for_review' ? 'draft' : 'ready_for_review';
         const toggleBtn = makeBtn(
           note.status === 'ready_for_review' ? 'ir-btn sm ok' : 'ir-btn sm pri',
-          note.status === 'ready_for_review' ? '✓ 已填好 · 等待批改（点击改回草稿）' : '填好了 · 标记待批改',
+          note.status === 'ready_for_review' ? '✓ 已填好 · 等待批改（点击改回草稿）' : '填好了 · 标记待批改并同步',
           async () => {
-            await saveNotePatch(note, { status: nextStatus }, true);
+            note.status = nextStatus;
+            saveNoteLocal(note);
             render();
-            showToast(nextStatus === 'ready_for_review' ? `Q${note.question_num} 已标为待批改` : `Q${note.question_num} 已改回待填`);
+            await syncDirtyToCloud({ silent: true, testCode: test.test_code });
+            showToast(nextStatus === 'ready_for_review' ? `Q${note.question_num} 已标为待批改并同步云端` : `Q${note.question_num} 已改回待填`);
           },
           { svg: SVG.check }
         );
         foot.append(toggleBtn, make('span', 'ir-meta-badge', note.source_mode === 'manual_pick' ? '手挑题号' : '来自做题记录'));
         card.append(foot);
 
-        // Graded Review Write-back Display (populated when user asks Antigravity to grade manually)
         const rev = note.ai_review && typeof note.ai_review === 'object' ? note.ai_review : null;
         if (rev && Object.keys(rev).length) {
           const revBox = make('div', 'ir-review-box');
@@ -1468,6 +1717,7 @@
     // ---------- Workspace View (Toolbar + Resizable Split Pane) ----------
     function renderWorkspace(test) {
       const passage = (test.passages || []).find((p) => Number(p.passage_num) === Number(state.passageNum)) || test.passages[0];
+      const groupColors = coreMod.assignPassageGroupColors(passage);
       const testAttempts = getAttemptsForTest(test.test_code);
       const testNotes = getNotesForTest(test.test_code);
 
@@ -1478,7 +1728,6 @@
         make('span', 'ir-code-badge', `C${test.book} T${test.test_num}`)
       );
 
-      // Mode switch: 做题/二刷 vs 错题分析
       const modeSeg = make('div', 'ir-seg');
       modeSeg.append(
         makeBtn(state.viewMode === 'practice' ? 'on' : '', '做题 / 二刷', () => void openTestWorkspace(test.test_code, 'practice', state.passageNum)),
@@ -1486,7 +1735,6 @@
       );
       leftGrp.append(modeSeg);
 
-      // Passage switcher: P1 | P2 | P3
       const pSeg = make('div', 'ir-seg');
       for (const p of test.passages || []) {
         const pn = Number(p.passage_num);
@@ -1499,11 +1747,10 @@
       leftGrp.append(pSeg);
 
       const rightGrp = make('div', 'ir-ws-group');
-      const saveEl = make('span', 'ir-save-state' + (state.saveBad ? ' bad' : state.saveStatus.includes('已') ? ' ok' : ''), state.saveStatus);
-      rightGrp.append(saveEl);
 
       if (state.viewMode === 'practice' && state.activeAttempt) {
-        // Round selector
+        // Round selector + Delete Round button (works for both 1 round and multi-rounds!)
+        const roundCtrl = make('div', 'ir-round-ctrl');
         if (testAttempts.length > 1) {
           const sel = make('select', 'ir-pill');
           sel.setAttribute('aria-label', '切换刷题轮次');
@@ -1517,6 +1764,7 @@
             const found = testAttempts.find((a) => a.id === sel.value);
             if (!found) return;
             stopTimer();
+            void syncDirtyToCloud({ silent: true, testCode: test.test_code });
             state.activeAttempt = found;
             state.postSubmitPicked.clear();
             if (found.status === 'submitted') {
@@ -1524,12 +1772,19 @@
             }
             render();
           });
-          rightGrp.append(sel);
+          roundCtrl.append(sel);
         } else {
-          rightGrp.append(make('span', 'ir-meta-badge', `第 ${state.activeAttempt.round_no} 刷`));
+          const label = `第 ${state.activeAttempt.round_no} 刷${state.activeAttempt.status === 'submitted' ? ` (${state.activeAttempt.score}/${state.activeAttempt.total})` : ''}`;
+          roundCtrl.append(make('span', 'ir-meta-badge', label));
         }
+        roundCtrl.append(makeBtn(
+          'ir-icon-btn sm danger',
+          '',
+          () => void deleteAttemptRound(test, state.activeAttempt),
+          { svg: SVG.trash, label: '删除当前刷题轮次', tip: '删除当前刷题轮次' }
+        ));
+        rightGrp.append(roundCtrl);
 
-        // Timer
         if (state.activeAttempt.status !== 'submitted') {
           const timerBtn = make('button', 'ir-timer', `${state.timerRunning ? '⏸' : '▶'} ${coreMod.formatDuration(state.activeAttempt.elapsed_sec)}`);
           timerBtn.type = 'button';
@@ -1537,7 +1792,7 @@
           timerBtn.addEventListener('click', () => {
             if (state.timerRunning) {
               stopTimer();
-              void persistActiveAttempt(false);
+              saveAttemptLocal(state.activeAttempt);
               timerBtn.textContent = `▶ ${coreMod.formatDuration(state.activeAttempt.elapsed_sec)}`;
             } else {
               state.timerRunning = true;
@@ -1562,9 +1817,12 @@
             state.activeAttempt.submitted_at = new Date().toISOString();
             state.postSubmitPicked.clear();
             graded.wrongNums.forEach((n) => state.postSubmitPicked.add(Number(n)));
-            await persistActiveAttempt(true);
+            saveAttemptLocal(state.activeAttempt);
             render();
-            showToast(`得分 ${graded.score}/${graded.total}（预估 Band ${graded.band.toFixed(1)}），可在下方勾选错题进入分析`);
+            const synced = await syncDirtyToCloud({ silent: true, testCode: test.test_code });
+            showToast(synced
+              ? `得分 ${graded.score}/${graded.total}（Band ${graded.band.toFixed(1)}），已同步云端`
+              : `得分 ${graded.score}/${graded.total}（Band ${graded.band.toFixed(1)}），暂存本地`);
           }, { svg: SVG.check }));
         } else {
           rightGrp.append(makeBtn('ir-btn sm', '新建二刷', () => void openTestWorkspace(test.test_code, 'practice', state.passageNum, { newRound: true }), { svg: SVG.plus }));
@@ -1578,9 +1836,8 @@
 
       bar.append(leftGrp, rightGrp);
 
-      // Resizable Two-Pane Split Workspace
       const split = make('div', 'ir-split');
-      const leftPane = renderLeftPassagePane(test, passage);
+      const leftPane = renderLeftPassagePane(test, passage, groupColors);
       const splitter = make('div', 'ir-splitter');
       splitter.setAttribute('role', 'separator');
       splitter.setAttribute('aria-orientation', 'vertical');
@@ -1591,7 +1848,7 @@
       splitter.title = '左右拖动调整分栏比例（双击重置）';
       const rightPane = state.viewMode === 'analysis'
         ? renderRightAnalysisPane(test, passage)
-        : renderRightPracticePane(test, passage);
+        : renderRightPracticePane(test, passage, groupColors);
 
       split.append(leftPane, splitter, rightPane);
       wireSplitter(split, splitter);
@@ -1599,7 +1856,7 @@
       container.append(bar, split);
     }
 
-    // ---------- Catalog View (Cards inside 资料 › 题库 & Standalone Home) ----------
+    // ---------- Catalog View ----------
     function renderCatalog() {
       const books = [...new Set(state.tests.map((t) => Number(t.book)).filter(Boolean))].sort((a, b) => b - a);
       const q = state.query.trim().toLowerCase();
@@ -1696,7 +1953,6 @@
       container.append(grid);
     }
 
-    // ---------- Mount Topbar Controls (inside 资料 › 题库) ----------
     function syncTopbarControls() {
       if (!topbarRight) return;
       topbarRight.textContent = '';
@@ -1781,11 +2037,21 @@
       renderBodyOnly();
     }
 
+    // Quiet background sync when user leaves tab / closes window
+    const onHideFlush = () => {
+      if (document.visibilityState === 'hidden') {
+        void syncDirtyToCloud({ silent: true });
+      }
+    };
+    document.addEventListener('visibilitychange', onHideFlush);
+    window.addEventListener('pagehide', () => void syncDirtyToCloud({ silent: true }));
+
     return {
       state,
       loadAllData,
       openTestWorkspace,
       backToCatalog,
+      syncDirtyToCloud,
       render,
     };
   }
@@ -1813,7 +2079,7 @@
       container.textContent = '';
       const card = make('form', 'ir-auth-card');
       card.append(
-        make('h2', '', '登录 Wayon 私人题库'),
+        make('h2', '', '登录私人题库'),
         make('p', '', '剑桥阅读真题与错题记录仅存储在你的私人云端表，请使用工作台管理员账号登录。')
       );
       const emailInp = make('input');
