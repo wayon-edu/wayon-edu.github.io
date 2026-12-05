@@ -146,6 +146,7 @@ export function planDisplayText(value) {
        for(const row of DATA._chasing||[])if(row&&typeof row.name==='string')ids.push(row.name);
        if(typeof CHASING!=='undefined'&&Array.isArray(CHASING))for(const row of CHASING)if(row&&typeof row.name==='string')ids.push(row.name);
        for(const rows of Object.values(DATA._sess||{}))if(Array.isArray(rows))for(const row of rows)if(Array.isArray(row)&&typeof row[0]==='string')ids.push(row[0]);
+       for(const rec of Object.values(DATA._online||{}))if(rec&&typeof rec==='object')for(const bucket of ['active','held','pending'])for(const row of (Array.isArray(rec[bucket])?rec[bucket]:[]))if(row&&typeof row.name==='string')ids.push(row.name);
      }catch{}
      return ids;
    };

@@ -221,7 +221,7 @@ export function publishedChasing(source) {
   if(!Array.isArray(data._chasing) || !Number.isFinite(Date.parse(data._chasing_checked_at)) ||
      data._chasing.some(row=>!row || typeof row.name!=='string' || !Array.isArray(row.uncompleted_details) ||
        row.uncompleted_details.some(item=>!item || typeof item.title!=='string' || !['string','number'].includes(typeof item.id))))throw Error('CHASING_DATA_INVALID');
-  const result=Object.fromEntries(['_chasing','_chasing_checked_at','_chasing_status','_chasing_unknown','_reminder_admission','_schedule_status','_plan','_notice','_cids','_task_changed','_sess','_aircon_schedule'].filter(k=>Object.hasOwn(data,k)).map(k=>[k,data[k]]));
+  const result=Object.fromEntries(['_chasing','_chasing_checked_at','_chasing_status','_chasing_unknown','_reminder_admission','_schedule_status','_plan','_notice','_cids','_task_changed','_sess','_aircon_schedule','_online','_assign_state'].filter(k=>Object.hasOwn(data,k)).map(k=>[k,data[k]]));
   result._days=Object.fromEntries(Object.entries(data).filter(([day,rows])=>/^\d{4}-\d{2}-\d{2}$/.test(day)&&Array.isArray(rows)));
   return result;
 }
@@ -230,14 +230,14 @@ export function validateScheduleSnapshot(data) {
   if(!plainObj(data) || !plainObj(data._schedule_status) ||
      !Object.entries(data._schedule_status).some(([day,h])=>/^\d{4}-\d{2}-\d{2}$/.test(day)&&plainObj(h)&&h.status==='verified'&&Number.isFinite(Date.parse(h.checked_at))))
     throw Error('SCHEDULE_SNAPSHOT_INVALID');
-  for(const k of ['_notice','_plan','_sess','_aircon_schedule','_cids','_task_changed'])
+  for(const k of ['_notice','_plan','_sess','_aircon_schedule','_cids','_task_changed','_online','_assign_state'])
     if(data[k]!==undefined && !plainObj(data[k]))throw Error('SCHEDULE_SNAPSHOT_INVALID');
   for(const k of ['_notice','_plan','_sess'])
     for(const [day,rows] of Object.entries(data[k]||{}))if(/^\d{4}-\d{2}-\d{2}$/.test(day)&&!Array.isArray(rows))throw Error('SCHEDULE_SNAPSHOT_INVALID');
   for(const [day,entry] of Object.entries(data._aircon_schedule||{}))
     if(/^\d{4}-\d{2}-\d{2}$/.test(day)&&!plainObj(entry))throw Error('SCHEDULE_SNAPSHOT_INVALID');
   if(data._days!==undefined && !plainObj(data._days))throw Error('SCHEDULE_SNAPSHOT_INVALID');
-  const result=Object.fromEntries(['_schedule_status','_plan','_notice','_cids','_task_changed','_sess','_aircon_schedule'].filter(k=>Object.hasOwn(data,k)).map(k=>[k,structuredClone(data[k])]));
+  const result=Object.fromEntries(['_schedule_status','_plan','_notice','_cids','_task_changed','_sess','_aircon_schedule','_online','_assign_state'].filter(k=>Object.hasOwn(data,k)).map(k=>[k,structuredClone(data[k])]));
   const days={};
   for(const [day,rows] of Object.entries(data._days||{}))if(/^\d{4}-\d{2}-\d{2}$/.test(day)){if(!Array.isArray(rows))throw Error('SCHEDULE_SNAPSHOT_INVALID');days[day]=structuredClone(rows);}
   for(const [day,rows] of Object.entries(data))if(/^\d{4}-\d{2}-\d{2}$/.test(day)){if(!Array.isArray(rows))throw Error('SCHEDULE_SNAPSHOT_INVALID');days[day]=structuredClone(rows);}
@@ -253,9 +253,9 @@ export function applyPublishedSchedule(data,snapshot,{plan=data._plan||{},notice
     const incoming=Date.parse(health.checked_at),current=Date.parse(data._schedule_status?.[day]?.checked_at);
     if(!Number.isFinite(incoming)||Number.isFinite(current)&&incoming<current)continue;
     if(!safeTaskSwap && (Array.isArray(snapshot._days?.[day]) && !same(data[day],snapshot._days[day]) || Array.isArray(snapshot._plan?.[day]) && !same(plan[day],snapshot._plan[day])))throw Error('TASK_REFRESH_RELOAD_REQUIRED');
-    const before=JSON.stringify([data[day],data._schedule_status?.[day],plan[day],notice[day],data._sess?.[day],data._aircon_schedule?.[day]]);
+    const before=JSON.stringify([data[day],data._schedule_status?.[day],plan[day],notice[day],data._sess?.[day],data._aircon_schedule?.[day],data._online?.[day],data._assign_state?.[day]]);
     (data._schedule_status ||= {})[day]=structuredClone(health);
-    for(const field of ['_cids','_task_changed','_sess'])if(Object.hasOwn(snapshot[field]||{},day))(data[field] ||= {})[day]=structuredClone(snapshot[field][day]);
+    for(const field of ['_cids','_task_changed','_sess','_online','_assign_state'])if(Object.hasOwn(snapshot[field]||{},day))(data[field] ||= {})[day]=structuredClone(snapshot[field][day]);
     if(Object.hasOwn(snapshot._aircon_schedule||{},day)){
       const acIn=Date.parse(snapshot._aircon_schedule[day]?.checked_at),acCur=Date.parse(data._aircon_schedule?.[day]?.checked_at);
       if(!(Number.isFinite(acIn)&&Number.isFinite(acCur)&&acIn<acCur))(data._aircon_schedule ||= {})[day]=structuredClone(snapshot._aircon_schedule[day]);
@@ -264,7 +264,7 @@ export function applyPublishedSchedule(data,snapshot,{plan=data._plan||{},notice
     if(Array.isArray(rows)){data[day]=structuredClone(rows);if(!days.includes(day)){days.push(day);days.sort();}}
     if(Array.isArray(snapshot._plan?.[day])){plan[day]=structuredClone(snapshot._plan[day]);data._plan=plan;}
     if(Array.isArray(snapshot._notice?.[day])){notice[day]=structuredClone(snapshot._notice[day]);data._notice=notice;}
-    changed ||= before!==JSON.stringify([data[day],data._schedule_status?.[day],plan[day],notice[day],data._sess?.[day],data._aircon_schedule?.[day]]);
+    changed ||= before!==JSON.stringify([data[day],data._schedule_status?.[day],plan[day],notice[day],data._sess?.[day],data._aircon_schedule?.[day],data._online?.[day],data._assign_state?.[day]]);
     if(!checked_at||incoming>Date.parse(checked_at))checked_at=health.checked_at;
   }
   for(const [acDay,acEntry] of Object.entries(snapshot._aircon_schedule||{})){

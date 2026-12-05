@@ -15,7 +15,8 @@
     undo:'M9 5L4 10l5 5 M4 10h9a7 7 0 0 1 7 7',
     check:'M5 12l4 4L20 5',close:'M6 6l12 12 M18 6L6 18',refresh:'M20 7v5h-5 M20 12a8 8 0 1 0-2 6',login:'M14 3h6v18h-6 M3 12h13 M11 7l5 5-5 5',download:'M12 3v12 M7 10l5 5 5-5 M4 17v4h16v-4',calendar:'M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18',room:'M3 3h18v18H3z M3 9h18 M9 9v12',bell:'M6 9a6 6 0 0 1 12 0c0 6 3 8 3 8H3s3-2 3-8 M10 21h4',list:'M9 6h12 M9 12h12 M9 18h12 M3 6h1 M3 12h1 M3 18h1',
     before:'M4 17h16 M12 3v3 M5 7l2 2 M19 7l-2 2 M5 14a7 7 0 0 1 14 0 M9 11l3-3 3 3 M12 8v6',after:'M4 17h16 M12 3v3 M5 7l2 2 M19 7l-2 2 M5 14a7 7 0 0 1 14 0 M9 11l3 3 3-3 M12 8v6',
-    play:'M8 4l12 8-12 8z'
+    play:'M8 4l12 8-12 8z',
+    globe:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M2 12h20 M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10'
   };
   const actions=new Map([
     ['Retry Copy',['⚠️','Retry Copy']],['复制失败，请重试',['⚠️','Retry Copy']],['Copy Manually',['copy','Copy Manually']],['Unmarked',['pending','Unmarked']],['未标',['pending','Unmarked']],['✅ Done',['✅','Done']],['❌ Not Done',['❌','Not Done']],
@@ -50,7 +51,7 @@
     ['settings','Account & Connection',['账户与连接','Account & Connection']]
   ];
   for(const [kind,label,keys] of aliases)for(const key of keys)actions.set(key,[kind,label]);
-  const byId={'nav-today':['calendar','Today'],'nav-notice':['bell','Class Notices'],'nav-rooms':['room','Rooms'],'tab-plan':['list','Tasks'],'tab-done':['check','Progress'],'tab-quiz':['books','Vocabulary Check'],'tab-chasing':['clock','Reminders']};
+  const byId={'nav-today':['calendar','Today'],'nav-notice':['bell','Class Notices'],'nav-rooms':['room','Rooms'],'tab-plan':['list','Tasks'],'tab-done':['check','Progress'],'tab-online':['globe','Online Tasks'],'tab-quiz':['books','Vocabulary Check'],'tab-chasing':['clock','Reminders']};
   const style=document.createElement('style');style.textContent=`
     .wayon-icon-control.wayon-icon-control{display:inline-flex;align-items:center;justify-content:center;position:relative;width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;line-height:1!important;flex-shrink:0;vertical-align:middle;border-radius:10px;list-style:none}
     .wayon-icon-control[data-icon-action="Retry Copy"]{width:auto!important;min-width:54px!important;padding:0 8px!important;gap:4px;background:var(--bad-bg,#fff1f0)!important;color:var(--bad,#d93025)!important;border:1px solid var(--bad-border,#f1c8c5)!important}

@@ -31,6 +31,7 @@
   const NAV = {'nav-today': ['今天', '今天的任务'], 'nav-notice': ['通知', '课程通知与空调加时'], 'nav-rooms': ['教室', '教室使用'],
     'nav-feedback': ['考勤', '考勤与课堂反馈'], 'nav-library': ['资料', '词库、美文与题库'], 'nav-memo': ['备忘', '备忘录'], 'nav-mocks': ['模考', '模考链接'], 'nav-ledger': ['教务', '教务管理'], 'wayon-rules-btn': ['规则', '任务规则']};
   const TAB = {'tab-plan': ['安排', '任务安排：复制发群'], 'tab-done': ['完成', '完成记录：勾选完成情况'],
+    'tab-online': ['线上', '线上任务：除今日上课/自习外的当日线上任务 checklist'],
     'tab-quiz': ['抽背', '课前 / 课后抽背'], 'tab-chasing': ['待催', '待催作业']};
   const STATE = {sent: ['已布置', 'ok'], waiting: ['上批未完成', 'wait'], not_sent: ['未布置', 'todo'], decision: ['待老师安排', 'wait'], check: ['需核对', 'bad']};
 
@@ -176,6 +177,8 @@
     :root[data-theme="dark"] .ux-chip[data-kind=todo],:root[data-theme="dark"] .ux-st-row em[data-kind=todo]{color:#f0883e}
     :root[data-theme="dark"] .ux-chip[data-kind=wait],:root[data-theme="dark"] .ux-st-row em[data-kind=wait]{color:#d4a72c}
   `;
+  const shareDoneWithOnline = css => css.replace(/\[data-mode=["']?done["']?\]/g, ':is([data-mode="done"],[data-mode="online"])');
+  style.textContent = shareDoneWithOnline(style.textContent);
   document.head.append(style);
   try { document.title = 'Wayon-edu'; } catch {}
 
@@ -2931,11 +2934,13 @@
         gap:16px!important;
         align-items:stretch!important;
       }
-      body.wayon-workbench #list.ux-focus-layout:has(>.ux-past,>.chasing-stopped){
+      body.wayon-workbench #list.ux-focus-layout:has(>.ux-past,>.chasing-stopped,>.online-shelf){
         grid-template-rows:minmax(0,1fr) auto!important;
       }
       body.wayon-workbench #list.ux-focus-layout>.ux-past,
-      body.wayon-workbench #list.ux-focus-layout>.chasing-stopped{
+      body.wayon-workbench #list.ux-focus-layout>.chasing-stopped,
+      body.wayon-workbench #list.ux-focus-layout>.online-shelf{
+        grid-column:1/-1!important;
         background:var(--wayon-panel-bg)!important;
         border:1px solid var(--wayon-panel-border)!important;
         box-shadow:var(--wayon-panel-shadow)!important;
@@ -5223,6 +5228,36 @@
       }
     }
 
+    /* Online tasks collapsible secondary shelf (held back / pending morning verification) */
+    body.wayon-workbench .online-shelf{
+      display:flex;flex-direction:column;gap:8px;margin-top:10px;padding:10px 14px;
+      border-radius:var(--wayon-r-panel,24px);border:1px solid var(--line,rgba(29,29,31,.08));
+      background:var(--card,#fff);
+    }
+    body.wayon-workbench .online-shelf-group{border:0;margin:0;padding:0}
+    body.wayon-workbench .online-shelf-group + .online-shelf-group{
+      border-top:1px solid var(--line,rgba(29,29,31,.08));padding-top:8px;
+    }
+    body.wayon-workbench .online-shelf-group>summary{
+      cursor:pointer;font-size:13px;font-weight:600;color:var(--muted,#6e6e73);
+      padding:6px 4px;min-height:36px;display:flex;align-items:center;gap:6px;
+      list-style-position:inside;border-radius:10px;
+    }
+    body.wayon-workbench .online-shelf-group>summary:hover{color:var(--fg,#1d1d1f)}
+    body.wayon-workbench .online-shelf-group>summary:focus-visible{outline:2px solid var(--wayon-ink,#18181b);outline-offset:2px}
+    body.wayon-workbench .online-shelf-rows{display:flex;flex-direction:column;gap:6px;padding:6px 4px 4px}
+    body.wayon-workbench .online-shelf-row{
+      display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;
+      padding:8px 12px;border-radius:12px;background:var(--code-bg,rgba(118,118,128,.08));
+      font-size:13px;line-height:1.5;color:var(--fg-secondary,#515154);
+    }
+    body.wayon-workbench .online-shelf-name{font-weight:600;color:var(--fg,#1d1d1f);white-space:nowrap}
+    body.wayon-workbench .online-shelf-tasks{flex:1 1 200px;min-width:0;word-break:break-word}
+    body.wayon-workbench .online-shelf-tag{
+      font-size:11.5px;color:var(--muted,#6e6e73);white-space:nowrap;
+      padding:2px 8px;border-radius:999px;border:1px solid var(--line,rgba(29,29,31,.1));
+    }
+
     /* Full-page overlay panels (反馈 / 资料 / 备忘 / 模考 / 教务 / 空调) must always hide #list regardless of underlying data-mode on desktop and mobile */
     body.wayon-workbench[data-feedback-open] .main-content #list,
     body.wayon-workbench[data-mode][data-feedback-open] .main-content #list.ux-focus-layout,
@@ -5245,6 +5280,7 @@
       display:none!important;
     }
   `;
+  appleStyle.textContent = shareDoneWithOnline(appleStyle.textContent);
   document.head.append(appleStyle);
 
   // ---- still-to-do counts: computed in-memory without redrawing views ---------------
@@ -5317,6 +5353,16 @@
   const showsToday = () => !page.cur || page.cur === page.today;
   const readCount = m => {
     if (['plan', 'done', 'quiz'].includes(m) && !showsToday()) return;
+    if (m === 'online') {
+      if (!showsToday()) return;
+      const day = page.today;
+      if (page.data._schedule_status?.[day]?.status === 'error' && !page.data._online?.[day]?.active?.length) { delete left.online; return; }
+      if (typeof globalThis.wayonOnlinePending === 'function') {
+        left.online = globalThis.wayonOnlinePending(day);
+        return;
+      }
+      if (page.mode !== 'online') return;
+    }
     // 待催 hides follow-ups that are not yet due; its own count comes from that same filter.
     if (m === 'chasing' && typeof globalThis.wayonChasingDue === 'function') { void countChasing(); return; }
     if (m === 'plan') {
@@ -5466,8 +5512,8 @@
         || document.body.dataset.feedbackOpen || document.body.dataset.libraryOpen || document.body.dataset.mocksOpen || document.body.dataset.ledgerOpen || $('dialog[open], .vx-overlay') || (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName))) return;
     probing = true;
     // 待催 is counted by its own rule without drawing the view.
-    const views = ['plan', 'done', 'quiz', ...(typeof globalThis.wayonChasingDue === 'function' ? [] : ['chasing']), 'notice'];
-    try { for (const m of views) readCount(m); if (views.length < 5) readCount('chasing'); }
+    const views = ['plan', 'done', 'online', 'quiz', ...(typeof globalThis.wayonChasingDue === 'function' ? [] : ['chasing']), 'notice'];
+    try { for (const m of views) readCount(m); if (views.length < 6) readCount('chasing'); }
     finally {
       probing = false; probed = Date.now();
       try { decorateNav(); } catch (e) { console.warn('ux recount:', e); }
@@ -5510,8 +5556,8 @@
     const hold = !settled();
     const air = airconDue();
     const noticeLeft = left.notice === undefined && !air.hasReady ? undefined : (left.notice || 0) + air.uncopied;
-    const todayLeft = ['plan', 'done', 'quiz', 'chasing'].some(m => left[m] !== undefined)
-      ? (left.plan || 0) + (left.done || 0) + (left.quiz || 0) + (left.chasing || 0) : undefined;   // 用户 2026-11-21：侧栏「今天」= 安排+完成+抽背+待催四个标签的数字之和
+    const todayLeft = ['plan', 'done', 'online', 'quiz', 'chasing'].some(m => left[m] !== undefined)
+      ? (left.plan || 0) + (left.done || 0) + (left.online || 0) + (left.quiz || 0) + (left.chasing || 0) : undefined;   // 侧栏「今天」= 安排+完成+线上+抽背+待催五个标签的数字之和
     for (const [id, text] of Object.entries(NAV)) {
       const b = document.getElementById(id); if (!b) continue;
       const n = id === 'nav-notice' ? noticeLeft : id === 'nav-today' ? todayLeft : undefined;
@@ -5530,7 +5576,7 @@
     const brand = $('.app-brand');
     if (brand) {
       const ds = document.body?.dataset || {};
-      const subLabel = {plan: '安排', done: '完成', quiz: '抽背', chasing: '待催'}[page.mode];
+      const subLabel = {plan: '安排', done: '完成', online: '线上', quiz: '抽背', chasing: '待催'}[page.mode];
       const sectionName = ds.feedbackOpen ? '考勤' : ds.libraryOpen ? '资料' : ds.memoOpen ? '备忘' : ds.mocksOpen ? '模考' : ds.ledgerOpen ? (ds.ledgerSpace === 'private' ? '个人私密' : '教务')
         : ds.airconOpen ? '空调加时' : page.mode === 'notice' ? '通知' : page.mode === 'classroom' ? '教室' : (subLabel || '今天');
       let crumb = $(':scope > .ux-topbar-crumb', brand);
@@ -5559,7 +5605,7 @@
   }
   function decorateCards() {
     const m = page.mode, day = page.cur;
-    if (!['plan', 'done'].includes(m)) return;
+    if (!['plan', 'done', 'online'].includes(m)) return;
     for (const card of $$('#list > .item, #list .item:not(.aircon-card)')) {
       // A self-study card lists the teacher's own items; the system-homework word belongs on the class card only.
       const nameEl = $('.head .name', card); if (!nameEl || card.classList.contains('folded') || card.classList.contains('study-card')) continue;
@@ -5594,7 +5640,7 @@
   // ---- portrait cards: move card controls into a dedicated footer dock + thin progress bar ----
   function decorateCardFooters() {
     const m = page.mode;
-    if (!['plan', 'done', 'notice', 'chasing'].includes(m)) return;
+    if (!['plan', 'done', 'online', 'notice', 'chasing'].includes(m)) return;
     const list = $('#list'); if (!list) return;
     const cards = $$('.item', list);
     for (const card of cards) {
@@ -5618,7 +5664,7 @@
         }
         for (const el of primary) foot.append(el);
       }
-      if (m === 'done') {
+      if (m === 'done' || m === 'online') {
         const tasksWrap = kids.find(c => c.classList?.contains('tasks'));
         if (tasksWrap) {
           const rows = [...(tasksWrap.children || [])].filter(c => c.classList?.contains('task'));
@@ -5642,7 +5688,7 @@
   }
 
   // ---- Three-Column Focus Workbench (plan / done / chasing) & right vertical folded rail ----
-  const FOCUS_MODES = new Set(['plan', 'done', 'chasing']);
+  const FOCUS_MODES = new Set(['plan', 'done', 'online', 'chasing']);
   const focusSelected = new Map();
   const focusLastAnimated = new Map();
   let focusNavIntent = null;
@@ -5728,7 +5774,7 @@
       || /考试冲刺|考试在即/.test(nameText)
     );
     let badgeText = '', badgeKind = '';
-    if (mode === 'done') {
+    if (mode === 'done' || mode === 'online') {
       const tasksWrap = kids.find(c => c.classList?.contains('tasks'));
       const rows = tasksWrap ? [...(tasksWrap.children || [])].filter(c => c.classList?.contains('task')) : [];
       if (rows.length) {
@@ -5880,7 +5926,7 @@
     assignCardKeys([...activeCards, ...folded]);
     const pendingCards = activeCards.filter(c => !c.classList?.contains('copied'));
     const expandedCopied = activeCards.filter(c => c.classList?.contains('copied'));
-    const shelfAnchor = direct.find(c => c.classList?.contains('ux-past') || c.classList?.contains('chasing-stopped'));
+    const shelfAnchor = direct.find(c => c.classList?.contains('ux-past') || c.classList?.contains('chasing-stopped') || c.classList?.contains('online-shelf'));
 
     // Ensure 3-column order: .ux-pending-rail -> .ux-focus-stage -> .ux-folded-rail
     if (!pendingRail) {
@@ -6070,7 +6116,7 @@
       rail?.remove();
       return;
     }
-    const shelfAnchor = direct.find(c => c.classList?.contains('ux-past') || c.classList?.contains('chasing-stopped'));
+    const shelfAnchor = direct.find(c => c.classList?.contains('ux-past') || c.classList?.contains('chasing-stopped') || c.classList?.contains('online-shelf'));
     if (activeCards.length) {
       allDone?.remove();
       if (!activeGrid) {
@@ -6534,6 +6580,11 @@
             if (typeof save === 'function') save();
             undone = true;
           }
+        }
+      } else if (mode === 'online') {
+        const day = page.cur || page.today;
+        if (typeof globalThis.wayonOnlineUndo === 'function') {
+          undone = Boolean(globalThis.wayonOnlineUndo(day, displayName, matchDisplayName));
         }
       } else if (mode === 'chasing') {
         const rows = typeof chasingRows === 'function' ? chasingRows(page.chasing || []) : (page.chasing || []);
