@@ -241,7 +241,8 @@
   const SUBJECTS = [['听力', /听力|listening|听说/i], ['阅读', /阅读|reading/i], ['写作', /写作|writing/i], ['口语', /口语|speaking/i], ['读写', /读写/], ['托福', /托福|toefl/i], ['SAT', /sat/i], ['语法', /语法|grammar/i], ['校内', /校内|高考|中考/]];
   // 用户手动建的类别（wayon_feedback_kinds）原样保留，不再被上面的关键词并进「阅读」等大类，例如「高考阅读」「新托福阅读」。
   const kindNames = new Set();
-  const subjectOf = v => { const s = String(v || ''); if (kindNames.has(s.trim())) return s.trim(); const hit = SUBJECTS.find(([, re]) => re.test(s)); return hit ? hit[0] : (s.trim() || '其他'); };
+  const baseSubjectOf = v => { const s = String(v || ''); const hit = SUBJECTS.find(([, re]) => re.test(s)); return hit ? hit[0] : (s.trim() || '其他'); };
+  const subjectOf = v => { const s = String(v || ''); if (kindNames.has(s.trim())) return s.trim(); return baseSubjectOf(s); };
   const LESSON_NO = /(?:L|Lesson|反馈|第)\s*(\d{1,3})(?!\d)|(?:听说|听力|阅读|写作|口语|读写|托福阅读|能力提升)[^\d]{0,6}?(\d{1,3})\s*$/gi;
   // Titles: 学生名_课程_日期 on the feedback page; quiz titles add the teacher's lesson number, e.g. "陈书进_阅读L3_11/7".
   const lessonLabel = (learner, course, no, day) => String(learner || '').replace(/\//g, '、') + '_' + (course || '课程') + (no ? 'L' + no : '') + '_' + md(day);
@@ -3937,6 +3938,7 @@
           missing: summary.missing_items,
           missing_items: summary.missing_items,
           unverified_attendance_rows: summary.unverified_attendance_rows,
+          unverified_attendance_by_day: summary.unverified_attendance_by_day,
           unverified_attendance_items: summary.unverified_attendance_items,
           pending_rows: summary.pending_rows,
           pending_by_day: summary.pending_by_day,
@@ -4001,13 +4003,28 @@
           meta.feedback_exempt_keys = [...next];
           if (meta.feedback_audit && typeof meta.feedback_audit === 'object' && index) {
             const summary = auditScheduleFeedback(Array.isArray(meta.records) ? meta.records : [], index, {yearMonth: ym, exemptKeys: [...next]});
-            meta.feedback_audit = {...meta.feedback_audit, missing_rows: summary.missing_rows, missing_hours: summary.missing_hours, exempt_rows: summary.exempt_rows, by_date: summary.missing_by_day, missing_by_day: summary.missing_by_day, missing: summary.missing_items, missing_items: summary.missing_items};
+            meta.feedback_audit = {
+              ...meta.feedback_audit,
+              missing_rows: summary.missing_rows,
+              missing_hours: summary.missing_hours,
+              exempt_rows: summary.exempt_rows,
+              by_date: summary.missing_by_day,
+              missing_by_day: summary.missing_by_day,
+              missing: summary.missing_items,
+              missing_items: summary.missing_items,
+              unverified_attendance_rows: summary.unverified_attendance_rows,
+              unverified_attendance_by_day: summary.unverified_attendance_by_day,
+              unverified_attendance_items: summary.unverified_attendance_items,
+              pending_rows: summary.pending_rows,
+              pending_by_day: summary.pending_by_day,
+            };
           }
           await client().from('wayon_billing_months').update({meta}).eq('id', data.id);
           if (billingMonthsCache?.has(ym)) billingMonthsCache.get(ym).meta = meta;
         }
       } catch {}
     }
+    void updateBadge();
   }
   async function loadBillingSchedules(force = false) {
     if (billingMonthsCache && !force) return billingMonthsCache;
@@ -4057,11 +4074,23 @@
       return true;
     });
   };
+  const groupSubsetAliasMatch = (subRaw, groupRaw) => {
+    const xs = parts(subRaw), xg = parts(groupRaw);
+    if (!xs.length || !xg.length || xs.length > xg.length) return false;
+    const pool = [...xg];
+    return xs.every(p => {
+      const idx = pool.findIndex(q => personAliasMatch(p, q));
+      if (idx < 0) return false;
+      pool.splice(idx, 1);
+      return true;
+    });
+  };
   const auditSubjectCompatible = (schedSubj, courseRaw, lessonSubjRaw, lessonTitle) => {
-    const ls = subjectOf(lessonSubjRaw);
-    if (ls === schedSubj) return true;
-    if (schedSubj === '读写' && (ls === '阅读' || ls === '写作')) return true;
-    if ((schedSubj === '阅读' || schedSubj === '写作') && (ls === '读写' || /读写/.test(String(lessonTitle || '')))) return true;
+    const ss = baseSubjectOf(schedSubj);
+    const ls = baseSubjectOf(lessonSubjRaw);
+    if (ls === ss) return true;
+    if (ss === '读写' && (ls === '阅读' || ls === '写作')) return true;
+    if ((ss === '阅读' || ss === '写作') && (ls === '读写' || /读写/.test(String(lessonTitle || '')))) return true;
     if (/听说/.test(String(courseRaw || '')) && (ls === '听力' || ls === '口语')) return true;
     return false;
   };
@@ -4102,10 +4131,12 @@
         if (d > refDay) return;
         if (d === refDay && end && end > nowHHMM) return;
       }
+      const slotKey = makeScheduleSlotKey(r);
+      const attEntry = attMap.get(slotKey);
+      if (attEntry && Number(attEntry.actual_count) <= 0) return;
       const who = plainName(r?.scheduled_student || r?.student || stripCourseSuffix(r?.subject || '') || r?.subject || '');
       const course = String(r?.kind || r?.course || r?.subject || '').trim();
-      const schedSubj = subjectOf(course);
-      const slotKey = makeScheduleSlotKey(r);
+      const schedSubj = baseSubjectOf(course);
       const scheduledCount = sessionScheduledCount({who, scheduled_count: r?.scheduled_count, count: r?.count});
       activeRows.push({
         raw: r, date: d, time: String(r?.time || '').trim(), span: normSpan(r?.time || ''),
@@ -4124,11 +4155,18 @@
         exemptItems.push({date: row.date, time: row.time, student: row.who, subject: row.schedSubj, course: row.course, teacher: row.teacher, hours: row.hours, slot_key: row.slotKey});
       }
     });
-    // Pass 1: exact time span + student/group + compatible/umbrella subject
+    // Pass 1a: exact time span + student/group + compatible/umbrella subject
     activeRows.forEach((row, i) => {
       if (matchedIdx.has(i) || !row.span) return;
       const pool = (byDayLessons.get(row.date) || []).filter(l => !usedLessonIds.has(l.id ?? l._idx));
       const hit = pool.find(l => normSpan(l.title) === row.span && groupAliasMatch(row.who, l.learner) && (auditSubjectCompatible(row.schedSubj, row.course, l.subject, l.title) || isUmbrellaCourse(row.schedSubj, row.course)));
+      if (hit) { usedLessonIds.add(hit.id ?? hit._idx); matchedIdx.add(i); }
+    });
+    // Pass 1b: exact time span + student/group (parity with collected() & billing_feedback_audit.py when teacher swapped subject on that slot)
+    activeRows.forEach((row, i) => {
+      if (matchedIdx.has(i) || !row.span) return;
+      const pool = (byDayLessons.get(row.date) || []).filter(l => !usedLessonIds.has(l.id ?? l._idx));
+      const hit = pool.find(l => normSpan(l.title) === row.span && groupAliasMatch(row.who, l.learner));
       if (hit) { usedLessonIds.add(hit.id ?? hit._idx); matchedIdx.add(i); }
     });
     // Pass 2: student/group + compatible subject
@@ -4142,22 +4180,23 @@
     activeRows.forEach((row, i) => {
       if (matchedIdx.has(i)) return;
       const pool = (byDayLessons.get(row.date) || []).filter(l => !usedLessonIds.has(l.id ?? l._idx));
-      const hit = pool.find(l => groupAliasMatch(row.who, l.learner) && (isUmbrellaCourse(row.schedSubj, row.course) || subjectOf(l.subject) === '其他'));
+      const hit = pool.find(l => groupAliasMatch(row.who, l.learner) && (isUmbrellaCourse(row.schedSubj, row.course) || baseSubjectOf(l.subject) === '其他'));
       if (hit) { usedLessonIds.add(hit.id ?? hit._idx); matchedIdx.add(i); }
     });
-    // Pass 4: multi-student class matched against individual student feedback folders on the same day
+    // Pass 4: multi-student class matched against individual or present-subset student feedback folders on the same day
     activeRows.forEach((row, i) => {
       if (matchedIdx.has(i)) return;
       const members = parts(row.who);
       if (members.length < 2) return;
       const pool = (byDayLessons.get(row.date) || []).filter(l => !usedLessonIds.has(l.id ?? l._idx));
-      const memberHits = [];
-      for (const mem of members) {
-        const h = pool.find(l => !memberHits.includes(l) && parts(l.learner).length === 1 && personAliasMatch(mem, l.learner) && (auditSubjectCompatible(row.schedSubj, row.course, l.subject, l.title) || isUmbrellaCourse(row.schedSubj, row.course) || subjectOf(l.subject) === '其他'));
-        if (h) memberHits.push(h);
-      }
-      if (memberHits.length > 0) {
-        memberHits.forEach(h => usedLessonIds.add(h.id ?? h._idx));
+      const subsetHits = pool.filter(l => {
+        if (!groupSubsetAliasMatch(l.learner, row.who)) return false;
+        const lSpan = normSpan(l.title);
+        if (row.span && lSpan) return lSpan === row.span;
+        return auditSubjectCompatible(row.schedSubj, row.course, l.subject, l.title) || isUmbrellaCourse(row.schedSubj, row.course) || baseSubjectOf(l.subject) === '其他';
+      });
+      if (subsetHits.length > 0) {
+        subsetHits.forEach(h => usedLessonIds.add(h.id ?? h._idx));
         matchedIdx.add(i);
       }
     });
@@ -4486,18 +4525,31 @@
   function collected(s, got, learners, allSessions = null) {
     const learner = resolveLearner(s.who, learners);
     const subject = subjectOf(s.course);
+    const baseSubj = baseSubjectOf(s.course);
     const sSpan = normSpan(s.time);
     const own = got.filter(l => l.learner === learner || groupAliasMatch(s.who, l.learner));
     const timed = sSpan ? own.filter(l => normSpan(l.title) === sSpan) : [];
-    const untimed = own.filter(l => !normSpan(l.title) && (subjectOf(l.subject) === subject || auditSubjectCompatible(subject, s.course, l.subject, l.title) || isUmbrellaCourse(subject, s.course)));
+    const untimed = own.filter(l => !normSpan(l.title) && (subjectOf(l.subject) === subject || baseSubjectOf(l.subject) === baseSubj || auditSubjectCompatible(baseSubj, s.course, l.subject, l.title) || isUmbrellaCourse(baseSubj, s.course)));
+    const subsetFallback = () => {
+      if (parts(s.who).length < 2) return [];
+      return got.filter(l => {
+        if (own.includes(l) || !groupSubsetAliasMatch(l.learner, s.who)) return false;
+        const lSpan = normSpan(l.title);
+        if (sSpan && lSpan) return lSpan === sSpan;
+        return !lSpan && (subjectOf(l.subject) === subject || baseSubjectOf(l.subject) === baseSubj || auditSubjectCompatible(baseSubj, s.course, l.subject, l.title) || isUmbrellaCourse(baseSubj, s.course));
+      });
+    };
     const peers = Array.isArray(allSessions)
-      ? allSessions.filter(p => resolveLearner(p.who, learners) === learner && subjectOf(p.course) === subject)
+      ? allSessions.filter(p => resolveLearner(p.who, learners) === learner && baseSubjectOf(p.course) === baseSubj)
       : [s];
-    if (peers.length <= 1) return {learner, subject, done: [...timed, ...untimed]};
+    if (peers.length <= 1) {
+      const directDone = [...timed, ...untimed];
+      return {learner, subject, done: directDone.length ? directDone : subsetFallback()};
+    }
     if (timed.length) return {learner, subject, done: timed};
     const unmatched = peers.filter(p => { const sp = normSpan(p.time); return !sp || !own.some(l => normSpan(l.title) === sp); });
     const idx = unmatched.findIndex(p => p === s || (sSpan && normSpan(p.time) === sSpan));
-    if (idx < 0 || idx >= untimed.length) return {learner, subject, done: []};
+    if (idx < 0 || idx >= untimed.length) return {learner, subject, done: subsetFallback()};
     return {learner, subject, done: idx === unmatched.length - 1 ? untimed.slice(idx) : [untimed[idx]]};
   }
   // Red count on the sidebar button: today's lessons that still need feedback or group-class headcount verification.
@@ -4517,8 +4569,11 @@
         if (mode === 'cloud') await loadBillingSchedules(Boolean(force));
         const got = (await lessonIndex(Boolean(force && mode === 'cloud'))).filter(l => l.lesson_date === day), learners = allLearners(), sess = sessionsFor(day);
         n = sess.filter(s => {
-          const needsFb = !isSlotExempt(ym, s.slotKey) && !collected(s, got, learners, sess).done.length;
-          const needsAtt = isAuditEffectiveDay(day) && isGroupSession(s) && !getAttendanceCheck(ym, s.slotKey);
+          const isGrp = isGroupSession(s);
+          const attChk = isGrp ? getAttendanceCheck(ym, s.slotKey) : null;
+          const allAbsent = Boolean(isGrp && attChk && Number(attChk.actual_count) <= 0);
+          const needsFb = !allAbsent && !isSlotExempt(ym, s.slotKey) && !collected(s, got, learners, sess).done.length;
+          const needsAtt = isAuditEffectiveDay(day) && isGrp && !attChk;
           return needsFb || needsAtt;
         }).length;
       }
@@ -4992,7 +5047,8 @@
       const {learner, subject, done} = collected(s, got, learners, sess);
       const isGroup = isGroupSession(s);
       const attCheck = isGroup ? getAttendanceCheck(viewedYm, s.slotKey) : null;
-      const needsFb = !done.length && !exempt;
+      const allAbsent = Boolean(isGroup && attCheck && Number(attCheck.actual_count) <= 0);
+      const needsFb = !done.length && !exempt && !allAbsent;
       const needsAtt = isGroup && isAuditEffectiveDay(collectDay) && !attCheck;
       if (needsFb) missingFb++;
       if (needsAtt) missingAtt++;
@@ -5100,6 +5156,19 @@
       card.append(body);
       // fill in the word count once (cheap: parse the saved text)
       Promise.all(s.done.map(l => lessonWords(l.id))).then(ls => { const n = ls.reduce((k, w) => k + w.length, 0); words.lastChild.textContent = ' ' + (no ? 'L' + no + ' · ' : '') + n + ' 词'; }).catch(() => {});
+      return card;
+    }
+    if (isGroup && attCheck && Number(attCheck.actual_count) <= 0 && isAuditEffectiveDay(dayIso)) {
+      const card = make('div', 'fb-collect done exempt'), top = make('div', 'fb-collect-top');
+      const attSlot = make('div', 'fb-att-slot');
+      attSlot.hidden = true;
+      const attBtn = buildAttControl(attSlot);
+      const note = make('span', 'fb-done-note', '✓ 全员缺席');
+      const acts = make('div', 'fb-collect-acts');
+      if (attBtn) acts.append(attBtn);
+      acts.append(note);
+      top.append(timeCol(), headLine([acts]));
+      card.append(top, attSlot);
       return card;
     }
     if (s.exempt && isAuditEffectiveDay(dayIso)) {
@@ -10373,7 +10442,7 @@
     }
   }
   globalThis.wayonVocab = {parseFeedback, lessonNo, subjectOf, learnersFor};
-  Object.assign(globalThis.wayonVocab, {close, openLibrary, closeLibrary, renderLibraryPanel, shareDailyBundleForStudent, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, resolveBillingTeacherName, normalizeSlotKey, sessionRoster, sessionScheduledCount, isGroupSession, getAttendanceCheck, saveAttendanceCheck, formatAttendanceNote, applyAttendanceToRecord, recomputeBillingMetaFromRecords, isMonthEndWindow, speakableQuizText, splitQuizSpeakSegments, youdaoDictVoiceUrl, getVocabAccent, setVocabAccent, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab, openAddToTodayQuizModal, collectTodayDispatchCandidates, displayStudent, addPronunciationWords, copyPlain, flash, syncExtraQuizCards});
+  Object.assign(globalThis.wayonVocab, {baseSubjectOf, close, openLibrary, closeLibrary, renderLibraryPanel, shareDailyBundleForStudent, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, resolveBillingTeacherName, normalizeSlotKey, sessionRoster, sessionScheduledCount, isGroupSession, getAttendanceCheck, saveAttendanceCheck, formatAttendanceNote, applyAttendanceToRecord, recomputeBillingMetaFromRecords, isMonthEndWindow, speakableQuizText, splitQuizSpeakSegments, youdaoDictVoiceUrl, getVocabAccent, setVocabAccent, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab, openAddToTodayQuizModal, collectTodayDispatchCandidates, displayStudent, addPronunciationWords, copyPlain, flash, syncExtraQuizCards});
   globalThis.wayonLibrary = {open: openLibrary, close: closeLibrary, isOpen: () => libraryOpen, getView: () => libraryView};
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true}); else start();
 })();
