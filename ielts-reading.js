@@ -4,7 +4,7 @@
 (() => {
   if (globalThis.wayonIeltsReading || typeof document === 'undefined') return;
 
-  const ASSET_VER = '20261205-01';
+  const ASSET_VER = '20261205-02';
   const STANDALONE_URL = './ielts-reading.html';
   const SPLIT_STORAGE_KEY = 'wayon-ielts-split-ratio';
   const LOCAL_DRAFT_PREFIX = 'wayon-ielts-local-v1:';
@@ -2241,7 +2241,8 @@
       fileInp.multiple = true;
       fileInp.hidden = true;
       fileInp.addEventListener('change', () => {
-        const picked = fileInp.files;
+        // Snapshot the live FileList BEFORE resetting fileInp.value, otherwise clearing value empties it in place.
+        const picked = [...(fileInp.files || [])];
         fileInp.value = '';
         void importJsonFiles(picked);
       });
