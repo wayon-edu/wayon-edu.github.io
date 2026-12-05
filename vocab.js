@@ -277,26 +277,38 @@
     .replace(/\u00a0/g, ' ').replace(/\u2011/g, '-')
     .replace(/[\u2002-\u200a\x00-\x08\x0b-\x1f\x7f]/g, ' ')
     .replace(/[\u200b-\u200d\ufeff]/g, '');
-  const POS_CORE = '(?:n|v|vt|vi|adj|adv|j|prep|pp|conj|pron|phr|num|int|aux|art|abbr)(?:\\.?\\s*/\\s*(?:n|v|vt|vi|adj|adv|j|prep|pp|conj|pron))*\\.?';
+  const POS_CORE = '(?:vt|vi|v|adj|adv|abbr|art|aux|prep|pron|pp|phr|conj|num|int|n|j)(?:\\.?\\s*/\\s*(?:vt|vi|v|adj|adv|prep|pron|pp|phr|conj|n|j))*\\.?';
   const POS = '(?:\\(\\s*' + POS_CORE + '\\s*\\)|（\\s*' + POS_CORE + '\\s*）|(?<![A-Za-z])' + POS_CORE + ')';
   const GRAMMAR_TAG = '(?:\\s*(?:[\\[【(（](?:U|C|T|I|pl|sing|cn|un|C/U|U/C|可数|不可数)[\\]】)）]))*';
-  const WORD_LINE = new RegExp('^\\s*(?:[-–•·*]\\s*|\\d{1,3}[.、)）]\\s*|[‘\'’]\\s*)?(?<word>[A-Za-z][A-Za-z\'‘’\\-/().=,…&?!+＋\\s^]{0,95}?)\\s*(?<pos>' + POS +
-    '(?=[\\s\\u4e00-\\u9fff,，;；(（\\[【《〈「『]|$))?' + GRAMMAR_TAG + '\\s*[,，:：]?\\s*(?<meaning>(?:[\\[【](?:U|C|T|I|pl|sing|cn|un|C/U|U/C|可数|不可数)[\\]】]\\s*)?(?:[\\u4e00-\\u9fff（(“"《〈「『]|…+(?=[\\u4e00-\\u9fff（(“"《〈「『])).*)$');
+  const MEANING_TAG_PREFIX = '(?:[\\[【](?:U|C|T|I|pl|sing|cn|un|C/U|U/C|可数|不可数)[\\]】]\\s*)?';
+  const ASCII_CJK_COMPOUND = "(?<![A-Za-z0-9'’-])(?:[iIeE]人|[0-9]{1,2}[DdGgKk][\\u4e00-\\u9fff]|[AaBbCcTtUuXx][恤盘光类面超区号型]|AA制)";
+  const WORD_LINE = new RegExp('^\\s*(?:[-–•·*]\\s*|\\d{1,3}[.、)）]\\s*|[‘\'’]\\s*)?(?<word>[A-Za-z][A-Za-z\'‘’\\-/().=,…&?!+＋\\s^]{0,95}?)(?:' +
+    '\\s*(?<pos>' + POS + '(?=[\\s\\u4e00-\\u9fff,，;；(（\\[【《〈「『]|$|(?<=[.)）])[A-Za-z0-9]{1,4}[\\u4e00-\\u9fff]))' + GRAMMAR_TAG +
+    '\\s*[,，:：]?\\s*(?<m1>' + MEANING_TAG_PREFIX + '(?:[\\u4e00-\\u9fff（(“"《〈「『]|[.…]+(?=[\\u4e00-\\u9fff（(“"《〈「『])|[A-Za-z0-9]{1,4}(?=[\\u4e00-\\u9fff])).*)' +
+    '|' + GRAMMAR_TAG +
+    '\\s*[,，:：]?\\s*(?<m2>' + MEANING_TAG_PREFIX + '(?:[\\u4e00-\\u9fff（(“"《〈「『]|[.…]+(?=[\\u4e00-\\u9fff（(“"《〈「『])|' + ASCII_CJK_COMPOUND + ').*)' +
+    ')$');
+  const wlMeaning = m => m.groups.m1 ?? m.groups.m2 ?? '';
   const SUB_LINE = /^\s*[-–•·]\s+/, NUMBERED = /^\s*(?:\d{1,3}[.、)）]|[一二三四五六七八九十百]+[、.．])\s*/;
+  const CN_MAJOR_HEAD = /^\s*[一二三四五六七八九十]+[、.．]\s*\S/;
+  const VOCAB_HEAD = /词汇|生词|单词|混词|易混/;
+  const LIST_INTRO = /(?:比如|例如)\s*[:：👇⬇️]?\s*$|以下|如下|[:：👇⬇️]\s*$/u;
+  const LEADING_I_TYPO = /^l(?=\s+(?:am|['’]m)\b)/;
+  const RAW_LINE_I_TYPO = /^(\s*(?:(?:\d\uFE0F?\u20E3|\d+[.、)）])\s*|[-–•·*]\s*)?)l(?=\s+(?:am|['’]m)\b)/u;
   const WRONG_REASON_PAT = '(?:\\s*(?:[（(]\\s*(?:拼写?|意思|发音|音)(?:\\s*[、,，+/＋]\\s*(?:拼写?|意思|发音|音))*\\s*[）)]|(?:拼写?|意思|发音|音))(?:\\s*[+＋/、]?\\s*(?:[（(]\\s*(?:拼写?|意思|发音|音)\\s*[）)]|(?:拼写?|意思|发音|音)))*)?';
   const WRONG = new RegExp('❌' + WRONG_REASON_PAT, 'g');
   const SECTION_END = /^\s*(?:📌|📚|🙋|👨|🌟|⚠|💡|【用法】|【纠错】|【发音】|【句子|课后作业|\d️⃣|作业[:：]|📝课后)/u;
   const SECTION_HEADER = /^(?:【|\[)?(词汇句子补充|词汇补充|核心词汇|重点词汇|核心生词|重点生词|重要词汇|课堂核心生词|课堂重点生词|课堂生词|其他重点词|其它重点词|重点单词|高频词汇|高频词|单词积累|词汇积累|单词短语背诵|词汇与表达|词汇|生词|单词|用法|固定搭配|同义替换|同意替换|同义词|近义词|一词多义|熟词生义|多义词|发音|纠音|句子背诵|背诵句子|句型背诵|高分句型|方位词|Vocabulary\s*(?:&|and)\s*Expressions?|Key\s*Words?|Vocabulary|Words)(?:】|\])?\s*[:：]?$/i;
-  const STRICT_META_SECTION = /^(?:课后(?:作业|练习|任务)|今日作业|今天作业|本次(?:课后)?作业|作业与要求|作业和要求|作业|课堂内容|教学内容|课程内容|授课内容|结课报告.*|结课反馈|写作结课反馈|阅读结课反馈|听力结课反馈|口语结课反馈|考试复盘|高频语法避坑|语法重点|语法难点|语法知识|语法总结|句型语法知识点|语法|核心审题.*|审题|两段分工|段落训练|段落结构|考场时间.*|课堂要点|练习建议|写作技巧|写作原则|听写|纠错)\s*[:：]?$/;
+  const STRICT_META_SECTION = /^(?:课后(?:作业|练习|任务)|今日作业|今天作业|本次(?:课后)?作业|作业与要求|作业和要求|作业|课堂内容|教学内容|课程内容|授课内容|结课报告.*|结课反馈|写作结课反馈|阅读结课反馈|听力结课反馈|口语结课反馈|考试复盘|高频语法避坑|语法重点|语法难点|语法知识|语法总结|句型语法知识点|语法|避免错误|常见错误|易错点|核心审题.*|审题|两段分工|段落训练|段落结构|考场时间.*|课堂要点|练习建议|写作技巧|写作原则|Academic\s*Discussion.*|听写|纠错)\s*[:：]?$/;
   const SOFT_META_SECTION = /^(?:课堂反馈|课堂状态|课堂表现|课堂评价|课堂建议|提升建议|学习建议|问题总结|目前问题|当前问题|描写技巧)\s*[:：]?$/;
-  const ENTRY_QUIZ_HEAD = /^(?:入门考|课前测|词汇检测)\s*[:：]?$/;
+  const ENTRY_QUIZ_HEAD = /^(?:入门考|课前测|词汇检测)(?:[+＋、，,\s].*)?[:：]?$/;
   const DOC_META_TITLE = /结课报告|结课反馈|考试复盘/;
-  const GRAMMAR_HEAD = /高频语法|语法重点|语法难点|语法知识|语法总结|句型语法|^语法[:：]?$/;
+  const GRAMMAR_HEAD = /高频语法|语法重点|语法难点|语法知识|语法总结|句型语法|^语法[:：]?$|避免错误|常见错误|易错点/;
   const NOT_VOCAB_HEAD = /抽查|检测|复习|背诵|默写|巩固|打卡|完成|错题|练习|整理|词测|影响|问题|不足|抽背|作业|任务/;
   const LABELLED_COLON = /^(?<zh>[\u4e00-\u9fff][^:：A-Za-z]{0,12})[:：]\s*(?<en>[A-Za-z].*)$/u;
   const LABELLED_HYPHEN = /^(?<zh>[\u4e00-\u9fff]{1,8})\s*[-–—]\s*(?<en>[A-Za-z].*)$/u;
-  const NON_WORD_ZH_LABEL = /^(?:不要只?写|比如|例如|注意|首|尾|题目|篇目|链接|开头|结尾|结构|要求|提交物?|主题|练习|作业|建议|写作建议|提升建议|学习建议|练习建议|目标|正确率|估分|第.+[步阶段篇])(?:$|[:：\s])|专项练习|真题练习|文章精读|解题训练|做题/;
-  const PROSE_EVAL_HINT = /^(?:同学|在发言|表现不?俗|词汇量(?:较|不足|不够|不错|好)|优势没|容易没|写作框架|核心解题|不是并列|无被动|部分我们|非学术背景|学术背景|专项训练)|课堂状态|模仿能力|注意力没集中|短板|评分标准|解题思路|框架回顾|写作练习|过去进行时|现在完成时|一般过去时|背景\s*[（(]\d+\s*sec/;
+  const NON_WORD_ZH_LABEL = /^(?:不要只?写|比如|例如|注意|首|尾|题目|篇目|链接|开头|结尾|结尾定调|结构|要求|提交物?|主题|练习|作业|建议|写作建议|提升建议|学习建议|练习建议|目标|正确率|估分|分词作状语|分词结果状语|独立主格|强调句|倒装|虚拟语气|让步与转折|平行结构|悬垂分词|第.+[步阶段篇])(?:$|[:：\s])|专项练习|真题练习|文章精读|解题训练|做题/;
+  const PROSE_EVAL_HINT = /^(?:同学|在发言|表现不?俗|词汇量(?:较|不足|不够|不错|好)|优势没|容易没|写作框架|核心解题|不是并列|无被动|部分我们|非学术背景|学术背景|专项训练)|课堂状态|模仿能力|注意力没集中|短板|评分标准|解题思路|框架回顾|写作练习|过去进行时|现在完成时|一般过去时|背景\s*[（(]\d+\s*sec|这种题型|重点考察|要与题目|对原题|车轱辘话|是错误的|逻辑主语|置句首|部分倒装|主句倒装|后只接|后面跟|不能接|情态动词|动词原形|大概率用于|在英文中理解为|而不是[“"「]/;
   const cleanPos = p => String(p || '').replace(/[\s.()（）]+/g, '');
   const TRAILING_POS = /^(.*?[A-Za-z].*?)\s+([\(（]?(?:n|v|vt|vi|adj|adv|j|prep|pp|conj|pron|phr|ad)\.?[\)）]?)(?:\s+(.*))?$/;
   const POS_TOKEN = '[\\(（]?(?:n|v|vt|vi|adj|adv|j|prep|pp|conj|pron|phr|ad)\\.?(?:\\s*\\/\\s*(?:n|v|vt|vi|adj|adv|j|prep|pp|conj|pron))*\\.?[\\)）]?';
@@ -305,7 +317,7 @@
   const PAIRED_MEANING_POS = new RegExp('^(' + POS_TOKEN + '(?:\\s*[/=＝;；]\\s*[A-Za-z][A-Za-z\'‘’\\-]*\\s+' + POS_TOKEN + ')+)\\s+(.+)$');
   const DANGLING_POS = /^(.*?[A-Za-z].*?\s(?:n|v|vt|vi|adj|adv|j|prep|pp|conj|pron|phr|ad))\.?\s*\/$/;   // "repair v/" — a slash with nothing after it
   const PLUS_TAIL = /^([\u4e00-\u9fff]{1,6})[.。]?(?:\s+(?![\/／])(.*))?$/;   // "it's a shame that+" + "句子 ...很可惜": 句子 belongs to the pattern
-  const SECOND_POS = /^((?=.*?[\u4e00-\u9fff]).*?[\u4e00-\u9fff）)】」』》〉"”’…])[\s；;，,]*(n|v|vt|vi|adj|j|adv|prep)\.\s*(\S.*)$/;
+  const SECOND_POS = /^((?=.*?[\u4e00-\u9fff]).*?[\u4e00-\u9fff）)】」』》〉"”’…])(?:[\s；;，,]*(n|v|vt|vi|adj|j|adv|prep)\.\s*(\S.*)|[；;]\s*(n|v|vt|vi|adj|j|adv|prep)\s+([\u4e00-\u9fff（(].*))$/;
   function splitPos(word, pos, meaning) {   // same rule as split_pos in Manager/vocab_import.py
     const rawPos = String(pos || '').trim();
     word = word.replace(DANGLING_POS, '$1');
@@ -1060,13 +1072,13 @@
   // Teachers sometimes list words with no heading and no Chinese (e.g. after 「课后：…词汇，句型」). A contiguous
   // block of 3+ bare/mixed English vocabulary lines outside recognised sections is read as a 词汇 section
   // (same rule as mark_bare_lists in Manager/vocab_import.py).
-  const HARD_META_HEAD = /听写|纠错|结课|考试复盘|语法/;
+  const HARD_META_HEAD = /听写|纠错|结课|考试复盘|语法|避免错误|常见错误/;
   const HOMEWORK_INLINE = /^\s*(?:(?:课后|課後)(?:作业|作業|练习|練習|任务|任務)?|作业|作業)\s*[:：]\s*\S/;
   const BARE_WORD_BEFORE = /词|詞|生字|单字|單字|vocab|words/i;
-  const BARE_LINE = /^\s*(?:[-–•·*]\s*|\d{1,3}[.、)）]\s*)?(?:(?:\.{2,}|…+)\s*)?[A-Za-z][A-Za-z0-9'‘’\-\s,./()&?!+=…–—]*$/;
+  const BARE_LINE = /^\s*(?:[-–•·*]\s*|\d{1,3}[.、)）]\s*)?(?:[.…]{2,}\s*)?[A-Za-z][A-Za-z0-9'‘’\-\s,./()&?!+=…–—]*$/;
   const EG_LINE = /^(?:e\.?\s*g\.?|eg)(?:[:：,，]|\s+)(?!\s*[=＝/])/i;
   const INLINE_EG = /\s+(e\.?\s*g\.?(?:[:：,，]|\s+)(?!\s*[=＝/]).*)$/i;
-  const ELLIPSIS_ZH_PATTERN = /^\s*(?:[-–•·*]\s*|\d{1,3}[.、)）]\s*)?(?:\.{2,}|…+)\s*[A-Za-z][A-Za-z'‘’\-/().=,…&?!+＋\s]{0,60}[\u4e00-\u9fff]/;
+  const ELLIPSIS_ZH_PATTERN = /^\s*(?:[-–•·*]\s*|\d{1,3}[.、)）]\s*)?[.…]{2,}\s*[A-Za-z][A-Za-z'‘’\-/().=,…&?!+＋\s]{0,60}[\u4e00-\u9fff]/;
   const STRIP_MARKS_RE = new RegExp('❌' + WRONG_REASON_PAT + '|✅|✔️|✔|⭕️?|◯|○', 'g');
   const ITEM_PREFIX_RE = /^\s*(?:(?:\d\uFE0F?\u20E3|\d+[.、)）])\s*|[-–•·*]\s*)/u;
   const BARE_END = '\x00WAYON_BARE_END\x00';
@@ -1086,11 +1098,12 @@
     if (!m) return false;
     const w = m.groups.word.replace(/\s*\^\s*/g, ' ').replace(/\s+/g, ' ').replace(/^[\s\-–,.，:：'‘’]+|[\s\-–,.，:：'‘’]+$/g, '');
     if (!w || w.split(' ').length > 8 || !/[A-Za-z]{2}/.test(w) || /^(?:[A-Z]\d+|C\d+T\d+)/.test(w)) return false;
-    const meaning = m.groups.meaning.replace(WRONG, '').replace(/✅|✔️|✔|⭕️?|◯|○/g, '').replace(/\s+/g, ' ').replace(/^[\s;；,，]+|[\s;；,，]+$/g, '');
+    const meaning = wlMeaning(m).replace(WRONG, '').replace(/✅|✔️|✔|⭕️?|◯|○/g, '').replace(/\s+/g, ' ').replace(/^[\s;；,，]+|[\s;；,，]+$/g, '');
     if (!meaning || !/[\u4e00-\u9fff]/.test(meaning) || PROSE_EVAL_HINT.test(meaning)) return false;
     if (!m.groups.pos) {
+      const cjkLen = (meaning.match(/[\u4e00-\u9fff]/g) || []).length;
       const isExplain = /^(?:表示|相当于|意思是|可[以]?理解|区分|注意)/.test(meaning);
-      if ((!isExplain && /。/.test(meaning)) || ((meaning.match(/[\u4e00-\u9fff]/g) || []).length >= 14 && /[。！!?]$/.test(meaning))) return false;
+      if ((/^[A-Z]{2,5}$/.test(w) && cjkLen >= 6) || (!isExplain && (/。/.test(meaning) || (cjkLen >= 20 && !meaning.includes('；') && !meaning.includes(';')))) || (cjkLen >= 14 && /[。！!?]$/.test(meaning))) return false;
     }
     return true;
   };
@@ -1113,9 +1126,9 @@
     const out = [];
     while (i < lines.length) {
       const line = lines[i], text = line.trim(), title = feedbackHeading(line);
-      if (feedbackSection(line) || (/词汇|生词|单词/.test(line) && !NOT_VOCAB_HEAD.test(line) && (line.replace(/[^\w\u4e00-\u9fff]/g, '').length <= 12 || /比如|例如|以下|如下|[:：]\s*$/.test(line)) && !WORD_LINE.test(stripIpa(line)))) { inside = true; strict = false; hard = false; }
-      else if (/^\s*[【\[][^】\]]+[】\]]\s*[:：]?\s*$/.test(line)) { inside = true; strict = /听写|纠错|结课|作业|语法/.test(line); hard = HARD_META_HEAD.test(line); }
-      else if (STRICT_META_SECTION.test(title) || (text && /^课后(?:作业|练习|任务)\s*[:：]?$/.test(title))) { inside = true; strict = true; hard = docStrict || HARD_META_HEAD.test(title); }
+      if (feedbackSection(line) || (VOCAB_HEAD.test(line) && !NOT_VOCAB_HEAD.test(line) && (line.replace(/[^\w\u4e00-\u9fff]/g, '').length <= 12 || LIST_INTRO.test(line)) && !WORD_LINE.test(stripIpa(line)))) { inside = true; strict = false; hard = false; }
+      else if (/^\s*[【\[][^】\]]+[】\]]\s*[:：]?\s*$/.test(line)) { inside = true; strict = /听写|纠错|结课|作业|语法|错误/.test(line); hard = HARD_META_HEAD.test(line); }
+      else if (STRICT_META_SECTION.test(title) || (text && /^课后(?:作业|练习|任务)\s*[:：]?$/.test(title)) || CN_MAJOR_HEAD.test(line)) { inside = true; strict = true; hard = docStrict || HARD_META_HEAD.test(title); }
       else if (SOFT_META_SECTION.test(title)) { inside = false; strict = false; hard = false; }
       else if (!docStrict && !hard && (HOMEWORK_INLINE.test(title) || (BARE_WORD_BEFORE.test(line) && /以下|如下/.test(line)))) { inside = false; strict = false; }
       else if (SECTION_END.test(line) && !strict) inside = false;
@@ -1155,7 +1168,7 @@
       const m = WORD_LINE.exec(s);
       if (m) {
         const wd = m.groups.word.replace(/\s+/g, ' ').replace(/^[\s\-–,.，:：'‘’]+|[\s\-–,.，:：'‘’]+$/g, '');
-        if (m.groups.pos || wd.split(' ').length >= 2 || (m.groups.meaning.match(/[\u4e00-\u9fff]/g) || []).length >= 2) return true;
+        if (m.groups.pos || wd.split(' ').length >= 2 || (wlMeaning(m).match(/[\u4e00-\u9fff]/g) || []).length >= 2) return true;
       }
       if (allowZhFirst) {
         const m2 = LABELLED_COLON.exec(s) || LABELLED_HYPHEN.exec(s);
@@ -1176,30 +1189,43 @@
   }
   function parseFeedback(body, opts = {}) {
     const cleanText = normBody(body);
-    const words = []; let parent = null, inVocab = false, strictMeta = false, softMeta = false, inGrammar = false, inEntryQuiz = false;
+    const words = []; let parent = null, inVocab = false, strictMeta = false, softMeta = false, inGrammar = false, inEntryQuiz = false, inlineVocabIntro = false;
     let section = '', heading = '', plain = 0, dashed = false;
     const firstNonEmpty = cleanText.split('\n').find(l => l.trim())?.trim() || '';
     if (DOC_META_TITLE.test(firstNonEmpty)) strictMeta = true;
     const add = (item, raw) => {
-      item.word = capWord(item.word);
+      item.word = capWord(String(item.word || '').replace(LEADING_I_TYPO, 'I'));
       if (!item.word) return null;
-      if (section) item.extra = META_PREFIX + JSON.stringify({section, heading, line: raw.trim().replace(STRIP_MARKS_RE, '').trimEnd(), word: item.word, pos: item.pos || '', meaning: item.meaning || '', notes: item.extra ? [item.extra] : []});
+      if (section) {
+        const sourceLine = raw.trim().replace(STRIP_MARKS_RE, '').trimEnd().replace(RAW_LINE_I_TYPO, '$1I');
+        item.extra = META_PREFIX + JSON.stringify({section, heading, line: sourceLine, word: item.word, pos: item.pos || '', meaning: item.meaning || '', notes: item.extra ? [item.extra] : []});
+      }
       words.push(item); return item;
     };
     const itemPrefix = /^\s*(?:(?:\d\uFE0F?\u20E3|\d+[.、)）])\s*|[-–•·*]\s*)/u;
     for (const raw of markBareLists(cleanText.split('\n'))) {
-      if (raw === BARE_END) { section = ''; heading = ''; parent = null; inVocab = false; continue; }
+      if (raw === BARE_END) { section = ''; heading = ''; parent = null; inVocab = inlineVocabIntro = false; continue; }
       let line = raw.replace(/\s+$/, '');
       if (!line.trim()) continue;
       const title = feedbackHeading(line), header = feedbackSection(line, inGrammar);
-      if (header) { section = header; heading = line.trim(); parent = null; inVocab = section === '词汇' || section === '发音'; strictMeta = softMeta = inGrammar = inEntryQuiz = false; plain = 0; dashed = false; continue; }
-      if (ENTRY_QUIZ_HEAD.test(title)) { inEntryQuiz = true; strictMeta = softMeta = false; continue; }
+      if (header) { section = header; heading = line.trim(); parent = null; inVocab = section === '词汇' || section === '发音'; strictMeta = softMeta = inGrammar = inEntryQuiz = inlineVocabIntro = false; plain = 0; dashed = false; continue; }
+      if (ENTRY_QUIZ_HEAD.test(title)) { inEntryQuiz = true; strictMeta = softMeta = inlineVocabIntro = false; continue; }
       if (inEntryQuiz && NUMBERED.test(line)) { inEntryQuiz = false; strictMeta = true; }
-      if (STRICT_META_SECTION.test(title) || /^课后(?:作业|练习|任务)\s*[:：]?$/.test(title)) { section = ''; parent = null; inVocab = inEntryQuiz = softMeta = false; strictMeta = true; inGrammar = GRAMMAR_HEAD.test(title); continue; }
-      if (SOFT_META_SECTION.test(title)) { section = ''; parent = null; inVocab = inEntryQuiz = strictMeta = inGrammar = false; softMeta = true; continue; }
-      if (/^\s*【[^】]+】\s*$/.test(line)) { section = ''; parent = null; inVocab = inEntryQuiz = false; strictMeta = /听写|纠错|结课|作业|语法/.test(line); inGrammar = GRAMMAR_HEAD.test(line); continue; }
-      if (SECTION_END.test(line) && !(section && /^[A-Za-z]/.test(line.replace(itemPrefix, '').trim()))) { section = ''; parent = null; inVocab = inEntryQuiz = false; softMeta = true; inGrammar = GRAMMAR_HEAD.test(title); continue; }
-      if (/词汇|生词|单词/.test(line) && !NOT_VOCAB_HEAD.test(line) && (line.replace(/[^\w\u4e00-\u9fff]/g, '').length <= 12 || /比如|例如|以下|如下|[:：]\s*$/.test(line)) && !WORD_LINE.test(stripIpa(line))) { section = '词汇'; heading = line.trim(); inVocab = true; strictMeta = softMeta = inGrammar = inEntryQuiz = false; plain = 0; dashed = false; continue; }   // a heading, or a sentence that introduces a list — not one that merely mentions 单词
+      if (STRICT_META_SECTION.test(title) || /^课后(?:作业|练习|任务)\s*[:：]?$/.test(title) || CN_MAJOR_HEAD.test(line)) { section = ''; heading = ''; parent = null; inVocab = inEntryQuiz = softMeta = inlineVocabIntro = false; strictMeta = true; inGrammar = GRAMMAR_HEAD.test(title); continue; }
+      if (SOFT_META_SECTION.test(title)) { section = ''; heading = ''; parent = null; inVocab = inEntryQuiz = strictMeta = inGrammar = inlineVocabIntro = false; softMeta = true; continue; }
+      if (/^\s*【[^】]+】\s*$/.test(line)) { section = ''; heading = ''; parent = null; inVocab = inEntryQuiz = inlineVocabIntro = false; strictMeta = /听写|纠错|结课|作业|语法|错误/.test(line); inGrammar = GRAMMAR_HEAD.test(line); continue; }
+      if (SECTION_END.test(line) && !(section && /^[A-Za-z]/.test(line.replace(itemPrefix, '').trim()))) { section = ''; heading = ''; parent = null; inVocab = inEntryQuiz = inlineVocabIntro = false; softMeta = true; inGrammar = GRAMMAR_HEAD.test(title); continue; }
+      const alnumLen = line.replace(/[^\w\u4e00-\u9fff]/g, '').length;
+      if (VOCAB_HEAD.test(line) && !NOT_VOCAB_HEAD.test(line) && (alnumLen <= 12 || LIST_INTRO.test(line)) && !WORD_LINE.test(stripIpa(line))) {
+        const isIntro = alnumLen > 12 || /比如|例如|以下|如下|积累/.test(line);
+        section = '词汇'; heading = isIntro ? '' : line.trim(); inVocab = true; inlineVocabIntro = isIntro; strictMeta = softMeta = inGrammar = inEntryQuiz = false; plain = 0; dashed = false; continue;
+      }   // a heading, or a sentence that introduces a list — not one that merely mentions 单词
+      if (inlineVocabIntro) {
+        const strippedItem = line.replace(itemPrefix, '').trim();
+        if (/^[\u4e00-\u9fff]/.test(strippedItem) && !(LABELLED_COLON.test(strippedItem) || LABELLED_HYPHEN.test(strippedItem))) {
+          section = ''; heading = ''; parent = null; inVocab = inlineVocabIntro = false; softMeta = true; continue;
+        }
+      }
       // "-looking j.看上去…样的" in a list without dash bullets is a suffix, not a bullet: keep its hyphen.
       const suffix = section === '词汇' && plain > 0 && !dashed && /^\s*-[a-z]{2,}/.test(line);
       if (section) { if (/^\s*[-–•·*]/.test(line) && !suffix) dashed = true; else plain++; }
@@ -1217,32 +1243,43 @@
           if (!/^(?:[A-Z]\d+|C\d+T\d+)/.test(en)) { parent = add({word: en, pos: '', meaning: labelled.groups.zh.trim(), extra: '', wrong: /❌/.test(piece)}, pieceRaw); continue; }
         }
         if (section && /^[A-Za-z]/.test(piece) && !piece.includes('http')) {
-          if (section === '用法' && !WORD_LINE.test(stripIpa(piece))) { if (parent) appendEntryNote(parent, piece); continue; }
-          if (section === '同义替换' || section === '句子背诵' || section === '搭配') {
-            const clean = piece.replace(WRONG, '').replace(/✅|✔️|✔|⭕️?|◯|○/g, '').replace(/\s+/g, ' ').trim();
+          if (section === '用法' && !WORD_LINE.test(stripIpa(piece))) {
+            const hasPrefix = itemPrefix.test(pieceRaw);
+            const normPiece = piece.replace(LEADING_I_TYPO, 'I');
+            const isPattern = /\b(?:sb|sth|oneself|one['’]s|v-ing)\b|\+/i.test(normPiece) || /^[a-z]/.test(normPiece);
+            if (parent && !hasPrefix && !isPattern) { appendEntryNote(parent, piece); continue; }
+          }
+          if (section === '同义替换' || section === '句子背诵' || section === '搭配' || section === '用法') {
+            const clean = piece.replace(WRONG, '').replace(/✅|✔️|✔|⭕️?|◯|○/g, '').replace(/\s+/g, ' ').trim().replace(LEADING_I_TYPO, 'I');
             if (section === '句子背诵' && clean.split(' ').filter(Boolean).length < 2 && !/[.?!…\u4e00-\u9fff]/.test(clean)) continue;
             const cut = clean.search(/[（(《〈「『【]*[\u4e00-\u9fff]/);
             let word = cut >= 0 ? clean.slice(0, cut).trim() : clean, meaning = cut >= 0 ? clean.slice(cut) : '', pos = '', extra = '';
-            if (section === '搭配' && /^(?:或者?|和|及|\+)\s*[A-Za-z+]/.test(meaning)) { word = clean; meaning = ''; }   // "inform sb. of sth.或者that + 句子" is one pattern
+            if ((section === '搭配' || section === '用法') && /^(?:或者?|和|及|\+)\s*[A-Za-z+]/.test(meaning)) { word = clean; meaning = ''; }   // "inform sb. of sth.或者that + 句子" is one pattern
             if (section !== '句子背诵') { word = word.replace(/[\s.…:：]+$/, ''); const sp = splitPos(word, '', meaning); word = sp.word; pos = sp.pos || ''; meaning = sp.meaning; extra = sp.extra || ''; }   // whole sentences keep their full stop
-            parent = add({word, pos, meaning, extra, wrong: /❌/.test(piece)}, pieceRaw);
+            if (word && !PROSE_EVAL_HINT.test(meaning)) parent = add({word, pos, meaning, extra, wrong: /❌/.test(piece)}, pieceRaw);
             continue;
           }
         }
         const candidate = stripIpa(piece);
-        const loose = inVocab && /^\s*(?:[-–•·*]\s*|\d{1,3}[.、)）]\s*)?(?:(?:\.{2,}|…+)\s*)?(['‘’ˈˌ]?[A-Za-z].*)$/.exec(candidate);
+        const loose = inVocab && /^\s*(?:[-–•·*]\s*|\d{1,3}[.、)）]\s*)?(?:[.…]{2,}\s*)?(['‘’ˈˌ]?[A-Za-z].*)$/.exec(candidate);
         if (loose && !(WORD_LINE.test(candidate) && /[\u4e00-\u9fff]/.test(candidate))) {
           // Inside a vocabulary section every English line is a word (same rule as vocab_import.py).
-          let text = loose[1].replace(STRIP_MARKS_RE, ' ').trim();
+          let text = loose[1].replace(STRIP_MARKS_RE, ' ').trim().replace(LEADING_I_TYPO, 'I');
           if (text.includes('___') || /,\s*[A-Z]\.$/.test(text) || (text.includes('; ') && !/[\u4e00-\u9fff]/.test(text))) continue;
           let egNote = '';
           const egM = !/[\u4e00-\u9fff]/.test(text) ? INLINE_EG.exec(text) : null;
           if (egM && egM.index > 0) { egNote = egM[1].trim(); text = text.slice(0, egM.index).trim(); }
           const cut = text.search(/[（(《〈「『【]*[\u4e00-\u9fff]/);
           let word = cut >= 0 ? text.slice(0, cut) : text.split('=')[0], meaning = cut >= 0 ? text.slice(cut) : (text.includes('=') ? '= ' + text.split('=').slice(1).join('=').trim() : '');
+          const isExplicitSentence = section === '词汇' && heading !== '' && heading !== '词汇' && cut < 0 && !text.includes('=')
+            && /^['‘’"]?[A-Z]/.test(text) && /[.?!]$/.test(text) && !/[.…]{2,}$/.test(text) && !/\b(?:submit|worksheet|homework|assignment)\b/i.test(text);
           word = word.replace(/\s+/g, ' ').replace(/^[\s\-–,.，:：^]+|[\s\-–,.，:：^]+$/g, '');
-          if (word && word.split(' ').length <= 8 && /[A-Za-z]{2}/.test(word) && !/^(?:[A-Z]\d+|C\d+T\d+)/.test(word)) {
+          if (!word.replace(/[\s.…]+$/, '').includes('…')) word = word.replace(/[\s.…]+$/, '');
+          const maxLoose = isExplicitSentence ? 24 : 8;
+          if (isExplicitSentence && word.split(' ').length > 8 && text.endsWith('.')) word += '.';
+          if (word && word.split(' ').length <= maxLoose && /[A-Za-z]{2}/.test(word) && !/^(?:[A-Z]\d+|C\d+T\d+)/.test(word)) {
             const sp = splitPos(word, '', meaning.replace(WRONG, '').replace(/✅|✔️|✔|⭕️?|◯|○/g, '').trim());
+            if (section === '发音' && !sp.pos && !sp.meaning.includes('=') && /^[\u4e00-\u9fff]$/.test(sp.meaning)) sp.meaning = '';
             const extra = [sp.extra || '', egNote].filter(Boolean).join('\n');
             parent = add({word: (suffix ? '-' : '') + sp.word, pos: sp.pos || '', meaning: sp.meaning, extra, wrong: /❌/.test(piece)}, pieceRaw);
           }
@@ -1251,24 +1288,28 @@
         if (candidate.includes('http') || candidate.length > 160) { parent = null; continue; }
         const m = WORD_LINE.exec(candidate);
         if (!m) { if (!SUB_LINE.test(candidate)) parent = null; continue; }
-        const word = m.groups.word.replace(/\s*\^\s*/g, ' ').replace(/\s+/g, ' ').replace(/^[\s\-–,.，:：'‘’]+|[\s\-–,.，:：'‘’]+$/g, '');
-        const maxWords = section === '搭配' ? 12 : (section || inVocab) ? 8 : 7;
+        const word = m.groups.word.replace(/\s*\^\s*/g, ' ').replace(/\s+/g, ' ').replace(/^[\s\-–,.，:：'‘’]+|[\s\-–,.，:：'‘’]+$/g, '').replace(LEADING_I_TYPO, 'I');
+        const maxWords = (section === '搭配' || section === '用法' || (section === '词汇' && heading !== '' && heading !== '词汇')) ? 20 : (section || inVocab) ? 8 : 7;
         if (!word || word.split(' ').length > maxWords || !/[A-Za-z]{2}/.test(word) || /^(?:[A-Z]\d+|C\d+T\d+)/.test(word)) continue;
-        const meaning = m.groups.meaning.replace(WRONG, '').replace(/✅|✔️|✔|⭕️?|◯|○/g, '').replace(/\s+/g, ' ').replace(/^[\s;；,，]+|[\s;；,，]+$/g, '');
+        const meaning = wlMeaning(m).replace(WRONG, '').replace(/✅|✔️|✔|⭕️?|◯|○/g, '').replace(/\s+/g, ' ').replace(/^[\s;；,，]+|[\s;；,，]+$/g, '');
         if (!meaning || !/[\u4e00-\u9fff]/.test(meaning)) continue;
         const wrong = [...piece.matchAll(WRONG)].length > 0;
         const split = splitPos(word, m.groups.pos || '', meaning);
-        const second = split.pos && SECOND_POS.exec(split.meaning || '');   // "特点 v.以…为特点"
+        const second = split.pos && SECOND_POS.exec(split.meaning || '');   // "特点 v.以…为特点" or "姿势；v 打手势"
         if (second) {
-          const p2 = second[2] === 'j' ? 'adj' : second[2];
+          const rawP = second[2] || second[4];
+          const rawB = second[3] ?? second[5];
+          const p2 = rawP === 'j' ? 'adj' : rawP;
           if (!split.pos.split('/').map(normPos).includes(normPos(p2))) split.pos = split.pos + '/' + p2;
-          split.meaning = second[1].trim() + '；' + p2 + '. ' + second[3].trim();
+          split.meaning = second[1].trim() + '；' + p2 + '. ' + rawB.trim();
         }
         if (PROSE_EVAL_HINT.test(split.meaning)) continue;
+        if (section === '发音' && !split.pos && !split.meaning.includes('=') && /^[\u4e00-\u9fff]$/.test(split.meaning)) split.meaning = '';
         if (!section && !inVocab && !split.pos) {
           if (strictMeta) continue;
+          const cjkLen = (split.meaning.match(/[\u4e00-\u9fff]/g) || []).length;
           const isExplain = /^(?:表示|相当于|意思是|可[以]?理解|区分|注意)/.test(split.meaning);
-          if ((!isExplain && /。/.test(split.meaning)) || ((split.meaning.match(/[\u4e00-\u9fff]/g) || []).length >= 14 && /[。！!?]$/.test(split.meaning))) continue;
+          if ((/^[A-Z]{2,5}$/.test(split.word) && cjkLen >= 6) || (!isExplain && (/。/.test(split.meaning) || (cjkLen >= 20 && !split.meaning.includes('；') && !split.meaning.includes(';')))) || (cjkLen >= 14 && /[。！!?]$/.test(split.meaning))) continue;
         }
         if (suffix) split.word = '-' + split.word;
         const item = {...split, wrong};
