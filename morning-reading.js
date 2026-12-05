@@ -3302,6 +3302,16 @@
       .mr-lib-hist.assigned{background:color-mix(in srgb,#2855a3 11%,transparent);color:#2855a3}
       .mr-lib-wc{font-size:11.5px;color:var(--muted,#6e6e73);font-variant-numeric:tabular-nums}
       .mr-lib-card-acts{display:inline-flex;align-items:center;gap:5px;flex:none}
+      @media(hover:hover) and (pointer:fine){
+        .mr-lib-card .mr-lib-card-acts{opacity:0;transition:opacity .16s ease}
+        .mr-lib-card:hover .mr-lib-card-acts,.mr-lib-card:focus-within .mr-lib-card-acts,.mr-lib-card-acts:has([data-copied="1"],[data-speaking="1"]){opacity:1}
+        .mr-row .mr-row-acts,.mr-item-row .mr-item-acts{opacity:0;transition:opacity .15s ease}
+        .mr-row:hover .mr-row-acts,.mr-row:focus-within .mr-row-acts,.mr-item-row:hover .mr-item-acts,.mr-item-row:focus-within .mr-item-acts,:is(.mr-row-acts,.mr-item-acts):has([data-copied="1"]){opacity:1}
+        .mr-pane .mr-bar-actions{opacity:0;transition:opacity .15s ease}
+        .vq-card:hover .mr-bar-actions,.vq-card:focus-within .mr-bar-actions,.mr-pane:hover .mr-bar-actions,.mr-pane:focus-within .mr-bar-actions,.mr-bar-actions:has([data-copied="1"]){opacity:1}
+        .mr-lib-aid-item button{opacity:0;transition:opacity .14s ease}
+        .mr-lib-aid-item:hover button,.mr-lib-aid-item:focus-within button{opacity:1}
+      }
       .mr-lib-card-acts .fb-icon-btn.wayon-icon-btn{width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important}
       .mr-lib-card-acts .fb-icon-btn.wayon-icon-btn svg{width:14px!important;height:14px!important}
       @media(pointer:coarse){.mr-lib-card-acts .fb-icon-btn.wayon-icon-btn{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important}}

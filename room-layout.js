@@ -446,6 +446,10 @@
   .wayon-room .tl-ag-hall-plus{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border:0;border-radius:999px;background:var(--rm-seg-track);color:var(--rm-fg2);cursor:pointer;flex:none;transition:background-color .16s ease,color .16s ease}
   .wayon-room .tl-ag-hall-plus svg{width:14px;height:14px;display:block;pointer-events:none}
   .wayon-room .tl-ag-hall-plus:hover{background:var(--rm-hairline);color:var(--rm-fg)}
+  @media(hover:hover) and (pointer:fine){
+    .wayon-room .tl-ag-hall .tl-ag-hall-plus{opacity:0;transition:opacity .15s ease,background-color .15s ease,color .15s ease}
+    .wayon-room .tl-ag-hall:hover .tl-ag-hall-plus,.wayon-room .tl-ag-hall:focus-within .tl-ag-hall-plus{opacity:1}
+  }
   .wayon-room .tl-ag-hall-empty{font-size:12.5px;color:var(--rm-fg3);padding:2px 0}
   .wayon-room .tl-ag-hall-period{display:flex;flex-direction:column;gap:6px;padding-top:9px;border-top:.5px solid var(--rm-hairline-soft)}
   .wayon-room .tl-ag-hall-period:first-of-type{padding-top:2px;border-top:0}

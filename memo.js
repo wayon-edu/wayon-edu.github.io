@@ -382,6 +382,12 @@
     .memo-del{display:inline-flex;align-items:center;justify-content:center;width:34px;min-width:34px;height:34px;min-height:34px;padding:0;border:0;border-radius:var(--wayon-r-pill,999px);background:transparent;color:var(--muted);cursor:pointer;flex:none;transition:background-color .16s ease,color .16s ease}
     .memo-del svg{width:16px;height:16px;display:block;pointer-events:none}
     .memo-del:hover{background:var(--bad-bg,rgba(215,0,21,.1));color:var(--bad,#d70015)}
+    @media(hover:hover) and (pointer:fine){
+      .memo-item .memo-del,.memo-item .memo-due.none{opacity:0;transition:opacity .15s ease,background-color .15s ease,color .15s ease}
+      .memo-item:hover .memo-del,.memo-item:focus-within .memo-del,.memo-item:hover .memo-due.none,.memo-item:focus-within .memo-due.none{opacity:1}
+      #memo-today-banner .memo-tb-all{opacity:0;transition:opacity .15s ease,background-color .15s ease,border-color .15s ease}
+      #memo-today-banner:hover .memo-tb-all,#memo-today-banner:focus-within .memo-tb-all{opacity:1}
+    }
     .memo-done-toggle{margin:16px 0 8px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:6px 0;min-height:36px}
     dialog#memo-ics-dialog{padding:0;border:1px solid var(--wayon-panel-border,var(--line));border-radius:var(--wayon-r-panel,24px);background:color-mix(in srgb,var(--card,#fff) 92%,transparent);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);color:var(--fg);width:min(440px,calc(100vw - 32px));max-height:85dvh;box-shadow:0 24px 64px rgba(0,0,0,.24)}
     dialog#memo-ics-dialog:modal{overscroll-behavior:contain}

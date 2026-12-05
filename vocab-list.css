@@ -890,6 +890,17 @@ button:disabled {
   block-size: 17px;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .vl-item:not(.is-speaking) .vl-speak-btn {
+    opacity: 0;
+    transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+  }
+  .vl-item:hover .vl-speak-btn,
+  .vl-item:focus-within .vl-speak-btn {
+    opacity: 1;
+  }
+}
+
 .vl-item.is-speaking .vl-speak-btn {
   background: var(--brand);
   color: var(--brand-fg);

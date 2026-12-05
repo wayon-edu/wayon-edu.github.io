@@ -586,6 +586,10 @@
     .ldg-row-op-btn{border:0;background:transparent;color:var(--muted,#6e6e73);width:24px;height:24px;border-radius:999px;cursor:pointer;font-size:13px;line-height:1;padding:0;display:inline-flex;align-items:center;justify-content:center}
     .ldg-row-op-btn:hover{background:var(--code-bg,#ebebf0);color:var(--fg,#1d1d1f)}
     .ldg-row-op-btn.del:hover{background:var(--bad-bg,#fff1f0);color:var(--bad,#d93025)}
+    @media(hover:hover) and (pointer:fine){
+      .ldg-table tbody tr .ops,.ldg-sheet tbody tr .ldg-row-op-btn,.ldg-card-img .ldg-card-ops,.ldg-bar-item .ldg-bar-ops,.ldg-lt-card .ldg-lt-actions{opacity:0;transition:opacity .15s ease}
+      .ldg-table tbody tr:hover .ops,.ldg-table tbody tr:focus-within .ops,.ldg-sheet tbody tr:hover .ldg-row-op-btn,.ldg-sheet tbody tr:focus-within .ldg-row-op-btn,.ldg-card-img:hover .ldg-card-ops,.ldg-card-img:focus-within .ldg-card-ops,.ldg-bar-item:hover .ldg-bar-ops,.ldg-bar-item:focus-within .ldg-bar-ops,.ldg-lt-card:hover .ldg-lt-actions,.ldg-lt-card:focus-within .ldg-lt-actions,:is(.ops,.ldg-card-ops,.ldg-bar-ops,.ldg-lt-actions):has(.is-syncing,.is-copied){opacity:1}
+    }
     .ldg-sheet tfoot td{position:sticky;inset-block-end:0;z-index:3;background:var(--code-bg,#f8f9fa);border-top:2px solid var(--line-strong,rgba(30,30,40,.18));border-right:1px solid var(--line,rgba(30,30,40,.1));padding:7px 8px;font-weight:650;font-size:12.5px;white-space:nowrap}
     .ldg-salary-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
     .ldg-salary-tools-grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}

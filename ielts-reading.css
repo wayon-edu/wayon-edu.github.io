@@ -345,6 +345,18 @@ body.ir-standalone-page * { box-sizing: border-box; }
 }
 .ir-card-pdf-btn:hover { color: var(--ir-fg); }
 
+@media (hover: hover) and (pointer: fine) {
+  .ir-card .ir-card-actions {
+    opacity: 0;
+    transition: opacity 0.16s ease;
+  }
+  .ir-card:hover .ir-card-actions,
+  .ir-card:focus-within .ir-card-actions,
+  .ir-card .ir-card-actions:has([disabled], [aria-busy="true"]) {
+    opacity: 1;
+  }
+}
+
 /* Buttons */
 .ir-btn {
   display: inline-flex;

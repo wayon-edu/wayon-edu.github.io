@@ -3366,6 +3366,29 @@
       body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-share.fb-icon-btn.wayon-icon-btn,
       body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-start.fb-icon-btn.wayon-icon-btn{width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important}
     }
+    @media (hover:hover) and (pointer:fine){
+      .fb-vrow:has([data-speaking="1"]) .fb-vrow-acts,.fb-vrow:has(.fb-vrow-edit) .fb-vrow-acts{opacity:1}
+      .fb-vlesson-dispatch{opacity:0;transition:opacity .15s ease,background-color .15s ease,color .15s ease,border-color .15s ease}
+      .fb-vlesson>summary:hover .fb-vlesson-dispatch,.fb-vlesson>summary:focus-within .fb-vlesson-dispatch{opacity:1}
+      .fb-lesson>summary .vx-copy{opacity:0;transition:opacity .15s ease,background-color .15s ease,color .15s ease,border-color .15s ease}
+      .fb-swipe:hover .vx-copy,.fb-swipe:focus-within .vx-copy,.fb-lesson[open]>summary .vx-copy,.fb-lesson>summary .vx-copy[data-copied="1"]{opacity:1}
+      .fb-gap .fb-gap-restore{opacity:0;transition:opacity .15s ease,background-color .15s ease,color .15s ease}
+      .fb-gap:hover .fb-gap-restore,.fb-gap:focus-within .fb-gap-restore{opacity:1}
+      .fb-kind-bar .fb-icon-btn{opacity:0;transition:opacity .15s ease,background-color .15s ease,color .15s ease}
+      .fb-kind-bar:hover .fb-icon-btn,.fb-kind-bar:focus-within .fb-icon-btn{opacity:1}
+      .fb-words .fb-words-copy{opacity:0;transition:opacity .15s ease,background-color .15s ease,color .15s ease}
+      .fb-words:hover .fb-words-copy,.fb-words:focus-within .fb-words-copy,.fb-words .fb-words-copy[data-copied="1"]{opacity:1}
+      .fb-collect .fb-collect-acts,.fb-collect-head>.fb-att-btn:not(.todo){opacity:0;transition:opacity .15s ease}
+      .fb-collect:hover .fb-collect-acts,.fb-collect:focus-within .fb-collect-acts,.fb-collect:hover .fb-collect-head>.fb-att-btn:not(.todo),.fb-collect:focus-within .fb-collect-head>.fb-att-btn:not(.todo){opacity:1}
+      .fb-audit-item .fb-audit-acts{opacity:0;transition:opacity .15s ease}
+      .fb-audit-item:hover .fb-audit-acts,.fb-audit-item:focus-within .fb-audit-acts{opacity:1}
+      .vq-card .vq-remove-extra,.vq-card .vq-bar .vq-actions,.vq-card .vq-ready:not(.vq-done)>button,.vq-card .vq-result-actions{opacity:0;transition:opacity .15s ease}
+      .vq-card:hover .vq-remove-extra,.vq-card:focus-within .vq-remove-extra,.vq-card:hover .vq-bar .vq-actions,.vq-card:focus-within .vq-bar .vq-actions,.vq-card:hover .vq-ready:not(.vq-done)>button,.vq-card:focus-within .vq-ready:not(.vq-done)>button,.vq-card:hover .vq-result-actions,.vq-card:focus-within .vq-result-actions,.vq-card .vq-bar .vq-actions:has([data-copied="1"]),.vq-card .vq-ready:not(.vq-done)>button[data-copied="1"],.vq-card .vq-result-actions:has([data-copied="1"]){opacity:1}
+      .vq-item>button{opacity:0;transition:opacity .14s ease,background-color .14s ease,color .14s ease}
+      .vq-item:hover>button,.vq-item:focus-within>button{opacity:1}
+      .vq-wrong-row .vq-wrong-row-acts{opacity:0;transition:opacity .14s ease}
+      .vq-wrong-row:hover .vq-wrong-row-acts,.vq-wrong-row:focus-within .vq-wrong-row-acts,.vq-wrong-row:has([data-speaking="1"]) .vq-wrong-row-acts{opacity:1}
+    }
     @media(max-width:599px){.vx-overlay{padding:0;align-items:stretch}.vx-box{max-height:100dvh;border-radius:0}.vq-item span{max-width:8em}.fb-cal-pop{right:0;width:min(280px,calc(100vw - 32px))}}
   `; document.head.append(style);
   let toastTimer = 0;

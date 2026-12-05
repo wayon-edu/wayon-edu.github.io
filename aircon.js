@@ -222,6 +222,10 @@
     #aircon-panel .aircon-editor{field-sizing:content;height:auto;min-block-size:5lh;max-block-size:24lh}
     #aircon-panel .aircon-editor:focus{outline:none;border-color:var(--wayon-ink,#18181b)}
     #aircon-panel .aircon-card .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    @media(hover:hover) and (pointer:fine){
+      #aircon-panel .aircon-card:not(.folded) .aircon-heading-actions{opacity:0;transition:opacity .16s ease}
+      #aircon-panel .aircon-card:not(.folded):hover .aircon-heading-actions,#aircon-panel .aircon-card:not(.folded):focus-within .aircon-heading-actions,#aircon-panel .aircon-heading-actions:has([data-state="error"]){opacity:1}
+    }
     #aircon-panel .aircon-card.folded{padding:0!important;display:block!important;height:auto;min-height:48px}
     #aircon-panel summary.aircon-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;padding:10px 14px 10px 16px;min-height:48px;list-style:none;font-size:14px;font-weight:500;color:var(--fg)}
     #aircon-panel summary.aircon-summary::-webkit-details-marker{display:none}

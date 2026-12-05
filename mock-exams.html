@@ -1680,6 +1680,18 @@
       color: var(--fg);
     }
 
+    @media (hover: hover) and (pointer: fine) {
+      .exam-card .card-actions {
+        opacity: 0;
+        transition: opacity 0.18s var(--ease-apple);
+      }
+      .exam-card:hover .card-actions,
+      .exam-card:focus-within .card-actions,
+      .exam-card:has(.is-copied) .card-actions {
+        opacity: 1;
+      }
+    }
+
     @container (inline-size < 310px) {
       .card-actions {
         gap: 8px 10px;

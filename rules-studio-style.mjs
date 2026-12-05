@@ -424,6 +424,19 @@ export const STYLE = String.raw`
 .rules-studio .icon-btn:hover { background: var(--hover); color: var(--ink); }
 .rules-studio .icon-btn svg { width: 16px; height: 16px; stroke-width: 1.75; }
 .rules-studio .delete-btn:hover { color: var(--red); background: var(--red-soft); }
+@media (hover: hover) and (pointer: fine) {
+  .rules-studio .task-row .task-actions .icon-btn,
+  .rules-studio .freq-group .freq-head .link-btn {
+    opacity: 0;
+    transition: opacity .15s ease, background-color .16s ease, color .16s ease, box-shadow .16s ease;
+  }
+  .rules-studio .task-row:hover .task-actions .icon-btn,
+  .rules-studio .task-row:focus-within .task-actions .icon-btn,
+  .rules-studio .freq-group:hover .freq-head .link-btn,
+  .rules-studio .freq-group:focus-within .freq-head .link-btn {
+    opacity: 1;
+  }
+}
 .rules-studio .empty-line { margin: 4px 0; padding: 6px 10px; font-size: 13px; color: var(--muted); }
 .rules-studio .block-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 18px; padding: 8px 0 2px; }
 .rules-studio .add-btn, .rules-studio .add-inline {

@@ -5061,6 +5061,125 @@
       }
     }
 
+    /* ---- 2026-12-05 Desktop Hover-Only Sidebar Labels + Sitewide Card/Row Hover-Reveal Action Controls ---- */
+    @media(min-width:1024px) and (hover:hover) and (pointer:fine){
+      body.wayon-workbench .sidebar #tabs button,
+      body.wayon-workbench .sidebar #tabs button.ux-labelled,
+      body.wayon-workbench .sidebar #nav-ledger,
+      body.wayon-workbench .sidebar #nav-ledger.ux-labelled,
+      body.wayon-workbench .sidebar #wayon-rules-btn,
+      body.wayon-workbench .sidebar #wayon-rules-btn.ux-labelled,
+      body.wayon-workbench .sidebar #account-settings>summary,
+      body.wayon-workbench .sidebar #account-settings>summary.wayon-icon-control{
+        position:relative!important;
+        gap:0!important;
+      }
+      body.wayon-workbench .sidebar #tabs button>span[aria-hidden]:not(.ux-badge),
+      body.wayon-workbench .sidebar #nav-ledger>span[aria-hidden]:not(.ux-badge),
+      body.wayon-workbench .sidebar #wayon-rules-btn>span[aria-hidden]:not(.ux-badge),
+      body.wayon-workbench .sidebar #account-settings>summary>span[aria-hidden]:not(.ux-badge),
+      body.wayon-workbench .sidebar #tabs button:not(:has(>span[aria-hidden]:not(.ux-badge)))>svg,
+      body.wayon-workbench .sidebar #nav-ledger:not(:has(>span[aria-hidden]:not(.ux-badge)))>svg,
+      body.wayon-workbench .sidebar #wayon-rules-btn:not(:has(>span[aria-hidden]:not(.ux-badge)))>svg,
+      body.wayon-workbench .sidebar #account-settings>summary:not(:has(>span[aria-hidden]:not(.ux-badge)))>svg{
+        transform:translate3d(0,0,0)!important;
+        transition:transform .18s var(--apple-ease-out,cubic-bezier(.22,1,.36,1))!important;
+      }
+      body.wayon-workbench .sidebar #tabs button .ux-label,
+      body.wayon-workbench .sidebar #nav-ledger .ux-label,
+      body.wayon-workbench .sidebar #wayon-rules-btn .ux-label,
+      body.wayon-workbench .sidebar #account-settings>summary .ux-label{
+        position:absolute!important;
+        left:0!important;
+        right:0!important;
+        bottom:5px!important;
+        text-align:center!important;
+        opacity:0!important;
+        transform:translate3d(0,3px,0)!important;
+        pointer-events:none!important;
+        transition:opacity .16s var(--apple-ease,ease),transform .18s var(--apple-ease-out,cubic-bezier(.22,1,.36,1))!important;
+      }
+      body.wayon-workbench .sidebar #tabs button:is(:hover,:focus-visible)>span[aria-hidden]:not(.ux-badge),
+      body.wayon-workbench .sidebar #nav-ledger:is(:hover,:focus-visible)>span[aria-hidden]:not(.ux-badge),
+      body.wayon-workbench .sidebar #wayon-rules-btn:is(:hover,:focus-visible)>span[aria-hidden]:not(.ux-badge),
+      body.wayon-workbench .sidebar #account-settings>summary:is(:hover,:focus-visible)>span[aria-hidden]:not(.ux-badge),
+      body.wayon-workbench .sidebar #account-settings[open]>summary>span[aria-hidden]:not(.ux-badge),
+      body.wayon-workbench .sidebar #tabs button:is(:hover,:focus-visible):not(:has(>span[aria-hidden]:not(.ux-badge)))>svg,
+      body.wayon-workbench .sidebar #nav-ledger:is(:hover,:focus-visible):not(:has(>span[aria-hidden]:not(.ux-badge)))>svg,
+      body.wayon-workbench .sidebar #wayon-rules-btn:is(:hover,:focus-visible):not(:has(>span[aria-hidden]:not(.ux-badge)))>svg,
+      body.wayon-workbench .sidebar #account-settings>summary:is(:hover,:focus-visible):not(:has(>span[aria-hidden]:not(.ux-badge)))>svg,
+      body.wayon-workbench .sidebar #account-settings[open]>summary:not(:has(>span[aria-hidden]:not(.ux-badge)))>svg{
+        transform:translate3d(0,-6px,0)!important;
+      }
+      body.wayon-workbench .sidebar #tabs button:is(:hover,:focus-visible) .ux-label,
+      body.wayon-workbench .sidebar #nav-ledger:is(:hover,:focus-visible) .ux-label,
+      body.wayon-workbench .sidebar #wayon-rules-btn:is(:hover,:focus-visible) .ux-label,
+      body.wayon-workbench .sidebar #account-settings>summary:is(:hover,:focus-visible) .ux-label,
+      body.wayon-workbench .sidebar #account-settings[open]>summary .ux-label{
+        opacity:1!important;
+        transform:translate3d(0,0,0)!important;
+      }
+    }
+    @media(hover:hover) and (pointer:fine){
+      body.wayon-workbench #list .item:not(.folded) .ux-card-foot,
+      body.wayon-workbench #list .item:not(.folded) .head :is(button.small,button.copy,.study-actions){
+        opacity:0;
+        transition:opacity .16s var(--apple-ease,ease);
+      }
+      body.wayon-workbench #list .item:not(.folded):is(:hover,:focus-within) .ux-card-foot,
+      body.wayon-workbench #list .item:not(.folded):is(:hover,:focus-within) .head :is(button.small,button.copy,.study-actions),
+      body.wayon-workbench #list .item:not(.folded) .ux-card-foot:has(button.copy[data-icon-action="Retry Copy"]),
+      body.wayon-workbench #list .item:not(.folded) .head button.copy[data-icon-action="Retry Copy"]{
+        opacity:1;
+      }
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .add-btn,
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .tasks~button{
+        opacity:0!important;
+        transition:opacity .16s var(--apple-ease,ease),background-color .16s ease,color .16s ease!important;
+      }
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded):is(:hover,:focus-within) .add-btn,
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded):is(:hover,:focus-within) .tasks~button{
+        opacity:1!important;
+      }
+      body.wayon-workbench[data-mode=chasing] #list .task.no>button.small,
+      body.wayon-workbench[data-mode=chasing] #list .task.ok>button.small,
+      body.wayon-workbench[data-mode=chasing] #list .chasing-stopped>.item.folded .head>button.small{
+        opacity:0;
+        transition:opacity .16s var(--apple-ease,ease),background-color .16s var(--apple-ease,ease),border-color .16s var(--apple-ease,ease),color .16s ease,transform .12s var(--apple-ease,ease)!important;
+      }
+      body.wayon-workbench[data-mode=chasing] #list .task.no:is(:hover,:focus-within)>button.small,
+      body.wayon-workbench[data-mode=chasing] #list .task.ok:is(:hover,:focus-within)>button.small,
+      body.wayon-workbench[data-mode=chasing] #list .chasing-stopped>.item.folded:is(:hover,:focus-within) .head>button.small{
+        opacity:1;
+      }
+      body.wayon-workbench .ux-aircon button{
+        opacity:0;
+        transition:opacity .16s var(--apple-ease,ease),background-color .16s var(--apple-ease,ease),color .16s ease;
+      }
+      body.wayon-workbench .ux-aircon:is(:hover,:focus-within) button,
+      body.wayon-workbench .ux-topbar-panel:is(:hover,:focus-within) .ux-aircon button{
+        opacity:1;
+      }
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-fold,
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-session>.vq-remove-extra,
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-bar .vq-actions,
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-ready:not(.vq-done)>button,
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-done .vq-result-actions{
+        opacity:0;
+        transition:opacity .16s var(--apple-ease,ease),background-color .16s var(--apple-ease,ease),color .16s ease,box-shadow .16s ease,transform .12s var(--apple-ease,ease)!important;
+      }
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed):is(:hover,:focus-within) .vq-fold,
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed):is(:hover,:focus-within) .vq-session>.vq-remove-extra,
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed):is(:hover,:focus-within) .vq-bar .vq-actions,
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed):is(:hover,:focus-within) .vq-ready:not(.vq-done)>button,
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed):is(:hover,:focus-within) .vq-done .vq-result-actions,
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-bar .vq-actions:has([data-copied="1"]),
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-ready:not(.vq-done)>button[data-copied="1"],
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-done .vq-result-actions:has([data-copied="1"]){
+        opacity:1;
+      }
+    }
+
     /* Full-page overlay panels (反馈 / 资料 / 备忘 / 模考 / 教务 / 空调) must always hide #list regardless of underlying data-mode on desktop and mobile */
     body.wayon-workbench[data-feedback-open] .main-content #list,
     body.wayon-workbench[data-mode][data-feedback-open] .main-content #list.ux-focus-layout,
