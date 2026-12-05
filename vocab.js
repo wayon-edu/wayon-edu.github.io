@@ -4331,8 +4331,9 @@
       vocab: '查看学生生词本与词库管理',
       passages: '浏览 150 篇托福晨读美文并派发给学生',
       ielts: '个人雅思阅读题库：二刷做题、左右分栏拖动与错题分析',
+      supplements: '轻量化补充抽查与默写卷库：一键打印学生卷、乱序重测与答案速查',
     };
-    [['vocab', '词库'], ['passages', '美文'], ['ielts', '题库']].forEach(([k, label]) => {
+    [['vocab', '词库'], ['passages', '美文'], ['ielts', '题库'], ['supplements', '补充']].forEach(([k, label]) => {
       const b = btnSpan(libraryView === k ? 'on' : '', label, () => {
         if (libraryView !== k) vocabQuery = '';
         libraryView = k;
@@ -4351,6 +4352,20 @@
       head.append(tabs);
     }
     libraryRoot.append(head);
+
+    if (libraryView === 'supplements') {
+      const topbarRight = make('div', 'fb-topbar-right fb-search-group');
+      head.append(topbarRight);
+      const body = make('div', 'lib-supplements-body');
+      libraryRoot.append(body);
+      const spApi = globalThis.wayonSupplements;
+      if (typeof spApi?.renderLibrarySupplements === 'function') {
+        spApi.renderLibrarySupplements(body, topbarRight);
+      } else {
+        body.append(make('div', 'fb-card fb-meta', '补充抽查模块加载中，请稍候刷新重试'));
+      }
+      return;
+    }
 
     if (libraryView === 'ielts') {
       const topbarRight = make('div', 'fb-topbar-right fb-search-group');
@@ -10065,7 +10080,7 @@
     globalThis.wayonMemo?.close?.();
     globalThis.wayonMockExams?.close?.();
     globalThis.wayonAircon?.close?.();
-    if (subView === 'vocab' || subView === 'passages' || subView === 'ielts') {
+    if (subView === 'vocab' || subView === 'passages' || subView === 'ielts' || subView === 'supplements') {
       if (libraryView !== subView) { vocabQuery = ''; vocabGroupOpen = null; }
       libraryView = subView;
     }
