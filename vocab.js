@@ -3367,23 +3367,31 @@
       body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-start.fb-icon-btn.wayon-icon-btn{width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important}
     }
     @media (hover:hover) and (pointer:fine){
+      .fb-topbar .fb-topbar-right :is(button.fb-icon-btn,a.fb-icon-btn,.ir-icon-btn,.ir-sync-btn){opacity:0;transition:opacity .16s ease,background-color .16s ease,color .16s ease,box-shadow .16s ease}
+      .fb-topbar:hover .fb-topbar-right :is(button.fb-icon-btn,a.fb-icon-btn,.ir-icon-btn,.ir-sync-btn),.fb-topbar:focus-within .fb-topbar-right :is(button.fb-icon-btn,a.fb-icon-btn,.ir-icon-btn,.ir-sync-btn),.fb-topbar .fb-topbar-right :is(button.fb-icon-btn,a.fb-icon-btn,.ir-icon-btn,.ir-sync-btn):is([aria-expanded="true"],[data-copied="1"],[aria-busy="true"],:disabled){opacity:1}
       .fb-vrow:has([data-speaking="1"]) .fb-vrow-acts,.fb-vrow:has(.fb-vrow-edit) .fb-vrow-acts{opacity:1}
       .fb-vlesson-dispatch{opacity:0;transition:opacity .15s ease,background-color .15s ease,color .15s ease,border-color .15s ease}
       .fb-vlesson>summary:hover .fb-vlesson-dispatch,.fb-vlesson>summary:focus-within .fb-vlesson-dispatch{opacity:1}
       .fb-lesson>summary .vx-copy{opacity:0;transition:opacity .15s ease,background-color .15s ease,color .15s ease,border-color .15s ease}
-      .fb-swipe:hover .vx-copy,.fb-swipe:focus-within .vx-copy,.fb-lesson[open]>summary .vx-copy,.fb-lesson>summary .vx-copy[data-copied="1"]{opacity:1}
+      .fb-swipe:not(:has(>.fb-lesson[open])):hover .vx-copy,.fb-swipe:not(:has(>.fb-lesson[open])):focus-within .vx-copy,.fb-lesson[open]>summary:hover .vx-copy,.fb-lesson[open]>summary:focus-within .vx-copy,.fb-lesson>summary .vx-copy[data-copied="1"]{opacity:1}
+      .fb-swipe:has(>.fb-lesson[open]):not(:has(>.fb-lesson[open]>summary:hover,>.fb-lesson[open]>summary:focus-within,.fb-swipe-tray:hover,.fb-swipe-tray:focus-within)) .fb-swipe-tray{opacity:0;pointer-events:none}
+      .fb-swipe:has(>.fb-lesson[open]):not(:has(>.fb-lesson[open]>summary:hover,>.fb-lesson[open]>summary:focus-within,.fb-swipe-tray:hover,.fb-swipe-tray:focus-within)) summary .vx-tags{visibility:visible;position:static}
       .fb-gap .fb-gap-restore{opacity:0;transition:opacity .15s ease,background-color .15s ease,color .15s ease}
       .fb-gap:hover .fb-gap-restore,.fb-gap:focus-within .fb-gap-restore{opacity:1}
       .fb-kind-bar .fb-icon-btn{opacity:0;transition:opacity .15s ease,background-color .15s ease,color .15s ease}
       .fb-kind-bar:hover .fb-icon-btn,.fb-kind-bar:focus-within .fb-icon-btn{opacity:1}
       .fb-words .fb-words-copy{opacity:0;transition:opacity .15s ease,background-color .15s ease,color .15s ease}
-      .fb-words:hover .fb-words-copy,.fb-words:focus-within .fb-words-copy,.fb-words .fb-words-copy[data-copied="1"]{opacity:1}
+      .fb-words-head:hover .fb-words-copy,.fb-words-head:focus-within .fb-words-copy,.fb-words .fb-words-copy[data-copied="1"]{opacity:1}
       .fb-collect .fb-collect-acts,.fb-collect-head>.fb-att-btn:not(.todo){opacity:0;transition:opacity .15s ease}
-      .fb-collect:hover .fb-collect-acts,.fb-collect:focus-within .fb-collect-acts,.fb-collect:hover .fb-collect-head>.fb-att-btn:not(.todo),.fb-collect:focus-within .fb-collect-head>.fb-att-btn:not(.todo){opacity:1}
+      .fb-collect-top:hover .fb-collect-acts,.fb-collect-top:focus-within .fb-collect-acts,.fb-collect>summary:hover .fb-collect-acts,.fb-collect>summary:focus-within .fb-collect-acts,.fb-collect-top:hover .fb-collect-head>.fb-att-btn:not(.todo),.fb-collect-top:focus-within .fb-collect-head>.fb-att-btn:not(.todo),.fb-collect>summary:hover .fb-collect-head>.fb-att-btn:not(.todo),.fb-collect>summary:focus-within .fb-collect-head>.fb-att-btn:not(.todo){opacity:1}
       .fb-audit-item .fb-audit-acts{opacity:0;transition:opacity .15s ease}
-      .fb-audit-item:hover .fb-audit-acts,.fb-audit-item:focus-within .fb-audit-acts{opacity:1}
-      .vq-card .vq-remove-extra,.vq-card .vq-bar .vq-actions,.vq-card .vq-ready:not(.vq-done)>button,.vq-card .vq-result-actions{opacity:0;transition:opacity .15s ease}
-      .vq-card:hover .vq-remove-extra,.vq-card:focus-within .vq-remove-extra,.vq-card:hover .vq-bar .vq-actions,.vq-card:focus-within .vq-bar .vq-actions,.vq-card:hover .vq-ready:not(.vq-done)>button,.vq-card:focus-within .vq-ready:not(.vq-done)>button,.vq-card:hover .vq-result-actions,.vq-card:focus-within .vq-result-actions,.vq-card .vq-bar .vq-actions:has([data-copied="1"]),.vq-card .vq-ready:not(.vq-done)>button[data-copied="1"],.vq-card .vq-result-actions:has([data-copied="1"]){opacity:1}
+      .fb-audit-row:hover .fb-audit-acts,.fb-audit-row:focus-within .fb-audit-acts{opacity:1}
+      .vq-card:not(.vq-collapsed)>.qhead .vq-fold,.vq-card:not(.vq-collapsed) .vq-remove-extra,.vq-card:not(.vq-collapsed) button.vq-check:not(.on),.vq-card .vq-bar .vq-actions,.vq-card .vq-ready:not(.vq-done)>button,.vq-card .vq-result-actions,.vq-card .vq-paste .vq-paste-add{opacity:0;transition:opacity .15s ease}
+      .vq-card:not(.vq-collapsed)>.qhead:hover .vq-fold,.vq-card:not(.vq-collapsed)>.qhead:focus-within .vq-fold,.vq-card:not(.vq-collapsed)>.qhead:hover .vq-remove-extra,.vq-card:not(.vq-collapsed)>.qhead:focus-within .vq-remove-extra,.vq-card:not(.vq-collapsed)>.qhead:hover button.vq-check:not(.on),.vq-card:not(.vq-collapsed)>.qhead:focus-within button.vq-check:not(.on){opacity:1}
+      .vq-card .vq-bar:hover .vq-actions,.vq-card .vq-bar:focus-within .vq-actions,.vq-card .vq-bar .vq-actions:has([data-copied="1"]){opacity:1}
+      .vq-card .vq-ready:not(.vq-done):hover>button,.vq-card .vq-ready:not(.vq-done):focus-within>button,.vq-card .vq-ready:not(.vq-done)>button[data-copied="1"]{opacity:1}
+      .vq-card .vq-done:hover .vq-result-actions,.vq-card .vq-done:focus-within .vq-result-actions,.vq-card .vq-done .vq-result-actions:has([data-copied="1"]){opacity:1}
+      .vq-card .vq-paste:hover .vq-paste-add,.vq-card .vq-paste:focus-within .vq-paste-add{opacity:1}
       .vq-item>button{opacity:0;transition:opacity .14s ease,background-color .14s ease,color .14s ease}
       .vq-item:hover>button,.vq-item:focus-within>button{opacity:1}
       .vq-wrong-row .vq-wrong-row-acts{opacity:0;transition:opacity .14s ease}

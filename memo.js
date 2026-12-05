@@ -385,6 +385,8 @@
     @media(hover:hover) and (pointer:fine){
       .memo-item .memo-del,.memo-item .memo-due.none{opacity:0;transition:opacity .15s ease,background-color .15s ease,color .15s ease}
       .memo-item:hover .memo-del,.memo-item:focus-within .memo-del,.memo-item:hover .memo-due.none,.memo-item:focus-within .memo-due.none{opacity:1}
+      .memo-topbar .memo-cal-btn{opacity:0;transition:opacity .15s ease,background-color .15s ease,border-color .15s ease,color .15s ease}
+      .memo-topbar:hover .memo-cal-btn,.memo-topbar:focus-within .memo-cal-btn{opacity:1}
       #memo-today-banner .memo-tb-all{opacity:0;transition:opacity .15s ease,background-color .15s ease,border-color .15s ease}
       #memo-today-banner:hover .memo-tb-all,#memo-today-banner:focus-within .memo-tb-all{opacity:1}
     }

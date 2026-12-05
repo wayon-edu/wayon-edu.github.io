@@ -587,6 +587,8 @@
     .ldg-row-op-btn:hover{background:var(--code-bg,#ebebf0);color:var(--fg,#1d1d1f)}
     .ldg-row-op-btn.del:hover{background:var(--bad-bg,#fff1f0);color:var(--bad,#d93025)}
     @media(hover:hover) and (pointer:fine){
+      .ldg-head.ldg-topbar .ldg-head-actions{opacity:0;transition:opacity .16s ease}
+      .ldg-head.ldg-topbar:hover .ldg-head-actions,.ldg-head.ldg-topbar:focus-within .ldg-head-actions,.ldg-head.ldg-topbar .ldg-head-actions:has(.is-syncing,.is-copied,[aria-expanded="true"],:disabled){opacity:1}
       .ldg-table tbody tr .ops,.ldg-sheet tbody tr .ldg-row-op-btn,.ldg-card-img .ldg-card-ops,.ldg-bar-item .ldg-bar-ops,.ldg-lt-card .ldg-lt-actions{opacity:0;transition:opacity .15s ease}
       .ldg-table tbody tr:hover .ops,.ldg-table tbody tr:focus-within .ops,.ldg-sheet tbody tr:hover .ldg-row-op-btn,.ldg-sheet tbody tr:focus-within .ldg-row-op-btn,.ldg-card-img:hover .ldg-card-ops,.ldg-card-img:focus-within .ldg-card-ops,.ldg-bar-item:hover .ldg-bar-ops,.ldg-bar-item:focus-within .ldg-bar-ops,.ldg-lt-card:hover .ldg-lt-actions,.ldg-lt-card:focus-within .ldg-lt-actions,:is(.ops,.ldg-card-ops,.ldg-bar-ops,.ldg-lt-actions):has(.is-syncing,.is-copied){opacity:1}
     }

@@ -2,7 +2,7 @@
 // with a one-click colleague share link and zero interference from workbench sync/translation.
 (() => {
   if (globalThis.wayonMockExams || typeof document === 'undefined') return;
-  const STAMP = '20261205-05';
+  const STAMP = '20261205-06';
   const IFRAME_SRC = './mock-exams.html?embed=1&v=' + STAMP;
   const MIN_FRAME_HEIGHT = 360;
   const MAX_FRAME_HEIGHT = 50000;
@@ -82,6 +82,10 @@
       .mocks-link,.mocks-btn{width:40px;min-width:40px;height:40px;min-height:40px;padding:0}
       .mocks-fallback input{min-block-size:44px;font-size:16px}
       .mocks-frame{min-height:360px;border-radius:0}
+    }
+    @media(hover:hover) and (pointer:fine){
+      .mocks-bar .mocks-actions{opacity:0;transition:opacity .16s ease}
+      .mocks-bar:hover .mocks-actions,.mocks-bar:focus-within .mocks-actions,.mocks-bar .mocks-actions:has([data-copied],[data-failed]){opacity:1}
     }
     @media(prefers-reduced-motion:reduce){
       .mocks-btn,.mocks-link,.mocks-link-ico svg{transition:none}

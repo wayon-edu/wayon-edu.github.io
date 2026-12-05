@@ -3307,8 +3307,8 @@
         .mr-lib-card:hover .mr-lib-card-acts,.mr-lib-card:focus-within .mr-lib-card-acts,.mr-lib-card-acts:has([data-copied="1"],[data-speaking="1"]){opacity:1}
         .mr-row .mr-row-acts,.mr-item-row .mr-item-acts{opacity:0;transition:opacity .15s ease}
         .mr-row:hover .mr-row-acts,.mr-row:focus-within .mr-row-acts,.mr-item-row:hover .mr-item-acts,.mr-item-row:focus-within .mr-item-acts,:is(.mr-row-acts,.mr-item-acts):has([data-copied="1"]){opacity:1}
-        .mr-pane .mr-bar-actions{opacity:0;transition:opacity .15s ease}
-        .vq-card:hover .mr-bar-actions,.vq-card:focus-within .mr-bar-actions,.mr-pane:hover .mr-bar-actions,.mr-pane:focus-within .mr-bar-actions,.mr-bar-actions:has([data-copied="1"]){opacity:1}
+        .vq-bar .mr-bar-actions,.mr-pane .mr-bar-actions{opacity:0;transition:opacity .15s ease}
+        .vq-bar:hover .mr-bar-actions,.vq-bar:focus-within .mr-bar-actions,.mr-bar-actions:hover,.mr-bar-actions:focus-within,.mr-bar-actions:has([data-copied="1"]){opacity:1}
         .mr-lib-aid-item button{opacity:0;transition:opacity .14s ease}
         .mr-lib-aid-item:hover button,.mr-lib-aid-item:focus-within button{opacity:1}
       }

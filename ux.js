@@ -5121,13 +5121,33 @@
       }
     }
     @media(hover:hover) and (pointer:fine){
+      /* Topbar auxiliary controls (#study-slot '+', .ux-quiz-add '+', #workflow-tools 'ℹ / ☰ / ↻'): hover-reveal on topbar */
+      body.wayon-workbench .main-content>.ux-topbar-panel #study-slot,
+      body.wayon-workbench[data-mode=quiz] .main-content>.ux-topbar-panel .ux-quiz-add:not([hidden]),
+      body.wayon-workbench .main-content>.ux-topbar-panel #workflow-tools,
+      body.wayon-workbench .sidebar-footer>#workflow-tools{
+        opacity:0;
+        transition:opacity .16s var(--apple-ease,ease)!important;
+      }
+      body.wayon-workbench .main-content>.ux-topbar-panel:is(:hover,:focus-within) #study-slot,
+      body.wayon-workbench[data-mode=quiz] .main-content>.ux-topbar-panel:is(:hover,:focus-within) .ux-quiz-add:not([hidden]),
+      body.wayon-workbench .main-content>.ux-topbar-panel:is(:hover,:focus-within) #workflow-tools,
+      body.wayon-workbench .main-content>.ux-topbar-panel #workflow-tools:has(#workflow-checks[open],:disabled,[aria-busy="true"]),
+      body.wayon-workbench .sidebar:is(:hover,:focus-within) .sidebar-footer>#workflow-tools,
+      body.wayon-workbench .sidebar-footer>#workflow-tools:has(#workflow-checks[open],:disabled,[aria-busy="true"]){
+        opacity:1;
+      }
+
+      /* Zoned card hover: header zone vs. task rows vs. add-row vs. footer zone */
       body.wayon-workbench #list .item:not(.folded) .ux-card-foot,
       body.wayon-workbench #list .item:not(.folded) .head :is(button.small,button.copy,.study-actions){
         opacity:0;
         transition:opacity .16s var(--apple-ease,ease);
       }
-      body.wayon-workbench #list .item:not(.folded):is(:hover,:focus-within) .ux-card-foot,
-      body.wayon-workbench #list .item:not(.folded):is(:hover,:focus-within) .head :is(button.small,button.copy,.study-actions),
+      body.wayon-workbench #list .item:not(.folded) .head:is(:hover,:focus-within) :is(button.small,button.copy,.study-actions),
+      body.wayon-workbench #list .item:not(.folded) .ux-card-foot:is(:hover,:focus-within),
+      body.wayon-workbench[data-mode=plan] #list .item:not(.folded):is(:hover,:focus-within) .ux-card-foot,
+      body.wayon-workbench[data-mode=notice] #list .item:not(.folded):is(:hover,:focus-within) .ux-card-foot,
       body.wayon-workbench #list .item:not(.folded) .ux-card-foot:has(button.copy[data-icon-action="Retry Copy"]),
       body.wayon-workbench #list .item:not(.folded) .head button.copy[data-icon-action="Retry Copy"]{
         opacity:1;
@@ -5137,8 +5157,10 @@
         opacity:0!important;
         transition:opacity .16s var(--apple-ease,ease),background-color .16s ease,color .16s ease!important;
       }
-      body.wayon-workbench[data-mode=done] #list .item:not(.folded):is(:hover,:focus-within) .add-btn,
-      body.wayon-workbench[data-mode=done] #list .item:not(.folded):is(:hover,:focus-within) .tasks~button{
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .tasks>div:last-child:is(:hover,:focus-within) .add-btn,
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .study-op-row:is(:hover,:focus-within) .add-btn,
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .add-btn:is(:hover,:focus-visible),
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .tasks~button:is(:hover,:focus-visible){
         opacity:1!important;
       }
       body.wayon-workbench[data-mode=chasing] #list .task.no>button.small,
@@ -5149,33 +5171,54 @@
       }
       body.wayon-workbench[data-mode=chasing] #list .task.no:is(:hover,:focus-within)>button.small,
       body.wayon-workbench[data-mode=chasing] #list .task.ok:is(:hover,:focus-within)>button.small,
-      body.wayon-workbench[data-mode=chasing] #list .chasing-stopped>.item.folded:is(:hover,:focus-within) .head>button.small{
+      body.wayon-workbench[data-mode=chasing] #list .chasing-stopped>.item.folded .head:is(:hover,:focus-within)>button.small{
         opacity:1;
       }
       body.wayon-workbench .ux-aircon button{
         opacity:0;
         transition:opacity .16s var(--apple-ease,ease),background-color .16s var(--apple-ease,ease),color .16s ease;
       }
-      body.wayon-workbench .ux-aircon:is(:hover,:focus-within) button,
-      body.wayon-workbench .ux-topbar-panel:is(:hover,:focus-within) .ux-aircon button{
+      body.wayon-workbench .ux-aircon:is(:hover,:focus-within) button{
         opacity:1;
+      }
+
+      /* Quiz card (.qgroup:not(.vq-collapsed)) strictly partitioned into 3 independent hover zones:
+         Zone 1: .qhead (fold ✓ + unchecked 前○/后○ + remove-extra)
+         Zone 2: .vq-bar (tab bar actions 🔗 / ✨ / +)
+         Zone 3: .vq-ready / .vq-done / .vq-paste (per-section action buttons) */
+      body.wayon-workbench[data-mode=quiz] #list .quiz .vq-bar{
+        padding-block:3px!important;
+        margin-block:-3px!important;
       }
       body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-fold,
       body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-session>.vq-remove-extra,
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-session>button.vq-check:not(.on),
       body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-bar .vq-actions,
       body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-ready:not(.vq-done)>button,
-      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-done .vq-result-actions{
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-done .vq-result-actions,
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-paste .vq-paste-add{
         opacity:0;
         transition:opacity .16s var(--apple-ease,ease),background-color .16s var(--apple-ease,ease),color .16s ease,box-shadow .16s ease,transform .12s var(--apple-ease,ease)!important;
       }
-      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed):is(:hover,:focus-within) .vq-fold,
-      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed):is(:hover,:focus-within) .vq-session>.vq-remove-extra,
-      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed):is(:hover,:focus-within) .vq-bar .vq-actions,
-      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed):is(:hover,:focus-within) .vq-ready:not(.vq-done)>button,
-      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed):is(:hover,:focus-within) .vq-done .vq-result-actions,
-      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-bar .vq-actions:has([data-copied="1"]),
-      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-ready:not(.vq-done)>button[data-copied="1"],
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed)>.qhead:is(:hover,:focus-within) .vq-fold,
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed)>.qhead:is(:hover,:focus-within) .vq-session>.vq-remove-extra,
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed)>.qhead:is(:hover,:focus-within) .vq-session>button.vq-check:not(.on),
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-fold:is(:hover,:focus-visible){
+        opacity:1;
+      }
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-bar:is(:hover,:focus-within) .vq-actions,
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-bar .vq-actions:has([data-copied="1"]){
+        opacity:1;
+      }
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-ready:not(.vq-done):is(:hover,:focus-within)>button,
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-ready:not(.vq-done)>button[data-copied="1"]{
+        opacity:1;
+      }
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-done:is(:hover,:focus-within) .vq-result-actions,
       body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-done .vq-result-actions:has([data-copied="1"]){
+        opacity:1;
+      }
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-paste:is(:hover,:focus-within) .vq-paste-add{
         opacity:1;
       }
     }

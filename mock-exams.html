@@ -1690,6 +1690,19 @@
       .exam-card:has(.is-copied) .card-actions {
         opacity: 1;
       }
+      .controls-panel .embed-only-actions,
+      .site-header .hero-actions {
+        opacity: 0;
+        transition: opacity 0.16s var(--ease-apple);
+      }
+      .controls-panel:hover .embed-only-actions,
+      .controls-panel:focus-within .embed-only-actions,
+      .controls-panel .embed-only-actions:has([aria-busy="true"], .is-copied),
+      .site-header:hover .hero-actions,
+      .site-header:focus-within .hero-actions,
+      .site-header .hero-actions:has([aria-busy="true"], .is-copied) {
+        opacity: 1;
+      }
     }
 
     @container (inline-size < 310px) {

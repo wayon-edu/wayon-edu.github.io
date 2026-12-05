@@ -425,15 +425,21 @@ export const STYLE = String.raw`
 .rules-studio .icon-btn svg { width: 16px; height: 16px; stroke-width: 1.75; }
 .rules-studio .delete-btn:hover { color: var(--red); background: var(--red-soft); }
 @media (hover: hover) and (pointer: fine) {
+  .rules-studio .topbar .header-actions > :not([data-close]):not([aria-label*="关闭"]),
   .rules-studio .task-row .task-actions .icon-btn,
-  .rules-studio .freq-group .freq-head .link-btn {
+  .rules-studio .freq-head .link-btn,
+  .rules-studio .rule-block .block-actions {
     opacity: 0;
     transition: opacity .15s ease, background-color .16s ease, color .16s ease, box-shadow .16s ease;
   }
+  .rules-studio .topbar:hover .header-actions > :not([data-close]):not([aria-label*="关闭"]),
+  .rules-studio .topbar:focus-within .header-actions > :not([data-close]):not([aria-label*="关闭"]),
   .rules-studio .task-row:hover .task-actions .icon-btn,
   .rules-studio .task-row:focus-within .task-actions .icon-btn,
-  .rules-studio .freq-group:hover .freq-head .link-btn,
-  .rules-studio .freq-group:focus-within .freq-head .link-btn {
+  .rules-studio .freq-head:hover .link-btn,
+  .rules-studio .freq-head:focus-within .link-btn,
+  .rules-studio .rule-block .block-actions:hover,
+  .rules-studio .rule-block .block-actions:focus-within {
     opacity: 1;
   }
 }
