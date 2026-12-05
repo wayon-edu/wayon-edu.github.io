@@ -3312,6 +3312,10 @@
     .vx-quick-pill.on{background:var(--wayon-ink,#18181b);border-color:var(--wayon-ink,#18181b);color:var(--wayon-ink-fg,#fff)}
     .vx-quick-pill:disabled{opacity:.42;cursor:default}
     .vx-qstat{font-size:11.5px;padding:2px 8px}
+    .vx-qstat.vx-pick-wrong{cursor:pointer;user-select:none;-webkit-user-select:none;transition:box-shadow .15s,transform .1s}
+    .vx-qstat.vx-pick-wrong:hover{box-shadow:inset 0 0 0 1px currentColor}
+    .vx-qstat.vx-pick-wrong:active{transform:scale(.97)}
+    .vx-qstat.vx-pick-wrong.on{box-shadow:inset 0 0 0 1.5px currentColor;font-weight:600}
     @container (width < 580px){
       .fb-vrow{grid-template-columns:22px minmax(0,1fr) auto;gap:4px 8px;padding:10px 12px}
       .fb-vrow-prof{grid-column:2;justify-self:start}.fb-vrow-src{grid-column:2;justify-self:start}
@@ -8928,12 +8932,31 @@
       info.append(when, n);
       const tags = make('span', 'vx-tags');
       const {sGroups} = activeScope();
+      let wrongPill = null;
+      const lessonWrongRows = ws => {
+        const seen = new Set(), out = [];
+        for (const r of (ws || [])) {
+          if ((r.wrong_count || 0) > 0 && r.id && !seen.has(r.id)) { seen.add(r.id); out.push(r); }
+        }
+        for (const r of allLoadedRows) {
+          if (r.lesson_id === l.id && (r.wrong_count || 0) > 0 && r.id && !seen.has(r.id)) { seen.add(r.id); out.push(r); }
+        }
+        return out;
+      };
       if (!l.pseudo) {
         const lRows = allLoadedRows.filter(r => r.lesson_id === l.id);
         const quizzedN = lRows.filter(r => (r.right_count || 0) > 0 || (r.wrong_count || 0) > 0 || r.last_quizzed_at).length;
         const wrongN = lRows.filter(r => (r.wrong_count || 0) > 0).length;
         if (!quizzedN) tags.append(make('span', 'fb-pill vx-qstat', '未抽'));
-        else if (wrongN > 0) tags.append(make('span', 'fb-pill bad vx-qstat', '已抽 · 错 ' + wrongN));
+        else if (wrongN > 0) {
+          wrongPill = make('span', 'fb-pill bad vx-qstat vx-pick-wrong', '已抽 · 错 ' + wrongN);
+          wrongPill.dataset.tip = '双击选择本节错词';
+          wrongPill.title = '双击选择本节错词';
+          wrongPill.setAttribute('role', 'button');
+          wrongPill.tabIndex = 0;
+          wrongPill.setAttribute('aria-label', '双击选择本节 ' + wrongN + ' 个错词');
+          tags.append(wrongPill);
+        }
         else tags.append(make('span', 'fb-pill ok vx-qstat', '已抽 ✓'));
         if (sGroups.length > 1 || canonicalGroupSig(l.learner) !== studentSig) tags.append(make('span', 'fb-pill vx-bank-tag', formatLearnerDisplay(l.learner)));
       }
@@ -8941,7 +8964,22 @@
       sum.append(cb, badge, info, tags); d.append(sum);
       const body = make('div'); body.style.padding = '0 12px 10px'; d.append(body);
       if (l.pseudo) d.classList.add('fb-orphan');
-      const sync = ws => { const k = ws.filter(r => chosen.has(r.id)).length; cb.checked = ws.length > 0 && k === ws.length; cb.indeterminate = k > 0 && k < ws.length; n.textContent = ws.length + ' 项' + (k ? ' · 已选 ' + k : ''); };
+      const syncWrongPill = ws => {
+        if (!wrongPill) return;
+        const wRows = lessonWrongRows(ws);
+        const wAllOn = wRows.length > 0 && wRows.every(r => chosen.has(r.id));
+        wrongPill.classList.toggle('on', wAllOn);
+        wrongPill.setAttribute('aria-pressed', wAllOn ? 'true' : 'false');
+      };
+      const sync = ws => {
+        const pickedSet = new Set(ws.filter(r => chosen.has(r.id)).map(r => r.id));
+        if (!l.pseudo) allLoadedRows.forEach(r => { if (r.lesson_id === l.id && chosen.has(r.id)) pickedSet.add(r.id); });
+        const totalN = Math.max(ws.length, pickedSet.size), k = pickedSet.size;
+        cb.checked = ws.length > 0 && ws.every(r => chosen.has(r.id)) && k === totalN;
+        cb.indeterminate = k > 0 && !cb.checked;
+        n.textContent = ws.length + ' 项' + (k ? ' · 已选 ' + k : '');
+        syncWrongPill(ws);
+      };
       const known = l.pseudo ? l.rows : lessonWordCache.get(l.id);
       if (known) sync(known);
       else {
@@ -8949,6 +8987,47 @@
         const prePicked = items.filter(x => x.lesson_id === l.id && x.vocab_id && chosen.has(x.vocab_id)).length;
         if (prePicked > 0) { cb.checked = first > 0 && prePicked >= first; cb.indeterminate = !cb.checked; }
         n.textContent = (first ? first + ' 词' : '展开') + (prePicked ? ' · 已选 ' + prePicked : '');
+        syncWrongPill([]);
+      }
+      if (wrongPill) {
+        let pickingWrong = false;
+        const toggleLessonWrong = async e => {
+          if (e) { e.preventDefault?.(); e.stopPropagation?.(); }
+          if (pickingWrong) return;
+          pickingWrong = true;
+          try {
+            const ws = await wordsOf(l);
+            const wRows = lessonWrongRows(ws);
+            if (!wRows.length) return;
+            const wIds = new Set(wRows.map(r => r.id));
+            const allWrongOn = wRows.every(r => chosen.has(r.id));
+            const lessonPool = [...ws, ...(l.pseudo ? [] : allLoadedRows.filter(r => r.lesson_id === l.id))];
+            const seenOther = new Set(), otherLessonSelected = [];
+            for (const r of lessonPool) {
+              if (r?.id && !wIds.has(r.id) && chosen.has(r.id) && !seenOther.has(r.id)) { seenOther.add(r.id); otherLessonSelected.push(r); }
+            }
+            if (allWrongOn && otherLessonSelected.length === 0) {
+              wRows.forEach(r => { chosen.delete(r.id); chosenRow.delete(r.id); chosenFrom.delete(r.id); });
+            } else {
+              if (allWrongOn && otherLessonSelected.length > 0) {
+                otherLessonSelected.forEach(r => { chosen.delete(r.id); chosenRow.delete(r.id); chosenFrom.delete(r.id); });
+              }
+              wRows.forEach(r => { chosen.delete(r.id); chosen.add(r.id); chosenRow.set(r.id, r); if (!l.pseudo) chosenFrom.set(r.id, l.id); });
+            }
+            recount(); sync(ws); paintQuickPicks();
+            body.querySelectorAll('input[data-id]').forEach(i => { i.checked = chosen.has(i.dataset.id); });
+          } catch (err) {
+            flash('读取本节错词失败：' + (err.message || err), true);
+          } finally {
+            pickingWrong = false;
+          }
+        };
+        wrongPill.addEventListener('mousedown', e => { if (e && e.detail > 1) e.preventDefault?.(); });
+        wrongPill.addEventListener('click', e => { if (e) { e.preventDefault?.(); e.stopPropagation?.(); } });
+        wrongPill.addEventListener('dblclick', toggleLessonWrong);
+        wrongPill.addEventListener('keydown', e => {
+          if (e && (e.key === 'Enter' || e.key === ' ')) void toggleLessonWrong(e);
+        });
       }
       cb.addEventListener('click', e => e.stopPropagation());
       cb.onchange = async () => {
