@@ -4,11 +4,11 @@
 (() => {
   if (globalThis.wayonIeltsReading || typeof document === 'undefined') return;
 
-  const ASSET_VER = '20261204-11';
+  const ASSET_VER = '20261205-01';
   const STANDALONE_URL = './ielts-reading.html';
   const SPLIT_STORAGE_KEY = 'wayon-ielts-split-ratio';
   const LOCAL_DRAFT_PREFIX = 'wayon-ielts-local-v1:';
-  const CLOUD_TIMEOUT_MS = 14000;
+  const CLOUD_TIMEOUT_MS = 25000;
 
   const SVG = {
     external: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5"/><path d="M10 14L19 5"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg>',
@@ -22,6 +22,7 @@
     book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg>',
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M18 6l-1 14H7L6 6"/><path d="M10 11v5M14 11v5"/></svg>',
     cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 6.8 8.7 3.8 3.8 0 0 0 7 18z"/></svg>',
+    upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.5L12 4l4.5 4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
   };
 
   let corePromise = null;
@@ -243,6 +244,7 @@
       timerHandle: 0,
       splitRatio: 50,
       syncing: false,
+      importingText: '',
     };
 
     let lastDragHighlightTs = 0;
@@ -2139,6 +2141,73 @@
       container.append(bar, split);
     }
 
+    // ---------- Batch JSON Import (Direct Browser Upload via Owner RLS) ----------
+    async function importJsonFiles(fileList) {
+      const files = [...(fileList || [])].filter(Boolean);
+      if (!files.length || state.importingText) return;
+      const client = clientGetter();
+      if (!client || !state.ownerId) {
+        showToast('请先登录管理员账号后再导入题库', true);
+        return;
+      }
+
+      const validByCode = new Map();
+      const failed = [];
+      state.importingText = `解析 0/${files.length}…`;
+      renderBodyOnly();
+
+      try {
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          try {
+            const text = await f.text();
+            const parsed = JSON.parse(text);
+            const items = Array.isArray(parsed) ? parsed : [parsed];
+            for (const item of items) {
+              const res = coreMod.prepareTestImportPayload(item, state.ownerId);
+              if (res.ok) validByCode.set(res.payload.test_code, res.payload);
+              else failed.push(`${f.name}: ${res.error}`);
+            }
+          } catch (err) {
+            failed.push(`${f.name}: JSON 解析失败`);
+          }
+        }
+
+        const payloads = [...validByCode.values()].sort((a, b) => (a.book - b.book) || (a.test_num - b.test_num));
+        if (!payloads.length) {
+          state.importingText = '';
+          renderBodyOnly();
+          showToast(failed[0] || '未找到合法的真题 JSON 文件', true);
+          return;
+        }
+
+        const BATCH_SIZE = 5;
+        let uploaded = 0;
+        for (let i = 0; i < payloads.length; i += BATCH_SIZE) {
+          const chunk = payloads.slice(i, i + BATCH_SIZE);
+          state.importingText = `导入 ${Math.min(i + chunk.length, payloads.length)}/${payloads.length}…`;
+          renderBodyOnly();
+          const { error } = await withTimeout(
+            client.from('wayon_ielts_tests').upsert(chunk, { onConflict: 'owner_id,test_code' }),
+            30000
+          );
+          if (error) throw new Error(error.message || '写入云端失败');
+          uploaded += chunk.length;
+        }
+
+        state.importingText = '';
+        await loadAllData(true);
+        const msg = failed.length
+          ? `已导入 ${uploaded} 套真题（另有 ${failed.length} 个文件跳过）`
+          : `已成功导入 ${uploaded} 套真题！`;
+        showToast(msg, failed.length > 0 && uploaded === 0);
+      } catch (err) {
+        state.importingText = '';
+        renderBodyOnly();
+        showToast('批量导入中断：' + (err?.message || err), true);
+      }
+    }
+
     // ---------- Catalog View ----------
     function renderCatalog() {
       const books = [...new Set(state.tests.map((t) => Number(t.book)).filter(Boolean))].sort((a, b) => b - a);
@@ -2165,6 +2234,24 @@
       addStat('错题卡', `${state.notes.length} 题`);
       if (pendingReviewCount) addStat('待批改', `${pendingReviewCount} 题`);
       else if (draftCount) addStat('待填译文', `${draftCount} 题`);
+
+      const fileInp = make('input');
+      fileInp.type = 'file';
+      fileInp.accept = '.json,application/json';
+      fileInp.multiple = true;
+      fileInp.hidden = true;
+      fileInp.addEventListener('change', () => {
+        const picked = fileInp.files;
+        fileInp.value = '';
+        void importJsonFiles(picked);
+      });
+      const importBtn = makeBtn(
+        'ir-btn sm',
+        state.importingText || '导入 JSON',
+        () => fileInp.click(),
+        { svg: SVG.upload, disabled: Boolean(state.importingText), tip: '支持一次多选 C8–C21 全部 JSON 批量导入或更新' }
+      );
+      stats.append(fileInp, importBtn);
 
       const pills = make('div', 'ir-book-pills');
       pills.append(makeBtn(state.bookFilter === 'all' ? 'ir-pill on' : 'ir-pill', '全部', () => { state.bookFilter = 'all'; render(); }));

@@ -556,3 +556,57 @@ export function buildObsidianErrorCardMarkdown(test, notes = [], { today = '' } 
 
   return lines.join('\n');
 }
+
+/**
+ * Validate and normalize a single IELTS Reading JSON file into a Supabase
+ * `wayon_ielts_tests` upsert payload (used by browser multi-file batch import).
+ */
+export function prepareTestImportPayload(raw, ownerId) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { ok: false, error: 'JSON 根节点必须是对象' };
+  }
+  const code = String(raw.test_code || '').trim().toUpperCase();
+  const book = Number(raw.book);
+  const testNum = Number(raw.test_num);
+  if (!/^C\d+T\d+$/.test(code)) {
+    return { ok: false, error: `test_code 无效（${code || '空'}）` };
+  }
+  if (!Number.isInteger(book) || book < 1 || !Number.isInteger(testNum) || testNum < 1) {
+    return { ok: false, error: `${code} 缺少有效 book / test_num` };
+  }
+  const passages = Array.isArray(raw.passages) ? raw.passages : [];
+  if (!passages.length) {
+    return { ok: false, error: `${code} passages 为空` };
+  }
+  let qCount = 0;
+  for (const p of passages) {
+    if (!Array.isArray(p?.paragraphs) || !p.paragraphs.length) {
+      return { ok: false, error: `${code} P${p?.passage_num || '?'} 缺少正文段落` };
+    }
+    for (const g of p.groups || []) {
+      qCount += Array.isArray(g?.questions) ? g.questions.length : 0;
+    }
+  }
+  if (qCount <= 0) {
+    return { ok: false, error: `${code} 未检测到题目` };
+  }
+  const title = passages
+    .map((p) => String(p?.title || '').trim())
+    .filter(Boolean)
+    .join(' / ')
+    .slice(0, 180) || code;
+  const sourceNote = String(raw.source_note || '').trim().slice(0, 200);
+  return {
+    ok: true,
+    payload: {
+      owner_id: String(ownerId || '').trim(),
+      test_code: code,
+      book,
+      test_num: testNum,
+      title,
+      passages,
+      question_count: qCount,
+      source_note: sourceNote,
+    },
+  };
+}

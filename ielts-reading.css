@@ -220,13 +220,13 @@ body.ir-standalone-page * { box-sizing: border-box; }
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-height: 30px;
-  padding: 0 12px;
+  min-height: 28px;
+  padding: 0 11px;
   border-radius: 999px;
   border: 1px solid var(--ir-line);
   background: var(--ir-surface);
   color: var(--ir-fg2);
-  font: 550 12.5px/1 inherit;
+  font: 550 12px/1 inherit;
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
@@ -1072,6 +1072,7 @@ body.ir-standalone-page * { box-sizing: border-box; }
   font-size: 14px;
   line-height: 1.85;
 }
+.ir-summary-box p { white-space: pre-line; }
 .ir-summary-title { font-weight: 700; margin-bottom: 6px; }
 
 /* Post-submit feedback row + pick for error analysis */
