@@ -4,10 +4,11 @@
 (() => {
   if (globalThis.wayonIeltsReading || typeof document === 'undefined') return;
 
-  const ASSET_VER = '20261205-02';
+  const ASSET_VER = '20261205-03';
   const STANDALONE_URL = './ielts-reading.html';
   const SPLIT_STORAGE_KEY = 'wayon-ielts-split-ratio';
   const LOCAL_DRAFT_PREFIX = 'wayon-ielts-local-v1:';
+  const PDF_BUCKET = 'wayon-ielts-pdfs';
   const CLOUD_TIMEOUT_MS = 25000;
 
   const SVG = {
@@ -23,6 +24,7 @@
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M18 6l-1 14H7L6 6"/><path d="M10 11v5M14 11v5"/></svg>',
     cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 6.8 8.7 3.8 3.8 0 0 0 7 18z"/></svg>',
     upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.5L12 4l4.5 4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
+    download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
   };
 
   let corePromise = null;
@@ -2141,7 +2143,7 @@
       container.append(bar, split);
     }
 
-    // ---------- Batch JSON Import (Direct Browser Upload via Owner RLS) ----------
+    // ---------- Batch JSON / PDF Import (Direct Browser Upload via Owner RLS) ----------
     async function importJsonFiles(fileList) {
       const files = [...(fileList || [])].filter(Boolean);
       if (!files.length || state.importingText) return;
@@ -2151,14 +2153,16 @@
         return;
       }
 
+      const jsonFiles = files.filter((f) => /\.json$/i.test(f.name));
+      const exportFiles = files.filter((f) => /\.(pdf|docx)$/i.test(f.name));
       const validByCode = new Map();
       const failed = [];
       state.importingText = `解析 0/${files.length}…`;
       renderBodyOnly();
 
       try {
-        for (let i = 0; i < files.length; i++) {
-          const f = files[i];
+        for (let i = 0; i < jsonFiles.length; i++) {
+          const f = jsonFiles[i];
           try {
             const text = await f.text();
             const parsed = JSON.parse(text);
@@ -2174,15 +2178,8 @@
         }
 
         const payloads = [...validByCode.values()].sort((a, b) => (a.book - b.book) || (a.test_num - b.test_num));
-        if (!payloads.length) {
-          state.importingText = '';
-          renderBodyOnly();
-          showToast(failed[0] || '未找到合法的真题 JSON 文件', true);
-          return;
-        }
-
+        let uploadedJson = 0;
         const BATCH_SIZE = 5;
-        let uploaded = 0;
         for (let i = 0; i < payloads.length; i += BATCH_SIZE) {
           const chunk = payloads.slice(i, i + BATCH_SIZE);
           state.importingText = `导入 ${Math.min(i + chunk.length, payloads.length)}/${payloads.length}…`;
@@ -2192,19 +2189,118 @@
             30000
           );
           if (error) throw new Error(error.message || '写入云端失败');
-          uploaded += chunk.length;
+          uploadedJson += chunk.length;
+        }
+
+        let uploadedFiles = 0;
+        const validExports = [];
+        for (const f of exportFiles) {
+          const norm = coreMod.normalizeExportStorageName(f.name);
+          if (norm) validExports.push({ name: norm, file: f });
+          else failed.push(`${f.name}: 文件名须为 CXXTX.pdf 或 CXXTX.docx`);
+        }
+        const EXP_BATCH = 4;
+        for (let i = 0; i < validExports.length; i += EXP_BATCH) {
+          const chunk = validExports.slice(i, i + EXP_BATCH);
+          state.importingText = `上传文件 ${Math.min(i + chunk.length, validExports.length)}/${validExports.length}…`;
+          renderBodyOnly();
+          await Promise.all(chunk.map(async ({ name, file }) => {
+            const contentType = name.endsWith('.docx')
+              ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+              : 'application/pdf';
+            const { error } = await withTimeout(
+              client.storage.from(PDF_BUCKET).upload(name, file, { upsert: true, contentType }),
+              30000
+            );
+            if (error) throw new Error(`${name}: ${error.message || '文件上传失败'}`);
+          }));
+          uploadedFiles += chunk.length;
+        }
+
+        if (!uploadedJson && !uploadedFiles) {
+          state.importingText = '';
+          renderBodyOnly();
+          showToast(failed[0] || '未找到合法的 JSON / PDF / Word 文件', true);
+          return;
         }
 
         state.importingText = '';
-        await loadAllData(true);
-        const msg = failed.length
-          ? `已导入 ${uploaded} 套真题（另有 ${failed.length} 个文件跳过）`
-          : `已成功导入 ${uploaded} 套真题！`;
-        showToast(msg, failed.length > 0 && uploaded === 0);
+        if (uploadedJson) await loadAllData(true);
+        else renderBodyOnly();
+        const parts = [];
+        if (uploadedJson) parts.push(`${uploadedJson} 套真题`);
+        if (uploadedFiles) parts.push(`${uploadedFiles} 份文档`);
+        showToast(failed.length ? `已导入 ${parts.join(' + ')}（跳过 ${failed.length} 个）` : `已成功导入 ${parts.join(' + ')}！`);
       } catch (err) {
         state.importingText = '';
         renderBodyOnly();
         showToast('批量导入中断：' + (err?.message || err), true);
+      }
+    }
+
+    function openPrintablePdfFallback(test) {
+      const html = coreMod.buildPrintableTestHtml(test);
+      const iframe = document.createElement('iframe');
+      iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+      document.body.append(iframe);
+      const doc = iframe.contentDocument || iframe.contentWindow?.document;
+      if (!doc) { iframe.remove(); return; }
+      doc.open();
+      doc.write(html);
+      doc.close();
+      setTimeout(() => {
+        try {
+          iframe.contentWindow?.focus();
+          iframe.contentWindow?.print();
+        } finally {
+          setTimeout(() => iframe.remove(), 1500);
+        }
+      }, 220);
+    }
+
+    async function downloadTestFile(test, ext, btnEl) {
+      if (!test?.test_code) return;
+      const client = clientGetter();
+      const fileName = `${String(test.test_code).toUpperCase()}.${ext}`;
+      const txtEl = btnEl?.querySelector?.('.ir-btn-txt');
+      const prevLabel = txtEl ? txtEl.textContent : '';
+      if (btnEl) btnEl.disabled = true;
+      if (txtEl) txtEl.textContent = '…';
+      try {
+        if (client?.storage) {
+          const { data, error } = await withTimeout(
+            client.storage.from(PDF_BUCKET).download(fileName),
+            20000
+          );
+          if (!error && data) {
+            const url = URL.createObjectURL(data);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.append(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            showToast(`已下载 ${fileName}`);
+            return;
+          }
+        }
+        if (ext === 'pdf') {
+          showToast(`未找到云端 ${fileName}，已打开打印 / 另存 PDF`);
+          openPrintablePdfFallback(test);
+        } else {
+          showToast(`暂未上传 ${fileName}，可先下载 PDF 或用导出工具生成`, true);
+        }
+      } catch (err) {
+        if (ext === 'pdf') {
+          showToast('下载失败，已切换打印 / 另存 PDF');
+          openPrintablePdfFallback(test);
+        } else {
+          showToast(`下载 ${fileName} 失败：` + (err?.message || err), true);
+        }
+      } finally {
+        if (btnEl) btnEl.disabled = false;
+        if (txtEl) txtEl.textContent = prevLabel || (ext === 'docx' ? 'Word' : 'PDF');
       }
     }
 
@@ -2219,25 +2315,17 @@
         return hay.includes(q);
       });
 
-      const pendingReviewCount = state.notes.filter((n) => n.status === 'ready_for_review').length;
-      const draftCount = state.notes.filter((n) => n.status === 'draft').length;
-
       const topBar = make('div', 'ir-catalog-bar');
-      const stats = make('div', 'ir-stats');
-      const addStat = (label, val) => {
-        const s = make('span');
-        s.append(document.createTextNode(label + ' '), make('b', '', String(val)));
-        stats.append(s);
-      };
-      addStat('已入库', `${state.tests.length} 套`);
-      addStat('刷题记录', `${state.attempts.filter((a) => a.status === 'submitted').length} 次`);
-      addStat('错题卡', `${state.notes.length} 题`);
-      if (pendingReviewCount) addStat('待批改', `${pendingReviewCount} 题`);
-      else if (draftCount) addStat('待填译文', `${draftCount} 题`);
+      const pills = make('div', 'ir-book-pills');
+      pills.append(makeBtn(state.bookFilter === 'all' ? 'ir-pill on' : 'ir-pill', '全部', () => { state.bookFilter = 'all'; render(); }));
+      for (const b of books) {
+        pills.append(makeBtn(Number(state.bookFilter) === b ? 'ir-pill on' : 'ir-pill', `C${b}`, () => { state.bookFilter = b; render(); }));
+      }
 
+      const tools = make('div', 'ir-catalog-tools');
       const fileInp = make('input');
       fileInp.type = 'file';
-      fileInp.accept = '.json,application/json';
+      fileInp.accept = '.json,application/json,.pdf,application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
       fileInp.multiple = true;
       fileInp.hidden = true;
       fileInp.addEventListener('change', () => {
@@ -2250,16 +2338,11 @@
         'ir-btn sm',
         state.importingText || '导入 JSON',
         () => fileInp.click(),
-        { svg: SVG.upload, disabled: Boolean(state.importingText), tip: '支持一次多选 C8–C21 全部 JSON 批量导入或更新' }
+        { svg: SVG.upload, disabled: Boolean(state.importingText), tip: '支持一次多选真题 JSON（或文字版 PDF）批量导入云端' }
       );
-      stats.append(fileInp, importBtn);
+      tools.append(fileInp, importBtn);
 
-      const pills = make('div', 'ir-book-pills');
-      pills.append(makeBtn(state.bookFilter === 'all' ? 'ir-pill on' : 'ir-pill', '全部', () => { state.bookFilter = 'all'; render(); }));
-      for (const b of books) {
-        pills.append(makeBtn(Number(state.bookFilter) === b ? 'ir-pill on' : 'ir-pill', `C${b}`, () => { state.bookFilter = b; render(); }));
-      }
-      topBar.append(stats, pills);
+      topBar.append(pills, tools);
       container.append(topBar);
 
       if (!filtered.length) {
@@ -2314,9 +2397,24 @@
         card.append(ul);
 
         const acts = make('div', 'ir-card-actions');
+        const dlGrp = make('div', 'ir-card-dl-group');
+        const pdfBtn = makeBtn(
+          'ir-btn sm ghost ir-card-pdf-btn',
+          'PDF',
+          () => void downloadTestFile(test, 'pdf', pdfBtn),
+          { svg: SVG.download, tip: `下载 ${test.test_code}.pdf（~120KB 可选文字版 PDF）`, label: `下载 ${test.test_code} PDF` }
+        );
+        const wordBtn = makeBtn(
+          'ir-btn sm ghost ir-card-pdf-btn',
+          'Word',
+          () => void downloadTestFile(test, 'docx', wordBtn),
+          { svg: SVG.download, tip: `下载 ${test.test_code}.docx（~45KB 可编辑 Word）`, label: `下载 ${test.test_code} Word` }
+        );
+        dlGrp.append(pdfBtn, wordBtn);
         acts.append(
           makeBtn('ir-btn sm pri', atts.length ? '继续 / 二刷' : '开始做题', () => void openTestWorkspace(test.test_code, 'practice', 1)),
-          makeBtn('ir-btn sm', notes.length ? `错题分析 (${notes.length})` : '直接错题分析', () => void openTestWorkspace(test.test_code, 'analysis', 1))
+          makeBtn('ir-btn sm', notes.length ? `错题分析 (${notes.length})` : '直接错题分析', () => void openTestWorkspace(test.test_code, 'analysis', 1)),
+          dlGrp
         );
         card.append(acts);
         grid.append(card);

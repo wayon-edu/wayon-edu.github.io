@@ -610,3 +610,66 @@ export function prepareTestImportPayload(raw, ownerId) {
     },
   };
 }
+
+/**
+ * Normalize an exported PDF or Word filename ("c21t2.pdf" -> "C21T2.pdf", "c21t2.docx" -> "C21T2.docx").
+ */
+export function normalizeExportStorageName(fileName) {
+  const base = String(fileName || '').trim().split(/[\\/]/).pop() || '';
+  const m = base.match(/^(C\d+T\d+)\.(pdf|docx)$/i);
+  return m ? `${m[1].toUpperCase()}.${m[2].toLowerCase()}` : null;
+}
+
+export function normalizePdfStorageName(fileName) {
+  const norm = normalizeExportStorageName(fileName);
+  return norm && norm.endsWith('.pdf') ? norm : null;
+}
+
+function escapeHtmlBasic(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/**
+ * Fallback clean printable HTML (for future tests whose pre-rendered PDF is not yet in Storage).
+ */
+export function buildPrintableTestHtml(test) {
+  const code = escapeHtmlBasic(test?.test_code || 'IELTS');
+  const passages = Array.isArray(test?.passages) ? test.passages : [];
+  const body = passages.map((p, idx) => {
+    const paras = (p.paragraphs || []).map((para) => {
+      const lbl = para.label ? `<b>${escapeHtmlBasic(para.label)}</b> ` : '';
+      return `<p class="para">${lbl}${escapeHtmlBasic(para.text)}</p>`;
+    }).join('');
+    const groups = (p.groups || []).map((g) => {
+      const inst = g.instruction ? `<p class="inst">${escapeHtmlBasic(g.instruction).replace(/\n/g, '<br>')}</p>` : '';
+      const opts = Array.isArray(g.options) && g.options.length
+        ? `<ul class="opts">${g.options.map((o) => `<li><b>${escapeHtmlBasic(o.key)}</b> ${escapeHtmlBasic(o.text)}</li>`).join('')}</ul>`
+        : '';
+      let qHtml = '';
+      if (g.type === 'fill_table' && g.table) {
+        const ths = (g.table.headers || []).map((h) => `<th>${escapeHtmlBasic(h)}</th>`).join('');
+        const trs = (g.table.rows || []).map((row) =>
+          `<tr>${row.map((c) => `<td>${escapeHtmlBasic(c).replace(/\{\{(\d+)\}\}/g, ' <b>($1)</b> ________ ')}</td>`).join('')}</tr>`
+        ).join('');
+        qHtml = `<table>${ths ? `<thead><tr>${ths}</tr></thead>` : ''}<tbody>${trs}</tbody></table>`;
+      } else if (g.type === 'fill_summary' || g.type === 'fill_summary_bank') {
+        qHtml = `<div class="sum">${escapeHtmlBasic(g.content || '').replace(/\{\{(\d+)\}\}/g, ' <b>($1)</b> ________ ').replace(/\n/g, '<br>')}</div>`;
+      } else {
+        qHtml = (g.questions || []).map((q) => {
+          const stem = escapeHtmlBasic(q.stem || '').replace(/\{\{(\d+)\}\}/g, ' ________ ');
+          const qOpts = Array.isArray(q.options) && q.options.length
+            ? `<ul class="opts">${q.options.map((o) => `<li><b>${escapeHtmlBasic(o.key)}.</b> ${escapeHtmlBasic(o.text)}</li>`).join('')}</ul>`
+            : '';
+          return `<div class="q"><b>${q.num}.</b> ${stem}${qOpts}</div>`;
+        }).join('');
+      }
+      return `<section class="grp"><h3>${escapeHtmlBasic(g.title || '')}</h3>${inst}${opts}${qHtml}</section>`;
+    }).join('');
+    return `<article class="${idx > 0 ? 'brk' : ''}"><div class="kicker">${code} · READING PASSAGE ${p.passage_num}</div><h1>${escapeHtmlBasic(p.title || '')}</h1>${p.subtitle ? `<p class="sub">${escapeHtmlBasic(p.subtitle)}</p>` : ''}${paras}${groups}</article>`;
+  }).join('');
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${code}</title><style>@page{margin:16mm}body{font:11pt/1.55 Georgia,serif;color:#111}h1{font-size:16pt;margin:4px 0 8px}h3{font:700 11pt/1.3 -apple-system,sans-serif;margin:14px 0 4px}.kicker{font:700 9pt/1 -apple-system,sans-serif;color:#2855a3;letter-spacing:.05em}.sub,.inst{font-style:italic;color:#444;margin:4px 0 10px}.para{margin:0 0 9px;text-align:justify}.q{margin:6px 0;font-family:-apple-system,sans-serif;font-size:10.5pt}.opts{margin:4px 0 8px 18px;padding:0;font-family:-apple-system,sans-serif;font-size:10pt}.sum{padding:8px 10px;border:1px solid #ccc;font-family:-apple-system,sans-serif;font-size:10.5pt}table{width:100%;border-collapse:collapse;font:10pt/1.4 -apple-system,sans-serif;margin:6px 0}th,td{border:1px solid #bbb;padding:5px 7px;vertical-align:top}.brk{page-break-before:always}</style></head><body>${body}</body></html>`;
+}

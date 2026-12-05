@@ -198,22 +198,22 @@ body.ir-standalone-page * { box-sizing: border-box; }
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
-.ir-stats {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  font-size: 12.5px;
-  color: var(--ir-muted);
-}
-.ir-stats b { color: var(--ir-fg); font-weight: 650; }
 .ir-book-pills {
   display: flex;
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ir-catalog-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex: none;
 }
 .ir-pill {
   display: inline-flex;
@@ -332,6 +332,18 @@ body.ir-standalone-page * { box-sizing: border-box; }
   padding-top: 8px;
   border-top: 1px solid var(--ir-line);
 }
+.ir-card-dl-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  flex: none;
+}
+.ir-card-pdf-btn {
+  padding: 0 8px;
+  color: var(--ir-fg2);
+}
+.ir-card-pdf-btn:hover { color: var(--ir-fg); }
 
 /* Buttons */
 .ir-btn {
