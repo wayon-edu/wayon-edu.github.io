@@ -319,6 +319,44 @@
   const DANGLING_POS = /^(.*?[A-Za-z].*?\s(?:n|v|vt|vi|adj|adv|j|prep|pp|conj|pron|phr|ad))\.?\s*\/$/;   // "repair v/" — a slash with nothing after it
   const PLUS_TAIL = /^([\u4e00-\u9fff]{1,6})[.。]?(?:\s+(?![\/／])(.*))?$/;   // "it's a shame that+" + "句子 ...很可惜": 句子 belongs to the pattern
   const SECOND_POS = /^((?=.*?[\u4e00-\u9fff]).*?[\u4e00-\u9fff）)】」』》〉"”’…])(?:[\s；;，,]*(n|v|vt|vi|adj|j|adv|prep)\.\s*(\S.*)|[；;]\s*(n|v|vt|vi|adj|j|adv|prep)\s+([\u4e00-\u9fff（(].*))$/;
+  const LEADING_POS_RE = /^(?:n|v|vt|vi|adj|adv|prep|conj|pron|phr|j|a|ad|pp)\.\s*/i;
+  function splitSecondPos(pos, meaning) {   // same rule as split_second_pos in Manager/vocab_import.py
+    const m = pos && SECOND_POS.exec(meaning || '');
+    if (!m) return {pos, meaning};
+    const rawP = m[2] || m[4];
+    const rawB = m[3] ?? m[5];
+    const second = rawP === 'j' ? 'adj' : rawP;
+    let partA = m[1].trim();
+    const tail = splitSecondPos(second, rawB.trim());
+    const existing = pos.split('/').map(normPos).filter(Boolean);
+    const nextPos = mergePos(pos, tail.pos);
+    const secondNorm = normPos(second);
+    if (!existing.includes(secondNorm) || (nextPos.includes('/') && !pos.includes('/'))) {
+      if (!pos.includes('/') && !LEADING_POS_RE.test(partA)) partA = (normPos(pos) || pos) + '. ' + partA;
+      const partB = LEADING_POS_RE.test(tail.meaning) ? tail.meaning : (second + '. ' + tail.meaning);
+      return {pos: nextPos, meaning: partA + '；' + partB};
+    }
+    if (existing.length === 1 && !tail.pos.includes('/') && !LEADING_POS_RE.test(tail.meaning)) {
+      return {pos: nextPos, meaning: partA + '；' + tail.meaning};
+    }
+    const partB = LEADING_POS_RE.test(tail.meaning) ? tail.meaning : (second + '. ' + tail.meaning);
+    return {pos: nextPos, meaning: partA + '；' + partB};
+  }
+  function mergeSameSectionMeaning(oldPos, oldMeaning, newPos, newMeaning) {
+    const om = String(oldMeaning || '').trim(), nm = String(newMeaning || '').trim();
+    if (!nm) return om;
+    if (!om) return nm;
+    if (om.includes(nm)) return om;
+    const oldNorms = String(oldPos || '').split('/').map(normPos).filter(Boolean);
+    const newNorms = String(newPos || '').split('/').map(normPos).filter(Boolean);
+    const addsNewPos = oldNorms.length > 0 && newNorms.some(p => !oldNorms.includes(p));
+    if (addsNewPos) {
+      const a = (!String(oldPos || '').includes('/') && !LEADING_POS_RE.test(om)) ? ((normPos(oldPos) || oldPos) + '. ' + om) : om;
+      const b = (!String(newPos || '').includes('/') && !LEADING_POS_RE.test(nm)) ? ((normPos(newPos) || newPos) + '. ' + nm) : nm;
+      return a + '；' + b;
+    }
+    return om + '；' + nm;
+  }
   function splitPos(word, pos, meaning) {   // same rule as split_pos in Manager/vocab_import.py
     const rawPos = String(pos || '').trim();
     word = word.replace(DANGLING_POS, '$1');
@@ -378,7 +416,10 @@
     } catch {}
     return null;
   }
+  const wordKey = word => String(word || '').replace(/\u00a0/g, ' ').replace(/\u2011/g, '-').trim().toLowerCase();
   const entrySection = w => entryMeta(w)?.section || '';
+  const entrySectionKey = w => entrySection(w) || '词汇';
+  const entryKey = w => { const k = wordKey(w?.word); return k ? entrySectionKey(w) + '\x00' + k : ''; };
   const entryHeading = w => {
     const m = entryMeta(w);
     if (!m) return '';
@@ -429,13 +470,15 @@
     const unique = new Map();
     for (const raw of (ws || [])) {
       const word = capWord(raw?.word || '');
-      const k = wordKey(word);
-      if (!k) continue;
       const item = {...raw, word, pos: raw.pos || '', meaning: raw.meaning || '', extra: raw.extra || ''};
+      const k = entryKey(item);
+      if (!k) continue;
       const old = unique.get(k);
       if (!old) { unique.set(k, item); continue; }
-      if (item.meaning && !old.meaning.includes(item.meaning)) old.meaning = [old.meaning, item.meaning].filter(Boolean).join('；');
+      const prevMeaning = old.meaning, prevPos = old.pos;
+      old.meaning = mergeSameSectionMeaning(old.pos, old.meaning, item.pos, item.meaning);
       old.pos = mergePos(old.pos, item.pos);
+      const changed = old.meaning !== prevMeaning || old.pos !== prevPos;
       const mergedNotes = [...entryNotes(old)];
       const seen = new Set(mergedNotes.map(normCopyCmp));
       for (const n of entryNotes(item)) {
@@ -446,7 +489,12 @@
         const oldMeta = entryMeta(old);
         const keepHeading = entryHeading(old) || entryHeading(item);
         const keepCustom = Boolean(oldMeta?.custom_heading || (!entryHeading(old) && entryMeta(item)?.custom_heading));
-        Object.assign(old, setEntryMeta(old, {heading: keepHeading, customHeading: keepCustom, notes: mergedNotes}));
+        const updated = setEntryMeta(old, {heading: keepHeading, customHeading: keepCustom, notes: mergedNotes});
+        if (changed) {
+          const um = entryMeta(updated);
+          if (um) { um.line = ''; um.pos = old.pos || ''; um.meaning = old.meaning || ''; updated.extra = META_PREFIX + JSON.stringify(um); }
+        }
+        Object.assign(old, updated);
       }
     }
     return [...unique.values()];
@@ -593,6 +641,7 @@
     const original = meta && meta.line && meta.word === it.word && meta.pos === (it.pos || '') && meta.meaning === (it.meaning || '');
     if (original) return meta.line;
     const np = normPos(it.pos);
+    if (np && LEADING_POS_RE.test(it.meaning || '')) return it.word + ' ' + it.meaning;
     return it.word + (np ? ' ' + np + '.' : '') + (it.meaning ? (np ? '' : ' ') + it.meaning : '');
   }
   const QUIZ_REASON_ORDER = ['拼写', '意思', '发音'];
@@ -1443,14 +1492,9 @@
         if (!meaning || !/[\u4e00-\u9fff]/.test(meaning)) continue;
         const wrong = [...piece.matchAll(WRONG)].length > 0;
         const split = splitPos(word, m.groups.pos || '', meaning);
-        const second = split.pos && SECOND_POS.exec(split.meaning || '');   // "特点 v.以…为特点" or "姿势；v 打手势"
-        if (second) {
-          const rawP = second[2] || second[4];
-          const rawB = second[3] ?? second[5];
-          const p2 = rawP === 'j' ? 'adj' : rawP;
-          if (!split.pos.split('/').map(normPos).includes(normPos(p2))) split.pos = split.pos + '/' + p2;
-          split.meaning = second[1].trim() + '；' + p2 + '. ' + rawB.trim();
-        }
+        const multiPos = splitSecondPos(split.pos, split.meaning);   // "特点 v.以…为特点" or "姿势；v 打手势"
+        split.pos = multiPos.pos;
+        split.meaning = multiPos.meaning;
         if (PROSE_EVAL_HINT.test(split.meaning)) continue;
         if (section === '发音' && !split.pos && !split.meaning.includes('=') && /^[\u4e00-\u9fff]$/.test(split.meaning)) split.meaning = '';
         if (!section && !inVocab && !split.pos) {
@@ -1466,18 +1510,18 @@
     }
     const unique = new Map();
     words.forEach(item => {
-      const key = item.word.trim().toLowerCase(), old = unique.get(key);
+      const key = entryKey(item), old = unique.get(key);
       if (!old) { unique.set(key, item); return; }
-      if (item.meaning && !old.meaning.includes(item.meaning)) old.meaning = [old.meaning, item.meaning].filter(Boolean).join('；');
+      const prevMeaning = old.meaning, prevPos = old.pos;
+      old.meaning = mergeSameSectionMeaning(old.pos, old.meaning, item.pos, item.meaning);
       old.pos = mergePos(old.pos, item.pos);
+      const meaningOrPosChanged = old.meaning !== prevMeaning || old.pos !== prevPos;
       const oldMeta = entryMeta(old), nextMeta = entryMeta(item);
       const candidates = [];
-      if (nextMeta) {
-        const sameOrig = !!(oldMeta && nextMeta.heading === oldMeta.heading && normCopyCmp(nextMeta.line) === normCopyCmp(oldMeta.line));
-        if (!sameOrig) candidates.push((nextMeta.heading ? nextMeta.heading + '\n' + nextMeta.line : nextMeta.line).trim());
-        candidates.push(...(nextMeta.notes || []));
-      } else if (item.extra) candidates.push(item.extra);
+      if (nextMeta) candidates.push(...(nextMeta.notes || []));
+      else if (item.extra) candidates.push(item.extra);
       if (oldMeta) {
+        if (meaningOrPosChanged) oldMeta.line = '';
         oldMeta.meaning = old.meaning || '';
         oldMeta.pos = old.pos || '';
         const seenNotes = new Set(oldMeta.notes.map(normCopyCmp));
@@ -1600,14 +1644,18 @@
   const customWords = new Map();
   function mergeCustomWords(custom, parsed) {
     if (!custom) return parsed;
-    const byWord = new Map(parsed.map(w => [wordKey(w.word), w]));
-    return custom.map(w => ({...w, extra: w.extra || byWord.get(wordKey(w.word))?.extra || ''}));
+    const byEntry = new Map(), byWord = new Map();
+    for (const w of parsed) {
+      const ek = entryKey(w), wk = wordKey(w.word);
+      if (ek && !byEntry.has(ek)) byEntry.set(ek, w);
+      if (wk && !byWord.has(wk)) byWord.set(wk, w);
+    }
+    return custom.map(w => ({...w, extra: w.extra || byEntry.get(entryKey(w))?.extra || byWord.get(wordKey(w.word))?.extra || ''}));
   }
   async function lessonWords(id) {
     const body = await lessonBody(id);
     return mergeCustomWords(customWords.get(id), parseFeedback(body));
   }
-  const wordKey = word => String(word || '').replace(/\u00a0/g, ' ').replace(/\u2011/g, '-').trim().toLowerCase();
   // Database rows have no word-position field. Recover each lesson's order from
   // its feedback (or edited word list), keeping other lessons and free words in place.
   // A word saved under an older reading of the same feedback line ("repair v/" from "repair v/ 修复") is the same word.
@@ -1633,24 +1681,39 @@
       groups.get(item.lesson_id).push(item);
     }
     const ordered = new Map(await Promise.all([...groups].map(async ([id, rows]) => {
-      const ranks = new Map(), words = await lessonWords(id), byLine = linesOf(words), byKey = new Map();
+      const ranks = new Map(), byKey = new Map(), ranksByWord = new Map(), byWord = new Map();
+      const words = await lessonWords(id), byLine = linesOf(words), wordCounts = new Map();
       const hasCustom = Boolean(customWords.get(id));
-      words.forEach((w, i) => { const k = wordKey(w.word); if (!ranks.has(k)) { ranks.set(k, i); byKey.set(k, w); } });
+      words.forEach((w, i) => {
+        const ek = entryKey(w), wk = wordKey(w.word);
+        if (ek && !ranks.has(ek)) { ranks.set(ek, i); byKey.set(ek, w); }
+        if (wk) {
+          wordCounts.set(wk, (wordCounts.get(wk) || 0) + 1);
+          if (!ranksByWord.has(wk)) { ranksByWord.set(wk, i); byWord.set(wk, w); }
+        }
+      });
+      const rankOf = x => {
+        const ek = entryKey(x);
+        if (ranks.has(ek)) return ranks.get(ek);
+        return ranksByWord.get(wordKey(x.word)) ?? Infinity;
+      };
       rows.forEach(it => {
-        const k = wordKey(it.word);
-        if (ranks.has(k)) {
-          const fresh = byKey.get(k);
-          const changed = fresh && (it.word !== fresh.word || (it.pos || '') !== (fresh.pos || '') || (it.meaning || '') !== (fresh.meaning || '') || (it.extra || '') !== (fresh.extra || ''));
+        const ek = entryKey(it), wk = wordKey(it.word);
+        const fresh = byKey.get(ek) || (!entryMeta(it) ? byWord.get(wk) : null) || (wordCounts.get(wk) === 1 ? byWord.get(wk) : null);
+        if (fresh) {
+          const changed = it.word !== fresh.word || (it.pos || '') !== (fresh.pos || '') || (it.meaning || '') !== (fresh.meaning || '') || (it.extra || '') !== (fresh.extra || '');
           if (changed && (hasCustom || isUneditedFrom(it, fresh))) {
-            Object.assign(it, reread(fresh)); healVocab(it.vocab_id, fresh);
+            Object.assign(it, reread(fresh));
+            if ((wordCounts.get(wk) || 0) <= 1 || byWord.get(wk) === fresh) healVocab(it.vocab_id, fresh);
           }
           return;
         }
         const line = sourceLine(it), w = line && byLine.get(line);
-        if (!w || rows.some(o => o !== it && wordKey(o.word) === wordKey(w.word))) return;
-        Object.assign(it, reread(w)); healVocab(it.vocab_id, w);
+        if (!w || rows.some(o => o !== it && entryKey(o) === entryKey(w))) return;
+        Object.assign(it, reread(w));
+        if ((wordCounts.get(wordKey(w.word)) || 0) <= 1 || byWord.get(wordKey(w.word)) === w) healVocab(it.vocab_id, w);
       });
-      return [id, rows.slice().sort((a, b) => (ranks.get(wordKey(a.word)) ?? Infinity) - (ranks.get(wordKey(b.word)) ?? Infinity))];
+      return [id, rows.slice().sort((a, b) => rankOf(a) - rankOf(b))];
     })));
     const offsets = new Map();
     return items.map(item => {
@@ -1664,33 +1727,61 @@
     const ownWords = new Map(lib.filter(r => r.learner === lesson.learner).map(r => [wordKey(r.word), r]));
     const words = dedupeEditedWords(await lessonWords(lesson.id)), keys = new Set(words.map(w => wordKey(w.word)));
     const stale = linesOf(lib.filter(r => r.learner === lesson.learner && !keys.has(wordKey(r.word)) && sourceLine(r)));
-    return words.map(w => {
-      let stored = ownWords.get(wordKey(w.word));
+    // When a word appears in 2+ sections of one lesson, bind the single wayon_vocab row to the section-matching
+    // (or first) occurrence and give secondary occurrences distinct row IDs that still reference vocab_id.
+    const primaryIdxByWord = new Map();
+    words.forEach((w, i) => {
+      const wk = wordKey(w.word);
+      if (!wk) return;
+      const stored = ownWords.get(wk);
+      if (!primaryIdxByWord.has(wk)) primaryIdxByWord.set(wk, i);
+      else if (stored && entrySectionKey(w) === entrySectionKey(stored) && entrySectionKey(words[primaryIdxByWord.get(wk)]) !== entrySectionKey(stored)) {
+        primaryIdxByWord.set(wk, i);
+      }
+    });
+    return words.map((w, i) => {
+      const wk = wordKey(w.word), ek = entryKey(w);
+      let stored = ownWords.get(wk);
+      const isPrimary = primaryIdxByWord.get(wk) === i;
       const line = !stored && entryMeta(w)?.line, old = line && stale.get(line);
       if (old) { stale.delete(line); Object.assign(old, reread(w), {pos: w.pos || null}); healVocab(old.id, w); stored = old; }
-      else if (stored && isUneditedFrom(stored, w) && (stored.word !== w.word || (stored.pos || '') !== (w.pos || '') || (stored.meaning || '') !== (w.meaning || '') || (stored.extra || '') !== (w.extra || ''))) {
+      else if (stored && isPrimary && isUneditedFrom(stored, w) && (stored.word !== w.word || (stored.pos || '') !== (w.pos || '') || (stored.meaning || '') !== (w.meaning || '') || (stored.extra || '') !== (w.extra || ''))) {
         Object.assign(stored, reread(w), {pos: w.pos || null}); healVocab(stored.id, w);
       }
-      return {...stored, ...w, id: stored?.id || 'pending:' + lesson.id + ':' + wordKey(w.word), learner: lesson.learner,
+      const rowId = stored
+        ? (isPrimary ? stored.id : (stored.id + '::' + entrySectionKey(w)))
+        : (isPrimary ? ('pending:' + lesson.id + ':' + wk) : ('pending:' + lesson.id + ':' + wk + '::' + entrySectionKey(w)));
+      return {...stored, ...w, id: rowId, vocab_id: stored?.id || null, learner: lesson.learner,
         lesson_id: lesson.id, lesson_date: lesson.lesson_date, subject: lesson.subject, _pending: !stored};
     });
   }
   const slimWords = ws => ws.map(w => ({word: w.word, pos: w.pos || '', meaning: w.meaning || '', extra: w.extra || ''}));
   async function insertOrReuseVocabRows(learner, rows) {
     if (!rows.length) return [];
+    const uniqueRows = [], seenKeys = new Set();
+    for (const r of rows) {
+      const k = wordKey(r.word);
+      if (!k || seenKeys.has(k)) continue;
+      seenKeys.add(k);
+      uniqueRows.push(r);
+    }
     if (mode === 'preview') {
-      const resolved = [];
-      for (const row of rows) {
-        const existing = preview.words.find(w => w.learner === learner && wordKey(w.word) === wordKey(row.word));
+      const resolvedByKey = new Map();
+      for (const row of uniqueRows) {
+        const k = wordKey(row.word);
+        const existing = preview.words.find(w => w.learner === learner && wordKey(w.word) === k);
         if (existing) {
           if (existing.archived) Object.assign(existing, {archived: false, pos: row.pos ?? existing.pos, meaning: row.meaning || existing.meaning, extra: row.extra ?? existing.extra});
-          resolved.push(existing);
-        } else { preview.words.push(row); resolved.push(row); }
+          resolvedByKey.set(k, existing);
+        } else { preview.words.push(row); resolvedByKey.set(k, row); }
       }
-      return resolved;
+      return rows.map(r => resolvedByKey.get(wordKey(r.word)) || r);
     }
-    const {error} = await client().from('wayon_vocab').insert(rows);
-    if (!error) return rows;
+    const {error} = await client().from('wayon_vocab').insert(uniqueRows);
+    if (!error) {
+      const byK = new Map(uniqueRows.map(r => [wordKey(r.word), r]));
+      return rows.map(r => byK.get(wordKey(r.word)) || r);
+    }
     if (!isDuplicatePgError(error)) throw error;
     let allForLearner = null;
     const findExisting = async k => {
@@ -1700,12 +1791,13 @@
       }
       return allForLearner.get(k) || null;
     };
-    const resolved = [];
-    for (const row of rows) {
+    const resolvedByKey = new Map();
+    for (const row of uniqueRows) {
+      const k = wordKey(row.word);
       const {error: oneErr} = await client().from('wayon_vocab').insert(row);
-      if (!oneErr) { resolved.push(row); continue; }
+      if (!oneErr) { resolvedByKey.set(k, row); continue; }
       if (!isDuplicatePgError(oneErr)) throw oneErr;
-      const existing = await findExisting(wordKey(row.word));
+      const existing = await findExisting(k);
       if (!existing) throw oneErr;
       if (existing.archived) {
         const {error: unErr} = await client().from('wayon_vocab').update({
@@ -1715,9 +1807,9 @@
         if (unErr) throw unErr;
         existing.archived = false;
       }
-      resolved.push({...row, id: existing.id});
+      resolvedByKey.set(k, {...row, id: existing.id});
     }
-    return resolved;
+    return rows.map(r => resolvedByKey.get(wordKey(r.word)) || r);
   }
   // Newly recognized sections in an old feedback are inserted only after an explicit
   // selection action. Re-read before inserting so an uncertain prior save is reused.
@@ -1858,10 +1950,15 @@
       else if (learner) { const {error} = await client().from('wayon_vocab').update({lesson_date}).eq('lesson_id', id).eq('learner', learner); if (error) throw error; }
     }
     if (learner && words.length) {
-      const byKey = new Map(words.map(w => [wordKey(w.word), w]));
+      const byEntry = new Map(), byWordFirst = new Map();
+      for (const w of words) {
+        const ek = entryKey(w), wk = wordKey(w.word);
+        if (ek && !byEntry.has(ek)) byEntry.set(ek, w);
+        if (wk && !byWordFirst.has(wk)) byWordFirst.set(wk, w);
+      }
       const existing = (await vocabFor([learner])).filter(r => r.lesson_id === id);
       for (const r of existing) {
-        const w = byKey.get(wordKey(r.word));
+        const w = byEntry.get(entryKey(r)) || byWordFirst.get(wordKey(r.word));
         if (!w) continue;
         const nextPos = w.pos || null, nextMeaning = w.meaning || '', nextExtra = w.extra || null;
         if ((r.pos || null) !== nextPos || (r.meaning || '') !== nextMeaning || (r.extra || null) !== nextExtra) {
@@ -5575,7 +5672,7 @@
           try { normArr = flattenGroupedItems(await feedbackOrder(normArr), {phase: p}); } catch {}
         }
         const orderOrSubjChanged = normArr.length === rawArr.length && normArr.some((it, idx) =>
-          wordKey(it?.word) !== wordKey(rawArr[idx]?.word) || String(it?.subject || '') !== String(rawArr[idx]?.subject || '')
+          entryKey(it) !== entryKey(rawArr[idx]) || String(it?.subject || '') !== String(rawArr[idx]?.subject || '')
         );
         if (orderOrSubjChanged) {
           const cacheKey = day + '|' + student;
@@ -5704,9 +5801,11 @@
     const cleanPatch = {...patch, word: capWord(patch.word)};
     const raw = await lessonBody(l.id), list = (await lessonWords(l.id)).map(w => ({...w})), before = list[i];
     if (!before) throw new Error('这个词已经变了，请重新展开这节');
+    const sameWordCount = list.filter(w => wordKey(w.word) === wordKey(before.word)).length;
     const lib = await vocabFor([l.learner]), row = lib.find(r => wordKey(r.word) === wordKey(before.word)), taken = lib.find(r => wordKey(r.word) === wordKey(cleanPatch.word));
     const archivedTaken = mode === 'preview' && row && preview.words.some(r => r.learner === l.learner && r.id !== row.id && wordKey(r.word) === wordKey(cleanPatch.word));
-    if (row && (!taken || taken.id === row.id) && !archivedTaken) {
+    const shouldSyncVocab = row && (!taken || taken.id === row.id) && !archivedTaken && (sameWordCount <= 1 || entrySectionKey(before) === entrySectionKey(row));
+    if (shouldSyncVocab) {
       const vocabPatch = {word: cleanPatch.word, pos: cleanPatch.pos || null, meaning: cleanPatch.meaning};
       if ('extra' in cleanPatch) vocabPatch.extra = cleanPatch.extra || null;
       try { await updateVocab(row.id, vocabPatch); }
@@ -5790,23 +5889,31 @@
       for (const g of groups) for (const w of g.items) out.push(materializeItem(w, g));
       return out;
     };
-    const line = w => [w.word, w.pos ? normPos(w.pos) + '.' : '', w.meaning].filter(Boolean).join(' ');
-    const fromLine = (raw, prevByKey, heading = '') => {
+    const line = w => (w.pos && LEADING_POS_RE.test(w.meaning || ''))
+      ? [w.word, w.meaning].filter(Boolean).join(' ')
+      : [w.word, w.pos ? normPos(w.pos) + '.' : '', w.meaning].filter(Boolean).join(' ');
+    const lookupPrev = (prevMaps, word, heading) => {
+      const wk = wordKey(word);
+      if (!wk) return null;
+      const sec = sectionFromHeading(heading, '') || '词汇';
+      return prevMaps.byEntry.get(sec + '\x00' + wk) || prevMaps.byWord.get(wk) || null;
+    };
+    const fromLine = (raw, prevMaps, heading = '') => {
       const t = raw.replace(/^\s*(?:\d{1,3}[.、)）]|[①-⑳]|[-–•·*])\s*/u, '');
       const lab = /^([\u4e00-\u9fff][^:：A-Za-z]{0,10})[:：]\s*([A-Za-z].*)$/u.exec(t);
       if (lab) {
-        const w = capWord(lab[2]), prev = prevByKey.get(wordKey(w));
+        const w = capWord(lab[2]), prev = lookupPrev(prevMaps, w, heading);
         return {word: w, pos: '', meaning: lab[1].trim(), extra: prev?.extra || ''};
       }
       const prefix = heading && feedbackSection(heading) ? heading : '词汇';
       const parsed = parseFeedback(prefix + '\n' + t)[0];
       const p = parsed && (prefix === '词汇' ? stripSyntheticVocabMeta(parsed, t) : parsed);
       if (p) {
-        const prev = prevByKey.get(wordKey(p.word));
+        const prev = lookupPrev(prevMaps, p.word, heading);
         return {...p, extra: prev?.extra || p.extra || ''};
       }
       const cut = t.search(/[\u4e00-\u9fff]/), word = capWord(cut >= 0 ? t.slice(0, cut) : t);
-      const prev = prevByKey.get(wordKey(word));
+      const prev = lookupPrev(prevMaps, word, heading);
       return {word, pos: '', meaning: cut >= 0 ? t.slice(cut).trim() : '', extra: prev?.extra || ''};
     };
     const isBatchHeading = s => /^\s*[【\[][^】\]]{1,24}[】\]]\s*[:：]?\s*$/.test(s)
@@ -5883,7 +5990,12 @@
       const batchBtn = iconBtn('fb-batch-btn' + (batch ? ' pri' : ''), batch ? SVG_ICON.check : SVG_ICON.batch, () => {
         if (batch) {
           undo = snapshot();
-          const prevByKey = new Map(materializeList().map(w => [wordKey(w.word), w]));
+          const prevMaps = {byEntry: new Map(), byWord: new Map()};
+          for (const w of materializeList()) {
+            const ek = entryKey(w), wk = wordKey(w.word);
+            if (ek && !prevMaps.byEntry.has(ek)) prevMaps.byEntry.set(ek, w);
+            if (wk && !prevMaps.byWord.has(wk)) prevMaps.byWord.set(wk, w);
+          }
           const nextGroups = [];
           let cur = null;
           for (const rawLine of ta.value.split('\n').map(x => x.trim()).filter(Boolean)) {
@@ -5892,13 +6004,13 @@
               nextGroups.push(cur);
               continue;
             }
-            const parsed = fromLine(rawLine, prevByKey, cur?.heading || '');
+            const parsed = fromLine(rawLine, prevMaps, cur?.heading || '');
             if (!parsed.word) continue;
             if (!cur) {
               cur = {id: ++gid, heading: '', customHeading: false, showHeader: false, items: []};
               nextGroups.push(cur);
             }
-            const prev = prevByKey.get(wordKey(parsed.word));
+            const prev = lookupPrev(prevMaps, parsed.word, cur.heading || '');
             const item = toItem(parsed);
             if (prev) { item._draftNotes = [...entryNotes(prev)]; item._notesTouched = true; }
             cur.items.push(item);
@@ -6670,10 +6782,10 @@
           const targetStudent = t.name;
           const lists = await getLists(day, targetStudent);
           const curItems = lists[phase] || (lists[phase] = []);
-          const haveKey = new Set(curItems.map(x => wordKey(x.word)));
+          const haveKey = new Set(curItems.map(x => entryKey(x)));
           let added = 0;
           for (const it of stagedItems) {
-            const k = wordKey(it.word);
+            const k = entryKey(it);
             if (!k || haveKey.has(k)) continue;
             if (curItems.length >= MAX_QUIZ_ITEMS) { flash('单份抽背清单最多 ' + MAX_QUIZ_ITEMS + ' 项', true); break; }
             haveKey.add(k);
@@ -8470,33 +8582,46 @@
         hydrated.add(phase);
       } else {
         try {
-          const prevOrderSig = JSON.stringify(items.map(x => [wordKey(x.word), String(x.subject || '')]));
+          const prevOrderSig = JSON.stringify(items.map(x => [entryKey(x), String(x.subject || '')]));
           const ordered = flattenGroupedItems(await feedbackOrder(items), {phase});
           if (staleDay()) return;
           items.splice(0, items.length, ...ordered);
           const lessonIds = [...new Set(items.map(x => x.lesson_id).filter(Boolean))].filter(id => (index || []).some(l => l.id === id));
-          const loaded = await Promise.all(lessonIds.map(async id => [id, new Map((await lessonWords(id)).map(w => [wordKey(w.word), w]))]));
+          const loaded = await Promise.all(lessonIds.map(async id => {
+            const ws = await lessonWords(id), byEntry = new Map(), byWord = new Map(), counts = new Map();
+            for (const w of ws) {
+              const ek = entryKey(w), wk = wordKey(w.word);
+              if (ek && !byEntry.has(ek)) byEntry.set(ek, w);
+              if (wk) {
+                counts.set(wk, (counts.get(wk) || 0) + 1);
+                if (!byWord.has(wk)) byWord.set(wk, w);
+              }
+            }
+            return [id, {byEntry, byWord, counts}];
+          }));
           if (staleDay()) return;
-          for (const [id, byWord] of loaded) {
+          for (const [id, {byEntry, byWord, counts}] of loaded) {
             items.filter(x => x.lesson_id === id).forEach(it => {
-              const fresh = byWord.get(wordKey(it.word));
+              const ek = entryKey(it), wk = wordKey(it.word);
+              const fresh = byEntry.get(ek) || (!entryMeta(it) ? byWord.get(wk) : null) || (counts.get(wk) === 1 ? byWord.get(wk) : null);
               if (!fresh) return;
               if (!it.extra) it.extra = fresh.extra || '';
               else if (isUneditedFrom(it, fresh) && (it.word !== fresh.word || (it.pos || '') !== (fresh.pos || '') || (it.meaning || '') !== (fresh.meaning || '') || (it.extra || '') !== (fresh.extra || ''))) {
-                Object.assign(it, reread(fresh)); healVocab(it.vocab_id, fresh);
+                Object.assign(it, reread(fresh));
+                if ((counts.get(wk) || 0) <= 1 || byWord.get(wk) === fresh) healVocab(it.vocab_id, fresh);
               }
             });
           }
           items.forEach(it => { if (!it.subject) { const s = itemSubject(it); if (s) it.subject = s; } });
           hydrated.add(phase);
-          const nextOrderSig = JSON.stringify(items.map(x => [wordKey(x.word), String(x.subject || '')]));
+          const nextOrderSig = JSON.stringify(items.map(x => [entryKey(x), String(x.subject || '')]));
           if (nextOrderSig !== prevOrderSig) saveList(day, student, phase);
         }
         catch (e) { if (!staleDay()) { vq.textContent = ''; vq.append(make('div', 'vq-empty', '读取反馈词序失败：' + (e.message || e))); } return; }
       }
     }
-    const wordsOf = list => JSON.stringify((list || []).map(x => String(x.word || '').trim().toLowerCase()));
-    const wordSetSig = list => JSON.stringify((list || []).map(x => String(x.word || '').trim().toLowerCase()).sort());
+    const wordsOf = list => JSON.stringify((list || []).map(x => entryKey(x) || String(x.word || '').trim().toLowerCase()));
+    const wordSetSig = list => JSON.stringify((list || []).map(x => entryKey(x) || String(x.word || '').trim().toLowerCase()).sort());
     const sameList = (a, b) => isMultiBatchPhase(phase) ? wordsOf(a) === wordsOf(b) : wordSetSig(a) === wordSetSig(b);
     const draft = localDraft?.value?.state === 'draft' ? localDraft.value : null;
     const suppCacheKey = day + '|' + student;
@@ -8713,7 +8838,7 @@
           const staged = items.map(x => ({...x}));
           let capped = false;
           for (const r of recs) {
-            if (staged.some(x => wordKey(x.word) === wordKey(r.word))) continue;
+            if (staged.some(x => entryKey(x) === entryKey(r))) continue;
             if (staged.length >= MAX_QUIZ_ITEMS) { capped = true; break; }
             staged.push(fromRow(r, r._from));
           }
@@ -8738,11 +8863,11 @@
           for (const lesson of lessons) {
             const rows = await rowsForLesson(lesson, lib); count += rows.length;
             for (const r of rows) {
-              const existing = staged.find(x => wordKey(x.word) === wordKey(r.word));
+              const existing = staged.find(x => entryKey(x) === entryKey(r));
               if (!existing) {
                 if (staged.length >= MAX_QUIZ_ITEMS) { capped = true; continue; }
                 staged.push(fromRow(r, lesson.id));
-              } else if (existing.vocab_id === r.id || existing._pending) Object.assign(existing, fromRow(r, lesson.id));
+              } else if (existing.vocab_id === (r.vocab_id || r.id) || existing._pending) Object.assign(existing, fromRow(r, lesson.id));
             }
           }
           if (!count) { flash('今日尚未收集该课反馈'); return; }
@@ -8810,17 +8935,17 @@
       if (!parsed.length) return {parsedCount: 0, next: [], capped: false};
       const lib = await vocabFor(learners);
       const byWord = new Map(lib.map(r => [wordKey(r.word), r]));
-      const bySeed = new Map(seedItems.map(x => [wordKey(x.word), x]));
+      const bySeed = new Map(seedItems.map(x => [entryKey(x), x]));
       const targetLearner = learners.find(l => keyOf(l) === keyOf(student)) || learners[0] || student;
       const next = replaceAll ? [] : seedItems.map(x => ({...x}));
       const unknown = [];
       let capped = false;
       for (const p of parsed) {
-        const k = wordKey(p.word);
-        if (!k || next.some(x => wordKey(x.word) === k)) continue;
+        const ek = entryKey(p), wk = wordKey(p.word);
+        if (!wk || next.some(x => entryKey(x) === ek)) continue;
         if (next.length >= MAX_QUIZ_ITEMS) { capped = true; break; }
-        const prevSeed = bySeed.get(k);
-        const hit = byWord.get(k);
+        const prevSeed = bySeed.get(ek);
+        const hit = byWord.get(wk);
         if (replaceAll && prevSeed) {
           next.push({...prevSeed, word: capWord(p.word), pos: p.pos || prevSeed.pos || '', meaning: p.meaning !== undefined ? p.meaning : (prevSeed.meaning || '')});
         } else if (hit) {
@@ -8883,10 +9008,10 @@
       const applyQuickWrong = async (entries, emptyMsg, okLabel) => {
         if (!entries.length) { flash(emptyMsg, true); return; }
         const base = legacyDoneWrong ? [] : items.map(x => ({...x}));
-        const have = new Set(base.map(x => wordKey(x.word)));
+        const have = new Set(base.map(x => entryKey(x)));
         let added = 0, capped = false;
         for (const e of entries) {
-          const k = wordKey(e.word);
+          const k = entryKey(e);
           if (!k || have.has(k)) continue;
           if (base.length >= MAX_QUIZ_ITEMS) { capped = true; break; }
           have.add(k);
@@ -9209,7 +9334,7 @@
     const no = lessonNo(l.title);
     return (l.lesson_date || '').replace(/-/g, '') + '-' + subjectOf(l.subject) + (no ? 'L' + no : '');
   }
-  const fromRow = (r, from) => ({vocab_id: r._pending ? null : r.id, learner: r.learner, word: r.word, meaning: String(r.meaning || '').replace(/\s*[⭕◯○]\uFE0F?\s*$/u, '') /* a teacher's ⭕ is a mark, not meaning */, pos: r.pos || '', extra: r.extra || '', wrong: (r.wrong_count || 0) > 0, lesson_id: from || r.lesson_id || null, lesson_date: r.lesson_date || null, subject: r.subject || '', ...(r._pending ? {_pending: true} : {})});
+  const fromRow = (r, from) => ({vocab_id: r._pending ? null : (r.vocab_id || r.id), learner: r.learner, word: r.word, meaning: String(r.meaning || '').replace(/\s*[⭕◯○]\uFE0F?\s*$/u, '') /* a teacher's ⭕ is a mark, not meaning */, pos: r.pos || '', extra: r.extra || '', wrong: (r.wrong_count || 0) > 0, lesson_id: from || r.lesson_id || null, lesson_date: r.lesson_date || null, subject: r.subject || '', ...(r._pending ? {_pending: true} : {})});
   // Today's course for this student, from the published schedule (e.g. "阅读").
   const todaysCourse = student => { try { const target = displayStudent(student); const r = quizRows([]).find(x => displayStudent(x[0]) === target); return r ? r[2] || '' : ''; } catch { return ''; } };
   // The previous lesson's own word list first, then words answered wrong, then words due for review.
@@ -9235,15 +9360,21 @@
       save.disabled = true;
       try {
         let saved = false;
+        const beforeKey = entryKey(it);
         const targetLesson = lesson || (it.lesson_id && (await lessonIndex().catch(() => [])).find(l => l.id === it.lesson_id));
-        if (targetLesson) { const i = (await lessonWords(targetLesson.id)).findIndex(w => wordKey(w.word) === wordKey(beforeWord)); if (i >= 0) { await editLessonWord(targetLesson, i, patch); saved = true; } }
+        if (targetLesson) {
+          const ws = await lessonWords(targetLesson.id);
+          let i = ws.findIndex(w => entryKey(w) === beforeKey);
+          if (i < 0) i = ws.findIndex(w => wordKey(w.word) === wordKey(beforeWord));
+          if (i >= 0) { await editLessonWord(targetLesson, i, patch); saved = true; }
+        }
         if (!saved && it.vocab_id) { await updateVocab(it.vocab_id, {...patch, pos: patch.pos || null}); if (it.learner) dropVocabCache(it.learner); }
       } catch (e) { flash('单词库未能更新：' + (e.message || e), true); save.disabled = false; return; }
       Object.assign(it, patch);
       if (listCtx?.day && listCtx?.student && ['课前', '课后', '补充', '错词'].includes(listCtx.phase)) {
         const cached = listCache.get(listCtx.day + '|' + listCtx.student)?.[listCtx.phase];
         if (Array.isArray(cached)) {
-          const hit = cached.find(x => x === it || (it.vocab_id && x.vocab_id === it.vocab_id) || wordKey(x.word) === wordKey(beforeWord));
+          const hit = cached.find(x => x === it || entryKey(x) === beforeKey) || cached.find(x => (it.vocab_id && x.vocab_id === it.vocab_id) || wordKey(x.word) === wordKey(beforeWord));
           if (hit) {
             if (hit !== it) Object.assign(hit, patch);
             saveList(listCtx.day, listCtx.student, listCtx.phase);
@@ -9338,6 +9469,7 @@
           word: capWord(rawIt.word || base.word),
           pos: rawIt.pos || base.pos || '',
           meaning: rawIt.meaning || base.meaning || '',
+          extra: rawIt.extra || base.extra || '',
           wrong: true,
           _reasons: normQuizReasons(m),
           _sessionDay: sDay,
@@ -9358,7 +9490,7 @@
     const dedupEntries = list => {
       const seen = new Set(), out = [];
       for (const e of list) {
-        const k = wordKey(e.word);
+        const k = entryKey(e);
         if (!k || seen.has(k)) continue;
         seen.add(k);
         out.push(e);
@@ -9390,7 +9522,7 @@
     o.body.textContent = '';
     const chosenByKey = new Map();
     for (const it of (items || [])) {
-      const k = wordKey(it.word);
+      const k = entryKey(it);
       if (k && !chosenByKey.has(k)) chosenByKey.set(k, {...it});
     }
     const allGroups = [
@@ -9451,7 +9583,7 @@
       if (hist.lastPastDay && hist.lastPastDay !== hist.yesterday) mkScope('last', '上次 ' + md(hist.lastPastDay), hist.lastPastItems.length);
       mkScope('week', '近7天', hist.weekItems.length);
       if (hist.todayItems.length) mkScope('today', '今日', hist.todayItems.length);
-      const totalUnique = new Set(allGroups.flatMap(g => g.entries.map(e => wordKey(e.word)))).size;
+      const totalUnique = new Set(allGroups.flatMap(g => g.entries.map(e => entryKey(e)))).size;
       mkScope('all', '全部错词', totalUnique);
       const fullLibBtn = btn('fb-btn', '全词库选词…', () => {
         const bridge = [...chosenByKey.values()];
@@ -9472,7 +9604,7 @@
         const sum = make('summary');
         const gcb = make('input'); gcb.type = 'checkbox';
         const syncGroupCb = () => {
-          const pickedN = entries.filter(e => chosenByKey.has(wordKey(e.word))).length;
+          const pickedN = entries.filter(e => chosenByKey.has(entryKey(e))).length;
           gcb.checked = entries.length > 0 && pickedN === entries.length;
           gcb.indeterminate = pickedN > 0 && pickedN < entries.length;
         };
@@ -9480,7 +9612,7 @@
         gcb.onclick = ev => ev.stopPropagation();
         gcb.onchange = () => {
           for (const e of entries) {
-            const wk = wordKey(e.word);
+            const wk = entryKey(e);
             if (!wk) continue;
             if (gcb.checked) chosenByKey.set(wk, toCleanItem(e));
             else chosenByKey.delete(wk);
@@ -9492,7 +9624,7 @@
         box.append(sum);
         const rowsWrap = make('div');
         entries.forEach(e => {
-          const wk = wordKey(e.word);
+          const wk = entryKey(e);
           const row = make('label', 'vx-row');
           row.dataset.wordKey = wk;
           row._wrongEntry = e;
@@ -9584,11 +9716,29 @@
     } catch (e) { o.body.textContent = '读取失败：' + (e.message || e); return; }
     o.body.textContent = '';
     if (!lib.length && !all.length) { o.body.append(make('div', 'vq-empty', '暂无词库')); return; }
-    const chosen = new Set(items.filter(x => x.vocab_id).map(x => x.vocab_id)), chosenFrom = new Map(), chosenRow = new Map();
-    const unlinkedCount = items.filter(x => !x.vocab_id).length;
     const selectable = new Map(), loadedBanks = new Set([...matched, ...extraBanks]), allLoadedRows = [];
     const addRows = rows => { for (const r of rows) if (r?.id && !selectable.has(r.id)) { selectable.set(r.id, r); allLoadedRows.push(r); } };
     addRows(lib);
+    const chosen = new Set(), chosenFrom = new Map(), chosenRow = new Map();
+    const itemPickIds = new Map();
+    {
+      const byVocabId = new Map();
+      items.forEach(x => { if (x.vocab_id) { if (!byVocabId.has(x.vocab_id)) byVocabId.set(x.vocab_id, []); byVocabId.get(x.vocab_id).push(x); } });
+      for (const [vid, grp] of byVocabId) {
+        const baseRow = selectable.get(vid);
+        let primary = grp[0];
+        if (grp.length > 1 && baseRow) {
+          primary = grp.find(x => entrySectionKey(x) === entrySectionKey(baseRow)) || grp[0];
+        }
+        grp.forEach(x => {
+          const pid = x === primary ? vid : (vid + '::' + entrySectionKey(x));
+          itemPickIds.set(x, pid);
+          chosen.add(pid);
+        });
+      }
+    }
+    const pickIdOf = x => itemPickIds.get(x) || x.vocab_id || '';
+    const unlinkedCount = items.filter(x => !x.vocab_id).length;
     let pinnedBanks = [...new Set([...matched, ...extraBanks])];
     const studentSig = canonicalGroupSig(student);
     const buildSemanticGroups = () => {
@@ -9705,6 +9855,15 @@
       if (lessonWordCache.has(l.id)) return lessonWordCache.get(l.id);
       const rows = await rowsForLesson(l, allLoadedRows);
       rows.forEach(r => { if (!selectable.has(r.id) || r._pending) selectable.set(r.id, r); });
+      // If an existing item in this lesson only picked a secondary cross-section occurrence, align its picker ID.
+      for (const r of rows) {
+        if (!r.id.includes('::') || !r.vocab_id) continue;
+        const match = items.find(x => x.lesson_id === l.id && x.vocab_id === r.vocab_id && entryKey(x) === entryKey(r));
+        if (match && itemPickIds.get(match) === r.vocab_id && !items.some(x => x !== match && itemPickIds.get(x) === r.vocab_id)) {
+          if (chosen.delete(r.vocab_id)) chosen.add(r.id);
+          itemPickIds.set(match, r.id);
+        }
+      }
       lessonWordCache.set(l.id, rows);
       return rows;
     }
@@ -9784,7 +9943,7 @@
       if (known) sync(known);
       else {
         const first = allLoadedRows.filter(r => r.lesson_id === l.id).length;
-        const prePicked = items.filter(x => x.lesson_id === l.id && x.vocab_id && chosen.has(x.vocab_id)).length;
+        const prePicked = items.filter(x => x.lesson_id === l.id && x.vocab_id && chosen.has(pickIdOf(x))).length;
         if (prePicked > 0) { cb.checked = first > 0 && prePicked >= first; cb.indeterminate = !cb.checked; }
         n.textContent = (first ? first + ' 词' : '展开') + (prePicked ? ' · 已选 ' + prePicked : '');
         syncWrongBtn([]);
@@ -9824,7 +9983,7 @@
         try {
           const ws = await wordsOf(l), validIds = new Set(ws.map(r => r.id));
           ws.forEach(r => { if (want) { chosen.delete(r.id); chosen.add(r.id); chosenRow.set(r.id, r); if (!l.pseudo) chosenFrom.set(r.id, l.id); } else { chosen.delete(r.id); chosenRow.delete(r.id); chosenFrom.delete(r.id); } });
-          if (!l.pseudo) items.forEach(x => { if (x.lesson_id === l.id && x.vocab_id && (!want || !validIds.has(x.vocab_id))) { chosen.delete(x.vocab_id); chosenRow.delete(x.vocab_id); chosenFrom.delete(x.vocab_id); } });
+          if (!l.pseudo) items.forEach(x => { const pid = pickIdOf(x); if (x.lesson_id === l.id && pid && (!want || !validIds.has(pid))) { chosen.delete(pid); chosenRow.delete(pid); chosenFrom.delete(pid); } });
           recount(); sync(ws); paintQuickPicks();
           body.querySelectorAll('input[data-id]').forEach(i => { i.checked = chosen.has(i.dataset.id); });
         } catch (e) {
@@ -10016,20 +10175,20 @@
       if (applying) return;
       applying = true; addBtn.disabled = true;
       try {
-        const keepRaw = items.filter(x => !x.vocab_id || chosen.has(x.vocab_id)).map(x => { const r = chosenRow.get(x.vocab_id) || selectable.get(x.vocab_id), from = chosenFrom.get(x.vocab_id); return r && from ? {...x, ...fromRow(r, from)} : x; });
-        const have = new Set(keepRaw.map(x => x.vocab_id).filter(Boolean));
+        const keepRaw = items.filter(x => !x.vocab_id || chosen.has(pickIdOf(x))).map(x => { const pid = pickIdOf(x), r = chosenRow.get(pid) || selectable.get(pid), from = chosenFrom.get(pid); return r && from ? {...x, ...fromRow(r, from)} : x; });
+        const have = new Set(keepRaw.map(x => pickIdOf(x)).filter(Boolean));
         const addedRaw = [...chosen].filter(id => !have.has(id) && (chosenRow.has(id) || selectable.has(id))).map(id => fromRow(chosenRow.get(id) || selectable.get(id), chosenFrom.get(id)));
         let orderedAdded;
         try { orderedAdded = await feedbackOrder(addedRaw); }
         catch (e) { flash('读取反馈词序失败：' + (e.message || e), true); return; }
         const merged = [], keyToIdx = new Map();
         for (const it of keepRaw) {
-          const k = wordKey(it.word);
+          const k = entryKey(it);
           if (!k || keyToIdx.has(k)) continue;
           keyToIdx.set(k, merged.length); merged.push(it);
         }
         for (const it of orderedAdded) {
-          const k = wordKey(it.word);
+          const k = entryKey(it);
           if (!k) continue;
           if (keyToIdx.has(k)) {
             const idx = keyToIdx.get(k);

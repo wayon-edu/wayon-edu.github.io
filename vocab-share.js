@@ -525,7 +525,7 @@
       for (const g of normalizedGroups) {
         const kept = [];
         for (const it of g.items) {
-          const key = it.word.toLowerCase();
+          const key = (it.section || '词汇') + '\x00' + it.word.toLowerCase();
           if (seenWords.has(key)) continue;
           seenWords.add(key);
           kept.push(it);

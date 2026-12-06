@@ -2,7 +2,7 @@
 // with a one-click colleague share link and zero interference from workbench sync/translation.
 (() => {
   if (globalThis.wayonMockExams || typeof document === 'undefined') return;
-  const STAMP = '20261206-05';
+  const STAMP = '20261206-06';
   const IFRAME_SRC = './mock-exams.html?embed=1&v=' + STAMP;
   const MIN_FRAME_HEIGHT = 360;
   const MAX_FRAME_HEIGHT = 50000;
