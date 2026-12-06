@@ -660,3 +660,685 @@ export function buildAnswerCopyText(sheet) {
   }
   return lines.join('\n').trim();
 }
+
+// ---------- Online Check & Redesigned Web Check Report ----------
+
+export const CHECK_MODES = {
+  dictation: { key: 'dictation', label: '默写检查', blankText: '未写' },
+  oral: { key: 'oral', label: '口头抽查', blankText: '未背出' },
+  retest: { key: 'retest', label: '错词重测', blankText: '未掌握' },
+};
+
+export const REPORT_LAYOUTS = {
+  full_focus: { key: 'full_focus', label: '错词置顶 + 完整明细' },
+  wrong_only: { key: 'wrong_only', label: '仅错词精简卡' },
+  table_only: { key: 'table_only', label: '仅完整对照表' },
+};
+
+export function formatLocalDateISO(date = new Date()) {
+  const d = date instanceof Date && !Number.isNaN(date.getTime()) ? date : new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export function extractCheckItems(sheet) {
+  if (!sheet) return [];
+  const items = [];
+  if (sheet.kind === 'vocab_sheet') {
+    let num = 1;
+    const sections = Array.isArray(sheet.payload?.sections) ? sheet.payload.sections : [];
+    sections.forEach((sec, sectionIndex) => {
+      const showAbbr = Boolean(sec?.show_abbr);
+      for (const it of sec?.items || []) {
+        items.push({
+          num: num++,
+          sectionIndex,
+          sectionTitle: String(sec?.title || '').trim(),
+          en: String(it?.en || '').trim(),
+          pos: String(it?.pos || '').trim(),
+          zh: String(it?.zh || '').trim(),
+          abbr: String(it?.abbr || '').trim(),
+          show_abbr: showAbbr,
+        });
+      }
+    });
+    return items;
+  }
+  if (sheet.kind === 'cloze_sheet') {
+    let num = 1;
+    const blocks = Array.isArray(sheet.payload?.blocks) ? sheet.payload.blocks : [];
+    blocks.forEach((blk, blockIndex) => {
+      const blockTitle = String(blk?.title || '').trim();
+      (blk?.lines || []).forEach((ln, lineIndex) => {
+        const raw = String(ln?.text || '');
+        const lineLabel = String(ln?.label || '').trim();
+        for (const m of raw.matchAll(CLOZE_RE)) {
+          const ans = m[1].trim();
+          const before = raw.slice(Math.max(0, m.index - 24), m.index).replace(CLOZE_RE, '$1').trim();
+          const after = raw.slice(m.index + m[0].length, m.index + m[0].length + 24).replace(CLOZE_RE, '$1').trim();
+          const ctxParts = [lineLabel, blockTitle].filter(Boolean);
+          const snippet = `${before ? `…${before} ` : ''}[____]${after ? ` ${after}…` : ''}`;
+          items.push({
+            num: num++,
+            blockIndex,
+            blockTitle,
+            lineIndex,
+            lineLabel,
+            en: ans,
+            pos: '',
+            zh: ctxParts.length ? `${ctxParts[0]} · ${snippet}` : snippet,
+            abbr: '',
+            show_abbr: false,
+          });
+        }
+      });
+    });
+    return items;
+  }
+  return items;
+}
+
+const BLANK_SENTINELS = new Set(['空白', '（空白）', '(空白)', 'blank', '-', '未写', '未背出']);
+
+export function parseQuickWrongInput(rawInput, maxNum = 9999) {
+  const text = String(rawInput || '').trim();
+  const entries = [];
+  const ignored = [];
+  if (!text) return { entries, ignored };
+
+  // Split by newlines, semicolons, Chinese commas/dunhao, commas before a number, or whitespace before `num:`
+  const rawChunks = text
+    .replace(/\r\n?/g, '\n')
+    .split(/[\n;；、，]+|,(?=\s*#?\d+)|\s+(?=#?\d+\s*[:：])/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const seen = new Map();
+  const pushEntry = (num, studentInput = '') => {
+    if (!Number.isInteger(num) || num < 1 || num > maxNum) {
+      ignored.push(String(num));
+      return;
+    }
+    const cleanVal = BLANK_SENTINELS.has(studentInput.trim().toLowerCase()) || BLANK_SENTINELS.has(studentInput.trim())
+      ? ''
+      : studentInput.trim();
+    seen.set(num, cleanVal);
+  };
+
+  for (const chunk of rawChunks) {
+    // Check `num:wrong spelling` (preserve spaces inside English phrases like `6:switch off`)
+    const kv = /^#?(\d+)\s*[:：]\s*(.*)$/.exec(chunk);
+    if (kv) {
+      pushEntry(Number(kv[1]), kv[2] || '');
+      continue;
+    }
+    // Otherwise allow space-separated numbers or ranges like `7 8 17-19 25`
+    const tokens = chunk.split(/\s+/).filter(Boolean);
+    for (const tok of tokens) {
+      const rangeM = /^#?(\d+)\s*[-~～]\s*#?(\d+)$/.exec(tok);
+      if (rangeM) {
+        const a = Number(rangeM[1]);
+        const b = Number(rangeM[2]);
+        if (a <= b && b - a <= 200) {
+          for (let n = a; n <= b; n++) pushEntry(n, '');
+        } else {
+          ignored.push(tok);
+        }
+        continue;
+      }
+      const numM = /^#?(\d+)$/.exec(tok);
+      if (numM) {
+        pushEntry(Number(numM[1]), '');
+        continue;
+      }
+      const inlineKv = /^#?(\d+)[:：](.+)$/.exec(tok);
+      if (inlineKv) {
+        pushEntry(Number(inlineKv[1]), inlineKv[2]);
+        continue;
+      }
+      ignored.push(tok);
+    }
+  }
+
+  for (const [num, studentInput] of [...seen.entries()].sort((a, b) => a[0] - b[0])) {
+    entries.push({ num, studentInput });
+  }
+  return { entries, ignored };
+}
+
+export function summarizeCheckSession(items, marks = {}, opts = {}) {
+  const list = Array.isArray(items) ? items : [];
+  const defaultStatus = opts.defaultStatus === 'pending' ? 'pending' : 'correct';
+  const getMark = (num) => {
+    if (marks instanceof Map) return marks.get(num) || null;
+    return marks && typeof marks === 'object' ? (marks[num] || marks[String(num)] || null) : null;
+  };
+
+  let correctCount = 0;
+  let wrongCount = 0;
+  let pendingCount = 0;
+  const gradedItems = [];
+  const wrongItems = [];
+
+  for (const it of list) {
+    const m = getMark(it.num);
+    const status = (m?.status === 'correct' || m?.status === 'wrong' || m?.status === 'pending')
+      ? m.status
+      : defaultStatus;
+    const studentInput = String(m?.studentInput || '').trim();
+    if (status === 'correct') correctCount++;
+    else if (status === 'wrong') wrongCount++;
+    else pendingCount++;
+    const enriched = { ...it, status, studentInput };
+    gradedItems.push(enriched);
+    if (status === 'wrong') wrongItems.push(enriched);
+  }
+
+  const total = list.length;
+  const checkedCount = correctCount + wrongCount;
+  const denom = checkedCount > 0 ? checkedCount : total;
+  const accuracyPct = denom > 0 ? Math.round((correctCount / denom) * 1000) / 10 : 0;
+  const accuracyText = Number.isInteger(accuracyPct) ? `${accuracyPct}%` : `${accuracyPct.toFixed(1)}%`;
+
+  return {
+    total,
+    checkedCount,
+    correctCount,
+    wrongCount,
+    pendingCount,
+    accuracyPct,
+    accuracyText,
+    gradedItems,
+    wrongItems,
+  };
+}
+
+export function buildWrongRetestSheet(sheet, wrongItems, studentName = '') {
+  const list = Array.isArray(wrongItems) ? wrongItems : [];
+  const stu = String(studentName || '').trim();
+  const baseTitle = String(sheet?.title || '抽查卷').trim();
+  const retestTitle = `${stu ? `${stu} · ` : ''}${baseTitle} 错词重测`;
+
+  if (sheet?.kind === 'cloze_sheet') {
+    const wrongLineSet = new Set(list.map((it) => `${it.blockIndex}:${it.lineIndex}`));
+    const blocks = [];
+    (sheet.payload?.blocks || []).forEach((blk, bIdx) => {
+      const keptLines = (blk.lines || []).filter((_, lIdx) => wrongLineSet.has(`${bIdx}:${lIdx}`));
+      if (keptLines.length) blocks.push({ title: blk.title || '', lines: keptLines });
+    });
+    if (blocks.length) {
+      return {
+        ...sheet,
+        title: retestTitle,
+        kind: 'cloze_sheet',
+        item_count: list.length,
+        payload: {
+          header_title: retestTitle,
+          subject: sheet.payload?.subject || sheet.series || sheet.category || '',
+          blocks,
+        },
+      };
+    }
+  }
+
+  const showAbbr = list.some((it) => it.show_abbr || it.abbr);
+  return {
+    title: retestTitle,
+    category: sheet?.category || '专项抽查',
+    series: sheet?.series || '',
+    kind: 'vocab_sheet',
+    item_count: list.length,
+    payload: {
+      header_title: sheet?.payload?.header_title || sheet?.series || '错词巩固重测',
+      unit_title: retestTitle,
+      columns: list.length >= 10 && !showAbbr ? 2 : 1,
+      sections: [
+        {
+          title: '',
+          show_abbr: showAbbr,
+          items: list.map((it) => {
+            const row = { en: it.en, pos: it.pos || '', zh: it.zh };
+            if (it.abbr) row.abbr = it.abbr;
+            return row;
+          }),
+        },
+      ],
+    },
+  };
+}
+
+export function buildCheckReportModel(sheet, session = {}) {
+  const items = Array.isArray(session.items) ? session.items : extractCheckItems(sheet);
+  const summary = summarizeCheckSession(items, session.marks || {}, {
+    defaultStatus: session.defaultStatus || 'correct',
+  });
+  const modeDef = CHECK_MODES[session.checkMode] || CHECK_MODES.dictation;
+  const layoutDef = REPORT_LAYOUTS[session.layout] || REPORT_LAYOUTS.full_focus;
+  const studentName = String(session.studentName || '').trim();
+  const dateStr = String(session.dateStr || '').trim() || formatLocalDateISO();
+  const series = String(sheet?.series || sheet?.category || '').trim();
+  const rawTitle = String(sheet?.title || sheet?.payload?.unit_title || '词汇抽查').trim();
+  const unitTitle = series && rawTitle.startsWith(`${series} · `)
+    ? rawTitle.slice(series.length + 3).trim()
+    : rawTitle;
+  const kind = sheet?.kind === 'cloze_sheet' ? 'cloze_sheet' : 'vocab_sheet';
+
+  let clozeBlocks = [];
+  if (kind === 'cloze_sheet') {
+    const byNum = new Map(summary.gradedItems.map((it) => [it.num, it]));
+    let num = 1;
+    clozeBlocks = (sheet?.payload?.blocks || []).map((blk) => ({
+      title: String(blk?.title || '').trim(),
+      lines: (blk?.lines || []).map((ln) => {
+        const raw = String(ln?.text || '');
+        const segments = [];
+        let last = 0;
+        for (const m of raw.matchAll(CLOZE_RE)) {
+          if (m.index > last) segments.push({ type: 'text', text: raw.slice(last, m.index) });
+          const g = byNum.get(num) || { num, en: m[1].trim(), status: 'correct', studentInput: '' };
+          segments.push({
+            type: 'blank',
+            num: g.num,
+            en: g.en,
+            status: g.status,
+            studentInput: g.studentInput,
+          });
+          num++;
+          last = m.index + m[0].length;
+        }
+        if (last < raw.length) segments.push({ type: 'text', text: raw.slice(last) });
+        return {
+          label: String(ln?.label || '').trim(),
+          tip: String(ln?.tip || '').trim(),
+          segments,
+        };
+      }),
+    }));
+  }
+
+  const safePart = (s) => String(s || '').replace(/[\\/:*?"<>|\s]+/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
+  const filenameBase = [safePart(studentName || '学员'), safePart(rawTitle), '检查报告'].filter(Boolean).join('_').slice(0, 100);
+
+  return {
+    title: rawTitle,
+    unitTitle,
+    series,
+    kind,
+    studentName,
+    dateStr,
+    checkMode: modeDef.key,
+    checkModeLabel: modeDef.label,
+    blankLabel: modeDef.blankText,
+    layout: layoutDef.key,
+    layoutLabel: layoutDef.label,
+    summary,
+    items: summary.gradedItems,
+    wrongItems: summary.wrongItems,
+    clozeBlocks,
+    filenameBase,
+  };
+}
+
+export function buildCheckReportCopyText(sheet, session = {}) {
+  const m = buildCheckReportModel(sheet, session);
+  const { summary } = m;
+  const stuPrefix = m.studentName ? `【${m.studentName}】` : '';
+  const unitWord = m.kind === 'cloze_sheet' ? '空' : '词';
+  const scorePart = summary.pendingCount > 0
+    ? `已检 ${summary.checkedCount}/${summary.total} ${unitWord}，正确 ${summary.correctCount}（正确率 ${summary.accuracyText}）`
+    : `${summary.correctCount} / ${summary.total}（正确率 ${summary.accuracyText}）`;
+
+  const lines = [
+    `${stuPrefix}${m.title}（${m.checkModeLabel}）`,
+    `日期：${m.dateStr} ｜ 成绩：${scorePart}`,
+  ];
+
+  if (m.wrongItems.length === 0) {
+    lines.push(summary.pendingCount > 0 ? '\n当前已检查部分全部正确。' : '\n全部掌握，零错词！');
+    return lines.join('\n');
+  }
+
+  lines.push(`\n需巩固错${unitWord}（${m.wrongItems.length} ${unitWord}）：`);
+  m.wrongItems.forEach((it, idx) => {
+    const meta = [it.pos, it.zh].filter(Boolean).join(' ');
+    const ansText = it.abbr ? `${it.en} (${it.abbr})` : it.en;
+    const wrongNote = it.studentInput ? `误写：${it.studentInput}` : m.blankLabel;
+    lines.push(`${idx + 1}. #${it.num} ${ansText}${meta ? `（${meta}）` : ''} — ${wrongNote}`);
+  });
+  return lines.join('\n');
+}
+
+function renderReportClozeSegmentsHtml(segments, blankLabel) {
+  return segments.map((seg) => {
+    if (seg.type === 'text') return escapeHtml(seg.text);
+    if (seg.status === 'wrong') {
+      const wrongPart = seg.studentInput
+        ? `<del class="rp-c-del">${escapeHtml(seg.studentInput)}</del>`
+        : `<span class="rp-c-blank">${escapeHtml(blankLabel)}</span>`;
+      return `<span class="rp-c-tok is-wrong"><sup>#${seg.num}</sup>${wrongPart}<strong class="rp-c-fix">${escapeHtml(seg.en)}</strong></span>`;
+    }
+    if (seg.status === 'pending') {
+      return `<span class="rp-c-tok is-pending"><sup>#${seg.num}</sup>${escapeHtml(seg.en)}</span>`;
+    }
+    return `<span class="rp-c-tok is-ok"><sup>#${seg.num}</sup>${escapeHtml(seg.en)}</span>`;
+  }).join('');
+}
+
+export function buildCheckReportInnerHtml(model) {
+  const m = model;
+  const { summary } = m;
+  const unitWord = m.kind === 'cloze_sheet' ? '空' : '词';
+  const accTone = summary.accuracyPct >= 90 ? 'good' : summary.accuracyPct >= 75 ? 'mid' : 'low';
+  const pctWidth = Math.max(0, Math.min(100, summary.accuracyPct));
+  const stuDisplay = m.studentName || '未填写姓名';
+  const scoreDenom = summary.pendingCount > 0 ? summary.checkedCount : summary.total;
+  const scoreSub = summary.pendingCount > 0
+    ? `已检 ${summary.checkedCount}/${summary.total} ${unitWord} · 错 ${summary.wrongCount}`
+    : (summary.wrongCount > 0 ? `正确率 ${summary.accuracyText} · 错 ${summary.wrongCount} ${unitWord}` : `正确率 ${summary.accuracyText} · 全对`);
+
+  const headHtml = `
+    <header class="rp-head">
+      <div class="rp-head-left">
+        <div class="rp-eyebrow">
+          ${m.series ? `<span>${escapeHtml(m.series)}</span><span class="rp-sep">/</span>` : ''}
+          <span>${escapeHtml(m.checkModeLabel)}</span>
+        </div>
+        <h1 class="rp-title">${escapeHtml(m.unitTitle || m.title)}</h1>
+        <div class="rp-meta">
+          <span>学员 <strong>${escapeHtml(stuDisplay)}</strong></span>
+          <span class="rp-dot">·</span>
+          <span>${escapeHtml(m.dateStr)}</span>
+        </div>
+      </div>
+      <div class="rp-score-box is-${accTone}">
+        <div class="rp-score-num"><b>${summary.correctCount}</b><span>/ ${scoreDenom}</span></div>
+        <div class="rp-score-sub">${escapeHtml(scoreSub)}</div>
+        <div class="rp-bar"><i style="width:${pctWidth}%"></i></div>
+      </div>
+    </header>
+  `;
+
+  let focusHtml = '';
+  if (m.layout !== 'table_only') {
+    if (m.wrongItems.length > 0) {
+      const singleCol = m.wrongItems.length <= 3 || m.kind === 'cloze_sheet';
+      const renderWrongRow = (it) => {
+        const wrongTag = it.studentInput
+          ? `<del class="rp-w-del">${escapeHtml(it.studentInput)}</del><span class="rp-w-arr">→</span>`
+          : `<span class="rp-w-empty">${escapeHtml(m.blankLabel)}</span>`;
+        const ansDisplay = it.abbr ? `${it.en} (${it.abbr})` : it.en;
+        return (
+          `<div class="rp-w-item">`
+          + `<div class="rp-w-main">`
+          + `<span class="rp-w-num">${it.num}.</span>`
+          + `<strong class="rp-w-en">${escapeHtml(ansDisplay)}</strong>`
+          + `<span class="rp-w-right">${wrongTag}</span>`
+          + `</div>`
+          + `<div class="rp-w-zh">${it.pos ? `<em>${escapeHtml(it.pos)}</em>` : ''}${escapeHtml(it.zh)}</div>`
+          + `</div>`
+        );
+      };
+      let listHtml = '';
+      if (singleCol) {
+        listHtml = `<div class="rp-w-cols is-one"><div class="rp-w-col">${m.wrongItems.map(renderWrongRow).join('')}</div></div>`;
+      } else {
+        const wHalf = Math.ceil(m.wrongItems.length / 2);
+        listHtml = `<div class="rp-w-cols"><div class="rp-w-col">${m.wrongItems.slice(0, wHalf).map(renderWrongRow).join('')}</div><div class="rp-w-col">${m.wrongItems.slice(wHalf).map(renderWrongRow).join('')}</div></div>`;
+      }
+      focusHtml = (
+        `<section class="rp-focus">`
+        + `<div class="rp-sec-head"><span class="rp-sec-dot bad"></span><h2>待巩固错${unitWord}</h2><span class="rp-sec-cnt">${m.wrongItems.length} ${unitWord}</span></div>`
+        + listHtml
+        + `</section>`
+      );
+    } else if (summary.pendingCount === 0 && summary.total > 0) {
+      focusHtml = `<section class="rp-perfect"><span>✓</span> 本次全部掌握，零错${unitWord}（${summary.correctCount} / ${summary.total}）</section>`;
+    }
+  }
+
+  let detailHtml = '';
+  if (m.layout !== 'wrong_only') {
+    if (m.kind === 'cloze_sheet') {
+      const blocksHtml = m.clozeBlocks.map((blk) => {
+        const linesHtml = blk.lines.map((ln) => (
+          `<div class="rp-cloze-line">`
+          + (ln.label ? `<span class="rp-cloze-lbl">${escapeHtml(ln.label)}</span>` : '')
+          + `<span class="rp-cloze-txt">${renderReportClozeSegmentsHtml(ln.segments, m.blankLabel)}</span>`
+          + (ln.tip ? `<span class="rp-cloze-tip">${escapeHtml(ln.tip)}</span>` : '')
+          + `</div>`
+        )).join('');
+        return `<div class="rp-cloze-blk">${blk.title ? `<div class="rp-cloze-bh">${escapeHtml(blk.title)}</div>` : ''}${linesHtml}</div>`;
+      }).join('');
+      detailHtml = (
+        `<section class="rp-detail">`
+        + `<div class="rp-sec-head"><span class="rp-sec-dot"></span><h2>核对明细</h2><span class="rp-sec-cnt">共 ${summary.total} 空</span></div>`
+        + blocksHtml
+        + `</section>`
+      );
+    } else {
+      const items = m.items;
+      const half = Math.ceil(items.length / 2);
+      const useSingle = items.length < 10;
+      const density = half > 28 ? 'dense' : half > 21 ? 'compact' : 'normal';
+
+      const renderRow = (it) => {
+        const ansText = it.abbr ? `${it.en} (${it.abbr})` : it.en;
+        let ansCell = '';
+        let markHtml = '';
+        if (it.status === 'correct') {
+          ansCell = `<span class="rp-t-ok">${escapeHtml(ansText)}</span>`;
+          markHtml = '<span class="rp-mk ok">✓</span>';
+        } else if (it.status === 'wrong') {
+          const left = it.studentInput
+            ? `<del class="rp-t-del">${escapeHtml(it.studentInput)}</del>`
+            : `<span class="rp-t-miss">${escapeHtml(m.blankLabel)}</span>`;
+          ansCell = `${left}<strong class="rp-t-fix">${escapeHtml(ansText)}</strong>`;
+          markHtml = '<span class="rp-mk bad">✗</span>';
+        } else {
+          ansCell = `<span class="rp-t-pend">${escapeHtml(ansText)}</span>`;
+          markHtml = '<span class="rp-mk pend">—</span>';
+        }
+        return (
+          `<tr class="is-${it.status}">`
+          + `<td class="c-n">${it.num}</td>`
+          + `<td class="c-p">${escapeHtml(it.pos || '')}</td>`
+          + `<td class="c-z">${escapeHtml(it.zh)}</td>`
+          + `<td class="c-a">${ansCell}</td>`
+          + `<td class="c-m">${markHtml}</td>`
+          + `</tr>`
+        );
+      };
+
+      const renderTable = (list, padTo = 0) => {
+        let rows = list.map(renderRow).join('');
+        for (let i = list.length; i < padTo; i++) {
+          rows += '<tr class="is-pad"><td colspan="5">&nbsp;</td></tr>';
+        }
+        return (
+          `<table class="rp-tbl">`
+          + `<thead><tr><th class="c-n">#</th><th class="c-p">词性</th><th class="c-z">释义</th><th class="c-a">结果</th><th class="c-m"></th></tr></thead>`
+          + `<tbody>${rows}</tbody></table>`
+        );
+      };
+
+      const tablesHtml = useSingle
+        ? `<div class="rp-cols is-one">${renderTable(items)}</div>`
+        : `<div class="rp-cols"><div class="rp-col">${renderTable(items.slice(0, half))}</div><div class="rp-col">${renderTable(items.slice(half), half)}</div></div>`;
+
+      detailHtml = (
+        `<section class="rp-detail is-${density}">`
+        + `<div class="rp-sec-head"><span class="rp-sec-dot"></span><h2>核对明细</h2><span class="rp-sec-cnt">共 ${summary.total} 词</span></div>`
+        + tablesHtml
+        + `</section>`
+      );
+    }
+  }
+
+  return `<article class="rp-sheet">${headHtml}${focusHtml}${detailHtml}</article>`;
+}
+
+export const CHECK_REPORT_CSS = `
+  .rp-sheet {
+    background: #ffffff;
+    color: #18181b;
+    padding: 20px 22px 18px;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    line-height: 1.42;
+  }
+  .rp-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e4e4e7;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .rp-head-left { flex: 1 1 260px; min-width: 0; }
+  .rp-eyebrow {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11.5px; font-weight: 550; color: #71717a;
+    margin-bottom: 4px;
+  }
+  .rp-sep { color: #d4d4d8; }
+  .rp-title {
+    margin: 0 0 6px; font-size: 19px; font-weight: 700; letter-spacing: -0.02em;
+    color: #18181b; line-height: 1.25;
+  }
+  .rp-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: #71717a; font-variant-numeric: tabular-nums; }
+  .rp-meta strong { color: #18181b; font-weight: 650; }
+  .rp-dot { color: #d4d4d8; }
+  .rp-score-box {
+    flex: none; min-width: 156px; text-align: right;
+  }
+  .rp-score-num { font-variant-numeric: tabular-nums; line-height: 1.05; }
+  .rp-score-num b { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; color: #18181b; }
+  .rp-score-num span { font-size: 13.5px; font-weight: 500; color: #a1a1aa; margin-left: 3px; }
+  .rp-score-sub { font-size: 11.5px; color: #71717a; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .rp-bar { height: 3.5px; background: #f1f5f9; border-radius: 999px; margin-top: 7px; overflow: hidden; }
+  .rp-bar i { display: block; height: 100%; border-radius: 999px; background: #16a34a; }
+  .rp-score-box.is-mid .rp-bar i { background: #d97706; }
+  .rp-score-box.is-low .rp-bar i { background: #dc2626; }
+
+  .rp-sec-head { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; }
+  .rp-sec-head h2 { margin: 0; font-size: 12px; font-weight: 650; color: #52525b; letter-spacing: 0.02em; }
+  .rp-sec-dot { width: 5px; height: 5px; border-radius: 50%; background: #a1a1aa; flex: none; }
+  .rp-sec-dot.bad { background: #e11d48; }
+  .rp-sec-cnt { font-size: 11.5px; color: #a1a1aa; font-variant-numeric: tabular-nums; }
+
+  .rp-focus {
+    background: #fff8f8; border: 1px solid #ffe4e6; border-radius: 12px;
+    padding: 11px 14px; margin-bottom: 14px;
+  }
+  .rp-w-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+  .rp-w-cols.is-one { grid-template-columns: minmax(0, 1fr); }
+  .rp-w-col { display: flex; flex-direction: column; }
+  .rp-w-item {
+    padding: 6px 0; border-bottom: 1px solid #ffe4e6;
+  }
+  .rp-w-item:last-child { border-bottom: none; }
+  .rp-w-main { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .rp-w-num { font-size: 11px; font-weight: 650; color: #e11d48; font-variant-numeric: tabular-nums; min-width: 18px; }
+  .rp-w-en { font-size: 13.5px; font-weight: 700; color: #18181b; }
+  .rp-w-right { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; }
+  .rp-w-del { color: #be123c; text-decoration: line-through; }
+  .rp-w-arr { color: #d4d4d8; }
+  .rp-w-empty { font-size: 11px; color: #be123c; opacity: 0.85; }
+  .rp-w-zh { font-size: 11.5px; color: #52525b; margin-top: 2px; padding-left: 24px; line-height: 1.35; }
+  .rp-w-zh em { font-style: italic; color: #a1a1aa; margin-right: 4px; }
+
+  .rp-perfect {
+    background: #f0fdf4; border: 1px solid #dcfce7; color: #15803d;
+    border-radius: 10px; padding: 9px 14px; font-size: 12.5px; font-weight: 600;
+    margin-bottom: 14px; display: flex; align-items: center; gap: 6px;
+  }
+
+  .rp-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .rp-cols.is-one { grid-template-columns: minmax(0, 1fr); }
+  .rp-tbl {
+    width: 100%; border-collapse: collapse; table-layout: fixed;
+  }
+  .rp-tbl th {
+    color: #71717a; font-size: 10.5px; font-weight: 600;
+    padding: 4px 4px 6px; border-bottom: 1px solid #e4e4e7; text-align: left;
+  }
+  .rp-tbl td {
+    padding: 5px 4px; font-size: 11.2px; line-height: 1.3; vertical-align: middle;
+    border-bottom: 1px solid #f4f4f5; word-break: break-word;
+  }
+  .rp-tbl tbody tr.is-wrong { background: #fff5f5; }
+  .rp-tbl tbody tr.is-wrong td { border-bottom-color: #ffe4e6; }
+  .rp-tbl tbody tr.is-pending { opacity: 0.6; }
+  .rp-tbl .c-n { width: 22px; text-align: right; padding-right: 6px; color: #a1a1aa; font-size: 10.2px; font-variant-numeric: tabular-nums; }
+  .rp-tbl .c-p { width: 32px; text-align: left; font-style: italic; color: #a1a1aa; font-size: 10px; }
+  .rp-tbl .c-z { width: 38%; color: #52525b; }
+  .rp-tbl .c-a { color: #18181b; }
+  .rp-tbl .c-m { width: 20px; text-align: center; }
+  .rp-t-ok { font-weight: 600; color: #18181b; }
+  .rp-t-pend { color: #a1a1aa; }
+  .rp-t-del { color: #be123c; text-decoration: line-through; margin-right: 5px; font-size: 10.5px; opacity: 0.85; }
+  .rp-t-miss { color: #be123c; font-size: 10px; margin-right: 5px; opacity: 0.75; }
+  .rp-t-fix { color: #be123c; font-weight: 700; }
+  .rp-mk { font-weight: 650; font-size: 11.5px; }
+  .rp-mk.ok { color: #16a34a; }
+  .rp-mk.bad { color: #e11d48; }
+  .rp-mk.pend { color: #d4d4d8; }
+
+  .rp-detail.is-compact .rp-tbl td { padding: 3.8px 4px; font-size: 10.6px; }
+  .rp-detail.is-dense .rp-tbl td { padding: 2.8px 3.5px; font-size: 10px; line-height: 1.22; }
+
+  .rp-cloze-blk { border: 1px solid #e4e4e7; border-radius: 10px; margin-bottom: 8px; }
+  .rp-cloze-bh {
+    background: #fafafa; border-bottom: 1px solid #e4e4e7; padding: 5px 10px;
+    font-size: 12px; font-weight: 650; color: #27272a;
+  }
+  .rp-cloze-line {
+    padding: 6px 10px; font-size: 12px; line-height: 1.72; border-bottom: 1px dashed #f4f4f5;
+  }
+  .rp-cloze-line:last-child { border-bottom: none; }
+  .rp-cloze-lbl {
+    display: inline-block; background: #f4f4f5; color: #3f3f46; font-weight: 650;
+    font-size: 11px; border-radius: 5px; padding: 0 6px; margin-right: 6px;
+  }
+  .rp-cloze-tip { color: #71717a; font-size: 11px; margin-left: 4px; }
+  .rp-c-tok { display: inline-flex; align-items: baseline; gap: 3px; padding: 0 5px; border-radius: 5px; margin: 0 1px; }
+  .rp-c-tok sup { font-size: 9.5px; opacity: 0.65; }
+  .rp-c-tok.is-ok { background: #f0fdf4; color: #15803d; font-weight: 650; }
+  .rp-c-tok.is-wrong { background: #fff5f5; border: 1px solid #fecdd3; }
+  .rp-c-tok.is-pending { background: #f4f4f5; color: #71717a; }
+  .rp-c-del { color: #be123c; text-decoration: line-through; font-size: 11px; }
+  .rp-c-blank { color: #be123c; font-size: 10.5px; opacity: 0.8; }
+  .rp-c-fix { color: #be123c; font-weight: 700; }
+`;
+
+export function buildCheckReportHtml(sheet, session = {}) {
+  const model = buildCheckReportModel(sheet, session);
+  const inner = buildCheckReportInnerHtml(model);
+  const titleText = `${model.studentName ? `${model.studentName} - ` : ''}${model.title} ${model.checkModeLabel}报告`;
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>${escapeHtml(titleText)}</title>
+<style>
+  @page { size: A4 portrait; margin: 8mm 10mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #ffffff;
+    color: #0f172a;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  ${CHECK_REPORT_CSS}
+  @media print {
+    .rp-sheet { padding: 4px 2px; border-top-width: 2.5pt; }
+    .rp-focus { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>${inner}</body>
+</html>`;
+}

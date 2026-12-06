@@ -4,9 +4,10 @@
 (() => {
   if (globalThis.wayonSupplements || typeof document === 'undefined') return;
 
-  const ASSET_VER = '20261206-07';
+  const ASSET_VER = '20261206-08';
   const STORAGE_BUCKET = 'wayon-supplements';
   const CLOUD_TIMEOUT_MS = 25000;
+  const RECENT_STUDENTS_KEY = 'wayon-sp-recent-students-v1';
 
   const SVG = {
     print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V4h12v5"/><rect x="6" y="14" width="12" height="6" rx="1"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>',
@@ -20,6 +21,9 @@
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M18 6l-1 14H7L6 6"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     checkSq: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8.5 12.5l2.5 2.5 5-5.5"/></svg>',
+    clipboardCheck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v2H8V5a1 1 0 0 1 1-1z"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="M9 14l2 2 4-4"/></svg>',
+    image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>',
+    speaker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',
   };
 
   let corePromise = null;
@@ -236,6 +240,625 @@
     }
   }
 
+  function readRecentStudents() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(RECENT_STUDENTS_KEY) || '[]');
+      return Array.isArray(raw) ? raw.map((s) => String(s || '').trim()).filter(Boolean) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function rememberRecentStudent(name) {
+    const clean = String(name || '').trim();
+    if (!clean) return;
+    const prev = readRecentStudents().filter((s) => s !== clean);
+    const next = [clean, ...prev].slice(0, 24);
+    try { localStorage.setItem(RECENT_STUDENTS_KEY, JSON.stringify(next)); } catch {}
+  }
+
+  // Pure Canvas 2D renderer for lightweight, crisp 2x Retina PNG check reports (zero external deps, zero Safari taint)
+  const REPORT_FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif';
+
+  function wrapCanvasText(ctx, text, maxWidth) {
+    const raw = String(text || '');
+    if (!raw) return [''];
+    if (ctx.measureText(raw).width <= maxWidth) return [raw];
+    const lines = [];
+    let cur = '';
+    for (const ch of raw) {
+      if (ch === '\n') {
+        lines.push(cur);
+        cur = '';
+        continue;
+      }
+      const next = cur + ch;
+      if (cur && ctx.measureText(next).width > maxWidth) {
+        // Break neatly at the last space for English runs when reasonable
+        const lastSpace = cur.lastIndexOf(' ');
+        if (lastSpace > 4 && /[A-Za-z0-9]/.test(ch)) {
+          lines.push(cur.slice(0, lastSpace));
+          cur = cur.slice(lastSpace + 1) + ch;
+        } else {
+          lines.push(cur);
+          cur = ch;
+        }
+      } else {
+        cur = next;
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines.length ? lines : [''];
+  }
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function renderCheckReportCanvas(model) {
+    const W = 760;
+    const PAD_X = 32;
+    const PAD_TOP = 28;
+    const PAD_BOT = 26;
+    const INNER_W = W - PAD_X * 2;
+    const DPR = 2;
+
+    const measureCanvas = document.createElement('canvas');
+    const mctx = measureCanvas.getContext('2d');
+    const setFont = (ctx, weight, size, italic = false) => {
+      ctx.font = `${italic ? 'italic ' : ''}${weight} ${size}px ${REPORT_FONT}`;
+    };
+
+    const { summary } = model;
+    const unitWord = model.kind === 'cloze_sheet' ? '空' : '词';
+    const scoreDenom = summary.pendingCount > 0 ? summary.checkedCount : summary.total;
+    const stuDisplay = model.studentName || '未填写姓名';
+    const scoreSub = summary.pendingCount > 0
+      ? `已检 ${summary.checkedCount}/${summary.total} ${unitWord} · 错 ${summary.wrongCount}`
+      : (summary.wrongCount > 0 ? `正确率 ${summary.accuracyText} · 错 ${summary.wrongCount} ${unitWord}` : `正确率 ${summary.accuracyText} · 全对`);
+    const accColor = summary.accuracyPct >= 90 ? '#16a34a' : summary.accuracyPct >= 75 ? '#d97706' : '#dc2626';
+
+    // --- Pass 1: Measure layout ---
+    let y = PAD_TOP;
+
+    // Header
+    const headLeftW = INNER_W - 186;
+    setFont(mctx, '700', 19);
+    const titleLines = wrapCanvasText(mctx, model.unitTitle || model.title, headLeftW);
+    const headLeftH = 18 + titleLines.length * 25 + 6 + 18;
+    const headH = Math.max(headLeftH, 68);
+    const headerBottomY = y + headH + 14;
+    y = headerBottomY + 16;
+
+    // Focus block (wrong items or perfect badge)
+    let focusLayout = null;
+    if (model.layout !== 'table_only') {
+      if (model.wrongItems.length > 0) {
+        const singleCol = model.wrongItems.length <= 3 || model.kind === 'cloze_sheet';
+        const boxPadX = 16;
+        const boxPadY = 13;
+        const colGap = 20;
+        const colW = singleCol ? (INNER_W - boxPadX * 2) : (INNER_W - boxPadX * 2 - colGap) / 2;
+        const measureWrongItem = (it) => {
+          const ansDisplay = it.abbr ? `${it.en} (${it.abbr})` : it.en;
+          setFont(mctx, '700', 13.5);
+          const ansW = mctx.measureText(ansDisplay).width;
+          const wrongText = it.studentInput || model.blankLabel;
+          setFont(mctx, '400', it.studentInput ? 11.5 : 11);
+          const wrongW = mctx.measureText(wrongText).width;
+          const stackWrong = (26 + ansW + 12 + wrongW) > colW;
+          const ansLines = wrapCanvasText(mctx, ansDisplay, colW - 26);
+          setFont(mctx, '400', 11.5);
+          const zhText = `${it.pos ? `${it.pos} ` : ''}${it.zh}`;
+          const zhLines = wrapCanvasText(mctx, zhText, colW - 26);
+          const topH = Math.max(1, ansLines.length) * 18 + (stackWrong ? 16 : 0);
+          const h = 8 + topH + zhLines.length * 15.5 + 8;
+          return { it, ansDisplay, ansLines, wrongText, stackWrong, zhLines, h };
+        };
+        const measured = model.wrongItems.map(measureWrongItem);
+        const wHalf = singleCol ? measured.length : Math.ceil(measured.length / 2);
+        const leftCol = measured.slice(0, wHalf);
+        const rightCol = singleCol ? [] : measured.slice(wHalf);
+        const leftH = leftCol.reduce((s, r) => s + r.h, 0);
+        const rightH = rightCol.reduce((s, r) => s + r.h, 0);
+        const bodyH = Math.max(leftH, rightH);
+        const boxH = boxPadY + 22 + bodyH + 6;
+        focusLayout = { kind: 'wrong', y, boxH, boxPadX, boxPadY, colGap, colW, singleCol, leftCol, rightCol };
+        y += boxH + 16;
+      } else if (summary.pendingCount === 0 && summary.total > 0) {
+        const boxH = 40;
+        focusLayout = { kind: 'perfect', y, boxH };
+        y += boxH + 16;
+      }
+    }
+
+    // Detail section
+    let detailLayout = null;
+    if (model.layout !== 'wrong_only') {
+      const secStartY = y;
+      y += 24; // section heading
+      if (model.kind === 'cloze_sheet') {
+        const blocks = [];
+        for (const blk of model.clozeBlocks) {
+          const bPadX = 14;
+          const bW = INNER_W - bPadX * 2;
+          const lines = [];
+          for (const ln of blk.lines) {
+            const parts = [];
+            if (ln.label) parts.push(`【${ln.label}】`);
+            for (const seg of ln.segments) {
+              if (seg.type === 'text') parts.push(seg.text);
+              else if (seg.status === 'wrong') {
+                const wrong = seg.studentInput || model.blankLabel;
+                parts.push(`[#${seg.num} ${wrong} → ${seg.en}]`);
+              } else {
+                parts.push(`[#${seg.num} ${seg.en} ✓]`);
+              }
+            }
+            if (ln.tip) parts.push(` ${ln.tip}`);
+            setFont(mctx, '400', 12);
+            const wrapped = wrapCanvasText(mctx, parts.join(''), bW);
+            const hasWrong = ln.segments.some((s) => s.type === 'blank' && s.status === 'wrong');
+            lines.push({ wrapped, hasWrong, h: wrapped.length * 18 + 12 });
+          }
+          const titleH = blk.title ? 28 : 0;
+          const bodyH = lines.reduce((s, l) => s + l.h, 0);
+          const totalH = titleH + bodyH;
+          blocks.push({ title: blk.title, titleH, lines, y, totalH, bPadX });
+          y += totalH + 10;
+        }
+        detailLayout = { kind: 'cloze', secStartY, blocks };
+      } else {
+        const items = model.items;
+        const singleCol = items.length < 10;
+        const half = singleCol ? items.length : Math.ceil(items.length / 2);
+        const colGap = 18;
+        const tblW = singleCol ? INNER_W : (INNER_W - colGap) / 2;
+        const cNum = 22;
+        const cPos = 32;
+        const cMark = 18;
+        const cZh = Math.round((tblW - cNum - cPos - cMark) * 0.46);
+        const cAns = tblW - cNum - cPos - cMark - cZh;
+
+        const measureRow = (it) => {
+          if (!it) return null;
+          setFont(mctx, '400', 11.2);
+          const zhLines = wrapCanvasText(mctx, it.zh, cZh - 8);
+          const ansText = it.abbr ? `${it.en} (${it.abbr})` : it.en;
+          let ansLines = [];
+          let wrongLines = [];
+          if (it.status === 'wrong') {
+            const rawWrong = it.studentInput || model.blankLabel;
+            setFont(mctx, '400', 10.2);
+            wrongLines = wrapCanvasText(mctx, rawWrong, cAns - 8);
+            setFont(mctx, '700', 11.2);
+            ansLines = wrapCanvasText(mctx, ansText, cAns - 8);
+          } else {
+            setFont(mctx, '600', 11.2);
+            ansLines = wrapCanvasText(mctx, ansText, cAns - 8);
+          }
+          const zhH = zhLines.length * 14.5;
+          const ansH = ansLines.length * 14.5 + wrongLines.length * 13.5;
+          const h = Math.max(25, Math.ceil(Math.max(zhH, ansH)) + 10);
+          return { it, zhLines, ansLines, wrongLines, h };
+        };
+
+        const leftRows = items.slice(0, half).map(measureRow);
+        const rightRows = singleCol ? [] : items.slice(half).map(measureRow);
+        const rowHeights = [];
+        for (let i = 0; i < half; i++) {
+          const lh = leftRows[i]?.h || 25;
+          const rh = rightRows[i]?.h || 25;
+          rowHeights.push(Math.max(lh, rh));
+        }
+        const thH = 24;
+        const tableStartY = y;
+        const totalRowsH = rowHeights.reduce((s, h) => s + h, 0);
+        y += thH + totalRowsH;
+        detailLayout = {
+          kind: 'vocab',
+          secStartY,
+          tableStartY,
+          thH,
+          singleCol,
+          colGap,
+          tblW,
+          cols: { cNum, cPos, cZh, cAns, cMark },
+          leftRows,
+          rightRows,
+          rowHeights,
+        };
+      }
+    }
+
+    const totalH = Math.ceil(y + PAD_BOT);
+
+    // --- Pass 2: Paint crisp 2x Retina Canvas ---
+    const canvas = document.createElement('canvas');
+    canvas.width = W * DPR;
+    canvas.height = totalH * DPR;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(DPR, DPR);
+    ctx.textBaseline = 'top';
+
+    // Crisp white paper background
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, totalH);
+
+    // Header Left
+    let cy = PAD_TOP;
+    const eyebrow = [model.series, model.checkModeLabel].filter(Boolean).join(' / ');
+    setFont(ctx, '500', 11.5);
+    ctx.fillStyle = '#71717a';
+    ctx.fillText(eyebrow, PAD_X, cy);
+    cy += 18;
+
+    setFont(ctx, '700', 19);
+    ctx.fillStyle = '#18181b';
+    for (const ln of titleLines) {
+      ctx.fillText(ln, PAD_X, cy);
+      cy += 25;
+    }
+    cy += 4;
+    setFont(ctx, '400', 12.5);
+    ctx.fillStyle = '#71717a';
+    ctx.fillText('学员 ', PAD_X, cy);
+    const lblW = ctx.measureText('学员 ').width;
+    setFont(ctx, '600', 12.5);
+    ctx.fillStyle = '#18181b';
+    ctx.fillText(stuDisplay, PAD_X + lblW, cy);
+    const stuW = ctx.measureText(stuDisplay).width;
+    setFont(ctx, '400', 12.5);
+    ctx.fillStyle = '#71717a';
+    ctx.fillText(`   ·   ${model.dateStr}`, PAD_X + lblW + stuW, cy);
+
+    // Header Right (Score)
+    const rightX = W - PAD_X;
+    const scoreDenText = `/ ${scoreDenom}`;
+    setFont(ctx, '500', 13.5);
+    const denW = ctx.measureText(scoreDenText).width;
+    ctx.fillStyle = '#a1a1aa';
+    ctx.fillText(scoreDenText, rightX - denW, PAD_TOP + 12);
+
+    const scoreNumText = String(summary.correctCount);
+    setFont(ctx, '700', 27);
+    const numW = ctx.measureText(scoreNumText).width;
+    ctx.fillStyle = '#18181b';
+    ctx.fillText(scoreNumText, rightX - denW - 5 - numW, PAD_TOP + 2);
+
+    setFont(ctx, '400', 11.5);
+    const subW = ctx.measureText(scoreSub).width;
+    ctx.fillStyle = '#71717a';
+    ctx.fillText(scoreSub, rightX - subW, PAD_TOP + 34);
+
+    const barW = 152;
+    const barX = rightX - barW;
+    const barY = PAD_TOP + 54;
+    drawRoundedRect(ctx, barX, barY, barW, 4, 2);
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fill();
+    const fillW = Math.max(0, Math.min(barW, (barW * summary.accuracyPct) / 100));
+    if (fillW > 0) {
+      drawRoundedRect(ctx, barX, barY, Math.max(4, fillW), 4, 2);
+      ctx.fillStyle = accColor;
+      ctx.fill();
+    }
+
+    // Header divider
+    ctx.strokeStyle = '#e4e4e7';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(PAD_X, headerBottomY);
+    ctx.lineTo(W - PAD_X, headerBottomY);
+    ctx.stroke();
+
+    // Focus block
+    if (focusLayout) {
+      if (focusLayout.kind === 'perfect') {
+        drawRoundedRect(ctx, PAD_X, focusLayout.y, INNER_W, focusLayout.boxH, 10);
+        ctx.fillStyle = '#f0fdf4';
+        ctx.fill();
+        ctx.strokeStyle = '#dcfce7';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        setFont(ctx, '600', 12.5);
+        ctx.fillStyle = '#15803d';
+        ctx.fillText(`✓  本次全部掌握，零错${unitWord}（${summary.correctCount} / ${summary.total}）`, PAD_X + 14, focusLayout.y + 13);
+      } else {
+        const fl = focusLayout;
+        drawRoundedRect(ctx, PAD_X, fl.y, INNER_W, fl.boxH, 12);
+        ctx.fillStyle = '#fff8f8';
+        ctx.fill();
+        ctx.strokeStyle = '#ffe4e6';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Section heading inside focus card
+        const hx = PAD_X + fl.boxPadX;
+        const hy = fl.y + fl.boxPadY;
+        ctx.beginPath();
+        ctx.arc(hx + 3, hy + 7, 2.8, 0, Math.PI * 2);
+        ctx.fillStyle = '#e11d48';
+        ctx.fill();
+        setFont(ctx, '600', 12);
+        ctx.fillStyle = '#52525b';
+        ctx.fillText(`待巩固错${unitWord}`, hx + 11, hy);
+        const tW = ctx.measureText(`待巩固错${unitWord}`).width;
+        setFont(ctx, '400', 11.5);
+        ctx.fillStyle = '#a1a1aa';
+        ctx.fillText(`${model.wrongItems.length} ${unitWord}`, hx + 18 + tW, hy + 0.5);
+
+        const drawWrongCol = (colItems, startX) => {
+          let iy = hy + 22;
+          colItems.forEach((entry, idx) => {
+            const { it, ansLines, wrongText, stackWrong, zhLines, h } = entry;
+            // Number
+            setFont(ctx, '600', 11.5);
+            ctx.fillStyle = '#e11d48';
+            ctx.fillText(`${it.num}.`, startX, iy + 7);
+
+            // Word (wrapped safely if very long)
+            setFont(ctx, '700', 13.5);
+            ctx.fillStyle = '#18181b';
+            ansLines.forEach((aln, aIdx) => {
+              ctx.fillText(aln, startX + 26, iy + 5.5 + aIdx * 18);
+            });
+
+            // Wrong spelling or blank label (right-aligned if fits, else stacked cleanly below)
+            const colRightX = startX + fl.colW;
+            const wrongY = stackWrong ? (iy + 5.5 + ansLines.length * 18) : (iy + 7);
+            if (it.studentInput) {
+              setFont(ctx, '400', 11.5);
+              const ww = ctx.measureText(wrongText).width;
+              const wx = stackWrong ? (startX + 26) : (colRightX - ww);
+              ctx.fillStyle = '#be123c';
+              ctx.fillText(wrongText, wx, wrongY);
+              ctx.strokeStyle = '#be123c';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(wx - 1, wrongY + 6);
+              ctx.lineTo(wx + ww + 1, wrongY + 6);
+              ctx.stroke();
+            } else {
+              setFont(ctx, '400', 11);
+              const bw = ctx.measureText(wrongText).width;
+              const bx = stackWrong ? (startX + 26) : (colRightX - bw);
+              ctx.fillStyle = 'rgba(190, 18, 60, 0.78)';
+              ctx.fillText(wrongText, bx, wrongY + 0.5);
+            }
+
+            // Meaning lines
+            const zhY = iy + 7 + ansLines.length * 18 + (stackWrong ? 16 : 0);
+            setFont(ctx, '400', 11.5);
+            ctx.fillStyle = '#52525b';
+            zhLines.forEach((zln, zIdx) => {
+              ctx.fillText(zln, startX + 26, zhY + zIdx * 15.5);
+            });
+
+            if (idx < colItems.length - 1) {
+              ctx.strokeStyle = '#ffe4e6';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(startX, iy + h);
+              ctx.lineTo(startX + fl.colW, iy + h);
+              ctx.stroke();
+            }
+            iy += h;
+          });
+        };
+
+        drawWrongCol(fl.leftCol, hx);
+        if (!fl.singleCol && fl.rightCol.length) {
+          drawWrongCol(fl.rightCol, hx + fl.colW + fl.colGap);
+        }
+      }
+    }
+
+    // Detail section
+    if (detailLayout) {
+      const sy = detailLayout.secStartY;
+      ctx.beginPath();
+      ctx.arc(PAD_X + 3, sy + 7, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#a1a1aa';
+      ctx.fill();
+      setFont(ctx, '600', 12);
+      ctx.fillStyle = '#52525b';
+      ctx.fillText('核对明细', PAD_X + 11, sy);
+      const dTW = ctx.measureText('核对明细').width;
+      setFont(ctx, '400', 11.5);
+      ctx.fillStyle = '#a1a1aa';
+      ctx.fillText(`共 ${summary.total} ${unitWord}`, PAD_X + 18 + dTW, sy + 0.5);
+
+      if (detailLayout.kind === 'cloze') {
+        for (const blk of detailLayout.blocks) {
+          drawRoundedRect(ctx, PAD_X, blk.y, INNER_W, blk.totalH, 10);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.strokeStyle = '#e4e4e7';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          let by = blk.y;
+          if (blk.title) {
+            ctx.fillStyle = '#fafafa';
+            ctx.fillRect(PAD_X + 1, by + 1, INNER_W - 2, blk.titleH - 1);
+            setFont(ctx, '600', 12);
+            ctx.fillStyle = '#27272a';
+            ctx.fillText(blk.title, PAD_X + blk.bPadX, by + 7);
+            by += blk.titleH;
+            ctx.strokeStyle = '#e4e4e7';
+            ctx.beginPath();
+            ctx.moveTo(PAD_X, by);
+            ctx.lineTo(PAD_X + INNER_W, by);
+            ctx.stroke();
+          }
+          blk.lines.forEach((ln, idx) => {
+            if (ln.hasWrong) {
+              ctx.fillStyle = '#fff5f5';
+              ctx.fillRect(PAD_X + 1, by, INNER_W - 2, ln.h);
+            }
+            setFont(ctx, '400', 12);
+            ctx.fillStyle = ln.hasWrong ? '#9f1239' : '#27272a';
+            ln.wrapped.forEach((wln, wIdx) => {
+              ctx.fillText(wln, PAD_X + blk.bPadX, by + 6 + wIdx * 18);
+            });
+            if (idx < blk.lines.length - 1) {
+              ctx.strokeStyle = '#f4f4f5';
+              ctx.beginPath();
+              ctx.moveTo(PAD_X + 8, by + ln.h);
+              ctx.lineTo(PAD_X + INNER_W - 8, by + ln.h);
+              ctx.stroke();
+            }
+            by += ln.h;
+          });
+        }
+      } else {
+        const dl = detailLayout;
+        const { cNum, cPos, cZh, cAns, cMark } = dl.cols;
+
+        const drawVocabTable = (rows, startX) => {
+          let ty = dl.tableStartY;
+          // Table header
+          setFont(ctx, '600', 10.5);
+          ctx.fillStyle = '#71717a';
+          ctx.fillText('#', startX + 6, ty + 4);
+          ctx.fillText('词性', startX + cNum + 3, ty + 4);
+          ctx.fillText('释义', startX + cNum + cPos + 4, ty + 4);
+          ctx.fillText('结果', startX + cNum + cPos + cZh + 4, ty + 4);
+          ctx.strokeStyle = '#e4e4e7';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(startX, ty + dl.thH);
+          ctx.lineTo(startX + dl.tblW, ty + dl.thH);
+          ctx.stroke();
+          ty += dl.thH;
+
+          rows.forEach((entry, idx) => {
+            const rh = dl.rowHeights[idx];
+            if (!entry) {
+              ty += rh;
+              return;
+            }
+            const { it, zhLines, ansLines, wrongLines } = entry;
+            const isWrong = it.status === 'wrong';
+            const isPend = it.status === 'pending';
+
+            if (isWrong) {
+              drawRoundedRect(ctx, startX, ty + 1, dl.tblW, rh - 2, 4);
+              ctx.fillStyle = '#fff5f5';
+              ctx.fill();
+            }
+
+            // Num
+            setFont(ctx, '500', 10.2);
+            ctx.fillStyle = isWrong ? '#e11d48' : '#a1a1aa';
+            const nStr = String(it.num);
+            const nw = ctx.measureText(nStr).width;
+            ctx.fillText(nStr, startX + cNum - 4 - nw, ty + 6.5);
+
+            // POS
+            if (it.pos) {
+              setFont(ctx, '400', 10, true);
+              ctx.fillStyle = '#a1a1aa';
+              ctx.fillText(it.pos.slice(0, 8), startX + cNum + 3, ty + 6.5);
+            }
+
+            // Chinese meaning
+            setFont(ctx, '400', 11.2);
+            ctx.fillStyle = isPend ? '#a1a1aa' : '#52525b';
+            const zhBlockH = zhLines.length * 14.5;
+            const zhStartY = ty + Math.max(5, (rh - zhBlockH) / 2);
+            zhLines.forEach((zln, zIdx) => {
+              ctx.fillText(zln, startX + cNum + cPos + 4, zhStartY + zIdx * 14.5);
+            });
+
+            // Result cell
+            const ansX = startX + cNum + cPos + cZh + 4;
+            if (isWrong) {
+              const totalAnsH = ansLines.length * 14.5 + wrongLines.length * 13.5;
+              let ay = ty + Math.max(4, (rh - totalAnsH) / 2);
+              setFont(ctx, '400', 10.2);
+              ctx.fillStyle = 'rgba(190, 18, 60, 0.8)';
+              for (const wln of wrongLines) {
+                ctx.fillText(wln, ansX, ay);
+                if (it.studentInput) {
+                  const ww = ctx.measureText(wln).width;
+                  ctx.strokeStyle = 'rgba(190, 18, 60, 0.75)';
+                  ctx.lineWidth = 0.9;
+                  ctx.beginPath();
+                  ctx.moveTo(ansX, ay + 5.5);
+                  ctx.lineTo(ansX + ww, ay + 5.5);
+                  ctx.stroke();
+                }
+                ay += 13.5;
+              }
+              setFont(ctx, '700', 11.2);
+              ctx.fillStyle = '#be123c';
+              ansLines.forEach((aln, aIdx) => {
+                ctx.fillText(aln, ansX, ay + aIdx * 14.5);
+              });
+            } else {
+              setFont(ctx, isPend ? '400' : '600', 11.2);
+              ctx.fillStyle = isPend ? '#a1a1aa' : '#18181b';
+              const aBlockH = ansLines.length * 14.5;
+              const aStartY = ty + Math.max(5, (rh - aBlockH) / 2);
+              ansLines.forEach((aln, aIdx) => {
+                ctx.fillText(aln, ansX, aStartY + aIdx * 14.5);
+              });
+            }
+
+            // Mark
+            const markX = startX + cNum + cPos + cZh + cAns + 4;
+            setFont(ctx, '700', 11.5);
+            if (it.status === 'correct') {
+              ctx.fillStyle = '#16a34a';
+              ctx.fillText('✓', markX, ty + (rh - 13) / 2);
+            } else if (isWrong) {
+              ctx.fillStyle = '#e11d48';
+              ctx.fillText('✗', markX, ty + (rh - 13) / 2);
+            } else {
+              ctx.fillStyle = '#d4d4d8';
+              ctx.fillText('—', markX, ty + (rh - 13) / 2);
+            }
+
+            // Subtle row hairline
+            ctx.strokeStyle = isWrong ? '#ffe4e6' : '#f4f4f5';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(startX, ty + rh);
+            ctx.lineTo(startX + dl.tblW, ty + rh);
+            ctx.stroke();
+
+            ty += rh;
+          });
+        };
+
+        drawVocabTable(dl.leftRows, PAD_X);
+        if (!dl.singleCol && dl.rightRows.length) {
+          drawVocabTable(dl.rightRows, PAD_X + dl.tblW + dl.colGap);
+        }
+      }
+    }
+
+    return canvas;
+  }
+
+  function canvasToPngBlob(canvas) {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error('导出 PNG 失败'));
+      }, 'image/png');
+    });
+  }
+
   const sharedState = {
     sheets: [],
     loaded: false,
@@ -247,6 +870,7 @@
     batchMode: false,
     selectedIds: new Set(),
     ownerId: '',
+    studentNames: null,
   };
 
   function createController({ container, topbarRight }) {
@@ -359,6 +983,614 @@
       }
     }
 
+    async function loadStudentSuggestions() {
+      const merged = new Set(readRecentStudents());
+      if (Array.isArray(sharedState.studentNames)) {
+        for (const n of sharedState.studentNames) merged.add(n);
+        return [...merged];
+      }
+      const client = getClient();
+      if (client) {
+        try {
+          const { data } = await withTimeout(
+            client.from('wayon_student_profiles').select('name').order('name', { ascending: true }),
+            8000,
+            '加载学生列表超时'
+          );
+          const names = (Array.isArray(data) ? data : [])
+            .map((r) => String(r?.name || '').trim())
+            .filter(Boolean);
+          sharedState.studentNames = names;
+          for (const n of names) merged.add(n);
+        } catch {
+          sharedState.studentNames = [];
+        }
+      }
+      return [...merged];
+    }
+
+    function ensureReportStyleTag(core) {
+      if (document.getElementById('wayon-sp-report-css') || !core?.CHECK_REPORT_CSS) return;
+      const style = document.createElement('style');
+      style.id = 'wayon-sp-report-css';
+      style.textContent = core.CHECK_REPORT_CSS;
+      document.head.appendChild(style);
+    }
+
+    async function openCheckDialog(sheet) {
+      if (!sheet || sheet.kind === 'file_sheet') {
+        showToast('PDF 附件暂不支持在线检查，请优先使用结构化默写卷', true);
+        return;
+      }
+      const core = await loadCore();
+      ensureReportStyleTag(core);
+      const baseItems = core.extractCheckItems(sheet);
+      if (!baseItems.length) {
+        showToast('当前卷子没有可检查的题项', true);
+        return;
+      }
+
+      const dlg = make('dialog', 'sp-dialog sp-check-dlg');
+      dlg.setAttribute('aria-labelledby', 'sp-chk-title');
+      dlg.setAttribute('closedby', 'closerequest');
+
+      const state = {
+        step: 'check', // 'check' | 'report'
+        defaultStatus: 'correct', // 'correct' (全对起手) | 'pending' (逐题抽查)
+        marks: new Map(), // num -> { status: 'correct'|'wrong'|'pending', studentInput: '' }
+        hideEn: false,
+        wrongOnly: false,
+        shuffled: false,
+        displayOrder: baseItems.map((it) => it.num),
+        studentName: '',
+        dateStr: core.formatLocalDateISO(),
+        checkMode: 'dictation',
+        includeFullDetail: true,
+      };
+
+      const itemByNum = new Map(baseItems.map((it) => [it.num, it]));
+      const getStatus = (num) => state.marks.get(num)?.status || state.defaultStatus;
+      const getInput = (num) => state.marks.get(num)?.studentInput || '';
+      const setMark = (num, status, studentInput = getInput(num)) => {
+        state.marks.set(num, { status, studentInput });
+      };
+
+      const studentDatalistId = `sp-stu-dl-${Date.now()}`;
+      const studentDatalist = make('datalist');
+      studentDatalist.id = studentDatalistId;
+      const populateDatalist = (names) => {
+        studentDatalist.textContent = '';
+        for (const n of names) {
+          const opt = document.createElement('option');
+          opt.value = n;
+          studentDatalist.append(opt);
+        }
+      };
+      populateDatalist(readRecentStudents());
+      void loadStudentSuggestions().then(populateDatalist);
+
+      const head = make('div', 'sp-dlg-head');
+      const headMain = make('div', 'sp-chk-head-main');
+      const h1 = make('h1', '', `${sheet.title}`);
+      h1.id = 'sp-chk-title';
+      const liveStat = make('span', 'sp-chk-live');
+      liveStat.setAttribute('aria-live', 'polite');
+      headMain.append(h1, liveStat);
+
+      const headRight = make('div', 'sp-chk-head-right');
+      const stepSwitch = make('div', 'sp-seg');
+      const btnStepCheck = makeBtn('sp-seg-btn on', '1. 在线检查', () => {
+        state.step = 'check';
+        renderDialog();
+      });
+      const btnStepReport = makeBtn('sp-seg-btn', '2. 生成报告', () => {
+        state.step = 'report';
+        renderDialog();
+      });
+      stepSwitch.append(btnStepCheck, btnStepReport);
+      const closeBtn = makeBtn('sp-dlg-close', '', () => dlg.close(), { svg: SVG.close, tip: '关闭' });
+      headRight.append(stepSwitch, closeBtn);
+      head.append(headMain, headRight);
+
+      const body = make('div', 'sp-dlg-body');
+      const foot = make('div', 'sp-dlg-foot');
+
+      const updateLiveStat = () => {
+        const sum = core.summarizeCheckSession(baseItems, state.marks, { defaultStatus: state.defaultStatus });
+        const unitWord = sheet.kind === 'cloze_sheet' ? '空' : '词';
+        if (sum.pendingCount > 0) {
+          liveStat.textContent = `已检 ${sum.checkedCount}/${sum.total} ${unitWord} · 对 ${sum.correctCount} · 错 ${sum.wrongCount}`;
+        } else {
+          liveStat.textContent = `得分 ${sum.correctCount}/${sum.total} · ${sum.accuracyText}${sum.wrongCount ? ` · 错 ${sum.wrongCount} ${unitWord}` : ' · 全对'}`;
+        }
+        return sum;
+      };
+
+      const buildCurrentModel = () => core.buildCheckReportModel(sheet, {
+        items: baseItems,
+        marks: state.marks,
+        defaultStatus: state.defaultStatus,
+        studentName: state.studentName,
+        dateStr: state.dateStr,
+        checkMode: state.checkMode,
+        layout: state.includeFullDetail ? 'full_focus' : 'wrong_only',
+      });
+
+      const renderCheckStep = () => {
+        const prevScroll = body.scrollTop;
+        body.textContent = '';
+        foot.textContent = '';
+        const sum = updateLiveStat();
+
+        // Compact control bar
+        const ctrlBar = make('div', 'sp-chk-bar');
+        const modeSeg = make('div', 'sp-seg sm');
+        modeSeg.append(
+          makeBtn(`sp-seg-btn${state.defaultStatus === 'correct' ? ' on' : ''}`, '全对起手（点标错题）', () => {
+            state.defaultStatus = 'correct';
+            for (const [num, m] of state.marks.entries()) {
+              if (m.status === 'pending') state.marks.delete(num);
+            }
+            renderCheckStep();
+          }),
+          makeBtn(`sp-seg-btn${state.defaultStatus === 'pending' ? ' on' : ''}`, '逐题抽查', () => {
+            state.defaultStatus = 'pending';
+            renderCheckStep();
+          })
+        );
+
+        const toolRow = make('div', 'sp-chk-tools');
+        if (sheet.kind === 'vocab_sheet') {
+          toolRow.append(
+            makeBtn(`sp-pill sub${state.hideEn ? ' on' : ''}`, state.hideEn ? '显示英文' : '遮住英文', () => {
+              state.hideEn = !state.hideEn;
+              renderCheckStep();
+            }),
+            makeBtn(`sp-pill sub${state.shuffled ? ' on' : ''}`, state.shuffled ? '恢复原序' : '乱序抽查', () => {
+              state.shuffled = !state.shuffled;
+              state.displayOrder = state.shuffled
+                ? core.shuffleArray(baseItems.map((it) => it.num))
+                : baseItems.map((it) => it.num);
+              renderCheckStep();
+            })
+          );
+        }
+        toolRow.append(
+          makeBtn(`sp-pill sub${state.wrongOnly ? ' on' : ''}`, `只看错题 (${sum.wrongCount})`, () => {
+            state.wrongOnly = !state.wrongOnly;
+            renderCheckStep();
+          }),
+          makeBtn('sp-pill sub', '重置', () => {
+            state.marks.clear();
+            state.wrongOnly = false;
+            renderCheckStep();
+          })
+        );
+        ctrlBar.append(modeSeg, toolRow);
+
+        // Quick wrong input form
+        const quickForm = make('form', 'sp-quick-form');
+        const quickInp = make('input', 'sp-input sp-quick-inp');
+        quickInp.type = 'text';
+        quickInp.setAttribute('autocorrect', 'off');
+        quickInp.setAttribute('autocapitalize', 'none');
+        quickInp.setAttribute('spellcheck', 'false');
+        quickInp.placeholder = '快捷标错：输入题号或「题号:误写」，如 7 8 17 25 或 2:moderater, 6:switch off';
+        quickInp.setAttribute('aria-label', '快捷标错输入');
+        const quickBtn = makeBtn('sp-btn sm', '标错', null, { type: 'submit' });
+        quickForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const parsed = core.parseQuickWrongInput(quickInp.value, baseItems.length);
+          if (!parsed.entries.length) {
+            showToast('未识别到有效题号（范围 1–' + baseItems.length + '）', true);
+            return;
+          }
+          for (const ent of parsed.entries) {
+            setMark(ent.num, 'wrong', ent.studentInput || getInput(ent.num));
+          }
+          quickInp.value = '';
+          const msg = `已标错 ${parsed.entries.length} 题：#${parsed.entries.map((x) => x.num).join(', #')}`;
+          showToast(parsed.ignored.length ? `${msg}（忽略无效项：${parsed.ignored.join(', ')}）` : msg);
+          renderCheckStep();
+        });
+        quickInp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && e.isComposing) e.preventDefault();
+        });
+        quickForm.append(quickInp, quickBtn);
+        body.append(ctrlBar, quickForm);
+
+        // Items rendering
+        if (sheet.kind === 'cloze_sheet') {
+          const wrap = make('div', 'sp-chk-cloze-wrap');
+          let num = 1;
+          for (const blk of sheet.payload?.blocks || []) {
+            const box = make('div', 'sp-cloze-pblk');
+            if (blk.title) box.append(make('div', 'sp-cloze-phead', blk.title));
+            for (const ln of blk.lines || []) {
+              const row = make('div', 'sp-cloze-pline sp-chk-cloze-line');
+              const lineContent = make('div', 'sp-chk-cloze-txt');
+              if (ln.label) lineContent.append(make('b', '', `${ln.label}：`));
+              const raw = String(ln.text || '');
+              const lineWrongNums = [];
+              let last = 0;
+              let lineHasVisible = !state.wrongOnly;
+              for (const m of raw.matchAll(/\[\[([^\[\]]+?)\]\]/g)) {
+                if (m.index > last) lineContent.append(document.createTextNode(raw.slice(last, m.index)));
+                const curNum = num++;
+                const ans = m[1].trim();
+                const st = getStatus(curNum);
+                if (st === 'wrong') {
+                  lineWrongNums.push({ num: curNum, ans });
+                  lineHasVisible = true;
+                }
+                const tok = make('button', `sp-chk-tok is-${st}`);
+                tok.type = 'button';
+                tok.setAttribute('aria-pressed', st === 'wrong' ? 'true' : 'false');
+                tok.append(make('sup', '', `#${curNum}`), make('span', '', ans), make('i', '', st === 'wrong' ? '✗' : st === 'correct' ? '✓' : '○'));
+                tok.addEventListener('click', () => {
+                  const next = st === 'wrong' ? 'correct' : 'wrong';
+                  setMark(curNum, next);
+                  renderCheckStep();
+                });
+                lineContent.append(tok);
+                last = m.index + m[0].length;
+              }
+              if (last < raw.length) lineContent.append(document.createTextNode(raw.slice(last)));
+              if (!lineHasVisible) continue;
+              row.append(lineContent);
+              if (lineWrongNums.length) {
+                const edits = make('div', 'sp-chk-cloze-edits');
+                for (const w of lineWrongNums) {
+                  const inp = make('input', 'sp-wrong-inp');
+                  inp.type = 'text';
+                  inp.setAttribute('autocorrect', 'off');
+                  inp.setAttribute('autocapitalize', 'none');
+                  inp.setAttribute('spellcheck', 'false');
+                  inp.value = getInput(w.num);
+                  inp.placeholder = `#${w.num}（${w.ans}）学生误写（可留空）`;
+                  inp.addEventListener('input', () => setMark(w.num, 'wrong', inp.value));
+                  edits.append(inp);
+                }
+                row.append(edits);
+              }
+              box.append(row);
+            }
+            if (box.children.length > (blk.title ? 1 : 0)) wrap.append(box);
+          }
+          body.append(wrap);
+        } else {
+          // Vertical column-first layout (1..half left, half+1..N right) matching the printed A4 paper 1:1
+          const ordered = state.displayOrder
+            .map((n) => itemByNum.get(n))
+            .filter(Boolean)
+            .filter((it) => !state.wrongOnly || getStatus(it.num) === 'wrong');
+
+          if (!ordered.length) {
+            body.append(make('div', 'sp-empty', '当前没有错题'));
+          } else {
+            const singleCol = ordered.length < 6;
+            const half = singleCol ? ordered.length : Math.ceil(ordered.length / 2);
+            const colsWrap = make('div', `sp-chk-cols${singleCol ? ' is-one' : ''}${state.hideEn ? ' hide-en' : ''}`);
+
+            const renderItemCard = (it) => {
+              const st = getStatus(it.num);
+              const card = make('div', `sp-chk-item is-${st}`);
+              const top = make('div', 'sp-chk-item-top');
+
+              const numEl = make('span', 'sp-chk-num', `${it.num}.`);
+              const main = make('div', 'sp-chk-main');
+              const wordRow = make('div', 'sp-chk-word-row');
+              const enText = it.abbr ? `${it.en} (${it.abbr})` : it.en;
+              wordRow.append(make('span', 'sp-chk-en', enText));
+              if (it.pos) wordRow.append(make('span', 'sp-chk-pos', it.pos));
+
+              if (typeof globalThis.wayonVocab?.speakQuizItem === 'function') {
+                const spk = makeBtn('sp-chk-spk', '', (e) => {
+                  e.stopPropagation();
+                  try { globalThis.wayonVocab.speakQuizItem({ word: it.en }); } catch {}
+                }, { svg: SVG.speaker, tip: '朗读发音' });
+                wordRow.append(spk);
+              }
+              main.append(wordRow, make('div', 'sp-chk-zh', it.zh));
+
+              const statusArea = make('div', 'sp-chk-status');
+              if (state.defaultStatus === 'pending') {
+                const okBtn = makeBtn(`sp-mk-btn ok${st === 'correct' ? ' on' : ''}`, '✓', (e) => {
+                  e.stopPropagation();
+                  setMark(it.num, st === 'correct' ? 'pending' : 'correct');
+                  renderCheckStep();
+                }, { tip: '标记已掌握' });
+                okBtn.setAttribute('aria-pressed', st === 'correct' ? 'true' : 'false');
+                const badBtn = makeBtn(`sp-mk-btn bad${st === 'wrong' ? ' on' : ''}`, '✗', (e) => {
+                  e.stopPropagation();
+                  setMark(it.num, st === 'wrong' ? 'pending' : 'wrong');
+                  renderCheckStep();
+                }, { tip: '标记错误' });
+                badBtn.setAttribute('aria-pressed', st === 'wrong' ? 'true' : 'false');
+                statusArea.append(okBtn, badBtn);
+                if (state.hideEn) {
+                  card.addEventListener('click', (e) => {
+                    if (e.target.closest('input, button')) return;
+                    card.classList.toggle('peek');
+                  });
+                }
+              } else {
+                const badge = make('span', `sp-chk-badge is-${st}`, st === 'wrong' ? '✗ 错' : '✓');
+                statusArea.append(badge);
+                card.addEventListener('click', (e) => {
+                  if (e.target.closest('input, button')) return;
+                  if (state.hideEn && !card.classList.contains('peek') && e.target.closest('.sp-chk-en')) {
+                    card.classList.add('peek');
+                    return;
+                  }
+                  setMark(it.num, st === 'wrong' ? 'correct' : 'wrong');
+                  renderCheckStep();
+                });
+              }
+
+              top.append(numEl, main, statusArea);
+              card.append(top);
+
+              if (st === 'wrong') {
+                const inp = make('input', 'sp-wrong-inp');
+                inp.type = 'text';
+                inp.setAttribute('autocorrect', 'off');
+                inp.setAttribute('autocapitalize', 'none');
+                inp.setAttribute('spellcheck', 'false');
+                inp.value = getInput(it.num);
+                inp.placeholder = '学生误写（可留空，如 moderater）';
+                inp.addEventListener('click', (e) => e.stopPropagation());
+                inp.addEventListener('input', () => setMark(it.num, 'wrong', inp.value));
+                card.append(inp);
+              }
+              return card;
+            };
+
+            const leftCol = make('div', 'sp-chk-col');
+            ordered.slice(0, half).forEach((it) => leftCol.append(renderItemCard(it)));
+            colsWrap.append(leftCol);
+            if (!singleCol) {
+              const rightCol = make('div', 'sp-chk-col');
+              ordered.slice(half).forEach((it) => rightCol.append(renderItemCard(it)));
+              colsWrap.append(rightCol);
+            }
+            body.append(colsWrap);
+          }
+        }
+
+        // Footer: student name quick entry + next step
+        const stuWrap = make('div', 'sp-chk-foot-stu');
+        const stuLbl = make('label', '', '本次检查学生');
+        const stuId = `sp-foot-stu-${Date.now()}`;
+        stuLbl.setAttribute('for', stuId);
+        const stuInp = make('input', 'sp-input sp-stu-inp');
+        stuInp.id = stuId;
+        stuInp.type = 'text';
+        stuInp.setAttribute('list', studentDatalistId);
+        stuInp.placeholder = '填写学生姓名（如：赵梓轩）';
+        stuInp.value = state.studentName;
+        stuInp.addEventListener('input', () => { state.studentName = stuInp.value; });
+        stuInp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.isComposing) {
+            e.preventDefault();
+            state.step = 'report';
+            renderDialog();
+          }
+        });
+        stuWrap.append(stuLbl, stuInp);
+
+        const rightActs = make('div', 'sp-batch-acts');
+        rightActs.append(
+          makeBtn('sp-btn pri', '生成检查报告 →', () => {
+            state.step = 'report';
+            renderDialog();
+          })
+        );
+        foot.append(stuWrap, rightActs);
+        if (prevScroll > 0) body.scrollTop = prevScroll;
+      };
+
+      const renderReportStep = () => {
+        body.textContent = '';
+        foot.textContent = '';
+        updateLiveStat();
+
+        // Compact single-row report config bar (lightweight & simple)
+        const cfgBar = make('div', 'sp-rep-cfg');
+
+        const fStu = make('div', 'sp-rep-field');
+        const stuId = `sp-rep-stu-${Date.now()}`;
+        const lStu = make('label', '', '检查学生姓名');
+        lStu.setAttribute('for', stuId);
+        const inpStu = make('input', 'sp-input sp-rep-stu');
+        inpStu.id = stuId;
+        inpStu.type = 'text';
+        inpStu.setAttribute('list', studentDatalistId);
+        inpStu.placeholder = '填写学生姓名（如：赵梓轩）';
+        inpStu.value = state.studentName;
+        fStu.append(lStu, inpStu);
+
+        const fDate = make('div', 'sp-rep-field');
+        const dateId = `sp-rep-date-${Date.now()}`;
+        const lDate = make('label', '', '日期');
+        lDate.setAttribute('for', dateId);
+        const inpDate = make('input', 'sp-input sp-rep-date');
+        inpDate.id = dateId;
+        inpDate.type = 'date';
+        inpDate.value = state.dateStr;
+        fDate.append(lDate, inpDate);
+
+        const fMode = make('div', 'sp-rep-field');
+        fMode.append(make('label', '', '检查方式'));
+        const modeSeg = make('div', 'sp-seg sm');
+        for (const [key, shortLbl] of [['dictation', '默写'], ['oral', '口头'], ['retest', '重测']]) {
+          modeSeg.append(makeBtn(`sp-seg-btn${state.checkMode === key ? ' on' : ''}`, shortLbl, () => {
+            state.checkMode = key;
+            renderReportStep();
+          }));
+        }
+        fMode.append(modeSeg);
+
+        const fFull = make('label', 'sp-rep-toggle');
+        const chkFull = make('input');
+        chkFull.type = 'checkbox';
+        chkFull.checked = state.includeFullDetail;
+        chkFull.addEventListener('change', () => {
+          state.includeFullDetail = chkFull.checked;
+          refreshPreview();
+        });
+        fFull.append(chkFull, make('span', '', '附全部明细'));
+
+        cfgBar.append(fStu, fDate, fMode, fFull);
+
+        const previewWrap = make('div', 'sp-rep-stage');
+        const refreshPreview = () => {
+          const model = buildCurrentModel();
+          previewWrap.innerHTML = core.buildCheckReportInnerHtml(model);
+        };
+        inpStu.addEventListener('input', () => {
+          state.studentName = inpStu.value;
+          refreshPreview();
+        });
+        inpDate.addEventListener('input', () => {
+          state.dateStr = inpDate.value || core.formatLocalDateISO();
+          refreshPreview();
+        });
+
+        refreshPreview();
+        body.append(cfgBar, previewWrap);
+
+        // Footer actions
+        const leftActs = make('div', 'sp-batch-acts');
+        const rightActs = make('div', 'sp-batch-acts');
+
+        const ensureNameNote = (model) => {
+          if (model.studentName) rememberRecentStudent(model.studentName);
+        };
+
+        leftActs.append(
+          makeBtn('sp-btn sm', '← 返回修改', () => {
+            state.step = 'check';
+            renderDialog();
+          }),
+          makeBtn('sp-btn sm', '复制文字', async () => {
+            const model = buildCurrentModel();
+            ensureNameNote(model);
+            const txt = core.buildCheckReportCopyText(sheet, {
+              items: baseItems,
+              marks: state.marks,
+              defaultStatus: state.defaultStatus,
+              studentName: state.studentName,
+              dateStr: state.dateStr,
+              checkMode: state.checkMode,
+              layout: state.includeFullDetail ? 'full_focus' : 'wrong_only',
+            });
+            const ok = await copyPlain(txt);
+            showToast(ok ? '已复制检查报告文字，可直接粘贴发群' : '复制失败', !ok);
+          }, { svg: SVG.copy }),
+          makeBtn('sp-btn sm', '打印报告', async () => {
+            const model = buildCurrentModel();
+            ensureNameNote(model);
+            const html = core.buildCheckReportHtml(sheet, {
+              items: baseItems,
+              marks: state.marks,
+              defaultStatus: state.defaultStatus,
+              studentName: state.studentName,
+              dateStr: state.dateStr,
+              checkMode: state.checkMode,
+              layout: state.includeFullDetail ? 'full_focus' : 'wrong_only',
+            });
+            await printHtmlInHiddenFrame(html);
+          }, { svg: SVG.print })
+        );
+
+        const curSum = core.summarizeCheckSession(baseItems, state.marks, { defaultStatus: state.defaultStatus });
+        if (curSum.wrongItems.length > 0) {
+          leftActs.append(
+            makeBtn('sp-btn sm', `打印错词重测 (${curSum.wrongItems.length})`, async () => {
+              const model = buildCurrentModel();
+              ensureNameNote(model);
+              const retest = core.buildWrongRetestSheet(sheet, curSum.wrongItems, state.studentName);
+              const html = core.buildSupplementPrintHtml([retest], { mode: 'student', shuffle: false });
+              await printHtmlInHiddenFrame(html);
+            }, { svg: SVG.shuffle, tip: '仅将本次错题生成空白 A4 学生重测卷直接打印' })
+          );
+        }
+
+        const copyImgBtn = makeBtn('sp-btn sm', '复制图片', async () => {
+          const model = buildCurrentModel();
+          ensureNameNote(model);
+          copyImgBtn.disabled = true;
+          try {
+            const canvas = renderCheckReportCanvas(model);
+            const blob = await canvasToPngBlob(canvas);
+            if (navigator.clipboard && typeof ClipboardItem !== 'undefined' && navigator.clipboard.write) {
+              await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+              showToast(`已复制高清报告图（${core.formatByteSize(blob.size)}），可直接粘贴到微信！`);
+            } else {
+              // Fallback to download when browser blocks image clipboard write
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `${model.filenameBase}.png`;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              setTimeout(() => URL.revokeObjectURL(url), 20000);
+              showToast('当前浏览器不支持直接复制图片，已为您自动下载 PNG');
+            }
+          } catch (err) {
+            showToast(`复制图片失败：${err?.message || '请改用「下载 PNG」'}`, true);
+          } finally {
+            copyImgBtn.disabled = false;
+          }
+        }, { svg: SVG.image, tip: '复制高清 PNG 到剪贴板，⌘+V 直接发微信' });
+
+        const dlPngBtn = makeBtn('sp-btn pri', '下载 PNG 报告', async () => {
+          const model = buildCurrentModel();
+          ensureNameNote(model);
+          dlPngBtn.disabled = true;
+          try {
+            const canvas = renderCheckReportCanvas(model);
+            const blob = await canvasToPngBlob(canvas);
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${model.filenameBase}.png`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 20000);
+            showToast(`已生成「${model.filenameBase}.png」（${core.formatByteSize(blob.size)}）`);
+          } catch (err) {
+            showToast(`生成 PNG 失败：${err?.message || '未知错误'}`, true);
+          } finally {
+            dlPngBtn.disabled = false;
+          }
+        }, { svg: SVG.download });
+
+        rightActs.append(copyImgBtn, dlPngBtn);
+        foot.append(leftActs, rightActs);
+
+        if (!state.studentName.trim()) {
+          setTimeout(() => inpStu.focus(), 30);
+        }
+      };
+
+      const renderDialog = () => {
+        btnStepCheck.classList.toggle('on', state.step === 'check');
+        btnStepReport.classList.toggle('on', state.step === 'report');
+        if (state.step === 'report') renderReportStep();
+        else renderCheckStep();
+      };
+
+      dlg.append(studentDatalist, head, body, foot);
+      dlg.addEventListener('close', () => dlg.remove(), { once: true });
+      document.body.appendChild(dlg);
+      renderDialog();
+      dlg.showModal();
+    }
+
     async function openAnswerDialog(sheet) {
       const core = await loadCore();
       const dlg = make('dialog', 'sp-dialog');
@@ -376,18 +1608,29 @@
       if (sheet.kind === 'vocab_sheet') {
         for (const sec of sheet.payload?.sections || []) {
           if (sec.title) body.append(make('div', 'sp-ans-sec', sec.title));
-          const grid = make('div', 'sp-ans-grid');
-          (sec.items || []).forEach((it, idx) => {
+          const items = sec.items || [];
+          const singleCol = items.length < 6;
+          const half = singleCol ? items.length : Math.ceil(items.length / 2);
+          const cols = make('div', `sp-ans-cols${singleCol ? ' is-one' : ''}`);
+          const buildRow = (it, num) => {
             const row = make('div', 'sp-ans-item');
-            row.append(make('span', 'sp-ans-num', `${idx + 1}.`));
+            row.append(make('span', 'sp-ans-num', `${num}.`));
             const txt = make('div');
             txt.append(make('span', 'sp-ans-en', it.en + (it.abbr ? ` (${it.abbr})` : '')));
             if (it.pos) txt.append(make('span', 'sp-ans-pos', it.pos));
             txt.append(make('span', 'sp-ans-zh', it.zh));
             row.append(txt);
-            grid.append(row);
-          });
-          body.append(grid);
+            return row;
+          };
+          const leftCol = make('div', 'sp-ans-col');
+          items.slice(0, half).forEach((it, idx) => leftCol.append(buildRow(it, idx + 1)));
+          cols.append(leftCol);
+          if (!singleCol) {
+            const rightCol = make('div', 'sp-ans-col');
+            items.slice(half).forEach((it, idx) => rightCol.append(buildRow(it, half + idx + 1)));
+            cols.append(rightCol);
+          }
+          body.append(cols);
         }
       } else if (sheet.kind === 'cloze_sheet') {
         const wrap = make('div', 'sp-cloze-preview');
@@ -460,16 +1703,22 @@
           makeBtn('sp-btn sm', '打印答案版', () => void printSheet(sheet, { mode: 'answer' }), { svg: SVG.print }),
           makeBtn('sp-btn sm', '编辑', () => { dlg.close(); void openEditorDialog(sheet); }, { svg: SVG.edit })
         );
-      } else if (sheet.answer_file_path) {
-        leftActs.append(
-          makeBtn('sp-btn sm', '下载答案', () => void downloadStoredFile(getClient(), sheet.answer_file_path, `${sheet.title}_答案.pdf`), { svg: SVG.download })
+        rightActs.append(
+          makeBtn('sp-btn sm danger', '删除', () => { dlg.close(); void deleteSheet(sheet); }, { svg: SVG.trash }),
+          makeBtn('sp-btn sm check', '在线检查', () => { dlg.close(); void openCheckDialog(sheet); }, { svg: SVG.clipboardCheck }),
+          makeBtn('sp-btn sm pri', '打印学生卷', () => void printSheet(sheet, { mode: 'student' }), { svg: SVG.print })
+        );
+      } else {
+        if (sheet.answer_file_path) {
+          leftActs.append(
+            makeBtn('sp-btn sm', '下载答案', () => void downloadStoredFile(getClient(), sheet.answer_file_path, `${sheet.title}_答案.pdf`), { svg: SVG.download })
+          );
+        }
+        rightActs.append(
+          makeBtn('sp-btn sm danger', '删除', () => { dlg.close(); void deleteSheet(sheet); }, { svg: SVG.trash }),
+          makeBtn('sp-btn sm pri', '打印学生卷', () => void printSheet(sheet, { mode: 'student' }), { svg: SVG.print })
         );
       }
-
-      rightActs.append(
-        makeBtn('sp-btn sm danger', '删除', () => { dlg.close(); void deleteSheet(sheet); }, { svg: SVG.trash }),
-        makeBtn('sp-btn sm pri', '打印学生卷', () => void printSheet(sheet, { mode: 'student' }), { svg: SVG.print })
-      );
 
       foot.append(leftActs, rightActs);
       dlg.append(head, body, foot);
@@ -965,7 +2214,17 @@
           makeBtn('sp-btn sm pri', '打印', () => void printSheet(sheet, { mode: 'student' }), {
             svg: SVG.print,
             tip: '一键打印学生空白默写页（不打印答案）',
-          }),
+          })
+        );
+        if (sheet.kind !== 'file_sheet') {
+          actL.append(
+            makeBtn('sp-btn sm check', '在线检查', () => void openCheckDialog(sheet), {
+              svg: SVG.clipboardCheck,
+              tip: '在线逐题核对 / 快捷标错，填学生姓名一键生成高清检查报告',
+            })
+          );
+        }
+        actL.append(
           makeBtn('sp-btn sm', '看答案', () => void openAnswerDialog(sheet), {
             svg: SVG.eye,
             tip: '弹窗速查教师标准答案 / 复制 / 乱序重测',
@@ -1020,5 +2279,6 @@
   globalThis.wayonSupplements = {
     renderLibrarySupplements,
     loadCore,
+    renderCheckReportCanvas,
   };
 })();
