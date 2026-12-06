@@ -3,9 +3,9 @@ import {taskUnitTexts} from './rule-task-text.mjs';
 export function planDisplayName(value) {
   let text=String(value||'').trim();
   // Explicit person brackets retain the boundary before a course suffix.
-  const head=text.match(/^((?:\d+[.、．]\s*)?)(?:【([^】]+)】|「([^」]+)」|\[([^\]]+)\])(?=\s*(?:$|[-－—]?\s*(?:雅思|托福|SAT|GRE|IELTS|TOEFL|英语|高中|初中|小学|1\s*v\s*1|一对一|1对1)))/i);
+  const head=text.match(/^((?:\d+[.、．]\s*)?)(?:【([^】]+)】|「([^」]+)」|\[([^\]]+)\])(?=\s*(?:$|[-－—_]?\s*(?:雅思|托福|SAT|GRE|IELTS|TOEFL|英语|高中|初中|小学|1\s*v\s*1|一对一|1对1)))/i);
   if(head)text=head[1]+(head[2]||head[3]||head[4]);
-  return text.replace(/[【】「」]/g,'').trim().replace(/(?:[-－—]\s*)?(?:(?:(?:雅思|托福|SAT|GRE|IELTS|TOEFL|英语)\s*)?(?:1\s*v\s*1|一对一|1对1)(?:课程|班)?|高中同步课程|初中同步课程|小学同步课程|英语能力提升课程|雅思(?:基础|强化)?(?:课程|班)|托福(?:基础|强化)?(?:课程|班))$/i,'').trim();
+  return text.replace(/[【】「」]/g,'').trim().replace(/(?:[-－—_]\s*)?(?:(?:(?:雅思|托福|SAT|GRE|IELTS|TOEFL|英语)\s*)?(?:1\s*v\s*1|一对一|1对1)(?:课程|班)?|高中同步课程|初中同步课程|小学同步课程|英语能力提升(?:课程)?|(?:雅思|托福)(?:基础|强化|冲刺|提高|进阶)?(?:课程|班)(?:\s*[_-]?\s*20\d{2}[春夏秋冬暑寒]季?(?:班)?)?)$/i,'').trim();
 }
 // Explicitly bracketed roster identities map their bracket-free spelling to the person name.
 export function rosterPeople(identities) {
@@ -22,7 +22,7 @@ export function rosterPeople(identities) {
 // and a reversed Chinese/Latin name follows the spelling already used on the roster.
 export function rosterDisplayName(value, people, names) {
   const text=planDisplayName(value),parts=text.match(/^((?:\d+[.、．]\s*)?)([\s\S]*)$/),prefix=parts[1],body=parts[2];
-  const label=/^\s*[-－—]?\s*(?:雅思|托福|SAT|GRE|IELTS|TOEFL|英语)\s*(?:基础|强化|冲刺|提高|进阶|1\s*v\s*1|一对一|1对1)?\s*(?:课程|班)?(?:\s*[-－—]\s*(?:雅思|托福|SAT|GRE|IELTS|TOEFL|英语)\s*(?:基础|强化|冲刺|提高|进阶|1\s*v\s*1|一对一|1对1)?\s*(?:课程|班)?)?$/i;
+  const label=/^\s*[-－—]?\s*(?:雅思|托福|SAT|GRE|IELTS|TOEFL|英语)\s*(?:基础|强化|冲刺|提高|进阶|1\s*v\s*1|一对一|1对1)?\s*(?:课程|班)?(?:\s*[-－—]\s*(?:雅思|托福|SAT|GRE|IELTS|TOEFL|英语)\s*(?:基础|强化|冲刺|提高|进阶|1\s*v\s*1|一对一|1对1)?\s*(?:课程|班)?)?(?:\s*[（(]自习[）)])?$/i;
   for(const [plain,person] of people||[]){
     if(body===plain||body===person)return prefix+person;
     for(const start of [plain,person])if(body.startsWith(start)&&label.test(body.slice(start.length)))return prefix+person;

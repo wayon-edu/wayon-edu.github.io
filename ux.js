@@ -24,7 +24,7 @@
     render() { try { render(); } catch (e) { console.warn('ux render:', e); } },
   };
   const clean = v => String(v || '').replace(/[【】「」\s]/g, '');
-  const shown = v => clean(globalThis.wayonDisplayName?.(v) || v);
+  const shown = v => clean(globalThis.wayonDisplayName?.(v) || globalThis.wayonBaseDisplayName?.(v) || v);
   const members = v => String(v || '').replace(/^\d+\.\s*/, '').replace(/\s*\[(?:已停止催缴|本人已确认完成|已停止)[^\]]*\]/g, '').replace(/\s*考期[：:]\s*\S+/g, '').replace(/\s*\((?:距考期|考期|已停止)[^)]*\)/g, '').replace(/（.*?）/g, '').split(/[&＆/／、]/).map(shown).filter(Boolean);
   const md = d => { const p = String(d).split('-'); return Number(p[1]) + '月' + Number(p[2]) + '日'; };
 
@@ -5307,7 +5307,7 @@
     });
     return [...entries.values()].map(entry => {
       if (entry.owners.length === presentNames.length || /^[「【][^」】]+[」】]/.test(entry.text)) return entry.text;
-      const who = entry.owners.map(m => (globalThis.wayonDisplayName?.(m) || m).replace(/[【】「」]/g, '').trim()).join(' & ');
+      const who = entry.owners.map(m => (globalThis.wayonDisplayName?.(m) || globalThis.wayonBaseDisplayName?.(m) || m).replace(/[【】「」]/g, '').trim()).join(' & ');
       return '「' + who + '」' + entry.text;
     });
   };
