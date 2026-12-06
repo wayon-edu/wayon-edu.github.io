@@ -2953,12 +2953,14 @@
         align-items:stretch!important;
       }
       body.wayon-workbench #list.ux-focus-layout:has(>.ux-past,>.chasing-stopped,>.online-shelf){
-        grid-template-rows:minmax(0,1fr) auto!important;
+        grid-template-rows:minmax(max(420px,calc(100dvh - 248px)),auto) auto!important;
+        align-content:start!important;
       }
       body.wayon-workbench #list.ux-focus-layout>.ux-past,
       body.wayon-workbench #list.ux-focus-layout>.chasing-stopped,
       body.wayon-workbench #list.ux-focus-layout>.online-shelf{
         grid-column:1/-1!important;
+        margin-top:0!important;
         background:var(--wayon-panel-bg)!important;
         border:1px solid var(--wayon-panel-border)!important;
         box-shadow:var(--wayon-panel-shadow)!important;
