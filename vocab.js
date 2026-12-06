@@ -45,6 +45,11 @@
     shareLink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
     library: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v15a2.5 2.5 0 0 0-2.5-2.5H2z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v15a2.5 2.5 0 0 1 2.5-2.5H22z"/></svg>',
     chevronDown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+    copyEn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7.5h5.2M4.5 12h4.2M4.5 16.5h5.2M4.5 7.5v9M13.3 16.5v-9l6.2 9v-9"/></svg>',
+    copyZh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="7.5" rx="1.5"/><path d="M12 4.5v15"/></svg>',
+    hideEn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 17.5L12 6.2l4.8 11.3M8.9 13.8h6.2" opacity=".42"/><path d="M4.5 4.5l15 15"/></svg>',
+    hideZh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.8v2.4M6 7.2h12M15.4 7.2c-.9 4.2-3.9 7.6-8.4 9.9M8.6 7.2c1.2 3.7 4.2 7.1 8.6 9.7" opacity=".42"/><path d="M4.5 4.5l15 15"/></svg>',
+    saveDraft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.5h10.5l3.5 3.5v11a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-13.5a1 1 0 0 1 1-1z"/><path d="M8.5 4.5v4.5h6V4.5"/><path d="M8 20v-5.5h8V20"/></svg>',
   };
   const iconBtn = (cls, svg, onclick, label, tip) => {
     const b = make('button', ('wayon-icon-btn fb-icon-btn ' + (cls || '')).trim());
@@ -3445,17 +3450,19 @@
     @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .vx-quizov{--vl-brand:#7ea8f8;--vl-brand-subtle:rgba(126,168,248,.14);--vl-canvas:#0b0c0e;--vl-card:#16171a;--vl-subtle:#1e2025;--vl-line:rgba(255,255,255,.09);--vl-line-soft:rgba(255,255,255,.06);--vl-fg:#f4f4f6;--vl-fg-sec:#b4b4bc;--vl-muted:#7c7c86}}
     :root[data-theme="dark"] .vx-quizov{--vl-brand:#7ea8f8;--vl-brand-subtle:rgba(126,168,248,.14);--vl-canvas:#0b0c0e;--vl-card:#16171a;--vl-subtle:#1e2025;--vl-line:rgba(255,255,255,.09);--vl-line-soft:rgba(255,255,255,.06);--vl-fg:#f4f4f6;--vl-fg-sec:#b4b4bc;--vl-muted:#7c7c86}
     .vx-quizov .vx-box{width:min(880px,100%);background:var(--vl-canvas)}
-    .vx-quizov .vx-head{padding:12px 18px;gap:8px;background:var(--vl-card);border-bottom:1px solid var(--vl-line)}.vx-quizov .vx-head h3{font-size:15.5px;font-weight:650;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .vx-quizov .vx-head .vx-copy-pair{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
-    .vx-quizov .vx-head .vx-copy-pair .fb-btn{min-height:30px;height:30px;padding:0 10px;border-radius:var(--wayon-r-pill,999px);font-size:12.5px;font-weight:550;gap:5px;display:inline-flex;align-items:center}
-    .vx-quizov .vx-head .vx-copy-pair .fb-btn .vx-copy-ic{display:inline-flex;align-items:center;justify-content:center}
-    .vx-quizov .vx-head .vx-copy-pair .fb-btn svg{width:13.5px;height:13.5px;flex:none;pointer-events:none}
-    .vx-quizov .vx-head .vx-copy-pair .fb-btn[data-copied="1"]{background:var(--done-bg,#edf7ef);border-color:var(--done-border,#cce6d2);color:var(--done-dark,#1f7a3a)}
-    .vx-quizov .vx-head .vx-accent{padding:2px;gap:1px}
+    .vx-quizov .vx-head{padding:12px 18px;gap:6px;flex-wrap:nowrap;background:var(--vl-card);border-bottom:1px solid var(--vl-line)}.vx-quizov .vx-head h3{flex:1 1 auto;min-width:0;font-size:15.5px;font-weight:650;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .vx-quizov .vx-head .vx-head-sep{width:1px;height:18px;background:var(--vl-line);flex:none;margin:0 2px}
+    .vx-quizov .vx-head .vx-copy-pair{display:inline-flex;align-items:center;gap:5px;flex:none}
+    .vx-quizov .vx-head button.fb-icon-btn{width:34px;min-width:34px;height:34px;min-height:34px;padding:0;border-radius:999px;flex:none}
+    .vx-quizov .vx-head button.fb-icon-btn svg{width:16.5px;height:16.5px;flex:none;pointer-events:none}
+    .vx-quizov .vx-head .vx-copy-pair button.fb-icon-btn[data-copied="1"]{background:var(--done-bg,#edf7ef);border-color:var(--done-border,#cce6d2);color:var(--done-dark,#1f7a3a)}
+    .vx-quizov .vx-head .vx-accent{height:34px;padding:3px;gap:1px;flex:none;align-items:center}
     .vx-quizov .vx-head .vx-accent button{min-height:28px;height:28px;padding:0 9px;font-size:12px}
-    .vx-quizov .vx-head .vx-hide{padding:2px}
-    .vx-quizov .vx-head .vx-hide button{min-height:28px;height:28px;padding:0 11px;font-size:12.5px}
-    .vx-quizov .vx-head .vx-allright.fb-icon-btn{margin-left:0}.vx-quizov .vx-head .vx-close.fb-icon-btn{margin-left:4px}
+    .vx-quizov .vx-head .vx-hide{height:34px;padding:3px;gap:2px;flex:none;align-items:center}
+    .vx-quizov .vx-head .vx-hide button{width:30px;min-width:30px;min-height:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:999px}
+    .vx-quizov .vx-head .vx-hide button svg{width:16px;height:16px;flex:none;pointer-events:none}
+    .vx-quizov .vx-head .vx-allright.fb-icon-btn{margin-left:0}.vx-quizov .vx-head .vx-close.fb-icon-btn{margin-left:0}
+    @media(max-width:679px){.vx-quizov .vx-head{flex-wrap:wrap;padding:10px 14px}.vx-quizov .vx-head .vx-head-sep{display:none}}
     .vx-quizov .vx-body{padding:18px 20px 26px;background:var(--vl-canvas)}
     .vx-quizov .vx-list{display:flex;flex-direction:column;width:min(760px,100%);margin:0 auto}
     .vx-quizov .vx-subject-head{margin:10px 0 8px;padding:2px 6px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:16px;font-weight:700;letter-spacing:-.01em;color:var(--vl-fg)}
@@ -3487,8 +3494,14 @@
     .vx-quizov .vx-speak[data-speaking="1"]{background:var(--vl-brand)!important;color:#fff!important;box-shadow:0 4px 12px -4px rgba(40,85,163,.45)}
     .vx-quizov :is(.vx-ok,.vx-x){width:36px;height:36px;border-radius:10px;font-size:16px;background:var(--vl-card);border-color:var(--vl-line)}
     .vx-quizov .vx-why{grid-column:2/-1;margin-top:4px}.vx-quizov .vx-why button{min-height:26px;padding:0 10px}
-    .vx-quizov .vx-foot{align-items:center;padding:10px 18px;gap:10px;background:var(--vl-card);border-top:1px solid var(--vl-line)}.vx-quizov .vx-foot .fb-meta{margin-right:auto}
+    .vx-quizov .vx-foot{align-items:center;padding:10px 18px;gap:8px;background:var(--vl-card);border-top:1px solid var(--vl-line)}.vx-quizov .vx-foot .fb-meta{margin-right:auto}
     .vx-quizov .vx-foot .fb-btn{min-width:72px}
+    .vx-quizov .vx-foot button.fb-icon-btn{width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border-radius:999px}
+    .vx-quizov .vx-foot button.fb-icon-btn svg{width:17px;height:17px;flex:none;pointer-events:none}
+    .vx-quizov .vx-foot button.fb-icon-btn.pri{background:var(--wayon-ink,#18181b);color:var(--wayon-ink-fg,#fff);border-color:transparent;box-shadow:0 2px 8px -2px rgba(15,23,42,.24)}
+    .vx-quizov .vx-foot button.fb-icon-btn.pri:hover:not(:disabled){background:var(--wayon-ink-hover,#27272a);color:var(--wayon-ink-fg,#fff)}
+    .vx-quizov .vx-foot button.fb-icon-btn.vq-retry-wrong{background:var(--bad-bg,#fdecec);color:var(--bad-dark,#b42318);border-color:var(--bad-border,rgba(217,48,37,.22))}
+    .vx-quizov .vx-foot button.fb-icon-btn[data-copied="1"]{background:var(--done-bg,#edf7ef);border-color:var(--done-border,#cce6d2);color:var(--done-dark,#1f7a3a);box-shadow:none}
     .vx-quizov .vx-summary{background:var(--vl-card);border:1px solid var(--vl-line);border-radius:18px;padding:16px}
     @media (pointer:coarse){.vx-quizov .vx-speak{width:38px;height:38px;min-width:38px;min-height:38px}.vx-quizov :is(.vx-ok,.vx-x){width:40px;height:40px}.vx-quizov .vx-q{grid-template-columns:24px minmax(0,1fr) 38px 40px 40px}}
     @media(max-width:599px){.vx-quizov .vx-body{padding:12px 12px 20px}.vx-quizov .vx-q{padding:12px 12px;gap:4px 7px;grid-template-columns:22px minmax(0,1fr) 34px 36px 36px}}
@@ -10252,67 +10265,53 @@
     });
     o.ov.classList.add('vx-quizov');
     const orderedItems = quizLayout.orderedItems;
-    const makeQuizCopyBtn = (cls, label, tip, getText, emptyMsg, unitLabel, fallbackTitle, flashTextFn = null) => {
-      const b = make('button', 'fb-btn ' + cls);
-      b.type = 'button';
-      b.title = tip;
-      b.setAttribute('aria-label', tip);
-      b.setAttribute('data-tip', tip);
-      const ic = make('span', 'vx-copy-ic');
-      ic.innerHTML = SVG_ICON.copy;
-      ic.setAttribute('aria-hidden', 'true');
-      b.append(ic, make('span', '', label));
+    const makeQuizCopyBtn = (cls, svgIcon, tip, getText, emptyMsg, unitLabel, fallbackTitle, flashTextFn = null) => {
       let resetTimer = 0;
-      b.onclick = async () => {
+      const b = iconBtn(cls, svgIcon, async () => {
         const txt = getText();
         if (!txt) { flash(emptyMsg, true); return; }
         const ok = await copyPlain(txt);
         if (ok) {
           flash(typeof flashTextFn === 'function' ? flashTextFn(txt) : ('已复制 ' + txt.split('\n').length + ' ' + unitLabel));
-          ic.innerHTML = SVG_ICON.check;
+          b.innerHTML = SVG_ICON.check;
           b.dataset.copied = '1';
           clearTimeout(resetTimer);
-          resetTimer = setTimeout(() => { if (b.isConnected) ic.innerHTML = SVG_ICON.copy; delete b.dataset.copied; }, 1200);
+          resetTimer = setTimeout(() => { if (b.isConnected) b.innerHTML = svgIcon; delete b.dataset.copied; }, 1200);
           return;
         }
         const pop = overlay(fallbackTitle + ' · ' + displayStudent(student));
         pop.body.append(make('pre', 'fb-body', txt));
         pop.foot.append(btn('fb-btn', '关闭', pop.close));
-      };
+      }, tip, tip);
       return b;
     };
     const makeQuizShareBtn = () => {
-      const b = make('button', 'fb-btn vx-share-link');
-      b.type = 'button';
       const tip = '生成当前词单发音链接';
-      b.title = tip;
-      b.setAttribute('aria-label', tip);
-      b.setAttribute('data-tip', tip);
-      const ic = make('span', 'vx-copy-ic');
-      ic.innerHTML = SVG_ICON.shareLink;
-      ic.setAttribute('aria-hidden', 'true');
-      b.append(ic, make('span', '', '分享链接'));
       let resetTimer = 0;
-      b.onclick = async () => {
+      const b = iconBtn('vx-share-link', SVG_ICON.shareLink, async () => {
         const res = await invokeVocabShare(orderedItems, shareOptsForList(orderedItems, phase, listDay), b);
         if (res?.url) {
-          ic.innerHTML = SVG_ICON.check;
+          b.innerHTML = SVG_ICON.check;
           b.dataset.copied = '1';
           clearTimeout(resetTimer);
-          resetTimer = setTimeout(() => { if (b.isConnected) ic.innerHTML = SVG_ICON.shareLink; delete b.dataset.copied; }, 1200);
+          resetTimer = setTimeout(() => { if (b.isConnected) b.innerHTML = SVG_ICON.shareLink; delete b.dataset.copied; }, 1200);
         }
         return res;
-      };
+      }, tip, tip);
       return b;
     };
     const copyPair = make('div', 'vx-copy-pair');
     copyPair.append(
       makeQuizShareBtn(),
-      makeQuizCopyBtn('vx-copy-all', '复制全部', '复制全部词单（含中文）', () => selectedListCopyText(student, phase, orderedItems), '当前清单没有可复制的单词', '项', '复制全部词单', () => '已复制 ' + orderedItems.length + ' 项'),
-      makeQuizCopyBtn('vx-copy-en', '英文', '复制所有英文单词', () => quizAllEnglishText(orderedItems), '当前清单没有可复制的英文单词', '个英文单词', '复制所有英文单词'),
-      makeQuizCopyBtn('vx-copy-zh', '中文', '复制所有中文', () => quizAllChineseText(orderedItems), '当前清单没有可复制的中文', '条中文', '复制所有中文')
+      makeQuizCopyBtn('vx-copy-all', SVG_ICON.copy, '复制全部词单（含中文）', () => selectedListCopyText(student, phase, orderedItems), '当前清单没有可复制的单词', '项', '复制全部词单', () => '已复制 ' + orderedItems.length + ' 项'),
+      makeQuizCopyBtn('vx-copy-en', SVG_ICON.copyEn, '复制所有英文单词', () => quizAllEnglishText(orderedItems), '当前清单没有可复制的英文单词', '个英文单词', '复制所有英文单词'),
+      makeQuizCopyBtn('vx-copy-zh', SVG_ICON.copyZh, '复制所有中文', () => quizAllChineseText(orderedItems), '当前清单没有可复制的中文', '条中文', '复制所有中文')
     );
-    o.head.insertBefore(copyPair, o.head.querySelector('.vx-close'));
+    const closeBtnEl = o.head.querySelector('.vx-close');
+    const sep1 = make('span', 'vx-head-sep'); sep1.setAttribute('aria-hidden', 'true');
+    const sep2 = make('span', 'vx-head-sep'); sep2.setAttribute('aria-hidden', 'true');
+    o.head.insertBefore(copyPair, closeBtnEl);
+    o.head.insertBefore(sep1, closeBtnEl);
     let accent = getVocabAccent();
     const accentToggle = make('div', 'fb-tabs vx-accent');
     accentToggle.setAttribute('role', 'group');
@@ -10332,12 +10331,33 @@
       });
     };
     paintAccent();
-    o.head.insertBefore(accentToggle, o.head.querySelector('.vx-close'));
+    o.head.insertBefore(accentToggle, closeBtnEl);
     const tools = make('div', 'fb-tabs vx-hide');
-    const paintTools = () => { tools.textContent = ''; [['none', '全显', '同时显示中英文'], ['en', '遮英文', '隐藏英文（看中文默英文，点击单行可偷看）'], ['zh', '遮中文', '隐藏中文（看英文背释义，点击单行可偷看）']].forEach(([k, t, tip]) => tools.append(btn(hide === k ? 'on' : '', t, () => { hide = k; try { localStorage.setItem('wayon-vocab-hide', k); } catch {} paintTools(); list.dataset.hide = k; }, undefined, tip))); };
-    o.head.insertBefore(tools, o.head.querySelector('.vx-close'));
+    tools.setAttribute('role', 'group');
+    tools.setAttribute('aria-label', '显示模式');
+    const paintTools = () => {
+      tools.textContent = '';
+      [
+        ['none', SVG_ICON.view, '全显', '全显 · 同时显示中英文'],
+        ['en', SVG_ICON.hideEn, '遮英文', '遮英文 · 看中文默英文（点击单行可偷看）'],
+        ['zh', SVG_ICON.hideZh, '遮中文', '遮中文 · 看英文背释义（点击单行可偷看）'],
+      ].forEach(([k, svg, label, tip]) => {
+        const b = make('button', hide === k ? 'on' : '');
+        b.type = 'button';
+        b.innerHTML = svg;
+        b.dataset.hideMode = k;
+        b.dataset.tip = tip;
+        b.title = tip;
+        b.setAttribute('aria-label', label);
+        b.setAttribute('aria-pressed', String(hide === k));
+        b.onclick = () => { hide = k; try { localStorage.setItem('wayon-vocab-hide', k); } catch {} paintTools(); list.dataset.hide = k; };
+        tools.append(b);
+      });
+    };
+    o.head.insertBefore(tools, closeBtnEl);
+    o.head.insertBefore(sep2, closeBtnEl);
     const allRight = iconBtn('vx-allright', SVG_ICON.checkAll, () => { items.forEach((_, i) => { if (!marks.has(i)) marks.set(i, {result: 'right'}); }); painters.forEach(p => p()); recount(); }, '全对', '全部标对');
-    o.head.insertBefore(allRight, o.head.querySelector('.vx-close'));
+    o.head.insertBefore(allRight, closeBtnEl);
     const quit = () => o.requestClose();
     o.head.querySelector('.vx-close').onclick = quit;
     const list = make('div', 'vx-list'); list.dataset.hide = hide; o.body.append(list);
@@ -10461,7 +10481,11 @@
       }
       await finish('completed');
     };
-    o.foot.append(tally, ...(reQuiz || keepDraft ? [] : [btn('fb-btn', '暂存', () => finish('draft'))]), btn('fb-btn pri', '完成', finishClick, '完成并保存'));
+    o.foot.append(
+      tally,
+      ...(reQuiz || keepDraft ? [] : [iconBtn('vx-draft', SVG_ICON.saveDraft, () => finish('draft'), '暂存', '暂存进度')]),
+      iconBtn('pri vx-finish', SVG_ICON.check, finishClick, '完成并保存', '完成并保存')
+    );
     if (resume) { requestAnimationFrame(() => { o.body.scrollTop = resume.payload.scroll_top || 0; }); flash('已恢复暂存'); }
     async function finish(state) {
       if (finishing) return;
@@ -10509,7 +10533,7 @@
       if (state === 'draft') { finishing = false; o.close(); flash('已暂存本机'); done(); return; }
       stopQuizSpeech();
       finishing = false; summaryShown = true;
-      copyPair.remove(); accentToggle.remove(); allRight.remove(); tools.remove(); Object.assign(o.head.querySelector('.vx-close'), {disabled: false, onclick: () => o.requestClose()});
+      copyPair.remove(); sep1.remove(); accentToggle.remove(); tools.remove(); sep2.remove(); allRight.remove(); Object.assign(o.head.querySelector('.vx-close'), {disabled: false, onclick: () => o.requestClose()});
       marks.forEach((m, i) => { items[i].wrong = m.result === 'wrong'; });
       const totalCount = items.length;
       wrongSourceCache.clear();
@@ -10531,9 +10555,20 @@
       list.append(sum);
       const status = make('span', 'fb-meta', owner === 'preview' ? '已存本机' : '已存本机 · 正在备份');
       backupListeners.set(snapshotKey, value => { if (!status.isConnected) return false; status.textContent = value; });
-      o.foot.append(status, btn('fb-btn pri', '复制', async () => { const ok = await copyPlain(text); flash(ok ? '已复制' : '复制失败', !ok); }, '复制结果'));
-      if (wrong.length) o.foot.append(btn('fb-btn vq-retry-wrong', '重抽', () => { o.close(); done(); startQuiz(student, phase, wrong, done, {reQuiz: true}); }, '重抽错词'));
-      o.foot.append(btn('fb-btn', '完成', () => { o.close(); done(); }));
+      let sumCopyReset = 0;
+      const sumCopyBtn = iconBtn('pri vx-sum-copy', SVG_ICON.copy, async () => {
+        const ok = await copyPlain(text);
+        flash(ok ? '已复制' : '复制失败', !ok);
+        if (ok) {
+          sumCopyBtn.innerHTML = SVG_ICON.check;
+          sumCopyBtn.dataset.copied = '1';
+          clearTimeout(sumCopyReset);
+          sumCopyReset = setTimeout(() => { if (sumCopyBtn.isConnected) sumCopyBtn.innerHTML = SVG_ICON.copy; delete sumCopyBtn.dataset.copied; }, 1200);
+        }
+      }, '复制结果', '复制抽背结果');
+      o.foot.append(status, sumCopyBtn);
+      if (wrong.length) o.foot.append(iconBtn('vq-retry-wrong', SVG_ICON.retryWrong, () => { o.close(); done(); startQuiz(student, phase, wrong, done, {reQuiz: true}); }, '重抽错词', '重抽错词'));
+      o.foot.append(iconBtn('vx-sum-done', SVG_ICON.check, () => { o.close(); done(); }, '完成', '完成并关闭'));
     }
   }
   // Tick the existing 课前/课后 check for this student once a quiz is finished.

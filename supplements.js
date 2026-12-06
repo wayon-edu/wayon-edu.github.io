@@ -4,7 +4,7 @@
 (() => {
   if (globalThis.wayonSupplements || typeof document === 'undefined') return;
 
-  const ASSET_VER = '20261206-09';
+  const ASSET_VER = '20261206-10';
   const STORAGE_BUCKET = 'wayon-supplements';
   const CLOUD_TIMEOUT_MS = 25000;
   const RECENT_STUDENTS_KEY = 'wayon-sp-recent-students-v1';
