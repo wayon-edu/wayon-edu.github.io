@@ -7612,7 +7612,7 @@
 
     renderProfileRows();
 
-    const profileDocs = store.docs.filter(d => d.slug !== 'long-term-student-ledger');
+    const profileDocs = store.docs.filter(d => d.slug !== 'long-term-student-ledger' && d.slug !== 'schedule-change-alerts' && d.category !== 'system');
     if (profileDocs.length) {
       profileDocs.forEach(doc => {
         const docKey = String(doc.slug || doc.id || doc.title || '');

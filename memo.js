@@ -6,6 +6,8 @@
 (() => {
   if (globalThis.wayonMemo || typeof document === 'undefined') return;
   const CACHE = 'wayon-memos-v1', GONE = 'wayon-memos-deleted-v1';
+  const ALERTS_CACHE = 'wayon-schedule-alerts-v1', ALERTS_ACKED = 'wayon-schedule-alerts-acked-v1';
+  const ALERTS_SLUG = 'schedule-change-alerts';
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   const TIME_RE = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
   const WEEK_HORIZON_DAYS = 7;
@@ -89,6 +91,10 @@
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
   let items = read(CACHE, []), gone = read(GONE, []), open = false, root = null, banner = null, icsDialog = null;
+  let alertBanner = null, alertLive = null, alertItems = read(ALERTS_CACHE, []), alertDocId = null, alertDocMeta = null;
+  let localAlertAcked = read(ALERTS_ACKED, {});
+  if (!localAlertAcked || typeof localAlertAcked !== 'object' || Array.isArray(localAlertAcked)) localAlertAcked = {};
+  let alertsHydrated = false, alertsExpanded = false, alertsBusy = false, alertsResyncNeeded = false, lastAlertBannerSig = null;
   let cloudState = 'local', cloudHydrated = false, supportsDueTime = true;
   let busy = false, resyncNeeded = false, showDone = false;
   let localRev = items.reduce((mx, m) => Math.max(mx, Number(m?.rev) || 0), 0);
@@ -97,6 +103,121 @@
   let lastBannerSig = null, mountObserver = null, mounting = false;
 
   const persist = () => { write(CACHE, items); write(GONE, gone); };
+  const persistAlerts = () => { write(ALERTS_CACHE, alertItems); write(ALERTS_ACKED, localAlertAcked); };
+  const ALERT_PRIORITY = {removed: 0, cancelled: 1, modified: 2, restored: 3, added: 4};
+  const ALERT_BADGE = {removed: '移除', cancelled: '取消', modified: '改动', restored: '恢复', added: '新增'};
+  const unreadScheduleAlerts = () => {
+    const list = Array.isArray(alertItems) ? alertItems : [];
+    return list
+      .filter(a => a && a.id && !a.acked && !localAlertAcked[a.id])
+      .sort((a, b) =>
+        ((ALERT_PRIORITY[a.kind] ?? 9) - (ALERT_PRIORITY[b.kind] ?? 9)) ||
+        String(a.date || '').localeCompare(String(b.date || '')) ||
+        String(a.time_range || '').localeCompare(String(b.time_range || '')) ||
+        String(a.student || '').localeCompare(String(b.student || '')) ||
+        String(a.id || '').localeCompare(String(b.id || ''))
+      );
+  };
+  function announceAlert(msg) {
+    if (!alertLive) return;
+    alertLive.textContent = '';
+    requestAnimationFrame(() => { if (alertLive) alertLive.textContent = msg; });
+  }
+  async function syncScheduleAlerts() {
+    const c = client();
+    if (!c) return;
+    if (alertsBusy) { alertsResyncNeeded = true; return; }
+    alertsBusy = true;
+    alertsResyncNeeded = false;
+    let alertOk = false;
+    try {
+      const {data: session} = await c.auth.getSession();
+      if (!session?.session) {
+        alertsHydrated = true;
+        renderScheduleAlertBanner();
+        return;
+      }
+      const tbl = c.from?.('wayon_reference_docs');
+      const sel = tbl && typeof tbl.select === 'function' ? tbl.select('id,body_md,updated_at') : null;
+      if (!sel || typeof sel.eq !== 'function') {
+        alertsHydrated = true;
+        renderScheduleAlertBanner();
+        return;
+      }
+      const {data, error} = await sel
+        .eq('slug', ALERTS_SLUG)
+        .maybeSingle();
+      if (error) throw error;
+      let parsed = {schema: 1, items: []};
+      if (data && typeof data.body_md === 'string' && data.body_md.trim()) {
+        try {
+          const obj = JSON.parse(data.body_md);
+          if (obj && typeof obj === 'object' && Array.isArray(obj.items)) parsed = obj;
+        } catch {}
+      }
+      alertDocId = data?.id || null;
+      alertDocMeta = parsed;
+      const remoteItems = Array.isArray(parsed.items) ? parsed.items.filter(x => x && typeof x === 'object' && x.id) : [];
+      let needsWrite = false;
+      const remoteIds = new Set();
+      const merged = remoteItems.map(item => {
+        const id = String(item.id);
+        remoteIds.add(id);
+        if (!item.acked && localAlertAcked[id]) {
+          needsWrite = true;
+          return {...item, acked: true, acked_at: localAlertAcked[id]};
+        }
+        return item;
+      });
+      if (needsWrite && alertDocId) {
+        const nowIso = new Date().toISOString();
+        const nextDoc = {...parsed, schema: 1, updated_at: nowIso, items: merged};
+        const {error: updErr} = await c
+          .from('wayon_reference_docs')
+          .update({body_md: JSON.stringify(nextDoc), updated_at: nowIso})
+          .eq('id', alertDocId);
+        if (updErr) throw updErr;
+        alertDocMeta = nextDoc;
+        for (const it of merged) {
+          if (it.acked && localAlertAcked[it.id]) delete localAlertAcked[it.id];
+        }
+      } else {
+        for (const id of Object.keys(localAlertAcked)) {
+          const matched = merged.find(it => String(it.id) === id);
+          if (!remoteIds.has(id) || matched?.acked) delete localAlertAcked[id];
+        }
+      }
+      alertItems = merged;
+      alertsHydrated = true;
+      persistAlerts();
+      alertOk = true;
+    } catch (e) {
+      alertsHydrated = true;
+      console.warn('schedule alerts sync:', e);
+    } finally {
+      alertsBusy = false;
+      renderScheduleAlertBanner();
+      if (alertOk && alertsResyncNeeded && client()) {
+        alertsResyncNeeded = false;
+        void syncScheduleAlerts();
+      }
+    }
+  }
+  function ackScheduleAlerts(ids) {
+    const idList = (Array.isArray(ids) ? ids : [ids]).map(x => String(x || '')).filter(Boolean);
+    if (!idList.length) return;
+    const nowIso = new Date().toISOString();
+    const idSet = new Set(idList);
+    for (const id of idList) localAlertAcked[id] = nowIso;
+    alertItems = (Array.isArray(alertItems) ? alertItems : []).map(it =>
+      it && idSet.has(String(it.id)) ? {...it, acked: true, acked_at: nowIso} : it
+    );
+    persistAlerts();
+    if (!unreadScheduleAlerts().length) alertsExpanded = false;
+    renderScheduleAlertBanner();
+    announceAlert(idList.length > 1 ? `已将 ${idList.length} 条课表变动标为已读` : '已将该条课表变动标为已读');
+    void syncScheduleAlerts();
+  }
   const client = () => globalThis.wayonSupabaseClient?.client || null;
   const supabaseBaseUrl = () => String(globalThis.wayonSupabaseClient?.url || '').replace(/\/+$/, '');
   const FIELDS_WITH_TIME = 'id,text,due_date,due_time,done,done_at,created_at,updated_at';
@@ -222,6 +343,7 @@
       updateIndicators();
       if (open) { if (pointerActive) renderDeferred = true; else render(); }
       if (ok && resyncNeeded && client()) { resyncNeeded = false; void sync(); }
+      void syncScheduleAlerts();
     }
   }
   function setState(s, err) {
@@ -327,20 +449,26 @@
     #nav-memo:before{display:none!important}#nav-memo{position:relative}#nav-memo svg{width:19px;height:19px;flex:none}
     #nav-memo[data-todo]:after{content:attr(data-todo);position:absolute;top:-3px;right:-5px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:var(--bad,#d93025);color:#fff;font:600 10px/16px -apple-system,BlinkMacSystemFont,sans-serif;text-align:center;pointer-events:none}
     body[data-memo-open] #tabs button:not(#nav-memo){background:transparent!important;color:var(--fg-secondary)!important}
-    body[data-memo-open] #list,body[data-memo-open] #memo-today-banner,body[data-memo-open] .workspace-top-bar,body[data-memo-open] .workspace-sub-bar,body[data-memo-open] #aircon-panel,body[data-memo-open] #feedback-panel,body[data-memo-open] #mocks-panel,body[data-memo-open] #ledger-panel,body[data-memo-open] .sidebar-footer .bar{display:none!important}
-    body[data-feedback-open] #memo-today-banner,body[data-mocks-open] #memo-today-banner,body[data-ledger-open] #memo-today-banner,body[data-aircon-open] #memo-today-banner,body[data-mode="notice"] #memo-today-banner,body[data-mode="classroom"] #memo-today-banner{display:none!important}
-    #memo-today-banner{width:100%;margin:0 0 12px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--warning-fg,#9a6700) 26%,var(--line));border-radius:var(--wayon-r-card,18px);background:color-mix(in srgb,var(--warning-bg,#fff8e8) 68%,var(--card));box-shadow:var(--shadow-card);box-sizing:border-box}
-    #memo-today-banner[hidden]{display:none!important}
+    body[data-memo-open] #list,body[data-memo-open] #memo-today-banner,body[data-memo-open] #schedule-change-banner,body[data-memo-open] .workspace-top-bar,body[data-memo-open] .workspace-sub-bar,body[data-memo-open] #aircon-panel,body[data-memo-open] #feedback-panel,body[data-memo-open] #mocks-panel,body[data-memo-open] #ledger-panel,body[data-memo-open] .sidebar-footer .bar{display:none!important}
+    body[data-feedback-open] #memo-today-banner,body[data-mocks-open] #memo-today-banner,body[data-ledger-open] #memo-today-banner,body[data-aircon-open] #memo-today-banner,body[data-mode="notice"] #memo-today-banner,body[data-mode="classroom"] #memo-today-banner,body[data-feedback-open] #schedule-change-banner,body[data-mocks-open] #schedule-change-banner,body[data-ledger-open] #schedule-change-banner,body[data-aircon-open] #schedule-change-banner,body[data-library-open] #schedule-change-banner,body[data-mode="notice"] #schedule-change-banner,body[data-mode="classroom"] #schedule-change-banner{display:none!important}
+    #memo-today-banner,#schedule-change-banner{width:100%;margin:0 0 12px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--warning-fg,#9a6700) 26%,var(--line));border-radius:var(--wayon-r-card,18px);background:color-mix(in srgb,var(--warning-bg,#fff8e8) 68%,var(--card));box-shadow:var(--shadow-card);box-sizing:border-box}
+    #schedule-change-banner[data-has-critical="1"]{border-color:color-mix(in srgb,var(--bad,#d93025) 28%,var(--line));background:color-mix(in srgb,var(--bad-bg,#fff2f2) 60%,var(--card))}
+    #schedule-change-banner[data-has-critical="1"] .memo-tb-head{color:var(--bad-dark,#b42318)}
+    #memo-today-banner[hidden],#schedule-change-banner[hidden]{display:none!important}
     .memo-tb-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px;font-weight:650;color:var(--warning-fg,#805300)}
-    #memo-today-banner .memo-tb-all{margin-left:auto;width:30px;min-width:30px;height:30px;min-height:30px;padding:0;border:1px solid var(--wayon-panel-border,var(--line));border-radius:var(--wayon-r-pill,999px);background:var(--card,#fff);color:var(--fg,#18181b);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;transition:background-color .16s ease,color .16s ease,border-color .16s ease}
-    #memo-today-banner .memo-tb-all svg{width:15px;height:15px;display:block;pointer-events:none}
-    #memo-today-banner .memo-tb-all:hover{background:var(--wayon-btn-hover,rgba(24,24,27,.06));border-color:var(--line-strong)}
+    #memo-today-banner .memo-tb-all,#schedule-change-banner .memo-tb-all{margin-left:auto;width:30px;min-width:30px;height:30px;min-height:30px;padding:0;border:1px solid var(--wayon-panel-border,var(--line));border-radius:var(--wayon-r-pill,999px);background:var(--card,#fff);color:var(--fg,#18181b);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;transition:background-color .16s ease,color .16s ease,border-color .16s ease}
+    #memo-today-banner .memo-tb-all svg,#schedule-change-banner .memo-tb-all svg{width:15px;height:15px;display:block;pointer-events:none}
+    #memo-today-banner .memo-tb-all:hover,#schedule-change-banner .memo-tb-all:hover{background:var(--wayon-btn-hover,rgba(24,24,27,.06));border-color:var(--line-strong)}
     .memo-tb-rows{display:flex;flex-direction:column;gap:6px}
     .memo-tb-row{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--fg);line-height:1.4}
     .memo-tb-check{width:20px;height:20px;flex:none;border-radius:50%;border:1.5px solid var(--line-strong);background:var(--card);cursor:pointer;display:grid;place-items:center;padding:0;color:var(--fg);font-size:12px}
     .memo-tb-check:hover{border-color:var(--wayon-ink,#18181b)}
     .memo-tb-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #schedule-change-banner .memo-tb-text{white-space:normal;overflow-wrap:anywhere}
     .memo-tb-more{margin-top:6px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+    .memo-tb-more-btn{margin-top:6px;padding:4px 0;min-height:24px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-variant-numeric:tabular-nums;cursor:pointer}
+    .memo-tb-more-btn:hover{color:var(--fg)}
+    .memo-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
     #memo-panel{width:100%;max-width:none;min-width:0}#memo-panel[hidden]{display:none!important}
     .memo-head.memo-topbar{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;min-height:52px;padding:8px 10px 8px 16px;margin-bottom:14px;border-radius:var(--wayon-r-bar,26px);background:var(--wayon-panel-bg,var(--card));border:1px solid var(--wayon-panel-border,var(--line));box-shadow:var(--wayon-panel-shadow,var(--shadow-card));backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);box-sizing:border-box}
     .memo-count{display:inline-flex;align-items:center;padding:4px 11px;border-radius:var(--wayon-r-pill,999px);background:var(--code-bg,rgba(118,118,128,.1));color:var(--fg,#18181b);font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -387,8 +515,8 @@
       .memo-item:hover .memo-del,.memo-item:focus-within .memo-del,.memo-item:hover .memo-due.none,.memo-item:focus-within .memo-due.none{opacity:1}
       .memo-topbar .memo-cal-btn{opacity:0;transition:opacity .15s ease,background-color .15s ease,border-color .15s ease,color .15s ease}
       .memo-topbar:hover .memo-cal-btn,.memo-topbar:focus-within .memo-cal-btn{opacity:1}
-      #memo-today-banner .memo-tb-all{opacity:0;transition:opacity .15s ease,background-color .15s ease,border-color .15s ease}
-      #memo-today-banner:hover .memo-tb-all,#memo-today-banner:focus-within .memo-tb-all{opacity:1}
+      #memo-today-banner .memo-tb-all,#schedule-change-banner .memo-tb-all{opacity:0;transition:opacity .15s ease,background-color .15s ease,border-color .15s ease}
+      #memo-today-banner:hover .memo-tb-all,#memo-today-banner:focus-within .memo-tb-all,#schedule-change-banner:hover .memo-tb-all,#schedule-change-banner:focus-within .memo-tb-all{opacity:1}
     }
     .memo-done-toggle{margin:16px 0 8px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:6px 0;min-height:36px}
     dialog#memo-ics-dialog{padding:0;border:1px solid var(--wayon-panel-border,var(--line));border-radius:var(--wayon-r-panel,24px);background:color-mix(in srgb,var(--card,#fff) 92%,transparent);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);color:var(--fg);width:min(440px,calc(100vw - 32px));max-height:85dvh;box-shadow:0 24px 64px rgba(0,0,0,.24)}
@@ -410,8 +538,8 @@
     .memo-ics-icon.danger:hover{background:var(--bad-bg,rgba(215,0,21,.1));color:var(--bad,#d70015);border-color:transparent}
     .memo-ics-tip{margin:0;padding:9px 12px;border-radius:var(--wayon-r-inner,12px);background:var(--code-bg);font-size:12px;color:var(--muted);line-height:1.5}
     .memo-ics-status{margin:0;font-size:12.5px;color:var(--warning-fg,#9a6700)}
-    #memo-panel button:focus-visible,#memo-today-banner button:focus-visible,dialog#memo-ics-dialog :focus-visible{outline:2px solid var(--wayon-ink,#18181b);outline-offset:2px}
-    @media(max-width:599px),(pointer:coarse){.memo-cal-btn,.memo-add button,.memo-ics-close,.memo-ics-icon,#memo-panel .memo-dt-ok,#memo-panel .memo-dt-clr,.memo-del{width:40px;min-width:40px;height:40px;min-height:40px}#memo-today-banner .memo-tb-all{width:36px;min-width:36px;height:36px;min-height:36px}}
+    #memo-panel button:focus-visible,#memo-today-banner button:focus-visible,#schedule-change-banner button:focus-visible,dialog#memo-ics-dialog :focus-visible{outline:2px solid var(--wayon-ink,#18181b);outline-offset:2px}
+    @media(max-width:599px),(pointer:coarse){.memo-cal-btn,.memo-add button,.memo-ics-close,.memo-ics-icon,#memo-panel .memo-dt-ok,#memo-panel .memo-dt-clr,.memo-del{width:40px;min-width:40px;height:40px;min-height:40px}#memo-today-banner .memo-tb-all,#schedule-change-banner .memo-tb-all{width:36px;min-width:36px;height:36px;min-height:36px}#schedule-change-banner .memo-tb-check{width:28px;height:28px}}
     @media(max-width:599px){.memo-head.memo-topbar{padding:8px 8px 8px 14px;border-radius:var(--wayon-r-bar,20px)}.memo-item{grid-template-columns:32px minmax(0,1fr) 40px}.memo-item .memo-due,.memo-item .memo-dt-edit,.memo-item input[type=date]{grid-column:2;justify-self:start}.memo-del{grid-column:3;grid-row:1}}
   `; document.head.append(style);
 
@@ -472,6 +600,79 @@
     banner.append(rows);
     if (st.todayOrOverdue.length > shown.length) {
       banner.append(make('div', 'memo-tb-more', `+${st.todayOrOverdue.length - shown.length} 条`));
+    }
+  }
+
+  function alertPillClass(kind) {
+    if (kind === 'removed' || kind === 'cancelled') return 'late';
+    if (kind === 'modified') return 'today';
+    return 'soon';
+  }
+
+  function renderScheduleAlertBanner() {
+    if (!alertBanner) return;
+    const unread = unreadScheduleAlerts();
+    if (!alertsHydrated || !unread.length) {
+      if (lastAlertBannerSig === 'hidden' && alertBanner.hidden) return;
+      lastAlertBannerSig = 'hidden';
+      alertBanner.hidden = true;
+      delete alertBanner.dataset.hasCritical;
+      if (alertBanner.children?.length || alertBanner.textContent) alertBanner.textContent = '';
+      return;
+    }
+    const shown = alertsExpanded ? unread : unread.slice(0, 3);
+    const hasCritical = unread.some(a => a.kind === 'removed' || a.kind === 'cancelled');
+    const sig = JSON.stringify([alertsExpanded, hasCritical, unread.length, shown.map(a => [a.id, a.kind, a.badge, a.text])]);
+    if (sig === lastAlertBannerSig && !alertBanner.hidden && alertBanner.children?.length > 0) return;
+    lastAlertBannerSig = sig;
+    alertBanner.hidden = false;
+    if (hasCritical) alertBanner.dataset.hasCritical = '1';
+    else delete alertBanner.dataset.hasCritical;
+    alertBanner.textContent = '';
+
+    const head = make('div', 'memo-tb-head');
+    head.append(make('span', '', `课表变动（${unread.length}）`));
+    if (unread.length > 1) {
+      const allBtn = make('button', 'wayon-icon-btn memo-tb-all');
+      allBtn.type = 'button';
+      allBtn.innerHTML = ICO_CHECK;
+      setTip(allBtn, '全部标为已读');
+      allBtn.setAttribute('aria-label', `将全部 ${unread.length} 条课表变动标为已读`);
+      allBtn.onclick = () => ackScheduleAlerts(unread.map(a => a.id));
+      head.append(allBtn);
+    }
+    alertBanner.append(head);
+
+    const rows = make('div', 'memo-tb-rows');
+    for (const a of shown) {
+      const r = make('div', 'memo-tb-row');
+      const ck = make('button', 'memo-tb-check', '');
+      ck.type = 'button';
+      setTip(ck, '标为已读');
+      ck.setAttribute('aria-label', '标为已读：' + (a.text || '课表变动'));
+      ck.onclick = () => ackScheduleAlerts([a.id]);
+      const badgeText = a.badge || ALERT_BADGE[a.kind] || '变动';
+      const pill = make('span', 'memo-due ' + alertPillClass(a.kind), badgeText);
+      const txt = make('span', 'memo-tb-text', a.text || '');
+      txt.title = a.text || '';
+      r.append(ck, pill, txt);
+      rows.append(r);
+    }
+    alertBanner.append(rows);
+
+    if (unread.length > 3) {
+      const moreBtn = make(
+        'button',
+        'memo-tb-more-btn',
+        alertsExpanded ? '收起' : `+${unread.length - 3} 条`
+      );
+      moreBtn.type = 'button';
+      moreBtn.setAttribute('aria-expanded', String(alertsExpanded));
+      moreBtn.onclick = () => {
+        alertsExpanded = !alertsExpanded;
+        renderScheduleAlertBanner();
+      };
+      alertBanner.append(moreBtn);
     }
   }
 
@@ -799,12 +1000,25 @@
       } else if (!root.parentNode) {
         list.before(root); changed = true;
       }
+      if (!alertBanner) {
+        alertBanner = make('section'); alertBanner.id = 'schedule-change-banner'; alertBanner.hidden = true; alertBanner.setAttribute('aria-label', '课表变动提醒');
+        list.before(alertBanner); lastAlertBannerSig = null; changed = true;
+      } else if (!alertBanner.parentNode) {
+        list.before(alertBanner); lastAlertBannerSig = null; changed = true;
+      }
+      if (!alertLive) {
+        alertLive = make('span', 'memo-sr-only'); alertLive.setAttribute('aria-live', 'polite'); alertLive.setAttribute('aria-atomic', 'true');
+        list.before(alertLive); changed = true;
+      } else if (!alertLive.parentNode) {
+        list.before(alertLive); changed = true;
+      }
       if (!banner) {
         banner = make('section'); banner.id = 'memo-today-banner'; banner.hidden = true; banner.setAttribute('aria-label', '今日与逾期备忘提醒');
         list.before(banner); lastBannerSig = null; changed = true;
       } else if (!banner.parentNode) {
         list.before(banner); lastBannerSig = null; changed = true;
       }
+      if (changed) renderScheduleAlertBanner();
       // Keep the cloud notice above the panel, matching the other views.
       const notice = list.parentNode && [...list.parentNode.children].find(e => e.classList.contains('wayon-sync-notice'));
       if (notice && typeof root.compareDocumentPosition === 'function' && (root.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING)) {
@@ -862,6 +1076,15 @@
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { bindAuth(); void sync(); } });
     if (bindAuth()) void sync();
   }
-  globalThis.wayonMemo = {close, open: openPanel, isOpen: () => open, stats: () => computeDueStats(), buildLocalIcs};
+  globalThis.wayonMemo = {
+    close,
+    open: openPanel,
+    isOpen: () => open,
+    stats: () => computeDueStats(),
+    buildLocalIcs,
+    scheduleAlerts: () => unreadScheduleAlerts(),
+    ackScheduleAlerts,
+    syncScheduleAlerts,
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true}); else start();
 })();
