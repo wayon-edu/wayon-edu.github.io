@@ -748,10 +748,10 @@ export function parseQuickWrongInput(rawInput, maxNum = 9999) {
   const ignored = [];
   if (!text) return { entries, ignored };
 
-  // Split by newlines, semicolons, Chinese commas/dunhao, commas before a number, or whitespace before `num:`
+  // Split by newlines, semicolons, Chinese commas/dunhao, commas before a number, whitespace before `num:`, or whitespace before standalone integer/range tokens
   const rawChunks = text
     .replace(/\r\n?/g, '\n')
-    .split(/[\n;；、，]+|,(?=\s*#?\d+)|\s+(?=#?\d+\s*[:：])/)
+    .split(/[\n;；、，]+|,(?=\s*#?\d+)|\s+(?=#?\d+\s*[:：])|\s+(?=#?\d+(?:\s*[-~～]\s*#?\d+)?(?:[\s,;；、，]|$))/)
     .map((s) => s.trim())
     .filter(Boolean);
 
@@ -1066,7 +1066,7 @@ export function buildCheckReportInnerHtml(model) {
       const singleCol = m.wrongItems.length <= 3 || m.kind === 'cloze_sheet';
       const renderWrongRow = (it) => {
         const wrongTag = it.studentInput
-          ? `<del class="rp-w-del">${escapeHtml(it.studentInput)}</del><span class="rp-w-arr">→</span>`
+          ? `<del class="rp-w-del">${escapeHtml(it.studentInput)}</del>`
           : `<span class="rp-w-empty">${escapeHtml(m.blankLabel)}</span>`;
         const ansDisplay = it.abbr ? `${it.en} (${it.abbr})` : it.en;
         return (
@@ -1272,8 +1272,8 @@ export const CHECK_REPORT_CSS = `
   .rp-tbl tbody tr.is-wrong { background: #fff5f5; }
   .rp-tbl tbody tr.is-wrong td { border-bottom-color: #ffe4e6; }
   .rp-tbl tbody tr.is-pending { opacity: 0.6; }
-  .rp-tbl .c-n { width: 22px; text-align: right; padding-right: 6px; color: #a1a1aa; font-size: 10.2px; font-variant-numeric: tabular-nums; }
-  .rp-tbl .c-p { width: 32px; text-align: left; font-style: italic; color: #a1a1aa; font-size: 10px; }
+  .rp-tbl .c-n { width: 28px; text-align: right; padding-right: 5px; color: #a1a1aa; font-size: 10.2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .rp-tbl .c-p { width: 34px; text-align: left; font-style: italic; color: #a1a1aa; font-size: 10px; white-space: nowrap; }
   .rp-tbl .c-z { width: 38%; color: #52525b; }
   .rp-tbl .c-a { color: #18181b; }
   .rp-tbl .c-m { width: 20px; text-align: center; }

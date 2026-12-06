@@ -4,7 +4,7 @@
 (() => {
   if (globalThis.wayonSupplements || typeof document === 'undefined') return;
 
-  const ASSET_VER = '20261206-08';
+  const ASSET_VER = '20261206-09';
   const STORAGE_BUCKET = 'wayon-supplements';
   const CLOUD_TIMEOUT_MS = 25000;
   const RECENT_STUDENTS_KEY = 'wayon-sp-recent-students-v1';
@@ -756,18 +756,19 @@
               ctx.fill();
             }
 
-            // Num
+            // Num (vertically centered cleanly with single/multi-line row)
             setFont(ctx, '500', 10.2);
             ctx.fillStyle = isWrong ? '#e11d48' : '#a1a1aa';
             const nStr = String(it.num);
             const nw = ctx.measureText(nStr).width;
-            ctx.fillText(nStr, startX + cNum - 4 - nw, ty + 6.5);
+            const metaY = ty + Math.max(5, (rh - 12.5) / 2);
+            ctx.fillText(nStr, startX + cNum - 4 - nw, metaY);
 
             // POS
             if (it.pos) {
               setFont(ctx, '400', 10, true);
               ctx.fillStyle = '#a1a1aa';
-              ctx.fillText(it.pos.slice(0, 8), startX + cNum + 3, ty + 6.5);
+              ctx.fillText(it.pos.slice(0, 8), startX + cNum + 3, metaY);
             }
 
             // Chinese meaning
