@@ -3677,9 +3677,9 @@
       .fb-vlesson-dispatch{opacity:0;transition:opacity .15s ease,background-color .15s ease,color .15s ease,border-color .15s ease}
       .fb-vlesson>summary:hover .fb-vlesson-dispatch,.fb-vlesson>summary:focus-within .fb-vlesson-dispatch{opacity:1}
       .fb-lesson>summary .vx-copy{opacity:0;transition:opacity .15s ease,background-color .15s ease,color .15s ease,border-color .15s ease}
-      .fb-swipe:not(:has(>.fb-lesson[open])):hover .vx-copy,.fb-swipe:not(:has(>.fb-lesson[open])):focus-within .vx-copy,.fb-lesson[open]>summary:hover .vx-copy,.fb-lesson[open]>summary:focus-within .vx-copy,.fb-lesson>summary .vx-copy[data-copied="1"]{opacity:1}
-      .fb-swipe:has(>.fb-lesson[open]):not(:has(>.fb-lesson[open]>summary:hover,>.fb-lesson[open]>summary:focus-within,.fb-swipe-tray:hover,.fb-swipe-tray:focus-within)) .fb-swipe-tray{opacity:0;pointer-events:none}
-      .fb-swipe:has(>.fb-lesson[open]):not(:has(>.fb-lesson[open]>summary:hover,>.fb-lesson[open]>summary:focus-within,.fb-swipe-tray:hover,.fb-swipe-tray:focus-within)) summary .vx-tags{visibility:visible;position:static}
+      .fb-lesson>summary:hover .vx-copy,.fb-lesson>summary:focus-within .vx-copy,.fb-swipe:not(:has(.fb-lesson[open])):hover .vx-copy,.fb-swipe:not(:has(.fb-lesson[open])):focus-within .vx-copy,.fb-swipe:has(.fb-swipe-tray:hover) .vx-copy,.fb-swipe:has(.fb-swipe-tray:focus-within) .vx-copy,.fb-lesson>summary .vx-copy[data-copied="1"]{opacity:1}
+      .fb-swipe:has(.fb-lesson[open]):not(:has(.fb-lesson[open]>summary:hover,.fb-lesson[open]>summary:focus-within,.fb-swipe-tray:hover,.fb-swipe-tray:focus-within)) .fb-swipe-tray{opacity:0;pointer-events:none}
+      .fb-swipe:has(.fb-lesson[open]):not(:has(.fb-lesson[open]>summary:hover,.fb-lesson[open]>summary:focus-within,.fb-swipe-tray:hover,.fb-swipe-tray:focus-within)) summary .vx-tags{visibility:visible;position:static}
       .fb-gap .fb-gap-restore{opacity:0;transition:opacity .15s ease,background-color .15s ease,color .15s ease}
       .fb-gap:hover .fb-gap-restore,.fb-gap:focus-within .fb-gap-restore{opacity:1}
       .fb-kind-bar .fb-icon-btn{opacity:0;transition:opacity .15s ease,background-color .15s ease,color .15s ease}
