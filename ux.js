@@ -3013,12 +3013,6 @@
         background:transparent!important;
         border-bottom:1px solid var(--wayon-divider)!important;
       }
-      body.wayon-workbench #list.ux-focus-layout>.ux-focus-stage>.item.online-card:not(.folded){
-        box-shadow:inset 4px 0 0 var(--wayon-online-bar)!important;
-      }
-      body.wayon-workbench #list.ux-focus-layout>.ux-focus-stage>.item.online-card:not(.folded) .head{
-        border-bottom-color:var(--wayon-online-ring)!important;
-      }
       body.wayon-workbench #list.ux-focus-layout>.ux-focus-stage>.item[data-ux-stage-hidden="1"]{
         display:none!important;
       }
@@ -3186,13 +3180,9 @@
       transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .16s ease;
     }
     body.wayon-workbench #list .ux-roster-btn[data-urgent="1"]::before{background:var(--wayon-urgent)}
-    body.wayon-workbench #list .ux-roster-btn.is-online::before{background:var(--wayon-online-bar)}
     @media(hover:hover){
       body.wayon-workbench #list .ux-roster-btn:not(.on):hover{
         background:var(--wayon-brand-soft);
-      }
-      body.wayon-workbench #list .ux-roster-btn.is-online:not(.on):hover{
-        background:var(--wayon-online-bg);
       }
     }
     body.wayon-workbench #list .ux-roster-btn.on{
@@ -3202,10 +3192,6 @@
     }
     body.wayon-workbench #list .ux-roster-btn.on[data-urgent="1"]{
       background:var(--wayon-urgent-soft);
-      box-shadow:none;
-    }
-    body.wayon-workbench #list .ux-roster-btn.on.is-online{
-      background:var(--wayon-online-bg);
       box-shadow:none;
     }
     body.wayon-workbench #list .ux-roster-btn.on::before{
@@ -3228,10 +3214,6 @@
       background:var(--wayon-urgent);
       box-shadow:0 0 0 3px var(--wayon-urgent-soft);
     }
-    body.wayon-workbench #list .ux-roster-dot.is-online{
-      background:var(--wayon-online-bar);
-      box-shadow:0 0 0 3px var(--wayon-online-pill);
-    }
     body.wayon-workbench #list .ux-rail-divider{
       display:flex;
       align-items:center;
@@ -3241,7 +3223,7 @@
       padding:8px 4px 4px;
       border-top:1px dashed var(--wayon-divider);
       font-size:11px;
-      font-weight:650;
+      font-weight:600;
       letter-spacing:.03em;
       color:var(--muted);
       user-select:none;
@@ -3250,14 +3232,6 @@
       margin-top:0;
       padding-top:4px;
       border-top:0;
-    }
-    body.wayon-workbench #list .ux-rail-divider.is-online{
-      color:var(--wayon-online);
-      border-top-color:var(--wayon-online-ring);
-    }
-    body.wayon-workbench #list .ux-rail-count.is-online{
-      background:var(--wayon-online-pill);
-      color:var(--wayon-online);
     }
     body.wayon-workbench #list .ux-roster-name{
       font-family:var(--wayon-name-font);
@@ -3392,13 +3366,6 @@
       height:6px;
       border-radius:50%;
       background:var(--wayon-sage);
-    }
-    body.wayon-workbench #list .ux-folded-rail>.ux-rail-open.is-online{
-      background:var(--wayon-online-bg);
-      box-shadow:0 0 0 1px var(--wayon-online-ring);
-    }
-    body.wayon-workbench #list .ux-folded-rail>.ux-rail-open.is-online::before{
-      background:var(--wayon-online-bar);
     }
     body.wayon-workbench #list .ux-folded-rail>.ux-rail-open.on{
       background:var(--wayon-brand-soft);
@@ -3577,7 +3544,6 @@
       background:var(--wayon-brand);
       transition:width .24s var(--apple-ease-out),background-color .2s ease;
     }
-    body.wayon-workbench #list .item.online-card:not(.folded) .ux-card-prog:not([data-complete="1"])>i{background:var(--wayon-online-bar)}
     body.wayon-workbench #list .item:not(.folded) .ux-card-prog[data-complete="1"]>i{background:var(--wayon-sage)}
 
     /* Status chips & card body fill */
@@ -3593,9 +3559,6 @@
       border-radius:var(--wayon-r-inner)!important;
       background:var(--wayon-pre-bg)!important;
       box-shadow:inset 0 0 0 .5px var(--wayon-card-head-line)!important;
-    }
-    body.wayon-workbench[data-mode=plan] #list .item.online-card:not(.folded)>pre{
-      box-shadow:inset 0 0 0 1px var(--wayon-online-ring)!important;
     }
     body.wayon-workbench[data-mode=done] #list .item:not(.folded) .tasks{
       flex:1 1 auto!important;
@@ -4987,10 +4950,6 @@
     body.wayon-workbench #list .ux-folded-rail>.item.folded.study-folded{
       box-shadow:0 0 0 1px var(--wayon-brand-ring)!important;
     }
-    body.wayon-workbench #list .ux-folded-rail>.item.folded.online-folded{
-      background:var(--wayon-online-bg)!important;
-      box-shadow:0 0 0 1px var(--wayon-online-ring)!important;
-    }
     @media(hover:hover){
       body.wayon-workbench #list .ux-folded-rail>.item.folded:hover{
         background:var(--wayon-brand-soft)!important;
@@ -4999,10 +4958,6 @@
       }
       body.wayon-workbench #list .ux-folded-rail>.item.folded.study-folded:hover{
         box-shadow:0 0 0 1px var(--wayon-brand)!important;
-      }
-      body.wayon-workbench #list .ux-folded-rail>.item.folded.online-folded:hover{
-        background:var(--wayon-online-pill)!important;
-        box-shadow:0 0 0 1px var(--wayon-online-bar)!important;
       }
     }
     body.wayon-workbench #list .ux-folded-rail>.item.folded:active{transform:scale(.98)}
@@ -5097,10 +5052,6 @@
         background:var(--wayon-panel-bg)!important;
         border:1px solid var(--wayon-panel-border)!important;
         box-shadow:var(--wayon-panel-shadow)!important;
-      }
-      body.wayon-workbench #list>.ux-focus-stage>.item.online-card:not(.folded){
-        border-color:var(--wayon-online-ring)!important;
-        box-shadow:inset 4px 0 0 var(--wayon-online-bar),var(--wayon-panel-shadow)!important;
       }
       body.wayon-workbench #list>.ux-active-grid,
       body.wayon-workbench[data-mode=quiz] #list .quiz>.ux-quiz-grid,
@@ -5903,7 +5854,6 @@
         const okCount = rows.filter(r => r.classList?.contains('ok')).length;
         badgeText = okCount + '/' + rows.length;
         if (okCount === rows.length) badgeKind = 'is-ready';
-        else if (isOnline) badgeKind = 'is-online';
       } else if (isOnline) {
         badgeText = '线上';
         badgeKind = 'is-online';
@@ -6135,7 +6085,6 @@
           if (r.isOnline) btn.dataset.online = '1';
           const main = make('span', 'ux-roster-main');
           if (r.urgent) { const dot = make('span', 'ux-roster-dot'); dot.setAttribute('aria-hidden', 'true'); main.append(dot); }
-          else if (r.isOnline) { const dot = make('span', 'ux-roster-dot is-online'); dot.setAttribute('aria-hidden', 'true'); main.append(dot); }
           main.append(make('span', 'ux-roster-name', r.displayName + (r.isStudy ? ' · 自习' : '')));
           btn.append(main);
           if (r.badgeText) {
@@ -6149,7 +6098,7 @@
         if (onlineRoster.length) {
           const divider = make('div', 'ux-rail-divider is-online');
           divider.setAttribute('role', 'separator');
-          divider.append(make('span', '', '线上任务'), make('span', 'ux-rail-count is-online', String(onlineRoster.length)));
+          divider.append(make('span', '', '线上'), make('span', 'ux-rail-count', String(onlineRoster.length)));
           nodes.push(divider);
           for (const r of onlineRoster) nodes.push(buildRosterBtn(r));
         }
