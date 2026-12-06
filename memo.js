@@ -449,8 +449,8 @@
     #nav-memo:before{display:none!important}#nav-memo{position:relative}#nav-memo svg{width:19px;height:19px;flex:none}
     #nav-memo[data-todo]:after{content:attr(data-todo);position:absolute;top:-3px;right:-5px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:var(--bad,#d93025);color:#fff;font:600 10px/16px -apple-system,BlinkMacSystemFont,sans-serif;text-align:center;pointer-events:none}
     body[data-memo-open] #tabs button:not(#nav-memo){background:transparent!important;color:var(--fg-secondary)!important}
-    body[data-memo-open] #list,body[data-memo-open] #memo-today-banner,body[data-memo-open] #schedule-change-banner,body[data-memo-open] .workspace-top-bar,body[data-memo-open] .workspace-sub-bar,body[data-memo-open] #aircon-panel,body[data-memo-open] #feedback-panel,body[data-memo-open] #mocks-panel,body[data-memo-open] #ledger-panel,body[data-memo-open] .sidebar-footer .bar{display:none!important}
-    body[data-feedback-open] #memo-today-banner,body[data-mocks-open] #memo-today-banner,body[data-ledger-open] #memo-today-banner,body[data-aircon-open] #memo-today-banner,body[data-mode="notice"] #memo-today-banner,body[data-mode="classroom"] #memo-today-banner,body[data-feedback-open] #schedule-change-banner,body[data-mocks-open] #schedule-change-banner,body[data-ledger-open] #schedule-change-banner,body[data-aircon-open] #schedule-change-banner,body[data-library-open] #schedule-change-banner,body[data-mode="notice"] #schedule-change-banner,body[data-mode="classroom"] #schedule-change-banner{display:none!important}
+    body[data-memo-open] #list,body[data-memo-open] #memo-today-banner,body[data-memo-open] #schedule-change-banner,body[data-memo-open] .workspace-top-bar,body[data-memo-open] .workspace-sub-bar,body[data-memo-open] #aircon-panel,body[data-memo-open] #feedback-panel,body[data-memo-open] #library-panel,body[data-memo-open] #mocks-panel,body[data-memo-open] #ledger-panel,body[data-memo-open] .sidebar-footer .bar{display:none!important}
+    body[data-feedback-open] #memo-today-banner,body[data-mocks-open] #memo-today-banner,body[data-ledger-open] #memo-today-banner,body[data-aircon-open] #memo-today-banner,body[data-library-open] #memo-today-banner,body[data-mode="notice"] #memo-today-banner,body[data-mode="classroom"] #memo-today-banner,body[data-feedback-open] #schedule-change-banner,body[data-mocks-open] #schedule-change-banner,body[data-ledger-open] #schedule-change-banner,body[data-aircon-open] #schedule-change-banner,body[data-library-open] #schedule-change-banner,body[data-mode="notice"] #schedule-change-banner,body[data-mode="classroom"] #schedule-change-banner{display:none!important}
     #memo-today-banner,#schedule-change-banner{width:100%;margin:0 0 12px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--warning-fg,#9a6700) 26%,var(--line));border-radius:var(--wayon-r-card,18px);background:color-mix(in srgb,var(--warning-bg,#fff8e8) 68%,var(--card));box-shadow:var(--shadow-card);box-sizing:border-box}
     #schedule-change-banner[data-has-critical="1"]{border-color:color-mix(in srgb,var(--bad,#d93025) 28%,var(--line));background:color-mix(in srgb,var(--bad-bg,#fff2f2) 60%,var(--card))}
     #schedule-change-banner[data-has-critical="1"] .memo-tb-head{color:var(--bad-dark,#b42318)}
@@ -1060,8 +1060,8 @@
     mountObserver.observe(document.body, {childList: true, subtree: true});
     new MutationObserver(() => {
       const ds = document.body.dataset || {};
-      if (open && (ds.airconOpen || ds.feedbackOpen || ds.mocksOpen || ds.ledgerOpen)) close();
-    }).observe(document.body, {attributes: true, attributeFilter: ['data-aircon-open', 'data-feedback-open', 'data-mocks-open', 'data-ledger-open']});
+      if (open && (ds.airconOpen || ds.feedbackOpen || ds.libraryOpen || ds.mocksOpen || ds.ledgerOpen)) close();
+    }).observe(document.body, {attributes: true, attributeFilter: ['data-aircon-open', 'data-feedback-open', 'data-library-open', 'data-mocks-open', 'data-ledger-open']});
     // The workspace publishes its Supabase client after login; sync once it appears and on auth/focus/online.
     let tries = 0; const wait = setInterval(() => {
       if (bindAuth() || ++tries > 60) {

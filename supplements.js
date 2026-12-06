@@ -4,10 +4,13 @@
 (() => {
   if (globalThis.wayonSupplements || typeof document === 'undefined') return;
 
-  const ASSET_VER = '20261206-11';
+  const ASSET_VER = '20261206-12';
   const STORAGE_BUCKET = 'wayon-supplements';
   const CLOUD_TIMEOUT_MS = 25000;
+  const AUTO_SYNC_TAB_TTL_MS = 15000;
+  const AUTO_SYNC_VISIBILITY_TTL_MS = 30000;
   const RECENT_STUDENTS_KEY = 'wayon-sp-recent-students-v1';
+  const hasOpenSupplementDialog = () => Boolean(document.querySelector?.('.sp-dialog[open]'));
 
   const SVG = {
     print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V4h12v5"/><rect x="6" y="14" width="12" height="6" rx="1"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>',
@@ -165,7 +168,9 @@
     const lower = path.toLowerCase();
     const url = URL.createObjectURL(data);
     if (/\.(png|jpe?g|webp)$/.test(lower)) {
-      const html = `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>@page{size:A4;margin:8mm}body{margin:0;display:flex;justify-content:center;align-items:flex-start}img{max-width:100%;max-height:278mm;object-fit:contain}</style></head><body><img src="${url}"></body></html>`;
+      const esc = coreMod?.escapeHtml || ((s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
+      const safeTitle = esc(title || '打印补充练习');
+      const html = `<!doctype html><html><head><meta charset="utf-8"><title>${safeTitle}</title><style>@page{size:A4;margin:8mm}body{margin:0;display:flex;justify-content:center;align-items:flex-start}img{max-width:100%;max-height:278mm;object-fit:contain}</style></head><body><img src="${url}"></body></html>`;
       await printHtmlInHiddenFrame(html);
       setTimeout(() => URL.revokeObjectURL(url), 60000);
       return;
@@ -872,6 +877,10 @@
     selectedIds: new Set(),
     ownerId: '',
     studentNames: null,
+    syncing: false,
+    lastLoadedAt: 0,
+    activeCtrl: null,
+    activeContainer: null,
   };
 
   function createController({ container, topbarRight }) {
@@ -885,27 +894,54 @@
       return uid;
     }
 
-    async function loadAll(force = false) {
+    function reconcileFilterAndSelection() {
+      const validIds = new Set(sharedState.sheets.map((s) => s.id));
+      for (const id of Array.from(sharedState.selectedIds)) {
+        if (!validIds.has(id)) sharedState.selectedIds.delete(id);
+      }
+      if (sharedState.category !== '全部' && !sharedState.sheets.some((s) => s.category === sharedState.category)) {
+        sharedState.category = '全部';
+      }
+      if (sharedState.series !== '全部') {
+        const pool = sharedState.category === '全部'
+          ? sharedState.sheets
+          : sharedState.sheets.filter((s) => s.category === sharedState.category);
+        if (!pool.some((s) => (s.series || '') === sharedState.series)) {
+          sharedState.series = '全部';
+        }
+      }
+    }
+
+    async function loadAll(force = false, { silent = false } = {}) {
       await loadCore();
+      if (sharedState.syncing) return;
       if (sharedState.loaded && !force) {
         render();
         return;
       }
       const client = getClient();
       if (!client) {
-        sharedState.error = '请先登录工作台后查看补充抽查库';
-        render();
+        if (!silent || !sharedState.loaded) {
+          sharedState.error = '请先登录工作台后查看补充抽查库';
+          render();
+        }
         return;
       }
-      sharedState.loading = true;
-      sharedState.error = '';
-      render();
+      const isSilentRefresh = Boolean(silent && sharedState.loaded);
+      sharedState.syncing = true;
+      if (!isSilentRefresh) {
+        sharedState.loading = true;
+        sharedState.error = '';
+        render();
+      }
       try {
         const uid = await ensureOwner(client);
         if (!uid) {
-          sharedState.error = '请先登录管理员账号后访问私有补充资料库';
-          sharedState.loading = false;
-          render();
+          if (!isSilentRefresh) {
+            sharedState.error = '请先登录管理员账号后访问私有补充资料库';
+            sharedState.loading = false;
+            render();
+          }
           return;
         }
         const res = await withTimeout(
@@ -920,12 +956,19 @@
         if (res.error) throw new Error(res.error.message || '读取失败');
         sharedState.sheets = Array.isArray(res.data) ? res.data : [];
         sharedState.loaded = true;
+        sharedState.lastLoadedAt = Date.now();
         sharedState.error = '';
+        reconcileFilterAndSelection();
       } catch (err) {
-        sharedState.error = err?.message || '读取补充抽查库失败';
+        if (!isSilentRefresh) {
+          sharedState.error = err?.message || '读取补充抽查库失败';
+        }
       } finally {
+        sharedState.syncing = false;
         sharedState.loading = false;
-        render();
+        if (!isSilentRefresh || (container.isConnected && !hasOpenSupplementDialog())) {
+          render();
+        }
       }
     }
 
@@ -2273,9 +2316,27 @@
     ensureStyles();
     container.className = 'lib-supplements-body';
     const ctrl = createController({ container, topbarRight });
-    void ctrl.loadAll(false);
+    sharedState.activeCtrl = ctrl;
+    sharedState.activeContainer = container;
+    if (sharedState.loaded) {
+      ctrl.render();
+      if (Date.now() - sharedState.lastLoadedAt > AUTO_SYNC_TAB_TTL_MS && !hasOpenSupplementDialog()) {
+        void ctrl.loadAll(true, { silent: true });
+      }
+    } else {
+      void ctrl.loadAll(false);
+    }
     return ctrl;
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (!sharedState.loaded || sharedState.syncing || !sharedState.activeCtrl) return;
+    if (!sharedState.activeContainer?.isConnected || hasOpenSupplementDialog()) return;
+    if (Date.now() - sharedState.lastLoadedAt > AUTO_SYNC_VISIBILITY_TTL_MS) {
+      void sharedState.activeCtrl.loadAll(true, { silent: true });
+    }
+  });
 
   globalThis.wayonSupplements = {
     renderLibrarySupplements,

@@ -8,6 +8,7 @@ export const clean = (x) =>
 export const todayShanghai = () =>
   new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" });
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}/;
+const CHECKIN_FORMS = ["线上", "自习", "线下"];
 export function isoDatePart(value) {
   const match = String(value ?? "").trim().match(ISO_DATE_RE);
   return match ? match[0] : "";
@@ -268,6 +269,12 @@ export function validateDraft(payload, base = {}) {
       errors.push(label + "：姓名和任务内容都需要填写");
     if (row["重复"] === "每周固定几天" && !(row["周几"] || []).length)
       errors.push(label + "：请选择执行日");
+    if (
+      row["形式"] !== undefined &&
+      row["形式"] !== null &&
+      !CHECKIN_FORMS.includes(row["形式"])
+    )
+      errors.push(label + "：打卡形式无效");
     if (
       row["仅无课日"] !== undefined &&
       row["仅无课日"] !== null &&
