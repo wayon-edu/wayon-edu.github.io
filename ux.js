@@ -31,7 +31,6 @@
   const NAV = {'nav-today': ['今天', '今天的任务'], 'nav-notice': ['通知', '课程通知与空调加时'], 'nav-rooms': ['教室', '教室使用'],
     'nav-feedback': ['考勤', '考勤与课堂反馈'], 'nav-library': ['资料', '词库、美文与题库'], 'nav-memo': ['备忘', '备忘录'], 'nav-mocks': ['模考', '模考链接'], 'nav-ledger': ['教务', '教务管理'], 'wayon-rules-btn': ['规则', '任务规则']};
   const TAB = {'tab-plan': ['安排', '任务安排：复制发群'], 'tab-done': ['完成', '完成记录：勾选完成情况'],
-    'tab-online': ['线上', '线上任务：除今日上课/自习外的当日线上任务 checklist'],
     'tab-quiz': ['抽背', '课前 / 课后抽背'], 'tab-chasing': ['待催', '待催作业']};
   const STATE = {sent: ['已布置', 'ok'], waiting: ['上批未完成', 'wait'], not_sent: ['未布置', 'todo'], decision: ['待老师安排', 'wait'], check: ['需核对', 'bad']};
 
@@ -177,8 +176,6 @@
     :root[data-theme="dark"] .ux-chip[data-kind=todo],:root[data-theme="dark"] .ux-st-row em[data-kind=todo]{color:#f0883e}
     :root[data-theme="dark"] .ux-chip[data-kind=wait],:root[data-theme="dark"] .ux-st-row em[data-kind=wait]{color:#d4a72c}
   `;
-  const shareDoneWithOnline = css => css.replace(/\[data-mode=["']?done["']?\]/g, ':is([data-mode="done"],[data-mode="online"])');
-  style.textContent = shareDoneWithOnline(style.textContent);
   document.head.append(style);
   try { document.title = 'Wayon-edu'; } catch {}
 
@@ -1575,6 +1572,11 @@
       --wayon-urgent-soft:#FEF2F2;
       --wayon-card-head-urgent:transparent;
       --wayon-card-head-urgent-line:#ECEEF2;
+      --wayon-online:#0369A1;
+      --wayon-online-bar:#0284C7;
+      --wayon-online-bg:#F0F9FF;
+      --wayon-online-pill:#E0F2FE;
+      --wayon-online-ring:rgba(2,132,199,.24);
     }
     @media(max-width:599px){
       :root{
@@ -1619,6 +1621,11 @@
         --wayon-urgent-soft:rgba(248,113,113,.14);
         --wayon-card-head-urgent:transparent;
         --wayon-card-head-urgent-line:rgba(255,255,255,.08);
+        --wayon-online:#38BDF8;
+        --wayon-online-bar:#38BDF8;
+        --wayon-online-bg:rgba(56,189,248,.09);
+        --wayon-online-pill:rgba(56,189,248,.16);
+        --wayon-online-ring:rgba(56,189,248,.3);
       }
     }
     :root[data-theme="dark"]{
@@ -1654,6 +1661,11 @@
       --wayon-urgent-soft:rgba(248,113,113,.14);
       --wayon-card-head-urgent:transparent;
       --wayon-card-head-urgent-line:rgba(255,255,255,.08);
+      --wayon-online:#38BDF8;
+      --wayon-online-bar:#38BDF8;
+      --wayon-online-bg:rgba(56,189,248,.09);
+      --wayon-online-pill:rgba(56,189,248,.16);
+      --wayon-online-ring:rgba(56,189,248,.3);
     }
     :root[data-theme="light"]{
       --wayon-canvas:#F2F3F6;
@@ -1664,6 +1676,11 @@
       --wayon-brand-cta:var(--wayon-ink,#18181B);
       --wayon-brand-cta-fg:var(--wayon-ink-fg,#FFFFFF);
       --wayon-brand-cta-hover:var(--wayon-ink-hover,#27272A);
+      --wayon-online:#0369A1;
+      --wayon-online-bar:#0284C7;
+      --wayon-online-bg:#F0F9FF;
+      --wayon-online-pill:#E0F2FE;
+      --wayon-online-ring:rgba(2,132,199,.24);
     }
 
     /* Instant zero-flash Light <-> Dark theme transitions */
@@ -2905,6 +2922,7 @@
     body.wayon-workbench #list>.ux-aircon,
     body.wayon-workbench #list>.ux-past,
     body.wayon-workbench #list>.chasing-stopped,
+    body.wayon-workbench #list>.online-shelf,
     body.wayon-workbench #list>.study-form,
     body.wayon-workbench #list>.assigned-status{
       grid-column:1/-1!important;
@@ -2994,6 +3012,12 @@
         border-radius:0!important;
         background:transparent!important;
         border-bottom:1px solid var(--wayon-divider)!important;
+      }
+      body.wayon-workbench #list.ux-focus-layout>.ux-focus-stage>.item.online-card:not(.folded){
+        box-shadow:inset 4px 0 0 var(--wayon-online-bar)!important;
+      }
+      body.wayon-workbench #list.ux-focus-layout>.ux-focus-stage>.item.online-card:not(.folded) .head{
+        border-bottom-color:var(--wayon-online-ring)!important;
       }
       body.wayon-workbench #list.ux-focus-layout>.ux-focus-stage>.item[data-ux-stage-hidden="1"]{
         display:none!important;
@@ -3162,9 +3186,13 @@
       transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .16s ease;
     }
     body.wayon-workbench #list .ux-roster-btn[data-urgent="1"]::before{background:var(--wayon-urgent)}
+    body.wayon-workbench #list .ux-roster-btn.is-online::before{background:var(--wayon-online-bar)}
     @media(hover:hover){
       body.wayon-workbench #list .ux-roster-btn:not(.on):hover{
         background:var(--wayon-brand-soft);
+      }
+      body.wayon-workbench #list .ux-roster-btn.is-online:not(.on):hover{
+        background:var(--wayon-online-bg);
       }
     }
     body.wayon-workbench #list .ux-roster-btn.on{
@@ -3174,6 +3202,10 @@
     }
     body.wayon-workbench #list .ux-roster-btn.on[data-urgent="1"]{
       background:var(--wayon-urgent-soft);
+      box-shadow:none;
+    }
+    body.wayon-workbench #list .ux-roster-btn.on.is-online{
+      background:var(--wayon-online-bg);
       box-shadow:none;
     }
     body.wayon-workbench #list .ux-roster-btn.on::before{
@@ -3195,6 +3227,37 @@
       border-radius:50%;
       background:var(--wayon-urgent);
       box-shadow:0 0 0 3px var(--wayon-urgent-soft);
+    }
+    body.wayon-workbench #list .ux-roster-dot.is-online{
+      background:var(--wayon-online-bar);
+      box-shadow:0 0 0 3px var(--wayon-online-pill);
+    }
+    body.wayon-workbench #list .ux-rail-divider{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      margin:8px 4px 2px;
+      padding:8px 4px 4px;
+      border-top:1px dashed var(--wayon-divider);
+      font-size:11px;
+      font-weight:650;
+      letter-spacing:.03em;
+      color:var(--muted);
+      user-select:none;
+    }
+    body.wayon-workbench #list .ux-rail-head + .ux-rail-divider{
+      margin-top:0;
+      padding-top:4px;
+      border-top:0;
+    }
+    body.wayon-workbench #list .ux-rail-divider.is-online{
+      color:var(--wayon-online);
+      border-top-color:var(--wayon-online-ring);
+    }
+    body.wayon-workbench #list .ux-rail-count.is-online{
+      background:var(--wayon-online-pill);
+      color:var(--wayon-online);
     }
     body.wayon-workbench #list .ux-roster-name{
       font-family:var(--wayon-name-font);
@@ -3225,7 +3288,7 @@
       white-space:nowrap;
       transition:background-color .16s ease,color .16s ease;
     }
-    body.wayon-workbench #list .ux-roster-btn.on .ux-roster-sub:not(.is-ready):not(.is-urgent){
+    body.wayon-workbench #list .ux-roster-btn.on .ux-roster-sub:not(.is-ready):not(.is-urgent):not(.is-online){
       background:var(--wayon-panel-bg);
       color:var(--fg);
     }
@@ -3236,6 +3299,10 @@
     body.wayon-workbench #list .ux-roster-sub.is-urgent{
       background:var(--wayon-urgent-soft);
       color:var(--wayon-urgent);
+    }
+    body.wayon-workbench #list .ux-roster-sub.is-online{
+      background:var(--wayon-online-pill);
+      color:var(--wayon-online);
     }
 
     /* Center Panel Empty Celebration State */
@@ -3325,6 +3392,13 @@
       height:6px;
       border-radius:50%;
       background:var(--wayon-sage);
+    }
+    body.wayon-workbench #list .ux-folded-rail>.ux-rail-open.is-online{
+      background:var(--wayon-online-bg);
+      box-shadow:0 0 0 1px var(--wayon-online-ring);
+    }
+    body.wayon-workbench #list .ux-folded-rail>.ux-rail-open.is-online::before{
+      background:var(--wayon-online-bar);
     }
     body.wayon-workbench #list .ux-folded-rail>.ux-rail-open.on{
       background:var(--wayon-brand-soft);
@@ -3442,6 +3516,32 @@
     @container (inline-size < 270px){
       body.wayon-workbench #list .item:not(.folded) .head>.name{font-size:20px!important}
     }
+    body.wayon-workbench #list .item:not(.folded) .head>.online-badge{
+      order:1!important;
+      flex:0 0 auto!important;
+      display:inline-flex;
+      align-items:center;
+      gap:5px;
+      height:22px;
+      padding:0 9px;
+      border-radius:999px;
+      background:var(--wayon-online-pill);
+      color:var(--wayon-online);
+      border:1px solid var(--wayon-online-ring);
+      font-size:11.5px;
+      font-weight:650;
+      letter-spacing:.01em;
+      line-height:1;
+      white-space:nowrap;
+    }
+    body.wayon-workbench #list .item:not(.folded) .head>.online-badge::before{
+      content:'';
+      width:6px;
+      height:6px;
+      border-radius:50%;
+      background:var(--wayon-online-bar);
+      flex:0 0 auto;
+    }
     body.wayon-workbench #list .item:not(.folded) .head>.meta{
       flex:0 1 auto!important;
       order:1!important;
@@ -3477,6 +3577,7 @@
       background:var(--wayon-brand);
       transition:width .24s var(--apple-ease-out),background-color .2s ease;
     }
+    body.wayon-workbench #list .item.online-card:not(.folded) .ux-card-prog:not([data-complete="1"])>i{background:var(--wayon-online-bar)}
     body.wayon-workbench #list .item:not(.folded) .ux-card-prog[data-complete="1"]>i{background:var(--wayon-sage)}
 
     /* Status chips & card body fill */
@@ -3492,6 +3593,9 @@
       border-radius:var(--wayon-r-inner)!important;
       background:var(--wayon-pre-bg)!important;
       box-shadow:inset 0 0 0 .5px var(--wayon-card-head-line)!important;
+    }
+    body.wayon-workbench[data-mode=plan] #list .item.online-card:not(.folded)>pre{
+      box-shadow:inset 0 0 0 1px var(--wayon-online-ring)!important;
     }
     body.wayon-workbench[data-mode=done] #list .item:not(.folded) .tasks{
       flex:1 1 auto!important;
@@ -4883,6 +4987,10 @@
     body.wayon-workbench #list .ux-folded-rail>.item.folded.study-folded{
       box-shadow:0 0 0 1px var(--wayon-brand-ring)!important;
     }
+    body.wayon-workbench #list .ux-folded-rail>.item.folded.online-folded{
+      background:var(--wayon-online-bg)!important;
+      box-shadow:0 0 0 1px var(--wayon-online-ring)!important;
+    }
     @media(hover:hover){
       body.wayon-workbench #list .ux-folded-rail>.item.folded:hover{
         background:var(--wayon-brand-soft)!important;
@@ -4891,6 +4999,10 @@
       }
       body.wayon-workbench #list .ux-folded-rail>.item.folded.study-folded:hover{
         box-shadow:0 0 0 1px var(--wayon-brand)!important;
+      }
+      body.wayon-workbench #list .ux-folded-rail>.item.folded.online-folded:hover{
+        background:var(--wayon-online-pill)!important;
+        box-shadow:0 0 0 1px var(--wayon-online-bar)!important;
       }
     }
     body.wayon-workbench #list .ux-folded-rail>.item.folded:active{transform:scale(.98)}
@@ -4903,7 +5015,19 @@
       white-space:nowrap;
       overflow:hidden;
       text-overflow:ellipsis;
+      min-width:0;
       max-width:100%;
+    }
+    body.wayon-workbench #list .ux-folded-rail .ux-fp-tag.is-online{
+      flex:0 0 auto;
+      padding:1px 6px;
+      border-radius:999px;
+      background:var(--wayon-online-pill);
+      color:var(--wayon-online);
+      font-size:10px;
+      font-weight:650;
+      line-height:1.45;
+      white-space:nowrap;
     }
     body.wayon-workbench[data-mode=plan] #list .item.copied:not(.folded),
     body.wayon-workbench[data-mode=done] #list .item.copied:not(.folded),
@@ -4974,6 +5098,10 @@
         border:1px solid var(--wayon-panel-border)!important;
         box-shadow:var(--wayon-panel-shadow)!important;
       }
+      body.wayon-workbench #list>.ux-focus-stage>.item.online-card:not(.folded){
+        border-color:var(--wayon-online-ring)!important;
+        box-shadow:inset 4px 0 0 var(--wayon-online-bar),var(--wayon-panel-shadow)!important;
+      }
       body.wayon-workbench #list>.ux-active-grid,
       body.wayon-workbench[data-mode=quiz] #list .quiz>.ux-quiz-grid,
       body.wayon-workbench #list>.ux-all-done,
@@ -4985,7 +5113,8 @@
       }
       body.wayon-workbench #list .ux-all-done>.ux-stage-empty{display:flex!important}
       body.wayon-workbench #list>.ux-past,
-      body.wayon-workbench #list>.chasing-stopped{order:3}
+      body.wayon-workbench #list>.chasing-stopped,
+      body.wayon-workbench #list>.online-shelf{order:3}
       body.wayon-workbench #list .ux-folded-rail>.item.folded,
       body.wayon-workbench[data-mode=quiz] #list .quiz .ux-quiz-rail>.qgroup.vq-collapsed{
         flex:0 0 auto!important;
@@ -5280,7 +5409,6 @@
       display:none!important;
     }
   `;
-  appleStyle.textContent = shareDoneWithOnline(appleStyle.textContent);
   document.head.append(appleStyle);
 
   // ---- still-to-do counts: computed in-memory without redrawing views ---------------
@@ -5353,21 +5481,11 @@
   const showsToday = () => !page.cur || page.cur === page.today;
   const readCount = m => {
     if (['plan', 'done', 'quiz'].includes(m) && !showsToday()) return;
-    if (m === 'online') {
-      if (!showsToday()) return;
-      const day = page.today;
-      if (page.data._schedule_status?.[day]?.status === 'error' && !page.data._online?.[day]?.active?.length) { delete left.online; return; }
-      if (typeof globalThis.wayonOnlinePending === 'function') {
-        left.online = globalThis.wayonOnlinePending(day);
-        return;
-      }
-      if (page.mode !== 'online') return;
-    }
     // 待催 hides follow-ups that are not yet due; its own count comes from that same filter.
     if (m === 'chasing' && typeof globalThis.wayonChasingDue === 'function') { void countChasing(); return; }
     if (m === 'plan') {
       const day = page.today, rows = page.data[day] || [];
-      if (page.data._schedule_status?.[day]?.status === 'error' && !rows.length) { delete left.plan; return; }
+      if (page.data._schedule_status?.[day]?.status === 'error' && !rows.length && !page.data._online?.[day]?.active?.length) { delete left.plan; return; }
       try {
         const prows = planRowsFor(day);
         const copied = prows.filter(p => {
@@ -5376,12 +5494,13 @@
           return typeof planCopyState === 'function' && !!planCopyState(cardKey, typeof planFinalText === 'function' ? planFinalText(body) : body, meta, p[6]);
         }).length;
         const extra = typeof study !== 'undefined' ? study.stats(day, 'plan') : {total: 0, copied: 0};
-        left.plan = Math.max(0, (prows.length - copied) + (extra.total - extra.copied));
+        const onlinePending = typeof globalThis.wayonOnlinePlanPending === 'function' ? globalThis.wayonOnlinePlanPending(day) : 0;
+        left.plan = Math.max(0, (prows.length - copied) + (extra.total - extra.copied) + onlinePending);
         return;
       } catch {}
     } else if (m === 'done') {
       const day = page.today, rows = page.data[day] || [];
-      if (page.data._schedule_status?.[day]?.status === 'error' && !rows.length) { delete left.done; return; }
+      if (page.data._schedule_status?.[day]?.status === 'error' && !rows.length && !page.data._online?.[day]?.active?.length) { delete left.done; return; }
       const ended = endedOnly('done');
       if (ended !== undefined) { left.done = ended; return; }
     } else if (m === 'quiz') {
@@ -5455,7 +5574,8 @@
       }
       // 用户 2026-11-21：「完成」= 今天还没复制发送完成情况的学生数，不管下没下课（列表里有几个未发送就显示几）。
       const own = typeof study !== 'undefined' ? study.cards(page.today).filter(c => !study.copied(page.today, c.id, 'done')).length : 0;
-      return rows.filter(r => !get(r[0]).c).length + own;
+      const onlineDone = typeof globalThis.wayonOnlineDonePending === 'function' ? globalThis.wayonOnlineDonePending(page.today) : 0;
+      return rows.filter(r => !get(r[0]).c).length + own + onlineDone;
     } catch { return undefined; }
   }
   const airconSaved = day => {
@@ -5512,8 +5632,8 @@
         || document.body.dataset.feedbackOpen || document.body.dataset.libraryOpen || document.body.dataset.mocksOpen || document.body.dataset.ledgerOpen || $('dialog[open], .vx-overlay') || (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName))) return;
     probing = true;
     // 待催 is counted by its own rule without drawing the view.
-    const views = ['plan', 'done', 'online', 'quiz', ...(typeof globalThis.wayonChasingDue === 'function' ? [] : ['chasing']), 'notice'];
-    try { for (const m of views) readCount(m); if (views.length < 6) readCount('chasing'); }
+    const views = ['plan', 'done', 'quiz', ...(typeof globalThis.wayonChasingDue === 'function' ? [] : ['chasing']), 'notice'];
+    try { for (const m of views) readCount(m); if (views.length < 5) readCount('chasing'); }
     finally {
       probing = false; probed = Date.now();
       try { decorateNav(); } catch (e) { console.warn('ux recount:', e); }
@@ -5556,8 +5676,8 @@
     const hold = !settled();
     const air = airconDue();
     const noticeLeft = left.notice === undefined && !air.hasReady ? undefined : (left.notice || 0) + air.uncopied;
-    const todayLeft = ['plan', 'done', 'online', 'quiz', 'chasing'].some(m => left[m] !== undefined)
-      ? (left.plan || 0) + (left.done || 0) + (left.online || 0) + (left.quiz || 0) + (left.chasing || 0) : undefined;   // 侧栏「今天」= 安排+完成+线上+抽背+待催五个标签的数字之和
+    const todayLeft = ['plan', 'done', 'quiz', 'chasing'].some(m => left[m] !== undefined)
+      ? (left.plan || 0) + (left.done || 0) + (left.quiz || 0) + (left.chasing || 0) : undefined;   // 侧栏「今天」= 安排+完成+抽背+待催四个标签的数字之和
     for (const [id, text] of Object.entries(NAV)) {
       const b = document.getElementById(id); if (!b) continue;
       const n = id === 'nav-notice' ? noticeLeft : id === 'nav-today' ? todayLeft : undefined;
@@ -5576,7 +5696,7 @@
     const brand = $('.app-brand');
     if (brand) {
       const ds = document.body?.dataset || {};
-      const subLabel = {plan: '安排', done: '完成', online: '线上', quiz: '抽背', chasing: '待催'}[page.mode];
+      const subLabel = {plan: '安排', done: '完成', quiz: '抽背', chasing: '待催'}[page.mode];
       const sectionName = ds.feedbackOpen ? '考勤' : ds.libraryOpen ? '资料' : ds.memoOpen ? '备忘' : ds.mocksOpen ? '模考' : ds.ledgerOpen ? (ds.ledgerSpace === 'private' ? '个人私密' : '教务')
         : ds.airconOpen ? '空调加时' : page.mode === 'notice' ? '通知' : page.mode === 'classroom' ? '教室' : (subLabel || '今天');
       let crumb = $(':scope > .ux-topbar-crumb', brand);
@@ -5605,7 +5725,7 @@
   }
   function decorateCards() {
     const m = page.mode, day = page.cur;
-    if (!['plan', 'done', 'online'].includes(m)) return;
+    if (!['plan', 'done'].includes(m)) return;
     for (const card of $$('#list > .item, #list .item:not(.aircon-card)')) {
       // A self-study card lists the teacher's own items; the system-homework word belongs on the class card only.
       const nameEl = $('.head .name', card); if (!nameEl || card.classList.contains('folded') || card.classList.contains('study-card')) continue;
@@ -5640,7 +5760,7 @@
   // ---- portrait cards: move card controls into a dedicated footer dock + thin progress bar ----
   function decorateCardFooters() {
     const m = page.mode;
-    if (!['plan', 'done', 'online', 'notice', 'chasing'].includes(m)) return;
+    if (!['plan', 'done', 'notice', 'chasing'].includes(m)) return;
     const list = $('#list'); if (!list) return;
     const cards = $$('.item', list);
     for (const card of cards) {
@@ -5664,7 +5784,7 @@
         }
         for (const el of primary) foot.append(el);
       }
-      if (m === 'done' || m === 'online') {
+      if (m === 'done') {
         const tasksWrap = kids.find(c => c.classList?.contains('tasks'));
         if (tasksWrap) {
           const rows = [...(tasksWrap.children || [])].filter(c => c.classList?.contains('task'));
@@ -5688,7 +5808,7 @@
   }
 
   // ---- Three-Column Focus Workbench (plan / done / chasing) & right vertical folded rail ----
-  const FOCUS_MODES = new Set(['plan', 'done', 'online', 'chasing']);
+  const FOCUS_MODES = new Set(['plan', 'done', 'chasing']);
   const focusSelected = new Map();
   const focusLastAnimated = new Map();
   let focusNavIntent = null;
@@ -5729,7 +5849,7 @@
       .replace(/^\d+\.\s*/, '')
       .replace(/\s*[（(][^）)]*(?:考|冲刺|在即|仅剩)[^）)]*[）)]/g, '')
       .replace(/\s*考期[：:]\s*\d{4}-\d{2}-\d{2}/g, '')
-      .replace(/\s*·\s*自习/, '')
+      .replace(/\s*·\s*(?:自习|线上)/g, '')
       .replace(/\s*✅.*$/, '')
       .replace(/\s*\[(?:已停止|已停止催缴|本人已确认完成)[^\]]*\]/g, '')
       .replace(/\s*▸$/, '')
@@ -5738,6 +5858,7 @@
   }
   function cardBaseIdentity(el) {
     const isStudy = el.classList?.contains('study-card') || el.classList?.contains('study-folded');
+    const isOnline = el.classList?.contains('online-card') || el.classList?.contains('online-folded');
     let raw = '';
     if (el.classList?.contains('folded')) {
       raw = el.getAttribute?.('aria-label') || el.dataset?.uxChasingName || el.textContent || '';
@@ -5747,7 +5868,7 @@
       raw = nameEl?.textContent || '';
     }
     const base = cleanCardDisplayName(raw);
-    return (base || 'card') + (isStudy ? '|study' : '');
+    return (base || 'card') + (isStudy ? '|study' : isOnline ? '|online' : '');
   }
   function assignCardKeys(cards) {
     const seen = new Map();
@@ -5766,6 +5887,7 @@
     const nameEl = headKids.find(c => c.classList?.contains('name'));
     const metaEl = headKids.find(c => c.classList?.contains('meta'));
     const isStudy = card.classList?.contains('study-card');
+    const isOnline = card.classList?.contains('online-card');
     const nameText = nameEl?.textContent || '';
     const metaText = (metaEl?.textContent || '').trim();
     const displayName = cleanCardDisplayName(nameText) || nameText.trim();
@@ -5774,25 +5896,34 @@
       || /考试冲刺|考试在即/.test(nameText)
     );
     let badgeText = '', badgeKind = '';
-    if (mode === 'done' || mode === 'online') {
+    if (mode === 'done') {
       const tasksWrap = kids.find(c => c.classList?.contains('tasks'));
       const rows = tasksWrap ? [...(tasksWrap.children || [])].filter(c => c.classList?.contains('task')) : [];
       if (rows.length) {
         const okCount = rows.filter(r => r.classList?.contains('ok')).length;
         badgeText = okCount + '/' + rows.length;
         if (okCount === rows.length) badgeKind = 'is-ready';
+        else if (isOnline) badgeKind = 'is-online';
+      } else if (isOnline) {
+        badgeText = '线上';
+        badgeKind = 'is-online';
       } else if (isStudy) {
         badgeText = '自习';
       }
     } else if (mode === 'plan') {
       const tm = metaText.match(/\d{1,2}:\d{2}\s*[-–~～]\s*\d{1,2}:\d{2}/);
-      badgeText = tm ? tm[0].replace(/\s+/g, '') : (isStudy ? '自习' : '');
+      if (isOnline) {
+        badgeText = '线上';
+        badgeKind = 'is-online';
+      } else {
+        badgeText = tm ? tm[0].replace(/\s+/g, '') : (isStudy ? '自习' : '');
+      }
     } else if (mode === 'chasing') {
       const cnt = metaText.match(/欠交\s*(\d+)\s*项/);
       badgeText = cnt ? '欠' + cnt[1] + '项' : '';
       if (urgent) badgeKind = 'is-urgent';
     }
-    return {displayName, isStudy, urgent, badgeText, badgeKind};
+    return {displayName, isStudy, isOnline, urgent, badgeText, badgeKind};
   }
   function formatFoldedNameOnly(el) {
     if (el.dataset?.uxFoldFmt === '1') return;
@@ -5801,17 +5932,19 @@
     const timeMatch = raw.match(/已复制\s*([0-9:：]+|[^\s▸]+)\s*▸?$/);
     const timeText = timeMatch ? timeMatch[1].trim() : '';
     const isStudy = el.classList.contains('study-folded') || /·\s*自习/.test(raw);
-    const labelPart = raw.replace(/^\d+\.\s*/, '').replace(/\s*·\s*自习/, '').replace(/\s*✅.*$/, '').replace(/\s*\[(?:已停止|已停止催缴)[^\]]*\]/, '').replace(/\s*▸$/, '').trim();
+    const isOnline = el.classList.contains('online-folded') || /·\s*线上/.test(raw);
+    const labelPart = raw.replace(/^\d+\.\s*/, '').replace(/\s*·\s*(?:自习|线上)/g, '').replace(/\s*✅.*$/, '').replace(/\s*\[(?:已停止|已停止催缴)[^\]]*\]/, '').replace(/\s*▸$/, '').trim();
     const displayName = shown(labelPart) || labelPart;
     el.dataset.uxFoldFmt = '1';
     el.setAttribute('aria-label', raw);
-    el.title = (isStudy ? '自习 · ' : '') + (timeText ? '已复制 ' + timeText + ' · 单击展开 · 双击撤回' : '已收纳 · 单击展开 · 双击撤回');
+    el.title = (isOnline ? '线上 · ' : isStudy ? '自习 · ' : '') + (timeText ? '已复制 ' + timeText + ' · 单击展开 · 双击撤回' : '已收纳 · 单击展开 · 双击撤回');
     if (page.mode === 'chasing') {
       // Preserve original text node for chasing numbering assertions; render name-only visually via ::before.
       el.dataset.uxChasingName = displayName;
       return;
     }
-    el.replaceChildren(make('span', 'ux-fp-name', displayName));
+    if (isOnline) el.replaceChildren(make('span', 'ux-fp-name', displayName), make('span', 'ux-fp-tag is-online', '线上'));
+    else el.replaceChildren(make('span', 'ux-fp-name', displayName));
   }
   function clearAnimClasses(el) {
     if (!el?.classList) return;
@@ -5982,22 +6115,27 @@
     // Build / sync left pending roster (signature-checked so MutationObserver stays silent)
     const leftTitle = m === 'plan' ? '待安排' : m === 'chasing' ? '待催交' : '待核对';
     const rosterData = pendingCards.map(c => ({key: c.dataset?.uxKey || '', ...rosterMetaFor(c, m)}));
-    const leftSig = leftTitle + '|' + rosterData.map(r => [r.key, r.displayName, r.urgent ? 1 : 0, r.badgeText, r.badgeKind].join('~')).join(';');
+    const regularRoster = rosterData.filter(r => !r.isOnline);
+    const onlineRoster = rosterData.filter(r => r.isOnline);
+    const orderedRoster = [...regularRoster, ...onlineRoster];
+    const leftSig = leftTitle + '|' + orderedRoster.map(r => [r.key, r.displayName, r.isOnline ? 1 : 0, r.isStudy ? 1 : 0, r.urgent ? 1 : 0, r.badgeText, r.badgeKind].join('~')).join(';');
     if (pendingRail.dataset?.sig !== leftSig) {
       pendingRail.dataset.sig = leftSig;
       const head = make('div', 'ux-rail-head');
-      head.append(make('span', '', leftTitle), make('span', 'ux-rail-count', String(rosterData.length)));
+      head.append(make('span', '', leftTitle), make('span', 'ux-rail-count', String(orderedRoster.length)));
       const nodes = [head];
-      if (!rosterData.length) {
+      if (!orderedRoster.length) {
         nodes.push(make('div', 'ux-rail-empty', '全部已处理'));
       } else {
-        for (const r of rosterData) {
-          const btn = make('button', 'ux-roster-btn');
+        const buildRosterBtn = r => {
+          const btn = make('button', 'ux-roster-btn' + (r.isOnline ? ' is-online' : ''));
           btn.type = 'button';
           btn.dataset.uxKey = r.key;
           if (r.urgent) btn.dataset.urgent = '1';
+          if (r.isOnline) btn.dataset.online = '1';
           const main = make('span', 'ux-roster-main');
           if (r.urgent) { const dot = make('span', 'ux-roster-dot'); dot.setAttribute('aria-hidden', 'true'); main.append(dot); }
+          else if (r.isOnline) { const dot = make('span', 'ux-roster-dot is-online'); dot.setAttribute('aria-hidden', 'true'); main.append(dot); }
           main.append(make('span', 'ux-roster-name', r.displayName + (r.isStudy ? ' · 自习' : '')));
           btn.append(main);
           if (r.badgeText) {
@@ -6005,7 +6143,15 @@
             btn.append(sub);
           }
           btn.onclick = () => selectFocusCard(r.key, 'left');
-          nodes.push(btn);
+          return btn;
+        };
+        for (const r of regularRoster) nodes.push(buildRosterBtn(r));
+        if (onlineRoster.length) {
+          const divider = make('div', 'ux-rail-divider is-online');
+          divider.setAttribute('role', 'separator');
+          divider.append(make('span', '', '线上任务'), make('span', 'ux-rail-count is-online', String(onlineRoster.length)));
+          nodes.push(divider);
+          for (const r of onlineRoster) nodes.push(buildRosterBtn(r));
         }
       }
       pendingRail.replaceChildren(...nodes);
@@ -6025,19 +6171,21 @@
       rightHead.append(make('span', '', rightTitle), cnt);
       rail.prepend(rightHead);
     }
-    const proxySig = expandedCopied.map(c => c.dataset?.uxKey + ':' + cleanCardDisplayName($('.head .name', c)?.textContent || '')).join(';');
+    const proxySig = expandedCopied.map(c => c.dataset?.uxKey + ':' + (c.classList?.contains('online-card') ? '1' : '0') + ':' + cleanCardDisplayName($('.head .name', c)?.textContent || '')).join(';');
     if (rail.dataset?.proxySig !== proxySig) {
       rail.dataset.proxySig = proxySig;
       for (const old of [...(rail.children || [])].filter(c => c.classList?.contains('ux-rail-open'))) old.remove();
       let anchor = rightHead;
       for (const card of expandedCopied) {
         const key = card.dataset?.uxKey || '';
+        const isOnlineCard = Boolean(card.classList?.contains('online-card'));
         const name = cleanCardDisplayName($('.head .name', card)?.textContent || '');
-        const proxy = make('button', 'ux-rail-open');
+        const proxy = make('button', 'ux-rail-open' + (isOnlineCard ? ' is-online' : ''));
         proxy.type = 'button';
         proxy.dataset.uxKey = key;
-        proxy.title = '单击查看/收起 · 双击撤回 ' + name;
+        proxy.title = (isOnlineCard ? '线上 · ' : '') + '单击查看/收起 · 双击撤回 ' + name;
         proxy.append(make('span', 'ux-fp-name', name));
+        if (isOnlineCard) proxy.append(make('span', 'ux-fp-tag is-online', '线上'));
         proxy.onclick = () => {
           if (focusSelected.get(focusScope()) === key) {
             const collapseBtn = [...(card.querySelectorAll?.('button') || [])].find(b =>
@@ -6533,6 +6681,7 @@
     lastUndoAt = Date.now();
     const key = el.dataset?.uxKey || '';
     const isStudy = el.classList?.contains('study-folded') || key.endsWith('|study');
+    const isOnline = el.classList?.contains('online-folded') || el.classList?.contains('is-online') || key.endsWith('|online');
     const rawLabel = el.classList?.contains('qgroup')
       ? ($('.vq-student-name', el)?.textContent || $('.qhead', el)?.textContent || '')
       : (el.dataset?.uxChasingName || $('.ux-fp-name', el)?.textContent || el.getAttribute?.('aria-label') || el.textContent || '');
@@ -6543,7 +6692,9 @@
     try {
       if (mode === 'plan') {
         const day = page.cur || page.today;
-        if (isStudy && typeof study !== 'undefined' && typeof study.cards === 'function' && typeof StudyTasks !== 'undefined') {
+        if (isOnline && typeof globalThis.wayonOnlineUndo === 'function') {
+          undone = Boolean(globalThis.wayonOnlineUndo(day, displayName, matchDisplayName, 'plan'));
+        } else if (isStudy && typeof study !== 'undefined' && typeof study.cards === 'function' && typeof StudyTasks !== 'undefined') {
           const card = study.cards(day).find(c => matchDisplayName(c.studentName, displayName));
           if (card) {
             study.open?.delete?.(day + ':' + card.id + ':plan');
@@ -6564,7 +6715,9 @@
         }
       } else if (mode === 'done') {
         const day = page.cur || page.today;
-        if (isStudy && typeof study !== 'undefined' && typeof study.cards === 'function' && typeof StudyTasks !== 'undefined') {
+        if (isOnline && typeof globalThis.wayonOnlineUndo === 'function') {
+          undone = Boolean(globalThis.wayonOnlineUndo(day, displayName, matchDisplayName, 'done'));
+        } else if (isStudy && typeof study !== 'undefined' && typeof study.cards === 'function' && typeof StudyTasks !== 'undefined') {
           const card = study.cards(day).find(c => matchDisplayName(c.studentName, displayName));
           if (card) {
             study.open?.delete?.(day + ':' + card.id + ':done');
@@ -6580,11 +6733,6 @@
             if (typeof save === 'function') save();
             undone = true;
           }
-        }
-      } else if (mode === 'online') {
-        const day = page.cur || page.today;
-        if (typeof globalThis.wayonOnlineUndo === 'function') {
-          undone = Boolean(globalThis.wayonOnlineUndo(day, displayName, matchDisplayName));
         }
       } else if (mode === 'chasing') {
         const rows = typeof chasingRows === 'function' ? chasingRows(page.chasing || []) : (page.chasing || []);
