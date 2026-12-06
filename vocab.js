@@ -4567,8 +4567,17 @@
     });
     let all = {}; try { all = DATA._sess || {}; } catch {}
     const direct = all[day] || [];
+    const dedupSessions = list => {
+      const seen = new Set();
+      return list.filter(item => {
+        const k = item.slotKey || [day, item.time, item.teacher, item.who, item.course].join('|');
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
+    };
     if (direct.length) {
-      return direct.map(s => {
+      return dedupSessions(direct.map(s => {
         const item = {who: plainName(s[0]), time: s[1] || '', course: s[2] || '', teacher: s[3] || '', way: s[4] || ''};
         item.slotKey = makeScheduleSlotKey({date: day, student: item.who, time: item.time, kind: item.course, teacher: item.teacher});
         const matchedRec = cloudByKey.get(item.slotKey);
@@ -4580,16 +4589,16 @@
           item.scheduledCount = sessionScheduledCount({who: item.who, count: s[5]});
         }
         return item;
-      });
+      }));
     }
-    return cloudRecs.map(r => {
+    return dedupSessions(cloudRecs.map(r => {
       const scheduledWho = plainName(r.scheduled_student || r.student || stripCourseSuffix(r.subject || '') || r.subject || '');
       const course = String(r.kind || r.subject || '').trim();
       const teacher = plainName(r.teacher || '');
       const way = /线上/.test(String(r.location || '')) ? '线上' : '线下';
       const scheduledCount = sessionScheduledCount({who: scheduledWho, scheduled_count: r.scheduled_count, count: r.count});
       return {who: scheduledWho, scheduledWho, scheduledCount, time: String(r.time || '').trim(), course, teacher, way, slotKey: makeScheduleSlotKey(r)};
-    });
+    }));
   }
   async function renderPanel() {
     if (!root) return;
