@@ -86,7 +86,7 @@
     return t;
   }
   const displayStudent = s => {
-    const shown = globalThis.wayonDisplayName?.(s);
+    const shown = globalThis.wayonDisplayName?.(s) || globalThis.wayonBaseDisplayName?.(s);
     return plainName(stripCourseSuffix(shown || s) || shown || s);
   };
   // ---------- Canonical Learner Normalization (1:1 parity with Manager/vocab_import.py) ----------

@@ -3,9 +3,9 @@ import {taskUnitTexts} from './rule-task-text.mjs';
 export function planDisplayName(value) {
   let text=String(value||'').trim();
   // Explicit person brackets retain the boundary before a course suffix.
-  const head=text.match(/^((?:\d+[.、．]\s*)?)(?:【([^】]+)】|「([^」]+)」|\[([^\]]+)\])(?=\s*(?:$|[-－—_]?\s*(?:雅思|托福|SAT|GRE|IELTS|TOEFL|英语|高中|初中|小学|1\s*v\s*1|一对一|1对1)))/i);
+  const head=text.match(/^((?:\d+[.、．]\s*)?)(?:【([^】]+)】|「([^」]+)」|\[([^\]]+)\])(?=\s*(?:$|[-－—_]?\s*(?:雅思|托福|新托福|SAT|ACT|GRE|GMAT|AP|IB|MAP|KET|PET|FCE|PTE|IELTS|TOEFL|英语|语文|数学|科学|高中|初中|小学|校内|同步|能力|语法|听说|读写|听力|阅读|写作|口语|词汇|1\s*v\s*1|一对一|1对1|班|课|自习|20\d{2}|\d{2}年)))/i);
   if(head)text=head[1]+(head[2]||head[3]||head[4]);
-  return text.replace(/[【】「」]/g,'').trim().replace(/(?:[-－—_]\s*)?(?:(?:(?:雅思|托福|SAT|GRE|IELTS|TOEFL|英语)\s*)?(?:1\s*v\s*1|一对一|1对1)(?:课程|班)?|高中同步课程|初中同步课程|小学同步课程|英语能力提升(?:课程)?|(?:雅思|托福)(?:基础|强化|冲刺|提高|进阶)?(?:课程|班)(?:\s*[_-]?\s*20\d{2}[春夏秋冬暑寒]季?(?:班)?)?)$/i,'').trim();
+  return text.replace(/[【】「」]/g,'').trim().replace(/(?:(?:[-－—_\s]*)(?:(?:(?:雅思|托福|新托福|SAT|ACT|GRE|GMAT|AP|IB|MAP|KET|PET|FCE|PTE|IELTS|TOEFL|英语|校内英语)(?:阅读|写作|听力|口语|语法|词汇|数学|科学|听说|读写)?\s*)?(?:1\s*v\s*1|一对一|1对1)(?:课程|班)?)|(?:[-－—_\s]*)(?:高中|初中|小学|校内)同步(?:课程|班)?|(?:[-－—_\s]*)(?:英语|语法|语言)?能力提升(?:课程|班)?|(?:[-－—_\s]*)(?:雅思|托福|新托福|SAT|ACT|GRE|GMAT|AP|IB|MAP|KET|PET|FCE|PTE|IELTS|TOEFL|英语|语文|数学|科学)(?:英语|语文|数学|科学|阅读|写作|听力|口语|语法|词汇|听说|读写|微积分)?(?:基础|强化|冲刺|提高|进阶|专项|预备|体验|试听)?(?:课程|班)(?:\s*[_-]?\s*(?:20\d{2}|\d{2}年?)(?:[春夏秋冬暑寒]季?|\/\d+)?(?:班)?)?|(?:[-－—_]\s*)(?:SAT|ACT|GRE|GMAT|AP|IB|MAP|KET|PET|FCE|PTE|IELTS|TOEFL)(?:\s*(?:英语|语文|数学|科学|阅读|写作|听力|口语|语法|词汇|微积分|基础|强化|冲刺|提高|进阶))?(?:\s*[（(]自习[）)])?)$/i,'').trim();
 }
 // Explicitly bracketed roster identities map their bracket-free spelling to the person name.
 export function rosterPeople(identities) {
@@ -22,14 +22,14 @@ export function rosterPeople(identities) {
 // and a reversed Chinese/Latin name follows the spelling already used on the roster.
 export function rosterDisplayName(value, people, names) {
   const text=planDisplayName(value),parts=text.match(/^((?:\d+[.、．]\s*)?)([\s\S]*)$/),prefix=parts[1],body=parts[2];
-  const label=/^\s*[-－—]?\s*(?:雅思|托福|SAT|GRE|IELTS|TOEFL|英语)\s*(?:基础|强化|冲刺|提高|进阶|1\s*v\s*1|一对一|1对1)?\s*(?:课程|班)?(?:\s*[-－—]\s*(?:雅思|托福|SAT|GRE|IELTS|TOEFL|英语)\s*(?:基础|强化|冲刺|提高|进阶|1\s*v\s*1|一对一|1对1)?\s*(?:课程|班)?)?(?:\s*[（(]自习[）)])?$/i;
+  const label=/^\s*[-－—_]?\s*(?:雅思|托福|新托福|SAT|ACT|GRE|GMAT|AP|IB|MAP|KET|PET|FCE|PTE|IELTS|TOEFL|英语)\s*(?:基础|强化|冲刺|提高|进阶|专项|预备|1\s*v\s*1|一对一|1对1)?\s*(?:课程|班)?(?:\s*[-－—_]\s*(?:雅思|托福|新托福|SAT|ACT|GRE|GMAT|AP|IB|MAP|KET|PET|FCE|PTE|IELTS|TOEFL|英语)\s*(?:基础|强化|冲刺|提高|进阶|专项|预备|1\s*v\s*1|一对一|1对1)?\s*(?:课程|班)?)?(?:\s*[（(]自习[）)])?$/i;
   for(const [plain,person] of people||[]){
     if(body===plain||body===person)return prefix+person;
     for(const start of [plain,person])if(body.startsWith(start)&&label.test(body.slice(start.length)))return prefix+person;
   }
   // A plain roster name followed by a separated course label, e.g. 丁嘉宝-雅思基础 or 郭璟Jack-SAT.
   if(names&&typeof names[Symbol.iterator]==='function'){
-    for(const known of names)if(known&&known!==body&&body.startsWith(known)&&/^\s*[-－—]/.test(body.slice(known.length))&&label.test(body.slice(known.length)))return prefix+known;
+    for(const known of names)if(known&&known!==body&&body.startsWith(known)&&/^\s*[-－—_]/.test(body.slice(known.length))&&label.test(body.slice(known.length)))return prefix+known;
   }
   const swap=body.match(/^([一-鿿]{2,4})([A-Za-z]+)$/)||body.match(/^([A-Za-z]+)([一-鿿]{2,4})$/);
   if(swap&&names&&typeof names.has==='function'&&!names.has(body)&&names.has(swap[2]+swap[1]))return prefix+swap[2]+swap[1];
