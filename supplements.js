@@ -4,7 +4,7 @@
 (() => {
   if (globalThis.wayonSupplements || typeof document === 'undefined') return;
 
-  const ASSET_VER = '20261207-01';
+  const ASSET_VER = '20261207-02';
   const STORAGE_BUCKET = 'wayon-supplements';
   const CLOUD_TIMEOUT_MS = 25000;
   const AUTO_SYNC_TAB_TTL_MS = 15000;

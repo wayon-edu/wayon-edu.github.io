@@ -158,7 +158,7 @@ export function planDisplayText(value) {
    globalThis.wayonDisplayCopyText=(value,identity)=>own(header(studentText(value,identity),name));
    const card=planCard,fold=foldRow;
    planCard=function(title,time,text,key,group,marker){return card(name(title),time,copyText(text),key,group,marker);};
-   foldRow=function(id,label,when){return fold(id,name(label),when);};
+   foldRow=function(id,label,when,...rest){return fold(id,name(label),when,...rest);};
    const titles=()=>{
      for(const heading of document.querySelectorAll('#list .head .name,#list .qhead,#list .qname,#list .study-folded')){
        for(const node of heading.childNodes){

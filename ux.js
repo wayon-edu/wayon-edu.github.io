@@ -5820,8 +5820,6 @@
     return shown(stripped) || stripped;
   }
   function cardBaseIdentity(el) {
-    const isStudy = el.classList?.contains('study-card') || el.classList?.contains('study-folded');
-    const isOnline = el.classList?.contains('online-card') || el.classList?.contains('online-folded');
     let raw = '';
     if (el.classList?.contains('folded')) {
       raw = el.getAttribute?.('aria-label') || el.dataset?.uxChasingName || el.textContent || '';
@@ -5830,6 +5828,8 @@
       const nameEl = head ? [...(head.children || [])].find(c => c.classList?.contains('name')) : null;
       raw = nameEl?.textContent || '';
     }
+    const isStudy = el.classList?.contains('study-card') || el.classList?.contains('study-folded') || /·\s*自习/.test(raw);
+    const isOnline = el.classList?.contains('online-card') || el.classList?.contains('online-folded') || el.classList?.contains('is-online') || Boolean($('.ux-fp-tag.is-online', el)) || /·\s*线上/.test(raw);
     const base = cleanCardDisplayName(raw);
     return (base || 'card') + (isStudy ? '|study' : isOnline ? '|online' : '');
   }
@@ -5895,6 +5895,8 @@
     const timeText = timeMatch ? timeMatch[1].trim() : '';
     const isStudy = el.classList.contains('study-folded') || /·\s*自习/.test(raw);
     const isOnline = el.classList.contains('online-folded') || /·\s*线上/.test(raw);
+    if (isOnline) el.classList.add('online-folded');
+    if (isStudy) el.classList.add('study-folded');
     const labelPart = raw.replace(/^\d+\.\s*/, '').replace(/\s*·\s*(?:自习|线上)/g, '').replace(/\s*✅.*$/, '').replace(/\s*\[(?:已停止|已停止催缴)[^\]]*\]/, '').replace(/\s*▸$/, '').trim();
     const displayName = shown(labelPart) || labelPart;
     el.dataset.uxFoldFmt = '1';
@@ -6641,8 +6643,9 @@
     if (!el || Date.now() - lastUndoAt < 350) return false;
     lastUndoAt = Date.now();
     const key = el.dataset?.uxKey || '';
-    const isStudy = el.classList?.contains('study-folded') || key.endsWith('|study');
-    const isOnline = el.classList?.contains('online-folded') || el.classList?.contains('is-online') || key.endsWith('|online');
+    const ariaRaw = el.getAttribute?.('aria-label') || '';
+    const isStudy = el.classList?.contains('study-folded') || key.endsWith('|study') || /·\s*自习/.test(ariaRaw);
+    const isOnline = el.classList?.contains('online-folded') || el.classList?.contains('is-online') || key.endsWith('|online') || Boolean($('.ux-fp-tag.is-online', el)) || /·\s*线上/.test(ariaRaw);
     const rawLabel = el.classList?.contains('qgroup')
       ? ($('.vq-student-name', el)?.textContent || $('.qhead', el)?.textContent || '')
       : (el.dataset?.uxChasingName || $('.ux-fp-name', el)?.textContent || el.getAttribute?.('aria-label') || el.textContent || '');
