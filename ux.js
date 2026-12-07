@@ -5005,6 +5005,8 @@
         display:flex!important;
         flex-direction:column!important;
         align-items:stretch!important;
+        min-width:0!important;
+        max-width:100%!important;
       }
       body.wayon-workbench #list>.ux-pending-rail,
       body.wayon-workbench #list .ux-rail-head,
@@ -5022,6 +5024,11 @@
       body.wayon-workbench[data-mode=quiz] #list .quiz>.ux-quiz-rail{
         order:1;
         position:static!important;
+        align-self:stretch!important;
+        width:100%!important;
+        max-width:100%!important;
+        min-width:0!important;
+        box-sizing:border-box!important;
         background:transparent!important;
         border:0!important;
         box-shadow:none!important;
@@ -5030,11 +5037,12 @@
         flex-direction:row!important;
         flex-wrap:nowrap!important;
         overflow-x:auto!important;
+        overscroll-behavior-x:contain;
         scroll-snap-type:x proximity;
         scrollbar-width:none;
         -webkit-overflow-scrolling:touch;
         gap:8px!important;
-        padding:2px 1px!important;
+        padding:2px 2px!important;
       }
       body.wayon-workbench #list>.ux-folded-rail::-webkit-scrollbar,
       body.wayon-workbench[data-mode=quiz] #list .quiz>.ux-quiz-rail::-webkit-scrollbar{display:none}
@@ -5048,7 +5056,8 @@
         display:flex!important;
         flex-direction:column!important;
         gap:14px!important;
-        min-width:0;
+        min-width:0!important;
+        max-width:100%!important;
       }
       body.wayon-workbench #list>.ux-focus-stage>.item:not(.folded){
         background:var(--wayon-panel-bg)!important;
@@ -5067,12 +5076,13 @@
       body.wayon-workbench #list .ux-all-done>.ux-stage-empty{display:flex!important}
       body.wayon-workbench #list>.ux-past,
       body.wayon-workbench #list>.chasing-stopped,
-      body.wayon-workbench #list>.online-shelf{order:3}
+      body.wayon-workbench #list>.online-shelf{order:3;min-width:0;max-width:100%}
       body.wayon-workbench #list .ux-folded-rail>.item.folded,
       body.wayon-workbench[data-mode=quiz] #list .quiz .ux-quiz-rail>.qgroup.vq-collapsed{
         flex:0 0 auto!important;
         scroll-snap-align:start;
         width:auto!important;
+        max-width:100%!important;
         min-height:36px!important;
         padding:7px 14px!important;
         border-radius:999px!important;
