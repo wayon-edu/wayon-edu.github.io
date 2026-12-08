@@ -6030,7 +6030,7 @@
     let timer;
     const res = await Promise.race([
       c.functions.invoke('wayon-vocab-parse', {body: {body: text}}),
-      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('AI 识别超时，请重试')), 30000); }),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('AI 识别超时，请重试')), 45000); }),
     ]).finally(() => clearTimeout(timer));
     const {data, error} = res || {};
     if (error || !data || !Array.isArray(data.items)) {
@@ -6165,7 +6165,8 @@
         edited = true; sourceTag = 'ai'; batch = false; picked.clear();
         aiBusy = false; draw(); notifyChange();
         const cnt = totalCount();
-        flash(cnt ? 'AI 识别完成：共 ' + cnt + ' 项' : '未识别到生词');
+        const modelLabel = ({'gemini-4-hydrogen': '4 Hydrogen', 'gemini-3.8-flash': '3.8 Flash', 'gemini-3.6-flash': '3.6 Flash'})[res.model] || (res.model || '');
+        flash(cnt ? 'AI 识别完成：共 ' + cnt + ' 项' + (modelLabel ? ' · ' + modelLabel : '') : '未识别到生词');
       } catch (e) {
         if (reqSeq !== aiSeq) return;
         aiBusy = false; if (box.isConnected) draw();
