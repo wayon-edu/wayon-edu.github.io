@@ -1548,6 +1548,157 @@
     });
     return [...unique.values()];
   }
+  const PASTE_QUIZ_HEADER_RE = /(?:抽背情况|默写情况|单词抽背)(?:\s*[👇⬇️:：]*)?$/u;
+  const PASTE_SUMMARY_RE = /^共\s*\d+\s*项(?:[:：].*)?$/;
+  const PASTE_WRONG_LEAD_RE = /^(\s*(?:(?:\d\uFE0F?\u20E3|\d+[.、)）])\s*|[-–•·*]\s*)?)(❌|✖️?|✗|✘|⭕️?|◯|○)\s*(.+)$/u;
+  const PASTE_WRONG_INLINE_RE = /^(.*?)(❌|✖️?|✗|✘|⭕️?|◯|○)(.*)$/u;
+  const PASTE_WRONG_TAIL_X_RE = /^(.*?[^\d\s])\s*×\s*$/u;
+  const PASTE_RIGHT_MARK_RE = /✅|✔️?|☑️|✓/u;
+  const PASTE_RIGHT_STRIP_RE = /✅|✔️?|☑️|✓/gu;
+  const PASTE_ALL_MARKS_RE = /❌|✖️?|✗|✘|⭕️?|◯|○|✅|✔️?|☑️|✓/gu;
+  const PASTE_WRONG_REASON_LEAD_RE = /^(?:[（(]\s*(?:拼写?|意思?|发音|音)(?:\s*[、,，+/＋]\s*(?:拼写?|意思?|发音|音))*\s*[）)]|(?:拼写?|意思?|发音|音)(?=$|[\s,，、;；+/＋(（]))+/;
+  function extractPastedLineMark(rawLine) {
+    const line = String(rawLine || '').trim();
+    if (!line) return {cleaned: '', mark: 'unmarked', markSymbol: '', note: ''};
+    const normWrongSym = s => (/^[⭕◯○]/u.test(s) ? '⭕' : '❌');
+    const cleanTrailingNote = rawAfter => {
+      let s = String(rawAfter || '').replace(PASTE_ALL_MARKS_RE, ' ').trim();
+      let prev = '';
+      while (s && s !== prev) {
+        prev = s;
+        s = s.replace(PASTE_WRONG_REASON_LEAD_RE, '').replace(/^[\s:：,，;；\-–—/]+/, '').trim();
+      }
+      return s;
+    };
+    const leadWrong = PASTE_WRONG_LEAD_RE.exec(line);
+    if (leadWrong) {
+      const sym = normWrongSym(leadWrong[2]);
+      let rest = leadWrong[3].trim();
+      let note = '';
+      const inner = PASTE_WRONG_INLINE_RE.exec(rest);
+      if (inner && inner[1].trim()) {
+        rest = inner[1].trim();
+        note = cleanTrailingNote(inner[3]);
+      }
+      const cleaned = ((leadWrong[1] || '') + rest.replace(PASTE_ALL_MARKS_RE, ' ')).replace(/\s+/g, ' ').trim();
+      return {cleaned, mark: 'wrong', markSymbol: sym, note};
+    }
+    const inlineWrong = PASTE_WRONG_INLINE_RE.exec(line);
+    if (inlineWrong) {
+      const sym = normWrongSym(inlineWrong[2]);
+      const before = inlineWrong[1].replace(PASTE_ALL_MARKS_RE, ' ').replace(/\s+/g, ' ').trim();
+      const note = cleanTrailingNote(inlineWrong[3]);
+      return {cleaned: before, mark: 'wrong', markSymbol: sym, note};
+    }
+    const tailX = PASTE_WRONG_TAIL_X_RE.exec(line);
+    if (tailX) {
+      return {cleaned: tailX[1].replace(PASTE_ALL_MARKS_RE, ' ').replace(/\s+/g, ' ').trim(), mark: 'wrong', markSymbol: '❌', note: ''};
+    }
+    if (PASTE_RIGHT_MARK_RE.test(line)) {
+      const cleaned = line.replace(PASTE_RIGHT_STRIP_RE, ' ').replace(/\s+/g, ' ').trim();
+      return {cleaned, mark: 'right', markSymbol: '✅', note: ''};
+    }
+    return {cleaned: line, mark: 'unmarked', markSymbol: '', note: ''};
+  }
+  function parsePastedVocab(rawText) {
+    const cleanText = normBody(rawText);
+    const rawLines = cleanText.split('\n');
+    const items = [];
+    let activeHeading = '';
+    const attachNote = (it, noteText) => {
+      if (!noteText) return it;
+      const m = entryMeta(it);
+      if (m) {
+        const seen = new Set((m.notes || []).map(normCopyCmp));
+        if (!seen.has(normCopyCmp(noteText))) m.notes.push(noteText);
+        return {...it, extra: META_PREFIX + JSON.stringify(m)};
+      }
+      const cur = String(it.extra || '').trim();
+      if (!cur) return {...it, extra: noteText};
+      if (normCopyCmp(cur).includes(normCopyCmp(noteText))) return it;
+      return {...it, extra: cur + '\n' + noteText};
+    };
+    const stripSyntheticPasteMeta = (it, isSynthetic) => {
+      if (!isSynthetic) return it;
+      const m = entryMeta(it);
+      if (!m) return it;
+      return {...it, extra: (m.notes || []).join('\n')};
+    };
+    const parseSingleBlock = (blockText, headingLine, fallbackClean) => {
+      const isSynthetic = !headingLine;
+      const effectiveHeading = headingLine || '词汇补充';
+      let out = parseFeedback(effectiveHeading + '\n' + blockText, {allowPronunciation: true})
+        .map(w => stripSyntheticPasteMeta(w, isSynthetic));
+      if (!out.length && fallbackClean) {
+        const t = fallbackClean.replace(ITEM_PREFIX_RE, '').trim();
+        if (t && !/https?:\/\//i.test(t) && !t.includes('http') && /[A-Za-z]/.test(t) && !/^[\u4e00-\u9fff]/.test(t)) {
+          const cut = t.search(/[\u4e00-\u9fff]/);
+          const w = capWord(cut >= 0 ? t.slice(0, cut).trim() : t);
+          const m = cut >= 0 ? t.slice(cut).trim() : '';
+          if (w && /[A-Za-z]/.test(w) && (!m || !PROSE_EVAL_HINT.test(m))) {
+            const item = {word: w, pos: '', meaning: m, extra: ''};
+            if (!isSynthetic) {
+              const sec = feedbackSection(effectiveHeading) || '词汇';
+              item.extra = META_PREFIX + JSON.stringify({section: sec, heading: effectiveHeading, line: t, word: w, pos: '', meaning: m, notes: []});
+            }
+            out = [item];
+          }
+        }
+      }
+      return out;
+    };
+    let i = 0;
+    while (i < rawLines.length) {
+      const trimmed = rawLines[i].trim();
+      i++;
+      if (!trimmed) continue;
+      if (PASTE_QUIZ_HEADER_RE.test(trimmed) || PASTE_SUMMARY_RE.test(trimmed)) continue;
+      if (/https?:\/\//i.test(trimmed) || trimmed.includes('http')) continue;
+      const title = feedbackHeading(trimmed);
+      const secHeader = feedbackSection(trimmed);
+      if (secHeader) { activeHeading = trimmed; continue; }
+      const alnumLen = trimmed.replace(/[^\w\u4e00-\u9fff]/g, '').length;
+      if (VOCAB_HEAD.test(trimmed) && !NOT_VOCAB_HEAD.test(trimmed) && (alnumLen <= 12 || LIST_INTRO.test(trimmed)) && !WORD_LINE.test(stripIpa(trimmed))) {
+        activeHeading = alnumLen > 12 || /比如|例如|以下|如下|积累/.test(trimmed) ? '' : trimmed;
+        continue;
+      }
+      if (/^\s*【[^】]+】\s*$/.test(trimmed)) { activeHeading = ''; continue; }
+      if (STRICT_META_SECTION.test(title) || SOFT_META_SECTION.test(title) || (SECTION_END.test(trimmed) && !/^[A-Za-z]/.test(trimmed.replace(ITEM_PREFIX_RE, '').trim()))) {
+        continue;
+      }
+      const egLines = [];
+      while (i < rawLines.length) {
+        const nextTrim = rawLines[i].trim();
+        if (nextTrim && EG_LINE.test(nextTrim.replace(ITEM_PREFIX_RE, '').trim())) {
+          egLines.push(nextTrim);
+          i++;
+        } else break;
+      }
+      const pieces = splitMultiItems(trimmed, true);
+      for (const piece of pieces) {
+        const {cleaned, mark, markSymbol, note} = extractPastedLineMark(piece);
+        if (!cleaned) continue;
+        const block = egLines.length ? cleaned + '\n' + egLines.join('\n') : cleaned;
+        const parsedList = parseSingleBlock(block, activeHeading, cleaned);
+        for (const p of parsedList) {
+          let enriched = attachNote(p, note);
+          if (mark === 'wrong') enriched = {...enriched, wrong: true};
+          items.push({item: enriched, mark, markSymbol, note, raw: piece});
+        }
+      }
+    }
+    const counts = {
+      total: items.length,
+      wrong: items.filter(x => x.mark === 'wrong').length,
+      right: items.filter(x => x.mark === 'right').length,
+      unmarked: items.filter(x => x.mark === 'unmarked').length,
+    };
+    const hasMarks = counts.wrong > 0 || counts.right > 0;
+    let defaultMode = 'all';
+    if (counts.wrong > 0) defaultMode = 'wrong';
+    else if (counts.right > 0 && counts.unmarked > 0) defaultMode = 'unmarked';
+    return {items, counts, hasMarks, defaultMode};
+  }
 
   // ---------- Store: owner cloud tables, or local preview data on this computer only ----------
   const client = () => globalThis.wayonSupabaseClient?.client || null;
@@ -3393,7 +3544,37 @@
     .vq-wrong-batch textarea{width:100%;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--code-bg);color:var(--fg);font:inherit;font-size:13.5px;line-height:1.55;resize:vertical;min-height:110px}
     .vq-wrong-batch textarea:focus{outline:none;border-color:var(--wayon-ink,#18181b)}
     .vq-wrong-batch-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
-    .vq-paste{display:flex;align-items:center;gap:8px;margin-top:8px;width:100%;min-width:0;box-sizing:border-box}.vq-paste textarea{flex:1 1 0%;width:auto;min-width:0;max-width:100%;min-height:0!important;margin:0!important;resize:vertical}
+    .vq-paste-wrap{display:flex;flex-direction:column;gap:8px;margin-top:8px;width:100%;min-width:0;box-sizing:border-box}
+    .vq-paste{display:flex;align-items:center;gap:8px;margin-top:8px;width:100%;min-width:0;box-sizing:border-box}.vq-paste-wrap>.vq-paste{margin-top:0}.vq-paste textarea{flex:1 1 0%;width:auto;min-width:0;max-width:100%;min-height:0!important;margin:0!important;resize:vertical}
+    .vq-paste-filter{display:flex;flex-direction:column;gap:6px;width:100%;min-width:0;box-sizing:border-box}
+    .vq-paste-filter[hidden]{display:none!important}
+    .vq-paste-pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;min-width:0}
+    .vq-paste-pill{min-height:27px;height:27px;padding:0 10px;border:1px solid var(--line-strong);border-radius:999px;background:var(--card);color:var(--fg-secondary);font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+    .vq-paste-pill:hover:not(:disabled){border-color:var(--wayon-ink,#18181b);color:var(--fg);background:var(--code-bg)}
+    .vq-paste-pill .cnt{font-size:11.5px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--muted)}
+    .vq-paste-pill.is-wrong .cnt{color:var(--bad-dark,#b42318)}
+    .vq-paste-pill.is-active{background:var(--wayon-ink,#18181b);border-color:var(--wayon-ink,#18181b);color:var(--wayon-ink-fg,#fff)}
+    .vq-paste-pill.is-active:hover:not(:disabled){background:var(--wayon-ink-hover,#27272a);border-color:var(--wayon-ink-hover,#27272a);color:var(--wayon-ink-fg,#fff)}
+    .vq-paste-pill.is-active .cnt{color:rgba(255,255,255,.85)}
+    .vq-paste-pill.vq-paste-pick-toggle{margin-left:auto}
+    .vq-paste-hint{font-size:12px;color:var(--muted);padding:0 2px}
+    .vq-paste-preview{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+    .vq-paste-preview[hidden]{display:none!important}
+    .vq-paste-preview-list{max-height:216px;overflow-y:auto}
+    .vq-paste-item{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:start;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer;transition:background .12s,opacity .12s}
+    .vq-paste-item:last-child{border-bottom:0}
+    .vq-paste-item:hover{background:var(--code-bg);opacity:1}
+    .vq-paste-item.is-dim{opacity:.58}
+    .vq-paste-item input{margin:2px 0 0;width:15px;height:15px;accent-color:var(--wayon-ink,#18181b);cursor:pointer}
+    .vq-paste-item-body{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;min-width:0;line-height:1.45}
+    .vq-paste-item-body b{font-weight:600;color:var(--fg);overflow-wrap:anywhere}
+    .vq-paste-item-body .pos{font-size:11.5px;color:var(--muted)}
+    .vq-paste-item-body .m{font-size:12.5px;color:var(--fg-secondary);overflow-wrap:anywhere}
+    .vq-paste-item-body .n{font-size:11px;padding:0 6px;border-radius:999px;background:var(--code-bg);color:var(--muted)}
+    .vq-paste-badge{font-size:11px;line-height:18px;padding:0 6px;border-radius:999px;font-weight:600;white-space:nowrap}
+    .vq-paste-badge.is-wrong{background:var(--bad-bg,#fdecec);color:var(--bad-dark,#b42318)}
+    .vq-paste-badge.is-right{background:var(--done-bg,#edf7ef);color:var(--done-dark,#1f7a3a)}
+    .vq-paste-badge.is-unmarked{background:var(--code-bg);color:var(--muted)}
     /* High-specificity icon-only overrides for workbench quiz mode (prevents legacy ux.js pill padding or ::before double icons) */
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-bar .vq-actions button.fb-icon-btn.wayon-icon-btn,
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-paste .vq-paste-add.fb-icon-btn.wayon-icon-btn,
@@ -3708,7 +3889,7 @@
       .vq-card .vq-bar:hover .vq-actions,.vq-card .vq-bar:focus-within .vq-actions,.vq-card .vq-bar .vq-actions:has([data-copied="1"]){opacity:1}
       .vq-card .vq-ready:not(.vq-done):hover>button,.vq-card .vq-ready:not(.vq-done):focus-within>button,.vq-card .vq-ready:not(.vq-done)>button[data-copied="1"]{opacity:1}
       .vq-card .vq-done:hover .vq-result-actions,.vq-card .vq-done:focus-within .vq-result-actions,.vq-card .vq-done .vq-result-actions:has([data-copied="1"]){opacity:1}
-      .vq-card .vq-paste:hover .vq-paste-add,.vq-card .vq-paste:focus-within .vq-paste-add{opacity:1}
+      .vq-card .vq-paste:hover .vq-paste-add,.vq-card .vq-paste:focus-within .vq-paste-add,.vq-card .vq-paste-wrap:hover .vq-paste-add,.vq-card .vq-paste-wrap:focus-within .vq-paste-add,.vq-card .vq-paste-wrap[data-has-text="1"] .vq-paste-add{opacity:1}
       .vq-item>button{opacity:0;transition:opacity .14s ease,background-color .14s ease,color .14s ease}
       .vq-item:hover>button,.vq-item:focus-within>button{opacity:1}
       .vq-wrong-row .vq-wrong-row-acts{opacity:0;transition:opacity .14s ease}
@@ -8942,18 +9123,8 @@
     );
     actions.append(primaryPickBtn);
     bar.append(tabs, actions); vq.append(bar);
-    const parseLinesIntoItems = async (rawText, seedItems = [], {replaceAll = false} = {}) => {
-      let parsed = parseFeedback('词汇\n' + rawText, {allowPronunciation: true}).map(w => stripSyntheticVocabMeta(w, rawText));
-      if (!parsed.length) {
-        for (const line of rawText.split('\n').map(x => x.trim()).filter(Boolean)) {
-          const title = feedbackHeading(line);
-          if (feedbackSection(line) || STRICT_META_SECTION.test(title) || SOFT_META_SECTION.test(title) || SECTION_END.test(line) || /https?:\/\//i.test(line) || line.includes('http')) continue;
-          const cut = line.search(/[\u4e00-\u9fff]/);
-          const w = capWord(cut >= 0 ? line.slice(0, cut) : line);
-          const m = cut >= 0 ? line.slice(cut).trim() : '';
-          if (w && /[A-Za-z]/.test(w)) parsed.push({word: w, pos: '', meaning: m, extra: ''});
-        }
-      }
+    const parseLinesIntoItems = async (rawText, seedItems = [], {replaceAll = false, preParsed = null} = {}) => {
+      const parsed = Array.isArray(preParsed) ? preParsed : parsePastedVocab(rawText).items.map(x => x.item);
       if (!parsed.length) return {parsedCount: 0, next: [], capped: false};
       const lib = await vocabFor(learners);
       const byWord = new Map(lib.map(r => [wordKey(r.word), r]));
@@ -8977,9 +9148,19 @@
           if (keepPasted) {
             next.push({...base, word: capWord(p.word), pos: p.pos || '', meaning: p.meaning || '', extra: p.extra || ''});
           } else if (pMeta?.heading) {
+            const mergedNotes = [...entryNotes(base)];
+            for (const n of entryNotes(p)) {
+              if (!mergedNotes.some(x => normCopyCmp(x) === normCopyCmp(n))) mergedNotes.push(n);
+            }
             const mergedLine = [base.word, (base.pos ? normPos(base.pos) + '.' : '') + (base.meaning || '')].filter(Boolean).join(' ');
-            const mergedExtra = META_PREFIX + JSON.stringify({section: pMeta.section || '词汇', heading: pMeta.heading, line: mergedLine, word: base.word, pos: base.pos || '', meaning: base.meaning || '', notes: entryNotes(base)});
+            const mergedExtra = META_PREFIX + JSON.stringify({section: pMeta.section || '词汇', heading: pMeta.heading, line: mergedLine, word: base.word, pos: base.pos || '', meaning: base.meaning || '', notes: mergedNotes});
             next.push({...base, extra: mergedExtra});
+          } else if (p.extra) {
+            const mergedNotes = [...entryNotes(base)];
+            for (const n of entryNotes(p)) {
+              if (!mergedNotes.some(x => normCopyCmp(x) === normCopyCmp(n))) mergedNotes.push(n);
+            }
+            next.push(entryMeta(base) ? setEntryMeta(base, {notes: mergedNotes}) : {...base, extra: mergedNotes.join('\n')});
           } else {
             next.push(base);
           }
@@ -8998,26 +9179,213 @@
       return {parsedCount: parsed.length, next, capped};
     };
     const buildPasteBox = (placeholderText, tipText, isLegacyDone, freshSet) => {
+      const wrap = make('div', 'vq-paste-wrap');
+      wrap.dataset.hasText = '0';
       const add = make('div', 'vq-paste'), ta = make('textarea'); ta.rows = 2;
       ta.placeholder = placeholderText;
+      const filterBox = make('div', 'vq-paste-filter'); filterBox.hidden = true;
+      const pillsRow = make('div', 'vq-paste-pills');
+      pillsRow.setAttribute('role', 'group');
+      pillsRow.setAttribute('aria-label', '粘贴筛选');
+      const previewBox = make('div', 'vq-paste-preview'); previewBox.hidden = true;
+      const previewList = make('div', 'vq-paste-preview-list');
+      previewBox.append(previewList);
+      filterBox.append(pillsRow, previewBox);
+
+      let analyzedText = '';
+      let analysis = null;
+      let activeMode = 'all';
+      let userPickedMode = null;
+      let selectedIdx = new Set();
+      let previewOpen = false;
+
+      const indicesForMode = (an, modeKey) => {
+        if (!an) return [];
+        const out = [];
+        an.items.forEach((entry, idx) => {
+          if (modeKey === 'wrong' && entry.mark === 'wrong') out.push(idx);
+          else if (modeKey === 'wrong_unmarked' && (entry.mark === 'wrong' || entry.mark === 'unmarked')) out.push(idx);
+          else if (modeKey === 'unmarked' && entry.mark === 'unmarked') out.push(idx);
+          else if (modeKey === 'all') out.push(idx);
+        });
+        return out;
+      };
+      const modeIsAvailable = (an, modeKey) => {
+        if (!an || !an.counts.total) return false;
+        if (modeKey === 'wrong') return an.counts.wrong > 0;
+        if (modeKey === 'wrong_unmarked') return an.counts.wrong > 0 && an.counts.unmarked > 0;
+        if (modeKey === 'unmarked') return an.counts.wrong === 0 && an.counts.right > 0 && an.counts.unmarked > 0;
+        return modeKey === 'all';
+      };
+      const updateGoTip = () => {
+        let nextTip = tipText;
+        if (analysis?.hasMarks && analysis.counts.total) {
+          const n = selectedIdx.size;
+          if (activeMode === 'wrong') nextTip = '加入 ' + n + ' 项错词';
+          else if (activeMode === 'wrong_unmarked') nextTip = '加入 ' + n + ' 项（错词+未标）';
+          else if (activeMode === 'unmarked') nextTip = '加入 ' + n + ' 项未标词';
+          else if (activeMode === 'custom') nextTip = '加入已勾选的 ' + n + ' 项';
+          else nextTip = '加入全部 ' + n + ' 项';
+        }
+        go.dataset.tip = nextTip;
+        go.title = nextTip;
+      };
+      const paintFilterUi = () => {
+        updateGoTip();
+        if (!analysis || !analysis.hasMarks || !analysis.counts.total) {
+          filterBox.hidden = true;
+          previewBox.hidden = true;
+          return;
+        }
+        filterBox.hidden = false;
+        pillsRow.textContent = '';
+        const addPill = (cls, label, countVal, modeKey, tip) => {
+          const isOn = activeMode === modeKey;
+          const b = make('button', 'vq-paste-pill' + (cls ? ' ' + cls : '') + (isOn ? ' is-active' : ''));
+          b.type = 'button';
+          b.dataset.mode = modeKey;
+          b.setAttribute('aria-pressed', String(isOn));
+          b.append(make('span', '', label), make('span', 'cnt', String(countVal)));
+          if (tip) { b.title = tip; b.dataset.tip = tip; }
+          b.onclick = () => {
+            activeMode = modeKey;
+            userPickedMode = modeKey;
+            selectedIdx = new Set(indicesForMode(analysis, modeKey));
+            paintFilterUi();
+          };
+          pillsRow.append(b);
+        };
+        if (analysis.counts.wrong > 0) {
+          addPill('is-wrong', '仅错词', analysis.counts.wrong, 'wrong', '只加入标有 ⭕ / ❌ 的错词');
+          if (analysis.counts.unmarked > 0) {
+            addPill('', '错+未标', analysis.counts.wrong + analysis.counts.unmarked, 'wrong_unmarked', '加入错词和未标词');
+          }
+        } else if (analysis.counts.right > 0 && analysis.counts.unmarked > 0) {
+          addPill('', '仅未标', analysis.counts.unmarked, 'unmarked', '只加入未标 ✅ 的词');
+        } else if (analysis.counts.right > 0 && analysis.counts.unmarked === 0) {
+          pillsRow.append(make('span', 'vq-paste-hint', '均为 ✅'));
+        }
+        addPill('', '全部', analysis.counts.total, 'all', '加入粘贴的全部词条');
+
+        const pickBtn = make('button', 'vq-paste-pill vq-paste-pick-toggle' + (activeMode === 'custom' || previewOpen ? ' is-active' : ''));
+        pickBtn.type = 'button';
+        pickBtn.setAttribute('aria-expanded', String(previewOpen));
+        pickBtn.append(make('span', '', previewOpen ? '收起' : '自选'), make('span', 'cnt', selectedIdx.size + '/' + analysis.counts.total));
+        const pickTip = previewOpen ? '收起逐词勾选清单' : '展开预览并逐个勾选要加入的词';
+        pickBtn.title = pickTip;
+        pickBtn.dataset.tip = pickTip;
+        pickBtn.onclick = () => {
+          previewOpen = !previewOpen;
+          paintFilterUi();
+        };
+        pillsRow.append(pickBtn);
+
+        previewBox.hidden = !previewOpen;
+        if (previewOpen) {
+          const prevScroll = previewList.scrollTop || 0;
+          previewList.textContent = '';
+          analysis.items.forEach((entry, idx) => {
+            const isChecked = selectedIdx.has(idx);
+            const row = make('label', 'vq-paste-item' + (isChecked ? '' : ' is-dim'));
+            row.dataset.pasteIdx = String(idx);
+            const cb = make('input');
+            cb.type = 'checkbox';
+            cb.checked = isChecked;
+            cb.onchange = () => {
+              if (cb.checked) selectedIdx.add(idx);
+              else selectedIdx.delete(idx);
+              activeMode = 'custom';
+              userPickedMode = null;
+              paintFilterUi();
+            };
+            const body = make('div', 'vq-paste-item-body');
+            body.append(make('b', '', entry.item.word));
+            const np = normPos(entry.item.pos);
+            if (np) body.append(make('span', 'pos', np + '.'));
+            if (entry.item.meaning) body.append(make('span', 'm', entry.item.meaning));
+            if (entry.note) body.append(make('span', 'n', entry.note));
+            const badgeCls = entry.mark === 'wrong' ? 'is-wrong' : entry.mark === 'right' ? 'is-right' : 'is-unmarked';
+            const badgeTxt = entry.mark === 'wrong' ? (entry.markSymbol === '⭕' ? '错 ⭕' : '错 ❌') : entry.mark === 'right' ? '对 ✅' : '未标';
+            row.append(cb, body, make('span', 'vq-paste-badge ' + badgeCls, badgeTxt));
+            previewList.append(row);
+          });
+          previewList.scrollTop = prevScroll;
+        }
+      };
+      const syncPasteAnalysis = ({resetMode = false} = {}) => {
+        const raw = ta.value || '';
+        analyzedText = raw;
+        wrap.dataset.hasText = raw.trim() ? '1' : '0';
+        if (!raw.trim()) {
+          analysis = null;
+          activeMode = 'all';
+          userPickedMode = null;
+          selectedIdx = new Set();
+          previewOpen = false;
+          filterBox.hidden = true;
+          previewBox.hidden = true;
+          updateGoTip();
+          return;
+        }
+        analysis = parsePastedVocab(raw);
+        if (resetMode || !analysis.hasMarks) {
+          userPickedMode = null;
+          activeMode = analysis.defaultMode;
+        } else if (userPickedMode && modeIsAvailable(analysis, userPickedMode)) {
+          activeMode = userPickedMode;
+        } else {
+          activeMode = analysis.defaultMode;
+        }
+        selectedIdx = new Set(indicesForMode(analysis, activeMode === 'custom' ? analysis.defaultMode : activeMode));
+        if (!analysis.hasMarks) previewOpen = false;
+        paintFilterUi();
+      };
+
       const go = iconBtn('pri vq-paste-add', SVG_ICON.plus, async () => {
         const rawText = ta.value.trim();
         if (!rawText) { ta.focus(); return; }
+        if (analyzedText !== ta.value) syncPasteAnalysis();
+        if (!analysis || !analysis.items.length) { flash('没有识别到可加入的单词', true); ta.focus(); return; }
+        const chosen = analysis.hasMarks
+          ? analysis.items.filter((_, idx) => selectedIdx.has(idx)).map(x => x.item)
+          : analysis.items.map(x => x.item);
+        if (!chosen.length) { flash('请至少勾选 1 个单词', true); return; }
+        const hadMarks = analysis.hasMarks;
+        const usedMode = activeMode;
         go.disabled = true;
         try {
           const base = isLegacyDone ? [] : items;
-          const {parsedCount, next, capped} = await parseLinesIntoItems(rawText, base, {replaceAll: false});
+          const {parsedCount, next, capped} = await parseLinesIntoItems(rawText, base, {replaceAll: false, preParsed: chosen});
           if (!parsedCount) { flash('没有识别到可加入的单词', true); ta.focus(); return; }
+          const addedCount = Math.max(0, next.length - base.length);
           if (capped) flash('单份抽背清单最多 ' + MAX_QUIZ_ITEMS + ' 项，已截取前 ' + MAX_QUIZ_ITEMS + ' 项', true);
+          else if (hadMarks) {
+            if (!addedCount) flash('所选 ' + chosen.length + ' 项已在当前清单中');
+            else if (usedMode === 'wrong') flash('已加入 ' + addedCount + ' 项错词');
+            else if (usedMode === 'wrong_unmarked') flash('已加入 ' + addedCount + ' 项（错词+未标）');
+            else if (usedMode === 'unmarked') flash('已加入 ' + addedCount + ' 项未标词');
+            else if (usedMode === 'custom') flash('已加入 ' + addedCount + ' 项所选词');
+            else flash('已加入全部 ' + addedCount + ' 项');
+          }
           items.splice(0, items.length, ...next);
           freshSet.add(suppCacheKey);
           if (phase === '错词') wrongPanelOpen.set(wrongPanelKey, true);
+          ta.value = '';
+          syncPasteAnalysis({resetMode: true});
           await keep();
         } catch (e) { flash('加入失败：' + (e.message || e), true); }
         finally { go.disabled = false; }
       }, '加入', tipText);
+
+      ta.addEventListener('paste', () => {
+        const allSel = !ta.value.trim() || (ta.selectionStart === 0 && ta.selectionEnd === ta.value.length);
+        if (allSel) { userPickedMode = null; previewOpen = false; }
+      });
+      ta.oninput = () => syncPasteAnalysis();
+
       add.append(ta, go);
-      return add;
+      wrap.append(add, filterBox);
+      return wrap;
     };
     if (phase === '补充') {
       vq.append(buildPasteBox('粘贴单词，一行一个', '加入补充清单', legacyDoneSupp, freshSuppLists));
@@ -10871,7 +11239,7 @@
     }
   }
   globalThis.wayonVocab = {parseFeedback, lessonNo, subjectOf, learnersFor};
-  Object.assign(globalThis.wayonVocab, {baseSubjectOf, close, openLibrary, closeLibrary, renderLibraryPanel, shareDailyBundleForStudent, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, resolveBillingTeacherName, normalizeSlotKey, sessionRoster, sessionScheduledCount, isGroupSession, getAttendanceCheck, saveAttendanceCheck, formatAttendanceNote, applyAttendanceToRecord, recomputeBillingMetaFromRecords, isMonthEndWindow, speakableQuizText, splitQuizSpeakSegments, youdaoDictVoiceUrl, getVocabAccent, setVocabAccent, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab, openAddToTodayQuizModal, collectTodayDispatchCandidates, displayStudent, addPronunciationWords, copyPlain, flash, syncExtraQuizCards});
+  Object.assign(globalThis.wayonVocab, {parsePastedVocab, extractPastedLineMark, baseSubjectOf, close, openLibrary, closeLibrary, renderLibraryPanel, shareDailyBundleForStudent, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, resolveBillingTeacherName, normalizeSlotKey, sessionRoster, sessionScheduledCount, isGroupSession, getAttendanceCheck, saveAttendanceCheck, formatAttendanceNote, applyAttendanceToRecord, recomputeBillingMetaFromRecords, isMonthEndWindow, speakableQuizText, splitQuizSpeakSegments, youdaoDictVoiceUrl, getVocabAccent, setVocabAccent, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab, openAddToTodayQuizModal, collectTodayDispatchCandidates, displayStudent, addPronunciationWords, copyPlain, flash, syncExtraQuizCards});
   globalThis.wayonLibrary = {open: openLibrary, close: closeLibrary, isOpen: () => libraryOpen, getView: () => libraryView};
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true}); else start();
 })();

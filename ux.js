@@ -4546,6 +4546,20 @@
       }
     }
     /* Supplemental paste row: lock textarea horizontal sizing and align + button onto exact card right rail */
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-paste-wrap{
+      display:flex!important;
+      flex-direction:column!important;
+      gap:8px!important;
+      width:100%!important;
+      min-width:0!important;
+      max-width:100%!important;
+      margin:0!important;
+      padding:0!important;
+      box-sizing:border-box!important;
+    }
+    body.wayon-workbench[data-mode=quiz] #list .quiz .vq-wrong-panel .vq-paste-wrap{
+      margin-top:8px!important;
+    }
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-paste{
       display:flex!important;
       align-items:center!important;
@@ -5315,7 +5329,8 @@
       body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-done .vq-result-actions:has([data-copied="1"]){
         opacity:1;
       }
-      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-paste:is(:hover,:focus-within) .vq-paste-add{
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-paste:is(:hover,:focus-within) .vq-paste-add,
+      body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-paste-wrap:is(:hover,:focus-within,[data-has-text="1"]) .vq-paste-add{
         opacity:1;
       }
     }
