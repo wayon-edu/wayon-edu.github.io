@@ -147,11 +147,19 @@ const STUDIO_REFINED_STYLE = String.raw`
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   flex-wrap: nowrap; margin-bottom: 3px; min-height: 28px;
 }
+.rules-studio .freq-head-actions { display: inline-flex; align-items: center; gap: 4px; flex: none; }
 .rules-studio .freq-summary {
   display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3px;
   padding: 3px 10px; border-radius: 999px; background: var(--well); color: var(--secondary);
   font-size: 11.5px; font-weight: 550; line-height: 1.45; min-width: 0;
 }
+.rules-studio .freq-add-btn {
+  width: 30px; height: 30px; padding: 0;
+  color: var(--muted); opacity: .82; border-radius: 999px; flex: none;
+}
+.rules-studio .freq-add-btn svg { width: 14px; height: 14px; }
+.rules-studio .freq-add-btn:hover,
+.rules-studio .freq-add-btn:focus-visible { opacity: 1; background: var(--blue); color: var(--ink-cta-fg); }
 .rules-studio .freq-gear-btn {
   width: 30px; height: 30px; padding: 0;
   color: var(--muted); opacity: .78; border-radius: 999px; flex: none;
@@ -161,6 +169,27 @@ const STUDIO_REFINED_STYLE = String.raw`
 .rules-studio .freq-gear-btn:focus-visible { opacity: 1; color: var(--ink); background: var(--hover); }
 .rules-studio .freq-gear-btn.is-open { opacity: 1; color: var(--ink); background: var(--blue-soft); }
 .rules-studio .row-settings { gap: 8px 10px; margin: 6px 0 8px; padding: 12px; border-radius: 12px; }
+.rules-studio .group-row-extras {
+  grid-column: 1 / -1; margin-top: 2px; padding-top: 8px; border-top: .5px solid var(--line);
+}
+.rules-studio .group-row-extras > summary {
+  cursor: pointer; list-style: none; font-size: 12px; font-weight: 550; color: var(--secondary);
+  display: inline-flex; align-items: center; gap: 6px; user-select: none;
+}
+.rules-studio .group-row-extras > summary::-webkit-details-marker { display: none; }
+.rules-studio .group-row-extras > summary:hover { color: var(--ink); }
+.rules-studio .group-row-extras[open] .extras-chevron { transform: rotate(90deg); }
+.rules-studio .extras-chevron { display: inline-block; font-size: 11px; transition: transform .16s ease; }
+.rules-studio .group-extra-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.rules-studio .group-extra-card {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px;
+  padding: 10px; border-radius: 10px; background: var(--surface); box-shadow: 0 0 0 .5px var(--line);
+}
+.rules-studio .group-extra-title {
+  grid-column: 1 / -1; font-size: 12px; font-weight: 600; color: var(--ink);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.rules-studio .freq-group .task-composer.is-group-inline { margin: 6px 0 2px; padding: 8px 10px; }
 
 /* ---- Task rows: task text as visual hero & clean right column */
 .rules-studio .task-row {
@@ -563,8 +592,41 @@ const completed = row => row['本次已完成'] === true || row['本次已完成
 function frequency(row) {
   return row['重复'] === '每周固定几天' ? '每周' + (row['周几'] || []).map(day => String(day).replace(/^周/, '')).join('、') : row['重复'] === '随课/每天' ? '有课日' : row['重复'] || '未设频率';
 }
-function rowSummary(row) {
-  return [frequency(row), row['仅无课日'] ? '仅无课日' : '', row['形式'] || '', row['date:下次日期:start'] ? dateLabel(row['date:下次日期:start']) + '起' : '', row['date:重复截止:start'] ? '至' + dateLabel(row['date:重复截止:start']) : '', completed(row) ? '本次已人工确认完成' : ''].filter(Boolean).join(' · ');
+function effectiveStartDate(row, today) {
+  const start = isoDatePart(row['date:下次日期:start']);
+  return start && (!today || start > today) ? start : '';
+}
+function freqGroupSignature(row, today) {
+  const repeat = row['重复'] || '未设频率';
+  const weekdays = repeat === '每周固定几天' ? WEEKDAYS.filter(day => (row['周几'] || []).includes(day)) : [];
+  return JSON.stringify([
+    row['状态'] === '进行中' ? '进行中' : String(row['状态'] || ''),
+    repeat,
+    weekdays,
+    Boolean(row['仅无课日']),
+    String(row['形式'] || ''),
+    effectiveStartDate(row, today),
+    isoDatePart(row['date:重复截止:start']),
+    completed(row),
+  ]);
+}
+function groupActiveCheckinRows(rows, today) {
+  const map = new Map();
+  for (const row of rows) {
+    const key = freqGroupSignature(row, today);
+    let group = map.get(key);
+    if (!group) {
+      group = { key, id: String(row.id), rows: [], rowIds: [] };
+      map.set(key, group);
+    }
+    group.rows.push(row);
+    group.rowIds.push(String(row.id));
+  }
+  return [...map.values()];
+}
+function rowSummary(row, today = '') {
+  const start = effectiveStartDate(row, today);
+  return [frequency(row), row['仅无课日'] ? '仅无课日' : '', row['形式'] || '', start ? dateLabel(start) + '起' : '', row['date:重复截止:start'] ? '至' + dateLabel(row['date:重复截止:start']) : '', completed(row) ? '本次已人工确认完成' : ''].filter(Boolean).join(' · ');
 }
 
 // Plain-language change list. It only reads the two payloads.
@@ -864,13 +926,18 @@ export async function mountRules({ document, client, container, onClose, getToda
       <div class="task-main"><textarea class="task-input" data-field="task-text" rows="${inputRows(text)}" aria-label="任务内容" spellcheck="false">${escape(text)}</textarea>${hint ? `<div class="task-hint ${pending || problem ? 'warn' : ''}">${escape(hint)}</div>` : ''}</div>
       <div class="task-actions">${item.kind === 'vocab' ? '<span class="task-kind">单词</span>' : ''}${handler(text, item.rule.system || entity.system, manual, window)}<button type="button" class="icon-btn delete-btn" data-action="delete-task" aria-label="删除${escape(item.text)}" data-tip="删除任务" title="删除任务">${CLOSE}</button></div></div>`;
   }
-  function pendingRow(entity, scope, subject) {
+  function pendingRow(entity, scope, subject = '通用', groupKey = '') {
     const pending = state.pending;
-    if (!pending || pending.choosingSubject || pending.entityKey !== entity.key || pending.scope !== scope || (scope === 'attendance' && pending.subject !== subject)) return '';
+    if (!pending || pending.choosingSubject || pending.entityKey !== entity.key || pending.scope !== scope) return '';
+    if (scope === 'attendance' && pending.subject !== subject) return '';
+    if (scope === 'checkin' && String(pending.groupKey || '') !== String(groupKey || '')) return '';
+    const isGroupInline = scope === 'checkin' && !!groupKey;
     const inspected = pending.text.trim() ? inspectTask(pending.text, entity.system, pending.manual) : null;
     const hint = pending.message || (inspected && ['unknown', 'invalid'].includes(inspected.mode) ? inspected.label : '');
-    const placeholder = scope === 'checkin' ? '输入打卡任务，如：四级词汇15个 / 阅读两篇（回车或点 ✓ 添加）' : '输入随课任务，如：系统内单词30个 / 朗读一篇（回车或点 ✓ 添加）';
-    const quick = scope === 'checkin' ? `<div class="quick-config" role="group" aria-label="打卡快捷设置">
+    const placeholder = scope === 'checkin'
+      ? (isGroupInline ? '在此频率下添加任务，如：一套听力 / 朗读一篇（回车或点 ✓ 添加）' : '输入打卡任务，如：四级词汇15个 / 阅读两篇（回车或点 ✓ 添加）')
+      : '输入随课任务，如：系统内单词30个 / 朗读一篇（回车或点 ✓ 添加）';
+    const quick = scope === 'checkin' && !isGroupInline ? `<div class="quick-config" role="group" aria-label="打卡快捷设置">
       <div class="quick-group" role="group" aria-label="频率">
         <button type="button" class="quick-pill ${pending.repeat !== '每周固定几天' ? 'active' : ''}" data-action="pending-repeat" data-value="每天" aria-pressed="${pending.repeat !== '每周固定几天'}">每天</button>
         <button type="button" class="quick-pill ${pending.repeat === '每周固定几天' ? 'active' : ''}" data-action="pending-repeat" data-value="每周固定几天" aria-pressed="${pending.repeat === '每周固定几天'}">每周几天</button>
@@ -887,7 +954,7 @@ export async function mountRules({ document, client, container, onClose, getToda
       ${pending.repeat === '每周固定几天' ? `<div class="quick-subrow"><div class="weekday-picker" role="group" aria-label="每周执行日">${WEEKDAYS.map(day => `<button type="button" class="${(pending.weekdays || []).includes(day) ? 'active' : ''}" data-action="pending-weekday" data-day="${day}" aria-pressed="${(pending.weekdays || []).includes(day)}">${day.slice(1)}</button>`).join('')}</div></div>` : ''}
       ${pending.showDates || pending.start || pending.end ? `<div class="quick-subrow"><label class="quick-date-field"><span>开始</span><input type="date" data-field="pending-start" value="${escape(pending.start || '')}"></label><label class="quick-date-field"><span>截止（含）</span><input type="date" data-field="pending-end" value="${escape(pending.end || '')}"></label></div>` : ''}
     </div>` : '';
-    return `<div class="task-composer is-new ${pending.message ? 'has-error' : ''}" data-task="new" data-scope="${scope}" data-person="${escape(entity.key)}"><div class="task-composer-row"><div class="task-main"><textarea class="task-input" data-field="task-text" rows="${inputRows(pending.text)}" aria-label="新任务内容" placeholder="${placeholder}" spellcheck="false">${escape(pending.text)}</textarea>${hint ? `<div class="task-hint warn">${escape(hint)}</div>` : ''}</div><div class="task-actions">${handler(pending.text, entity.system, pending.manual)}<button type="button" class="icon-btn confirm-btn" data-action="confirm-new" aria-label="确认添加" data-tip="确认添加" title="确认添加">${CHECK}</button><button type="button" class="icon-btn delete-btn" data-action="cancel-new" aria-label="取消新任务" data-tip="取消" title="取消">${CLOSE}</button></div></div>${quick}</div>`;
+    return `<div class="task-composer is-new ${isGroupInline ? 'is-group-inline' : ''} ${pending.message ? 'has-error' : ''}" data-task="new" data-scope="${scope}" data-person="${escape(entity.key)}"><div class="task-composer-row"><div class="task-main"><textarea class="task-input" data-field="task-text" rows="${inputRows(pending.text)}" aria-label="新任务内容" placeholder="${placeholder}" spellcheck="false">${escape(pending.text)}</textarea>${hint ? `<div class="task-hint warn">${escape(hint)}</div>` : ''}</div><div class="task-actions">${handler(pending.text, entity.system, pending.manual)}<button type="button" class="icon-btn confirm-btn" data-action="confirm-new" aria-label="确认添加" data-tip="确认添加" title="确认添加">${CHECK}</button><button type="button" class="icon-btn delete-btn" data-action="cancel-new" aria-label="取消新任务" data-tip="取消" title="取消">${CLOSE}</button></div></div>${quick}</div>`;
   }
   function attendanceBlock(entity, head = `<div class="block-title-row"><h3>随课任务</h3>${infoTip('有课当天，课后布置', '随课任务说明')}</div>`) {
     const list = items(entity, 'attendance');
@@ -913,33 +980,60 @@ export async function mountRules({ document, client, container, onClose, getToda
     if (current && !rows.some(([value]) => value === current)) rows.push([current, current]);
     return rows.map(([value, text]) => `<option value="${escape(value)}" ${current === value ? 'selected' : ''}>${escape(text)}</option>`).join('');
   };
-  function rowSettings(row) {
+  function rowSettings(row, group = null) {
+    const grouped = !!(group && group.rows.length > 1);
     const id = escape(row.id), days = row['周几'] || [];
-    return `<div class="row-settings" data-row="${id}">
-      <label class="field"><span>频率</span><select data-field="row-repeat" data-row="${id}">${options([['每天', '每天'], ['每周固定几天', '每周固定几天'], ['随课/每天', '有课日（历史规则）']], row['重复'] || '每天')}</select></label>
-      <label class="field"><span>有课安排</span><select data-field="row-noclass" data-row="${id}">${options([['1', '仅无课日（有课只走随课）'], ['', '有课也执行（含上课日）']], row['仅无课日'] ? '1' : '')}</select></label>
-      <div class="field wide" ${row['重复'] === '每周固定几天' ? '' : 'hidden'}><span>执行日</span><div class="weekday-picker" role="group" aria-label="每周执行日">${WEEKDAYS.map(day => `<button type="button" class="${days.includes(day) ? 'active' : ''}" data-action="weekday" data-row="${id}" data-day="${day}" aria-pressed="${days.includes(day)}">${day.slice(1)}</button>`).join('')}</div></div>
-      <label class="field"><span>开始日期</span><input type="date" data-field="row-start" data-row="${id}" value="${escape(String(row['date:下次日期:start'] || '').slice(0, 10))}"></label>
-      <label class="field"><span>结束日期（含当天）</span><input type="date" data-field="row-end" data-row="${id}" value="${escape(String(row['date:重复截止:start'] || '').slice(0, 10))}"></label>
-      <label class="field"><span>形式</span><select data-field="row-form" data-row="${id}">${options(['线上', '自习'], row['形式'] || '线上')}</select></label>
-      <label class="field"><span>单词方式</span><select data-field="row-vocab" data-row="${id}">${options(['跟随任务内容', '仅听力', '仅阅读', '听读交替', '两科分别布置'], row['单词布置方式'] || '跟随任务内容')}</select></label>
-      <label class="field"><span>阅读方式</span><select data-field="row-reading" data-row="${id}">${options(['跟随默认', '完整原卷', '仅同卷P1/P2', '跨卷P1/P2三篇', '老师安排'], row['特殊阅读规则'] || '跟随默认')}</select></label>
-      <label class="field wide"><span>备注</span><textarea data-field="row-note" data-row="${id}" rows="2">${escape(row['备注'] || '')}</textarea></label>
-      ${completed(row) ? '<p class="small-note wide">本次已人工确认完成；此记录保留。</p>' : ''}</div>`;
+    const targetAttr = grouped ? `data-row="${id}" data-rows="${escape(group.rowIds.join(','))}"` : `data-row="${id}"`;
+    const startVal = grouped ? effectiveStartDate(row, currentDay()) : String(row['date:下次日期:start'] || '').slice(0, 10);
+    const sharedFields = `
+      <label class="field"><span>频率</span><select data-field="row-repeat" ${targetAttr}>${options([['每天', '每天'], ['每周固定几天', '每周固定几天'], ['随课/每天', '有课日（历史规则）']], row['重复'] || '每天')}</select></label>
+      <label class="field"><span>有课安排</span><select data-field="row-noclass" ${targetAttr}>${options([['1', '仅无课日（有课只走随课）'], ['', '有课也执行（含上课日）']], row['仅无课日'] ? '1' : '')}</select></label>
+      <div class="field wide" ${row['重复'] === '每周固定几天' ? '' : 'hidden'}><span>执行日</span><div class="weekday-picker" role="group" aria-label="每周执行日">${WEEKDAYS.map(day => `<button type="button" class="${days.includes(day) ? 'active' : ''}" data-action="weekday" ${targetAttr} data-day="${day}" aria-pressed="${days.includes(day)}">${day.slice(1)}</button>`).join('')}</div></div>
+      <label class="field"><span>开始日期</span><input type="date" data-field="row-start" ${targetAttr} value="${escape(startVal)}"></label>
+      <label class="field"><span>结束日期（含当天）</span><input type="date" data-field="row-end" ${targetAttr} value="${escape(String(row['date:重复截止:start'] || '').slice(0, 10))}"></label>
+      <label class="field"><span>形式</span><select data-field="row-form" ${targetAttr}>${options(['线上', '自习'], row['形式'] || '线上')}</select></label>`;
+    if (!grouped) {
+      return `<div class="row-settings" data-row="${id}">${sharedFields}
+        <label class="field"><span>单词方式</span><select data-field="row-vocab" data-row="${id}">${options(['跟随任务内容', '仅听力', '仅阅读', '听读交替', '两科分别布置'], row['单词布置方式'] || '跟随任务内容')}</select></label>
+        <label class="field"><span>阅读方式</span><select data-field="row-reading" data-row="${id}">${options(['跟随默认', '完整原卷', '仅同卷P1/P2', '跨卷P1/P2三篇', '老师安排'], row['特殊阅读规则'] || '跟随默认')}</select></label>
+        <label class="field wide"><span>备注</span><textarea data-field="row-note" data-row="${id}" rows="2">${escape(row['备注'] || '')}</textarea></label>
+        ${completed(row) ? '<p class="small-note wide">本次已人工确认完成；此记录保留。</p>' : ''}</div>`;
+    }
+    const hasExtras = group.rows.some(r => (r['单词布置方式'] && r['单词布置方式'] !== '跟随任务内容') || (r['特殊阅读规则'] && r['特殊阅读规则'] !== '跟随默认') || String(r['备注'] || '').trim());
+    const extraCards = group.rows.map(r => {
+      const rid = escape(r.id);
+      const title = taskLines(r['任务内容']).join(' / ') || '未命名任务';
+      return `<div class="group-extra-card" data-row="${rid}">
+        <div class="group-extra-title">${escape(title)}</div>
+        <label class="field"><span>单词方式</span><select data-field="row-vocab" data-row="${rid}">${options(['跟随任务内容', '仅听力', '仅阅读', '听读交替', '两科分别布置'], r['单词布置方式'] || '跟随任务内容')}</select></label>
+        <label class="field"><span>阅读方式</span><select data-field="row-reading" data-row="${rid}">${options(['跟随默认', '完整原卷', '仅同卷P1/P2', '跨卷P1/P2三篇', '老师安排'], r['特殊阅读规则'] || '跟随默认')}</select></label>
+        <label class="field wide"><span>备注</span><textarea data-field="row-note" data-row="${rid}" rows="1">${escape(r['备注'] || '')}</textarea></label>
+      </div>`;
+    }).join('');
+    return `<div class="row-settings" ${targetAttr}>${sharedFields}
+      <p class="small-note wide">本组已整合 ${group.rows.length} 条同频规则，修改上方频率、形式或日期会同步应用到本组全部任务。</p>
+      <details class="group-row-extras" ${hasExtras ? 'open' : ''}><summary><span class="extras-chevron" aria-hidden="true">▸</span><span>单条高级设置（单词/阅读方式、备注）</span></summary><div class="group-extra-list">${extraCards}</div></details></div>`;
   }
   function checkinBlock(entity, head = `<div class="block-title-row"><h3>打卡任务</h3>${infoTip('按下面的频率布置', '打卡任务说明')}</div>`) {
+    const today = currentDay();
     const list = activeCheckinItems(entity);
     const rows = activeRows(entity);
+    const grouped = groupActiveCheckinRows(rows, today);
     const mixed = statusOf(entity) === 'mixed';
-    const groups = rows.map(row => {
-      const open = state.settings.has(String(row.id));
-      const units = list.filter(item => item.rowId === row.id).map(item => taskRow(entity, 'checkin', item)).join('');
-      const own = mixed ? ` · <span class="${row['状态'] === '进行中' ? 'on' : 'off'}">${row['状态'] === '进行中' ? '本安排进行中' : '本安排暂停'}</span>` : '';
+    const groups = grouped.map(group => {
+      const rep = group.rows[0];
+      const open = group.rowIds.some(id => state.settings.has(id));
+      const rowIdSet = new Set(group.rowIds);
+      const units = list.filter(item => rowIdSet.has(String(item.rowId))).map(item => taskRow(entity, 'checkin', item)).join('')
+        + pendingRow(entity, 'checkin', '通用', group.key);
+      const own = mixed ? ` · <span class="${rep['状态'] === '进行中' ? 'on' : 'off'}">${rep['状态'] === '进行中' ? '本安排进行中' : '本安排暂停'}</span>` : '';
       const gearTip = open ? '收起设置' : '频率与设置';
-      return `<div class="freq-group" data-row="${escape(row.id)}"><div class="freq-head"><span class="freq-summary">${escape(rowSummary(row))}${own}</span><span class="rs-tip-wrap rs-gear-wrap"><button type="button" class="icon-btn freq-gear-btn ${open ? 'is-open' : ''}" data-action="toggle-settings" data-row="${escape(row.id)}" aria-expanded="${open}" aria-label="${gearTip}" data-tip="${gearTip}" title="${gearTip}">${GEAR}</button><span class="rs-tip-pop" role="tooltip">${gearTip}</span></span></div>${open ? rowSettings(row) : ''}${units}</div>`;
+      const rowsAttr = group.rows.length > 1 ? ` data-rows="${escape(group.rowIds.join(','))}"` : '';
+      return `<div class="freq-group" data-row="${escape(group.id)}"${rowsAttr}><div class="freq-head"><span class="freq-summary">${escape(rowSummary(rep, today))}${own}</span><span class="freq-head-actions"><button type="button" class="icon-btn freq-add-btn" data-action="add-group-task" data-row="${escape(group.id)}" data-person="${escape(entity.key)}" aria-label="在此频率下添加任务" data-tip="在此频率下添加任务" title="在此频率下添加任务">${PLUS}</button><span class="rs-tip-wrap rs-gear-wrap"><button type="button" class="icon-btn freq-gear-btn ${open ? 'is-open' : ''}" data-action="toggle-settings" data-row="${escape(group.id)}"${rowsAttr} aria-expanded="${open}" aria-label="${gearTip}" data-tip="${gearTip}" title="${gearTip}">${GEAR}</button><span class="rs-tip-pop" role="tooltip">${gearTip}</span></span></span></div>${open ? rowSettings(rep, group) : ''}${units}</div>`;
     }).join('');
     const pendingHere = state.pending?.scope === 'checkin' && state.pending.entityKey === entity.key;
-    return `<section class="rule-block" data-scope="checkin" data-person="${escape(entity.key)}"><header class="block-head">${head}<div class="block-head-actions">${statusSwitch(entity)}<button type="button" class="icon-btn add-icon-btn" data-action="add-task" data-scope="checkin" aria-label="添加打卡任务" data-tip="添加打卡任务" title="添加打卡任务">${PLUS}</button></div></header>${pendingRow(entity, 'checkin')}${groups || (pendingHere ? '' : '<p class="empty-line">暂无打卡任务，点右上角 + 添加</p>')}</section>`;
+    const addTip = grouped.length ? '添加新频率 / 打卡任务' : '添加打卡任务';
+    return `<section class="rule-block" data-scope="checkin" data-person="${escape(entity.key)}"><header class="block-head">${head}<div class="block-head-actions">${statusSwitch(entity)}<button type="button" class="icon-btn add-icon-btn" data-action="add-task" data-scope="checkin" aria-label="${addTip}" data-tip="${addTip}" title="${addTip}">${PLUS}</button></div></header>${pendingRow(entity, 'checkin', '通用', '')}${groups || (pendingHere ? '' : '<p class="empty-line">暂无打卡任务，点右上角 + 添加</p>')}</section>`;
   }
   function overrideSummaryText(rule) {
     return (rule.subject || (rule.kind === 'vocab' ? '单词' : '自动任务')) + ' · ' + (rule.action === 'pause' ? '暂停' : '交老师处理') + ' · ' + (rule.start || '立即') + ' 至 ' + (rule.end || '另行恢复');
@@ -1208,7 +1302,7 @@ export async function mountRules({ document, client, container, onClose, getToda
     let rule;
     if (pending.scope === 'attendance') rule = addAttendance(entity, text, pending.subject);
     else {
-      const repeat = pending.repeat === '每周固定几天' ? '每周固定几天' : '每天';
+      const repeat = pending.repeat === '每周固定几天' ? '每周固定几天' : pending.repeat === '随课/每天' ? '随课/每天' : '每天';
       const weekdays = repeat === '每周固定几天' ? WEEKDAYS.filter(day => (pending.weekdays || []).includes(day)) : [];
       if (repeat === '每周固定几天' && !weekdays.length) {
         pending.message = '请先选择至少一天执行日。';
@@ -1218,15 +1312,16 @@ export async function mountRules({ document, client, container, onClose, getToda
         pending.message = '截止日期不能早于开始日期。';
         later(renderDetail); footer(); return;
       }
+      const form = pending.form === '自习' ? '自习' : pending.form === '线下' ? '线下' : '线上';
       rule = {
         id: uuid(),
         学员: entity.rawLabels.find(label => (state.draft.frequency_rows || []).some(row => row['学员'] === label)) || entity.rawLabels[0],
         system: entity.system,
         任务: entity.name + '-打卡任务',
         任务内容: text,
-        状态: statusOf(entity) === 'off' ? '暂停' : '进行中',
+        状态: pending.groupStatus || (statusOf(entity) === 'off' ? '暂停' : '进行中'),
         _canonical_state: true,
-        形式: pending.form === '自习' ? '自习' : '线上',
+        形式: form,
         重复: repeat,
         周几: weekdays,
         仅无课日: pending.noclass !== false,
@@ -1243,7 +1338,36 @@ export async function mountRules({ document, client, container, onClose, getToda
   function startNew(entity, scope, subject = '通用') {
     if (!entity) return;
     const extra = scope === 'checkin' ? defaultCheckinConfig(entity) : {};
-    state.pending = { entityKey: entity.key, scope, subject, text: '', manual: true, handlerTouched: false, focus: true, message: '', ...extra };
+    state.pending = { entityKey: entity.key, scope, subject, groupKey: '', text: '', manual: true, handlerTouched: false, focus: true, message: '', ...extra };
+    renderDetail();
+  }
+  function startNewGroup(entity, rowId) {
+    if (!entity || !rowId) return;
+    const today = currentDay();
+    const group = groupActiveCheckinRows(activeRows(entity), today).find(g => g.rowIds.includes(String(rowId)));
+    const rep = group?.rows[0] || rowById(rowId);
+    if (!group || !rep) return;
+    const repeat = rep['重复'] === '每周固定几天' ? '每周固定几天' : rep['重复'] === '随课/每天' ? '随课/每天' : '每天';
+    const weekdays = repeat === '每周固定几天' ? WEEKDAYS.filter(day => (rep['周几'] || []).includes(day)) : [];
+    state.pending = {
+      entityKey: entity.key,
+      scope: 'checkin',
+      subject: '通用',
+      groupKey: group.key,
+      groupStatus: rep['状态'] || '进行中',
+      text: '',
+      manual: true,
+      handlerTouched: false,
+      focus: true,
+      message: '',
+      repeat,
+      weekdays,
+      form: rep['形式'] === '自习' ? '自习' : rep['形式'] === '线下' ? '线下' : '线上',
+      noclass: Boolean(rep['仅无课日']),
+      showDates: false,
+      start: effectiveStartDate(rep, today),
+      end: isoDatePart(rep['date:重复截止:start']),
+    };
     renderDetail();
   }
   function setHandler(row, manual) {
@@ -1269,29 +1393,50 @@ export async function mountRules({ document, client, container, onClose, getToda
     modified(); renderDetail();
   }
   const rowById = id => (state.draft.frequency_rows || []).find(row => String(row.id) === id);
+  const rowsForControl = element => (element.dataset.rows ? element.dataset.rows.split(',') : [element.dataset.row]).map(rowById).filter(Boolean);
   function setRowField(element) {
-    const row = rowById(element.dataset.row); if (!row) return;
-    const value = element.value, kind = element.dataset.field;
-    const wasExpired = isFrequencyExpired(row, currentDay());
-    if (kind === 'row-repeat') {
-      if (value === row['重复']) return;
-      row['重复'] = value;
-      if (value !== '每周固定几天') row['周几'] = [];
-    } else if (kind === 'row-start' || kind === 'row-end') {
-      const key = kind === 'row-start' ? 'date:下次日期:start' : 'date:重复截止:start';
-      if (String(row[key] || '').slice(0, 10) === value) return;
-      if (value) row[key] = value; else delete row[key];
-    } else if (kind === 'row-noclass') {
-      const next = value === '1';
-      if (Boolean(row['仅无课日']) === next) return;
-      if (next) row['仅无课日'] = true; else delete row['仅无课日'];
-    } else if (kind === 'row-form') { if (value === row['形式']) return; row['形式'] = value; }
-    else if (kind === 'row-vocab') { if (value === (row['单词布置方式'] || '跟随任务内容')) return; if (value === '跟随任务内容') delete row['单词布置方式']; else row['单词布置方式'] = value; }
-    else if (kind === 'row-reading') { if (value === (row['特殊阅读规则'] || '跟随默认')) return; if (value === '跟随默认') delete row['特殊阅读规则']; else row['特殊阅读规则'] = value; }
-    else if (kind === 'row-note') { if (value === String(row['备注'] || '')) return; row['备注'] = value; }
-    const nowExpired = isFrequencyExpired(row, currentDay());
-    if (!wasExpired && nowExpired) toast('已自动归档至「已过期归档」（记得保存修改）');
-    else if (wasExpired && !nowExpired) toast('已移回日常打卡视图（记得保存修改）');
+    const targets = rowsForControl(element); if (!targets.length) return;
+    const value = element.value, kind = element.dataset.field, today = currentDay();
+    let changed = false, newlyExpired = false, newlyRestored = false;
+    for (const row of targets) {
+      const wasExpired = isFrequencyExpired(row, today);
+      if (kind === 'row-repeat') {
+        if (value === row['重复']) continue;
+        row['重复'] = value;
+        if (value !== '每周固定几天') row['周几'] = [];
+        changed = true;
+      } else if (kind === 'row-start' || kind === 'row-end') {
+        const key = kind === 'row-start' ? 'date:下次日期:start' : 'date:重复截止:start';
+        if (String(row[key] || '').slice(0, 10) === value) continue;
+        if (value) row[key] = value; else delete row[key];
+        changed = true;
+      } else if (kind === 'row-noclass') {
+        const next = value === '1';
+        if (Boolean(row['仅无课日']) === next) continue;
+        if (next) row['仅无课日'] = true; else delete row['仅无课日'];
+        changed = true;
+      } else if (kind === 'row-form') {
+        if (value === row['形式']) continue;
+        row['形式'] = value; changed = true;
+      } else if (kind === 'row-vocab') {
+        if (value === (row['单词布置方式'] || '跟随任务内容')) continue;
+        if (value === '跟随任务内容') delete row['单词布置方式']; else row['单词布置方式'] = value;
+        changed = true;
+      } else if (kind === 'row-reading') {
+        if (value === (row['特殊阅读规则'] || '跟随默认')) continue;
+        if (value === '跟随默认') delete row['特殊阅读规则']; else row['特殊阅读规则'] = value;
+        changed = true;
+      } else if (kind === 'row-note') {
+        if (value === String(row['备注'] || '')) continue;
+        row['备注'] = value; changed = true;
+      }
+      const nowExpired = isFrequencyExpired(row, today);
+      if (!wasExpired && nowExpired) newlyExpired = true;
+      else if (wasExpired && !nowExpired) newlyRestored = true;
+    }
+    if (!changed) return;
+    if (newlyExpired) toast('已自动归档至「已过期归档」（记得保存修改）');
+    else if (newlyRestored) toast('已移回日常打卡视图（记得保存修改）');
     modified(); later(renderDetail);
   }
 
@@ -1477,6 +1622,7 @@ export async function mountRules({ document, client, container, onClose, getToda
     else if (action === 'back') { state.showDetail = false; q('.studio-body')?.classList.remove('show-detail'); }
     else if (action === 'toggle-status') { const entity = selectedEntity(button.dataset.person); setEntityStatus(state.draft, entity, statusOf(entity) !== 'on', { day: currentDay() }); modified(); renderDetail(); [...root.querySelectorAll('.detail-pane [data-action="toggle-status"]')].find(item => item.dataset.person === entity.key)?.focus({ preventScroll: true }); }
     else if (action === 'add-task') startNew(current(), button.dataset.scope, button.dataset.subject || '通用');
+    else if (action === 'add-group-task') startNewGroup(current(), button.dataset.row);
     else if (action === 'confirm-new') {
       const textEl = q('[data-task="new"] [data-field="task-text"]');
       commitNew(textEl ? textEl.value : (state.pending?.text || ''));
@@ -1528,8 +1674,21 @@ export async function mountRules({ document, client, container, onClose, getToda
       startNew(current(), 'attendance', subject);
     }
     else if (action === 'delete-task' && row) deleteTask(row);
-    else if (action === 'toggle-settings') { const id = button.dataset.row; state.settings.has(id) ? state.settings.delete(id) : state.settings.add(id); renderDetail(); }
-    else if (action === 'weekday') { const rule = rowById(button.dataset.row); if (!rule) return; const values = new Set(rule['周几'] || []), day = button.dataset.day; values.has(day) ? values.delete(day) : values.add(day); rule['周几'] = WEEKDAYS.filter(item => values.has(item)); modified(); renderDetail(); }
+    else if (action === 'toggle-settings') {
+      const ids = (button.dataset.rows ? button.dataset.rows.split(',') : [button.dataset.row]).filter(Boolean);
+      const wasOpen = ids.some(id => state.settings.has(id));
+      if (wasOpen) ids.forEach(id => state.settings.delete(id));
+      else if (button.dataset.row) state.settings.add(button.dataset.row);
+      renderDetail();
+    }
+    else if (action === 'weekday') {
+      const targets = rowsForControl(button); if (!targets.length) return;
+      const values = new Set(targets[0]['周几'] || []), day = button.dataset.day;
+      values.has(day) ? values.delete(day) : values.add(day);
+      const nextDays = WEEKDAYS.filter(item => values.has(item));
+      for (const rule of targets) rule['周几'] = [...nextDays];
+      modified(); renderDetail();
+    }
     else if (action === 'close-drawer') closeDrawer();
     else if (action === 'diff') { flushActiveInput(); diff(); }
     else if (action === 'discard') {
