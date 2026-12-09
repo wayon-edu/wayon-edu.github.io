@@ -380,7 +380,11 @@ export const STYLE = String.raw`
 .rules-studio .row-settings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 12px; margin: 10px 0 8px; padding: 14px; border-radius: 14px; background: var(--well); }
 .rules-studio .row-settings .wide { grid-column: 1 / -1; }
 
-.rules-studio .task-row { display: flex; align-items: flex-start; gap: 12px; padding: 7px 0; border-bottom: .5px solid var(--line); }
+.rules-studio .task-row {
+  display: flex; align-items: flex-start; gap: 10px; padding: 6px 4px; margin: 0 -4px;
+  border-radius: 11px; border-bottom: .5px solid var(--line);
+  transition: background-color .15s ease;
+}
 .rules-studio .task-row:last-child { border-bottom: 0; }
 .rules-studio .task-main { flex: 1; min-width: 0; }
 .rules-studio .task-input {
@@ -395,28 +399,41 @@ export const STYLE = String.raw`
   box-shadow: 0 0 0 3px var(--blue-soft); outline: none;
 }
 .rules-studio .task-input::placeholder { color: var(--muted); font-weight: 400; }
-.rules-studio .task-row.is-new .task-input { background: var(--well); border-color: color-mix(in oklab, var(--blue) 40%, transparent); }
+.rules-studio .task-row.is-new .task-input { background: var(--surface); border-color: color-mix(in oklab, var(--blue) 36%, transparent); }
 .rules-studio .task-row.has-error .task-input { border-color: color-mix(in oklab, var(--red) 55%, transparent); background: var(--red-soft); }
 .rules-studio .task-hint { padding: 2px 10px 3px; font-size: 12px; color: var(--muted); line-height: 1.5; }
 .rules-studio .task-hint.warn { color: var(--red); font-weight: 500; }
 .rules-studio .task-actions { display: flex; align-items: center; gap: 6px; flex: none; padding-top: 3px; }
 .rules-studio .task-kind { font-size: 11px; font-weight: 550; color: var(--secondary); background: var(--seg-track); border-radius: 999px; padding: 3px 8px; }
 .rules-studio .handler-select {
-  min-height: 30px; max-width: 156px; padding: 3px 22px 3px 10px; border: 0; border-radius: 999px;
-  background: var(--well); color: var(--secondary); font-size: 12px; font-weight: 600;
-  box-shadow: 0 0 0 .5px var(--line-strong);
+  appearance: none; -webkit-appearance: none;
+  min-height: 28px; min-width: 96px; max-width: 158px; padding: 3px 26px 3px 11px; border: 0; border-radius: 999px;
+  background-color: var(--well); color: var(--secondary); font-size: 12px; font-weight: 600;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236E6E73' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 9px center; background-size: 12px 12px;
+  box-shadow: 0 0 0 .5px var(--line-strong); cursor: pointer;
+  transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
 }
-.rules-studio .handler-select.state-auto { color: var(--green); background: var(--green-soft); box-shadow: none; }
-.rules-studio .handler-select.state-manual { color: var(--secondary); background: var(--seg-track); box-shadow: none; }
-.rules-studio .handler-select.state-unknown, .rules-studio .handler-select.state-invalid { color: var(--red); background: var(--red-soft); box-shadow: none; }
+.rules-studio .handler-select:hover { filter: brightness(.97); }
+.rules-studio .handler-select.state-auto {
+  color: var(--green); background-color: var(--green-soft); box-shadow: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231B7F37' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+.rules-studio .handler-select.state-manual { color: var(--secondary); background-color: var(--seg-track); box-shadow: none; }
+.rules-studio .handler-select.state-unknown, .rules-studio .handler-select.state-invalid {
+  color: var(--red); background-color: var(--red-soft); box-shadow: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23D70015' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
 .rules-studio .handler-fixed { font-size: 12px; font-weight: 600; color: var(--secondary); background: var(--seg-track); border-radius: 999px; padding: 5px 10px; white-space: nowrap; }
 .rules-studio .icon-btn {
-  border: 0; color: var(--secondary); border-radius: 999px; width: 36px; height: 36px; padding: 0;
+  border: 0; color: var(--secondary); border-radius: 999px; width: 34px; height: 34px; padding: 0;
   display: inline-flex; align-items: center; justify-content: center; background: transparent; flex: none;
-  transition: background-color .16s ease, color .16s ease, box-shadow .16s ease;
+  transition: background-color .16s ease, color .16s ease, box-shadow .16s ease, opacity .15s ease, transform .14s cubic-bezier(.23, 1, .32, 1);
 }
 .rules-studio .topbar .icon-btn,
 .rules-studio .block-actions .icon-btn,
+.rules-studio .block-head-actions .icon-btn,
+.rules-studio .roster-add-btn,
 .rules-studio .rs-plan-reload {
   background: var(--surface); color: var(--ink);
   box-shadow: inset 0 1px 0 var(--card-rim), 0 1px 2px var(--shadow2), 0 0 0 .5px var(--line-strong);
@@ -424,37 +441,27 @@ export const STYLE = String.raw`
 .rules-studio .icon-btn:hover { background: var(--hover); color: var(--ink); }
 .rules-studio .icon-btn svg { width: 16px; height: 16px; stroke-width: 1.75; }
 .rules-studio .delete-btn:hover { color: var(--red); background: var(--red-soft); }
-@media (hover: hover) and (pointer: fine) {
-  .rules-studio .topbar .header-actions > :not([data-close]):not([aria-label*="关闭"]),
-  .rules-studio .task-row .task-actions .icon-btn,
-  .rules-studio .freq-head .link-btn,
-  .rules-studio .rule-block .block-actions {
-    opacity: 0;
-    transition: opacity .15s ease, background-color .16s ease, color .16s ease, box-shadow .16s ease;
-  }
-  .rules-studio .topbar:hover .header-actions > :not([data-close]):not([aria-label*="关闭"]),
-  .rules-studio .topbar:focus-within .header-actions > :not([data-close]):not([aria-label*="关闭"]),
-  .rules-studio .task-row:hover .task-actions .icon-btn,
-  .rules-studio .task-row:focus-within .task-actions .icon-btn,
-  .rules-studio .freq-head:hover .link-btn,
-  .rules-studio .freq-head:focus-within .link-btn,
-  .rules-studio .rule-block .block-actions:hover,
-  .rules-studio .rule-block .block-actions:focus-within {
-    opacity: 1;
-  }
+@media (prefers-reduced-motion: no-preference) {
+  .rules-studio .icon-btn:active:not(:disabled),
+  .rules-studio .chip:active:not(:disabled),
+  .rules-studio .weekday-picker button:active:not(:disabled) { transform: scale(.95); }
 }
 .rules-studio .empty-line { margin: 4px 0; padding: 6px 10px; font-size: 13px; color: var(--muted); }
-.rules-studio .block-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 18px; padding: 8px 0 2px; }
+.rules-studio .block-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 8px 0 2px; }
 .rules-studio .add-btn, .rules-studio .add-inline {
   border: 0; background: transparent; color: var(--blue); padding: 6px 2px; min-height: 32px;
   font-size: 13px; font-weight: 500; transition: color .15s ease;
 }
 .rules-studio .add-inline { font-size: 12px; padding: 4px 10px; min-height: 28px; }
 .rules-studio .add-btn:hover, .rules-studio .add-inline:hover { color: var(--blue-hover); text-decoration: underline; text-underline-offset: 3px; }
-.rules-studio .subject-picker { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rules-studio .subject-picker {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 6px 0 4px; padding: 8px 10px; border-radius: 12px; background: var(--well);
+  box-shadow: 0 0 0 .5px var(--line);
+}
 .rules-studio .subject-picker input {
-  width: 156px; min-height: 32px; padding: 5px 11px; border: 0; border-radius: 999px;
-  background: var(--well); color: var(--ink); box-shadow: 0 0 0 .5px var(--line-strong);
+  flex: 1; min-width: 140px; max-width: 240px; min-height: 32px; padding: 5px 12px; border: 0; border-radius: 999px;
+  background: var(--surface); color: var(--ink); font-size: 13px; box-shadow: 0 0 0 .5px var(--line-strong);
 }
 .rules-studio .special-note {
   display: flex; align-items: center; gap: 8px; margin: 6px 0; padding: 11px 14px;
@@ -676,6 +683,13 @@ export const STYLE = String.raw`
   .rules-studio .roster-item.active { outline: 2px solid Highlight; }
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .rules-studio .task-row .task-actions .icon-btn { opacity: .34; }
+  .rules-studio .task-row:hover .task-actions .icon-btn,
+  .rules-studio .task-row:focus-within .task-actions .icon-btn,
+  .rules-studio .task-row.is-new .task-actions .icon-btn { opacity: 1; }
+}
+
 @media (max-width: 1100px) {
   .rules-studio .row-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -697,6 +711,7 @@ export const STYLE = String.raw`
   .rules-studio .roster-item { min-height: 48px; }
   .rules-studio .rule-block { padding: 14px 14px 10px; border-radius: 18px; }
   .rules-studio .task-row { flex-direction: column; gap: 2px; }
+  .rules-studio .task-main { width: 100%; }
   .rules-studio .task-input { font-size: 16px; }
   .rules-studio .task-actions { align-self: flex-end; padding-top: 0; }
   .rules-studio .icon-btn { width: 40px; height: 40px; padding: 0; }

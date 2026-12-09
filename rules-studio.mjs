@@ -1,19 +1,21 @@
-import { clone, clean, todayShanghai, isoDatePart, isFrequencyExpired, isOverrideExpired, inspectTask, taskLines, manualTask, setManual, validateDraft, publicData } from './rules-model.mjs?v=20261206-11';
+import { SYSTEMS, clone, clean, todayShanghai, isoDatePart, isFrequencyExpired, isOverrideExpired, inspectTask, taskLines, manualTask, setManual, validateDraft, publicData } from './rules-model.mjs?v=20261206-11';
 import { canonical, saveCatalog } from './rules-store.mjs?v=20261111-studio4';
 import { buildRuleEntities, entityStatus, setEntityStatus, activeFrequencyRows, expiredFrequencyRows, ruleEntityDisplayName } from './rules-entities.mjs?v=20261206-11';
-import { STYLE } from './rules-studio-style.mjs?v=20261206-11';
+import { STYLE } from './rules-studio-style.mjs?v=20261209-01';
 import { parseTaskUnits, replaceTaskUnit, removeTaskUnit } from './rule-task-text.mjs?v=20261111-studio4';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const same = (a, b) => canonical(a) === canonical(b);
 const WEEKDAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
 const CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>';
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>';
 const EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5-12 12-6 1 1-6Z"/><path d="m14 5 5 5"/></svg>';
 const RELOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
 const SPECIALS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 4v4M16 10v4M10 16v4"/></svg>';
 const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>';
 const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const TAG_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h5l8 8-6 6-8-8V7Z"/><path d="M8.5 8.5h.01"/><path d="M17 4v4M15 6h4"/></svg>';
+const USER_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg>';
 const RESTORE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
 const FILTERS = [['all', '全部'], ['on', '打卡中'], ['off', '打卡暂停']];
 const VIEWS = [['person', '按学员'], ['attendance', '全部随课'], ['checkin', '全部打卡'], ['archived', '已归档']];
@@ -36,12 +38,19 @@ const STUDIO_REFINED_STYLE = String.raw`
 
 /* ---- Roster compact polish */
 .rules-studio .roster-pane { gap: 8px; }
+.rules-studio .roster-search-row { display: flex; align-items: center; gap: 7px; }
+.rules-studio .roster-search-row .roster-search { flex: 1; min-width: 0; }
 .rules-studio .search input { min-height: 36px; padding: 7px 13px; font-size: 13.5px; }
+.rules-studio .roster-add-btn { width: 36px; height: 36px; color: var(--ink); }
+.rules-studio .roster-add-btn:hover { background: var(--blue); color: var(--ink-cta-fg); box-shadow: none; }
 .rules-studio .filter-chips { gap: 5px; }
 .rules-studio .chip { padding: 4px 10px; min-height: 27px; font-size: 11.5px; }
-.rules-studio .roster-list { padding: 5px; border-radius: 18px; }
+.rules-studio .roster-list { padding: 6px; border-radius: 18px; scroll-padding-block: 6px; }
 .rules-studio .roster-item { min-height: 37px; padding: 6px 10px; border-radius: 10px; }
 .rules-studio .roster-name { font-size: 13.5px; }
+.rules-studio .roster-status {
+  padding: 1px 6px; border-radius: 999px; background: var(--well); font-size: 10.5px; font-weight: 500;
+}
 
 /* ---- Detail head & clean status strip */
 .rules-studio .detail-pane { padding: 0 4px 20px 0; }
@@ -68,11 +77,12 @@ const STUDIO_REFINED_STYLE = String.raw`
 
 /* ---- Unified edit cards: Attendance -> Checkin -> Specials */
 .rules-studio .rule-block {
-  border-radius: 18px; padding: 14px 18px 11px; margin-bottom: 12px;
+  border-radius: 18px; padding: 14px 18px 13px; margin-bottom: 12px;
   box-shadow: inset 0 1px 0 var(--card-rim), 0 2px 12px -4px var(--shadow1), 0 1px 2px var(--shadow2), 0 0 0 .5px var(--card-ring);
 }
-.rules-studio .block-head { align-items: center; padding-bottom: 6px; min-height: 30px; gap: 10px; }
+.rules-studio .block-head { align-items: center; padding-bottom: 8px; min-height: 32px; gap: 10px; }
 .rules-studio .block-title-row { position: relative; display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.rules-studio .block-head-actions { display: inline-flex; align-items: center; gap: 7px; flex: none; }
 .rules-studio .block-head h3 {
   font-size: 15px; font-weight: 650; letter-spacing: -.018em;
   display: inline-flex; align-items: center; gap: 6px;
@@ -126,19 +136,21 @@ const STUDIO_REFINED_STYLE = String.raw`
 }
 
 /* ---- Clean task groups & check-in frequency pills */
-.rules-studio .task-group { padding-top: 5px; }
-.rules-studio .task-group + .task-group { margin-top: 6px; padding-top: 7px; border-top: .5px solid var(--line); }
-.rules-studio .group-caption { margin: 0 0 3px; font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .015em; }
-.rules-studio .freq-group { margin-top: 7px; padding-top: 7px; border-top: .5px solid var(--line); }
+.rules-studio .task-group { padding-top: 4px; }
+.rules-studio .task-group + .task-group { margin-top: 8px; padding-top: 9px; border-top: .5px solid var(--line); }
+.rules-studio .group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+.rules-studio .group-caption { margin: 0 0 3px; font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: .015em; }
+.rules-studio .group-head .group-caption { margin: 0; }
+.rules-studio .freq-group { margin-top: 9px; padding-top: 9px; border-top: .5px solid var(--line); }
 .rules-studio .freq-group:first-of-type { margin-top: 2px; padding-top: 0; border-top: 0; }
 .rules-studio .freq-head {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  flex-wrap: nowrap; margin-bottom: 2px; min-height: 28px;
+  flex-wrap: nowrap; margin-bottom: 3px; min-height: 28px;
 }
 .rules-studio .freq-summary {
   display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3px;
-  padding: 2px 9px; border-radius: 10px; background: var(--well); color: var(--secondary);
-  font-size: 11.5px; font-weight: 500; line-height: 1.5; min-width: 0;
+  padding: 3px 10px; border-radius: 999px; background: var(--well); color: var(--secondary);
+  font-size: 11.5px; font-weight: 550; line-height: 1.45; min-width: 0;
 }
 .rules-studio .freq-gear-btn {
   width: 30px; height: 30px; padding: 0;
@@ -150,29 +162,113 @@ const STUDIO_REFINED_STYLE = String.raw`
 .rules-studio .freq-gear-btn.is-open { opacity: 1; color: var(--ink); background: var(--blue-soft); }
 .rules-studio .row-settings { gap: 8px 10px; margin: 6px 0 8px; padding: 12px; border-radius: 12px; }
 
-/* ---- Task rows: task text as visual hero */
+/* ---- Task rows: task text as visual hero & clean right column */
 .rules-studio .task-row {
-  gap: 10px; padding: 4px 0;
+  gap: 8px; padding: 4px 4px; margin: 0 -4px;
   border-bottom: .5px solid color-mix(in oklab, var(--line) 65%, transparent);
 }
+.rules-studio .task-row:hover { background: color-mix(in oklab, var(--hover) 55%, transparent); }
 .rules-studio .task-row:last-child { border-bottom: 0; }
 .rules-studio .task-input { min-height: 32px; padding: 5px 9px; border-radius: 9px; font-size: 14px; line-height: 1.48; }
-.rules-studio .task-actions { gap: 5px; padding-top: 2px; }
+.rules-studio .task-actions { gap: 6px; padding-top: 2px; }
 .rules-studio .task-kind { font-size: 10.5px; padding: 2px 7px; }
-.rules-studio .handler-select { min-height: 27px; padding: 2px 20px 2px 9px; font-size: 11.5px; font-weight: 550; }
-.rules-studio .handler-fixed { font-size: 11.5px; padding: 4px 9px; }
-.rules-studio .task-row .delete-btn { width: 30px; height: 30px; padding: 0; opacity: .44; }
-.rules-studio .task-row:hover .delete-btn,
-.rules-studio .task-row:focus-within .delete-btn,
-.rules-studio .task-row.is-new .delete-btn { opacity: 1; }
+.rules-studio .handler-select { min-height: 28px; font-size: 11.5px; font-weight: 600; }
+.rules-studio .handler-fixed { font-size: 11.5px; padding: 4px 10px; }
+.rules-studio .task-row .delete-btn { width: 30px; height: 30px; padding: 0; }
 @media (hover: none) {
   .rules-studio .task-row .delete-btn { opacity: .74; }
 }
-.rules-studio .empty-line { margin: 2px 0; padding: 4px 9px; font-size: 12.5px; }
-.rules-studio .block-actions { padding: 8px 0 0; gap: 8px; }
-.rules-studio .add-icon-btn { width: 32px; height: 32px; padding: 0; }
-.rules-studio .add-inline-btn { width: 28px; height: 28px; padding: 0; margin-top: 4px; color: var(--secondary); background: var(--well); box-shadow: 0 0 0 .5px var(--line-strong); }
-.rules-studio .add-inline-btn:hover { background: var(--hover); color: var(--ink); }
+.rules-studio .empty-line { margin: 2px 0; padding: 5px 9px; font-size: 12.5px; }
+.rules-studio .add-icon-btn { width: 30px; height: 30px; padding: 0; color: var(--ink); }
+.rules-studio .add-icon-btn svg { width: 15px; height: 15px; }
+.rules-studio .add-icon-btn:hover { background: var(--blue); color: var(--ink-cta-fg); box-shadow: none; }
+.rules-studio .add-inline-btn { width: 26px; height: 26px; padding: 0; color: var(--secondary); background: var(--well); box-shadow: 0 0 0 .5px var(--line-strong); }
+.rules-studio .add-inline-btn svg { width: 13px; height: 13px; }
+.rules-studio .add-inline-btn:hover { background: var(--blue); color: var(--ink-cta-fg); box-shadow: none; }
+
+/* ---- Inline new-task composer with quick-config pills */
+.rules-studio .task-composer {
+  margin: 8px 0 4px; padding: 10px 11px; border-radius: 14px;
+  background: var(--well); box-shadow: 0 0 0 1px color-mix(in oklab, var(--blue) 28%, transparent);
+}
+.rules-studio .task-composer.has-error {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--red) 50%, transparent);
+}
+.rules-studio .task-composer-row { display: flex; align-items: flex-start; gap: 8px; }
+.rules-studio .task-composer .task-input {
+  background: var(--surface); border-color: transparent;
+  box-shadow: 0 0 0 .5px var(--line-strong);
+}
+.rules-studio .task-composer .task-input:focus {
+  border-color: color-mix(in oklab, var(--blue) 48%, transparent);
+  box-shadow: 0 0 0 3px var(--blue-soft);
+}
+.rules-studio .confirm-btn {
+  width: 30px; height: 30px; padding: 0;
+  background: var(--blue); color: var(--ink-cta-fg); box-shadow: none;
+}
+.rules-studio .confirm-btn:hover { background: var(--blue-hover); color: var(--ink-cta-fg); }
+.rules-studio .confirm-btn svg { width: 15px; height: 15px; }
+.rules-studio .quick-config {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+  margin-top: 8px; padding-top: 8px; border-top: .5px solid var(--line);
+}
+.rules-studio .quick-group {
+  display: inline-flex; align-items: center; padding: 2px; gap: 2px;
+  border-radius: 999px; background: var(--seg-track);
+}
+.rules-studio .quick-pill {
+  border: 0; background: transparent; color: var(--secondary);
+  border-radius: 999px; padding: 3px 10px; min-height: 24px; font-size: 11.5px; font-weight: 550;
+  white-space: nowrap; transition: background-color .15s ease, color .15s ease, box-shadow .15s ease, transform .14s cubic-bezier(.23, 1, .32, 1);
+}
+.rules-studio .quick-pill:hover { color: var(--ink); }
+.rules-studio .quick-pill.active {
+  background: var(--surface); color: var(--ink); font-weight: 600;
+  box-shadow: 0 1px 3px var(--seg-shadow);
+}
+.rules-studio .quick-pill.is-toggle {
+  background: var(--surface); box-shadow: 0 0 0 .5px var(--line-strong); color: var(--secondary);
+}
+.rules-studio .quick-pill.is-toggle.active {
+  background: var(--blue); color: var(--ink-cta-fg); box-shadow: none;
+}
+.rules-studio .quick-subrow {
+  width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 2px;
+}
+.rules-studio .quick-subrow .weekday-picker {
+  display: inline-grid; grid-template-columns: repeat(7, 30px); gap: 6px; width: auto; max-width: none;
+}
+.rules-studio .quick-subrow .weekday-picker button {
+  width: 30px; height: 30px; min-height: 30px; padding: 0; font-size: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.rules-studio .quick-date-field {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--secondary); font-weight: 550;
+}
+.rules-studio .quick-date-field input {
+  min-height: 28px; padding: 3px 9px; border: 0; border-radius: 9px;
+  background: var(--surface); color: var(--ink); font-size: 12px;
+  box-shadow: 0 0 0 .5px var(--line-strong);
+}
+.rules-studio .system-picker {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px;
+}
+.rules-studio .system-option {
+  border: 0; min-height: 36px; padding: 6px 10px; border-radius: 11px;
+  background: var(--surface); color: var(--secondary); font-size: 13px; font-weight: 550;
+  box-shadow: 0 0 0 .5px var(--line-strong);
+  transition: background-color .15s ease, color .15s ease, box-shadow .15s ease, transform .14s cubic-bezier(.23, 1, .32, 1);
+}
+.rules-studio .system-option:hover { color: var(--ink); background: var(--hover); }
+.rules-studio .system-option.active {
+  background: var(--blue); color: var(--ink-cta-fg); font-weight: 600; box-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rules-studio .quick-pill:active,
+  .rules-studio .system-option:active { transform: scale(.96); }
+}
+
 .rules-studio .special-note { margin: 5px 0; padding: 8px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.55; }
 .rules-studio .special-note .icon-btn { width: 30px; height: 30px; padding: 0; }
 
@@ -308,19 +404,26 @@ const STUDIO_REFINED_STYLE = String.raw`
   .rules-studio .archive-restore-btn,
   .rules-studio .rs-plan-reload,
   .rules-studio .add-icon-btn,
-  .rules-studio .add-inline-btn { width: 38px; height: 38px; padding: 0; }
-  .rules-studio .task-row .delete-btn { width: 38px; height: 38px; padding: 0; opacity: .76; }
+  .rules-studio .add-inline-btn,
+  .rules-studio .confirm-btn,
+  .rules-studio .roster-add-btn { width: 38px; height: 38px; padding: 0; }
+  .rules-studio .task-row .delete-btn,
+  .rules-studio .task-composer .delete-btn { width: 38px; height: 38px; padding: 0; opacity: .76; }
+  .rules-studio .quick-pill { min-height: 30px; padding: 4px 11px; font-size: 12px; }
 }
 @media (max-width: 760px) {
   .rules-studio.app { padding: 12px 14px 0; }
   .rules-studio .studio-body { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .rules-studio .detail-pane { padding: 0 0 20px; scrollbar-gutter: auto; }
+  .rules-studio .roster-add-btn { width: 44px; height: 44px; }
   .rules-studio .view-seg button { font-size: 12px; padding: 5px 2px; }
   .rules-studio .view-seg .tab-count { margin-left: 3px; padding: 0 4px; font-size: 10px; }
   .rules-studio .detail-head { gap: 6px 10px; }
   .rules-studio .detail-title { font-size: 19px; }
   .rules-studio .detail-meta { width: 100%; }
-  .rules-studio .rule-block { padding: 12px 13px 10px; border-radius: 16px; margin-bottom: 10px; }
+  .rules-studio .rule-block { padding: 12px 13px 11px; border-radius: 16px; margin-bottom: 10px; }
+  .rules-studio .task-composer-row { flex-direction: column; gap: 6px; }
+  .rules-studio .task-composer-row .task-actions { align-self: flex-end; }
   .rules-studio .archive-summary { padding: 9px 12px; }
   .rules-studio .archive-body { padding: 8px 12px 10px; }
   .rules-studio .freq-head { flex-wrap: wrap; }
@@ -621,6 +724,10 @@ export async function mountRules({ document, client, container, onClose, getToda
       const row = active.closest('[data-task]');
       if (row) commitText(row, active.value);
       active.blur?.();
+      return;
+    }
+    if (state.pending && !state.pending.choosingSubject && state.pending.text.trim()) {
+      commitNew(state.pending.text);
     }
   }
 
@@ -762,7 +869,25 @@ export async function mountRules({ document, client, container, onClose, getToda
     if (!pending || pending.choosingSubject || pending.entityKey !== entity.key || pending.scope !== scope || (scope === 'attendance' && pending.subject !== subject)) return '';
     const inspected = pending.text.trim() ? inspectTask(pending.text, entity.system, pending.manual) : null;
     const hint = pending.message || (inspected && ['unknown', 'invalid'].includes(inspected.mode) ? inspected.label : '');
-    return `<div class="task-row is-new ${pending.message ? 'has-error' : ''}" data-task="new" data-scope="${scope}" data-person="${escape(entity.key)}"><div class="task-main"><textarea class="task-input" data-field="task-text" rows="${inputRows(pending.text)}" aria-label="新任务内容" placeholder="任务内容与数量，回车确认" spellcheck="false">${escape(pending.text)}</textarea>${hint ? `<div class="task-hint warn">${escape(hint)}</div>` : ''}</div><div class="task-actions">${handler(pending.text, entity.system, pending.manual)}<button type="button" class="icon-btn delete-btn" data-action="cancel-new" aria-label="取消新任务" data-tip="取消" title="取消">${CLOSE}</button></div></div>`;
+    const placeholder = scope === 'checkin' ? '输入打卡任务，如：四级词汇15个 / 阅读两篇（回车或点 ✓ 添加）' : '输入随课任务，如：系统内单词30个 / 朗读一篇（回车或点 ✓ 添加）';
+    const quick = scope === 'checkin' ? `<div class="quick-config" role="group" aria-label="打卡快捷设置">
+      <div class="quick-group" role="group" aria-label="频率">
+        <button type="button" class="quick-pill ${pending.repeat !== '每周固定几天' ? 'active' : ''}" data-action="pending-repeat" data-value="每天" aria-pressed="${pending.repeat !== '每周固定几天'}">每天</button>
+        <button type="button" class="quick-pill ${pending.repeat === '每周固定几天' ? 'active' : ''}" data-action="pending-repeat" data-value="每周固定几天" aria-pressed="${pending.repeat === '每周固定几天'}">每周几天</button>
+      </div>
+      <div class="quick-group" role="group" aria-label="形式">
+        <button type="button" class="quick-pill ${pending.form === '线上' ? 'active' : ''}" data-action="pending-form" data-value="线上" aria-pressed="${pending.form === '线上'}">线上</button>
+        <button type="button" class="quick-pill ${pending.form === '自习' ? 'active' : ''}" data-action="pending-form" data-value="自习" aria-pressed="${pending.form === '自习'}">自习</button>
+      </div>
+      <div class="quick-group" role="group" aria-label="有课安排">
+        <button type="button" class="quick-pill ${pending.noclass ? 'active' : ''}" data-action="pending-noclass" data-value="1" aria-pressed="${!!pending.noclass}">仅无课日</button>
+        <button type="button" class="quick-pill ${!pending.noclass ? 'active' : ''}" data-action="pending-noclass" data-value="" aria-pressed="${!pending.noclass}">含上课日</button>
+      </div>
+      <button type="button" class="quick-pill is-toggle ${pending.showDates || pending.start || pending.end ? 'active' : ''}" data-action="pending-dates-toggle" aria-pressed="${!!(pending.showDates || pending.start || pending.end)}">设有效期</button>
+      ${pending.repeat === '每周固定几天' ? `<div class="quick-subrow"><div class="weekday-picker" role="group" aria-label="每周执行日">${WEEKDAYS.map(day => `<button type="button" class="${(pending.weekdays || []).includes(day) ? 'active' : ''}" data-action="pending-weekday" data-day="${day}" aria-pressed="${(pending.weekdays || []).includes(day)}">${day.slice(1)}</button>`).join('')}</div></div>` : ''}
+      ${pending.showDates || pending.start || pending.end ? `<div class="quick-subrow"><label class="quick-date-field"><span>开始</span><input type="date" data-field="pending-start" value="${escape(pending.start || '')}"></label><label class="quick-date-field"><span>截止（含）</span><input type="date" data-field="pending-end" value="${escape(pending.end || '')}"></label></div>` : ''}
+    </div>` : '';
+    return `<div class="task-composer is-new ${pending.message ? 'has-error' : ''}" data-task="new" data-scope="${scope}" data-person="${escape(entity.key)}"><div class="task-composer-row"><div class="task-main"><textarea class="task-input" data-field="task-text" rows="${inputRows(pending.text)}" aria-label="新任务内容" placeholder="${placeholder}" spellcheck="false">${escape(pending.text)}</textarea>${hint ? `<div class="task-hint warn">${escape(hint)}</div>` : ''}</div><div class="task-actions">${handler(pending.text, entity.system, pending.manual)}<button type="button" class="icon-btn confirm-btn" data-action="confirm-new" aria-label="确认添加" data-tip="确认添加" title="确认添加">${CHECK}</button><button type="button" class="icon-btn delete-btn" data-action="cancel-new" aria-label="取消新任务" data-tip="取消" title="取消">${CLOSE}</button></div></div>${quick}</div>`;
   }
   function attendanceBlock(entity, head = `<div class="block-title-row"><h3>随课任务</h3>${infoTip('有课当天，课后布置', '随课任务说明')}</div>`) {
     const list = items(entity, 'attendance');
@@ -773,10 +898,15 @@ export async function mountRules({ document, client, container, onClose, getToda
       if (!rows && subject !== '通用') return '';
       const isWindow = list.some(item => item.subject === subject && item.kind === 'window');
       const addSubLabel = `添加${subject}课任务`;
-      return `<div class="task-group" data-subject="${escape(subject)}"><h4 class="group-caption">${subject === '通用' ? '每节课' : escape(subject) + (isWindow ? '' : '课')}</h4>${rows || '<p class="empty-line">暂无随课任务</p>'}${subject !== '通用' && !isWindow ? `<button type="button" class="icon-btn add-inline-btn" data-action="add-task" data-scope="attendance" data-subject="${escape(subject)}" aria-label="${escape(addSubLabel)}" data-tip="${escape(addSubLabel)}" title="${escape(addSubLabel)}">${PLUS}</button>` : ''}</div>`;
+      const caption = `<h4 class="group-caption">${subject === '通用' ? '每节课' : escape(subject) + (isWindow ? '' : '课')}</h4>`;
+      const groupHead = subject !== '通用' && !isWindow
+        ? `<div class="group-head">${caption}<button type="button" class="icon-btn add-inline-btn" data-action="add-task" data-scope="attendance" data-subject="${escape(subject)}" aria-label="${escape(addSubLabel)}" data-tip="${escape(addSubLabel)}" title="${escape(addSubLabel)}">${PLUS}</button></div>`
+        : caption;
+      return `<div class="task-group" data-subject="${escape(subject)}">${groupHead}${rows || '<p class="empty-line">暂无随课任务，点右上角 + 添加</p>'}</div>`;
     }).join('');
     const choosing = state.pending?.entityKey === entity.key && state.pending.choosingSubject;
-    return `<section class="rule-block" data-scope="attendance" data-person="${escape(entity.key)}"><header class="block-head">${head}</header>${groups}<div class="block-actions"><button type="button" class="icon-btn add-icon-btn" data-action="add-task" data-scope="attendance" data-subject="通用" aria-label="添加随课任务" data-tip="添加随课任务" title="添加随课任务">${PLUS}</button>${choosing ? `<span class="subject-picker"><input data-field="new-subject" aria-label="科目名称" list="rules-subjects" placeholder="科目，如 听力"><datalist id="rules-subjects">${['听力', '阅读', '写作', '口语', '语法'].map(subject => `<option value="${subject}">`).join('')}</datalist><button type="button" class="button small primary" data-action="confirm-subject"><span>确定</span></button><button type="button" class="button small ghost" data-action="cancel-subject"><span>取消</span></button></span>` : `<button type="button" class="icon-btn add-icon-btn" data-action="choose-subject" aria-label="按科目添加" data-tip="按科目添加" title="按科目添加">${TAG_PLUS}</button>`}</div></section>`;
+    const subjectBar = choosing ? `<div class="subject-picker"><input data-field="new-subject" aria-label="科目名称" list="rules-subjects" placeholder="输入科目，如 听力 / 阅读"><datalist id="rules-subjects">${['听力', '阅读', '写作', '口语', '语法'].map(subject => `<option value="${subject}">`).join('')}</datalist><button type="button" class="button small primary" data-action="confirm-subject"><span>确定</span></button><button type="button" class="button small ghost" data-action="cancel-subject"><span>取消</span></button></div>` : '';
+    return `<section class="rule-block" data-scope="attendance" data-person="${escape(entity.key)}"><header class="block-head">${head}<div class="block-head-actions"><button type="button" class="icon-btn add-icon-btn" data-action="choose-subject" aria-label="按科目添加" data-tip="按科目添加" title="按科目添加">${TAG_PLUS}</button><button type="button" class="icon-btn add-icon-btn" data-action="add-task" data-scope="attendance" data-subject="通用" aria-label="添加随课任务" data-tip="添加随课任务" title="添加随课任务">${PLUS}</button></div></header>${subjectBar}${groups}</section>`;
   }
   const options = (values, current) => {
     const rows = values.map(value => Array.isArray(value) ? value : [value, value]);
@@ -809,14 +939,14 @@ export async function mountRules({ document, client, container, onClose, getToda
       return `<div class="freq-group" data-row="${escape(row.id)}"><div class="freq-head"><span class="freq-summary">${escape(rowSummary(row))}${own}</span><span class="rs-tip-wrap rs-gear-wrap"><button type="button" class="icon-btn freq-gear-btn ${open ? 'is-open' : ''}" data-action="toggle-settings" data-row="${escape(row.id)}" aria-expanded="${open}" aria-label="${gearTip}" data-tip="${gearTip}" title="${gearTip}">${GEAR}</button><span class="rs-tip-pop" role="tooltip">${gearTip}</span></span></div>${open ? rowSettings(row) : ''}${units}</div>`;
     }).join('');
     const pendingHere = state.pending?.scope === 'checkin' && state.pending.entityKey === entity.key;
-    return `<section class="rule-block" data-scope="checkin" data-person="${escape(entity.key)}"><header class="block-head">${head}${statusSwitch(entity)}</header>${groups || (pendingHere ? '' : '<p class="empty-line">暂无打卡任务</p>')}${pendingRow(entity, 'checkin')}<div class="block-actions"><button type="button" class="icon-btn add-icon-btn" data-action="add-task" data-scope="checkin" aria-label="添加打卡任务" data-tip="添加打卡任务" title="添加打卡任务">${PLUS}</button></div></section>`;
+    return `<section class="rule-block" data-scope="checkin" data-person="${escape(entity.key)}"><header class="block-head">${head}<div class="block-head-actions">${statusSwitch(entity)}<button type="button" class="icon-btn add-icon-btn" data-action="add-task" data-scope="checkin" aria-label="添加打卡任务" data-tip="添加打卡任务" title="添加打卡任务">${PLUS}</button></div></header>${pendingRow(entity, 'checkin')}${groups || (pendingHere ? '' : '<p class="empty-line">暂无打卡任务，点右上角 + 添加</p>')}</section>`;
   }
   function overrideSummaryText(rule) {
     return (rule.subject || (rule.kind === 'vocab' ? '单词' : '自动任务')) + ' · ' + (rule.action === 'pause' ? '暂停' : '交老师处理') + ' · ' + (rule.start || '立即') + ' 至 ' + (rule.end || '另行恢复');
   }
   function specialsBlock(entity) {
     const list = activeOverrides(entity);
-    return `<section class="rule-block specials" data-scope="specials"><header class="block-head"><div class="block-title-row"><h3>特殊安排${list.length ? `<span class="count-badge">${list.length}</span>` : ''}</h3>${infoTip('某段时间暂停或改交老师处理', '特殊安排说明')}</div></header>${list.map(({ rule, index }) => `<div class="special-note"><span>${escape(overrideSummaryText(rule))}${rule.reason ? '<br>' + escape(rule.reason) : ''}</span><button type="button" class="icon-btn" data-action="edit-override" data-index="${index}" aria-label="编辑特殊安排" data-tip="编辑特殊安排" title="编辑特殊安排">${EDIT}</button></div>`).join('')}<div class="block-actions"><button type="button" class="icon-btn add-icon-btn" data-action="new-override" data-person="${escape(entity.key)}" aria-label="添加特殊安排" data-tip="添加特殊安排" title="添加特殊安排">${PLUS}</button></div></section>`;
+    return `<section class="rule-block specials" data-scope="specials"><header class="block-head"><div class="block-title-row"><h3>特殊安排${list.length ? `<span class="count-badge">${list.length}</span>` : ''}</h3>${infoTip('某段时间暂停或改交老师处理', '特殊安排说明')}</div><div class="block-head-actions"><button type="button" class="icon-btn add-icon-btn" data-action="new-override" data-person="${escape(entity.key)}" aria-label="添加特殊安排" data-tip="添加特殊安排" title="添加特殊安排">${PLUS}</button></div></header>${list.length ? list.map(({ rule, index }) => `<div class="special-note"><span>${escape(overrideSummaryText(rule))}${rule.reason ? '<br>' + escape(rule.reason) : ''}</span><button type="button" class="icon-btn" data-action="edit-override" data-index="${index}" aria-label="编辑特殊安排" data-tip="编辑特殊安排" title="编辑特殊安排">${EDIT}</button></div>`).join('') : '<p class="empty-line">暂无特殊安排，点右上角 + 添加</p>'}</section>`;
   }
   function expiredFreqGroupHtml(entity, row) {
     const id = escape(row.id);
@@ -994,7 +1124,7 @@ export async function mountRules({ document, client, container, onClose, getToda
     if (ready && !(state.selected && selectedEntity(state.selected))) state.selected = visibleEntities()[0]?.key || entities()[0]?.key || null;
     const archCount = ready ? totalArchivedCount() : 0;
     root.innerHTML = `<header class="topbar"><span class="brand">Wayon</span>${ready ? `<div class="view-seg" role="group" aria-label="视图">${VIEWS.map(([key, text]) => `<button type="button" class="${state.view === key ? 'active' : ''}" data-action="view" data-view="${key}" aria-pressed="${state.view === key}">${text}${key === 'archived' && archCount > 0 ? `<span class="tab-count">${archCount}</span>` : ''}</button>`).join('')}</div>` : ''}<div class="header-actions"><button type="button" class="icon-btn" data-action="reload" title="重新读取规则" data-tip="重新读取规则" aria-label="重新读取规则">${RELOAD}</button>${ready ? `<button type="button" class="icon-btn" data-action="specials" title="全部特殊安排" data-tip="全部特殊安排" aria-label="管理全部特殊安排">${SPECIALS}</button>` : ''}<button type="button" class="icon-btn" data-action="close" title="关闭" data-tip="关闭" aria-label="关闭任务规则">${CLOSE}</button></div></header>
-      ${ready ? `<div class="studio-body ${state.showDetail ? 'show-detail' : ''}"><aside class="roster-pane" aria-label="学员和班级"><search class="roster-search"><label class="search"><span class="sr-only">搜索</span><input type="search" data-field="search" aria-label="搜索姓名或任务" placeholder="搜索姓名、拼音或任务" autocorrect="off" autocapitalize="none" autocomplete="off" spellcheck="false" value="${escape(state.query)}"></label></search><div class="filter-chips" role="group" aria-label="筛选">${FILTERS.map(([key, text]) => `<button type="button" class="chip ${state.filter === key ? 'active' : ''}" data-action="filter" data-filter="${key}" aria-pressed="${state.filter === key}">${text}</button>`).join('')}</div><div class="roster-bar"><div class="roster-count" aria-live="polite"></div><button type="button" class="roster-archive-link" data-action="view" data-view="archived" hidden></button></div><ul class="roster-list"></ul></aside><main class="detail-pane content" aria-label="规则内容"></main></div>`
+      ${ready ? `<div class="studio-body ${state.showDetail ? 'show-detail' : ''}"><aside class="roster-pane" aria-label="学员和班级"><div class="roster-search-row"><search class="roster-search"><label class="search"><span class="sr-only">搜索</span><input type="search" data-field="search" aria-label="搜索姓名或任务" placeholder="搜索姓名、拼音或任务" autocorrect="off" autocapitalize="none" autocomplete="off" spellcheck="false" value="${escape(state.query)}"></label></search><button type="button" class="icon-btn roster-add-btn" data-action="new-student" aria-label="添加学员或班级" data-tip="添加学员或班级" title="添加学员或班级">${USER_PLUS}</button></div><div class="filter-chips" role="group" aria-label="筛选">${FILTERS.map(([key, text]) => `<button type="button" class="chip ${state.filter === key ? 'active' : ''}" data-action="filter" data-filter="${key}" aria-pressed="${state.filter === key}">${text}</button>`).join('')}</div><div class="roster-bar"><div class="roster-count" aria-live="polite"></div><button type="button" class="roster-archive-link" data-action="view" data-view="archived" hidden></button></div><ul class="roster-list"></ul></aside><main class="detail-pane content" aria-label="规则内容"></main></div>`
         : `<main class="content" aria-label="规则内容">${state.owner ? `<div class="empty-state"><p>${state.nonOwner ? `当前账号${state.email ? '（' + escape(state.email) + '）' : ''}无权限，请切换本人账号。` : '规则未能读取。'}</p><div style="display:inline-flex;gap:8px;margin-top:8px;justify-content:center"><button type="button" class="button" data-action="reload"><span>重试</span></button><button type="button" class="button ghost" data-action="signout"><span>退出</span></button></div></div>` : '<form class="login-form"><h2>登录</h2><label class="field">邮箱<input name="email" type="email" autocomplete="username" required></label><label class="field">密码<input name="password" type="password" autocomplete="current-password" required></label><button type="submit" class="button primary"><span>登录</span></button></form>'}</main>`}
       <footer class="footer"><div class="footer-status"><span class="save-state" role="status" aria-live="polite"></span><span class="rs-tip-wrap footer-tip-wrap" ${ready ? '' : 'hidden'}><button type="button" class="rs-info-tip" data-role="footer-tip-btn" aria-label="保存说明" title="${escape(DEFAULT_SAVE_HINT)}"><span aria-hidden="true">ⓘ</span></button><span class="rs-tip-pop" data-role="footer-tip-pop" role="tooltip">${escape(DEFAULT_SAVE_HINT)}</span></span></div><div class="footer-actions">${ready ? '<button type="button" class="button ghost" data-action="diff" aria-label="查看变更" title="查看变更"><span>变更</span></button><button type="button" class="button ghost" data-action="discard"><span>放弃</span></button><button type="button" class="button primary" data-action="save"><span>保存</span></button>' : ''}</div></footer><dialog class="drawer-backdrop" aria-labelledby="rules-drawer-title"></dialog><div class="toast" role="status" aria-live="polite" hidden></div>`;
     dialog = q('dialog');
@@ -1056,16 +1186,53 @@ export async function mountRules({ document, client, container, onClose, getToda
     else { rule.subject_rules ??= {}; rule.subject_rules[subject] ??= []; rule.subject_rules[subject].push(text); }
     return rule;
   }
+  function defaultCheckinConfig(entity) {
+    const existing = activeRows(entity);
+    const forms = existing.map(row => row['形式']).filter(form => form === '线上' || form === '自习');
+    return {
+      repeat: '每天',
+      weekdays: [],
+      form: forms.length && forms.every(form => form === forms[0]) ? forms[0] : '线上',
+      noclass: true,
+      showDates: false,
+      start: '',
+      end: '',
+    };
+  }
   function commitNew(value) {
     const pending = state.pending; if (!pending || pending.choosingSubject) return;
     const entity = selectedEntity(pending.entityKey), text = value.trim();
     pending.text = value;
-    if (!text) { state.pending = null; later(renderDetail); return; }
+    if (!text) { state.pending = null; later(renderDetail); footer(); return; }
     if (taskLines(text).length !== 1) { pending.message = ONE_TASK; later(renderDetail); footer(); return; }
     let rule;
     if (pending.scope === 'attendance') rule = addAttendance(entity, text, pending.subject);
     else {
-      rule = { id: uuid(), 学员: entity.rawLabels.find(label => (state.draft.frequency_rows || []).some(row => row['学员'] === label)) || entity.rawLabels[0], system: entity.system, 任务: entity.name + '-打卡任务', 任务内容: text, 状态: statusOf(entity) === 'off' ? '暂停' : '进行中', _canonical_state: true, 形式: '线上', 重复: '每天', 周几: [], 仅无课日: true };
+      const repeat = pending.repeat === '每周固定几天' ? '每周固定几天' : '每天';
+      const weekdays = repeat === '每周固定几天' ? WEEKDAYS.filter(day => (pending.weekdays || []).includes(day)) : [];
+      if (repeat === '每周固定几天' && !weekdays.length) {
+        pending.message = '请先选择至少一天执行日。';
+        later(renderDetail); footer(); return;
+      }
+      if (pending.start && pending.end && pending.start > pending.end) {
+        pending.message = '截止日期不能早于开始日期。';
+        later(renderDetail); footer(); return;
+      }
+      rule = {
+        id: uuid(),
+        学员: entity.rawLabels.find(label => (state.draft.frequency_rows || []).some(row => row['学员'] === label)) || entity.rawLabels[0],
+        system: entity.system,
+        任务: entity.name + '-打卡任务',
+        任务内容: text,
+        状态: statusOf(entity) === 'off' ? '暂停' : '进行中',
+        _canonical_state: true,
+        形式: pending.form === '自习' ? '自习' : '线上',
+        重复: repeat,
+        周几: weekdays,
+        仅无课日: pending.noclass !== false,
+      };
+      if (pending.start) rule['date:下次日期:start'] = pending.start;
+      if (pending.end) rule['date:重复截止:start'] = pending.end;
       state.draft.frequency_rows ??= [];
       state.draft.frequency_rows.push(rule);
     }
@@ -1075,7 +1242,8 @@ export async function mountRules({ document, client, container, onClose, getToda
   }
   function startNew(entity, scope, subject = '通用') {
     if (!entity) return;
-    state.pending = { entityKey: entity.key, scope, subject, text: '', manual: true, handlerTouched: false, focus: true, message: '' };
+    const extra = scope === 'checkin' ? defaultCheckinConfig(entity) : {};
+    state.pending = { entityKey: entity.key, scope, subject, text: '', manual: true, handlerTouched: false, focus: true, message: '', ...extra };
     renderDetail();
   }
   function setHandler(row, manual) {
@@ -1166,6 +1334,31 @@ export async function mountRules({ document, client, container, onClose, getToda
     closeDrawer(); renderDetail(); modified();
     if (!wasExpired && nowExpired) toast('已自动归档至「已过期归档」（记得保存修改）');
     else if (wasExpired && !nowExpired) toast('已移回当前特殊安排（记得保存修改）');
+  }
+  function newStudent() {
+    state.editor = { type: 'student', system: 'ielts' };
+    const pills = Object.entries(SYSTEMS).map(([key, label]) => `<button type="button" class="system-option ${key === 'ielts' ? 'active' : ''}" data-action="pick-system" data-system="${escape(key)}" aria-pressed="${key === 'ielts'}">${escape(label)}</button>`).join('');
+    showDrawer('添加学员 / 班级', `<form id="rules-student-form"><div class="field-grid">${field('学员或班级名称', '<input data-field="student-name" required placeholder="如：张三 或 张三 &amp; 李四" autocomplete="off">', true)}<div class="field full"><span>课程体系</span><div class="system-picker" role="group" aria-label="选择课程体系">${pills}</div></div><p class="small-note full">添加后即可为其配置随课任务、打卡任务和特殊安排，点底部「保存」生效。</p></div><p class="editor-error" role="alert" hidden></p></form>`, '<button type="button" class="button" data-action="close-drawer"><span>取消</span></button><button type="submit" form="rules-student-form" class="button primary"><span>确定</span></button>');
+    q('[data-field="student-name"]')?.focus();
+  }
+  function submitStudent(event) {
+    event.preventDefault();
+    if (state.editor?.type !== 'student') return;
+    const name = (q('[data-field="student-name"]')?.value || '').trim();
+    const system = Object.hasOwn(SYSTEMS, state.editor.system) ? state.editor.system : 'ielts';
+    if (!name || ['__proto__', 'prototype', 'constructor'].includes(name)) return formError('请填写有效的学员或班级名称。');
+    const duplicate = entities().find(entity => entity.system === system && entity.names.some(item => clean(item) === clean(name)));
+    if (duplicate) return formError(`该体系下已存在「${duplicate.name}」，请直接搜索选择。`);
+    state.draft.attendance_rules ??= {};
+    if (Object.hasOwn(state.draft.attendance_rules, name)) return formError(`已存在同名规则「${name}」，请换一个区分名称。`);
+    state.draft.attendance_rules[name] = { name, system, vocab_task: '', attendance_tasks: [], subject_rules: {} };
+    closeDrawer();
+    state.query = ''; state.filter = 'all'; state.view = 'person'; state.selected = 'attendance:' + name; state.showDetail = true;
+    const searchInput = q('[data-field="search"]'); if (searchInput) searchInput.value = '';
+    root.querySelectorAll('.chip').forEach(chip => { const on = chip.dataset.filter === 'all'; chip.classList.toggle('active', on); chip.setAttribute('aria-pressed', String(on)); });
+    q('.studio-body')?.classList.add('show-detail');
+    modified(); renderAll();
+    toast(`已添加「${name}」，请继续添加规则并保存`);
   }
   async function save() {
     if (state.busy) return;
@@ -1284,6 +1477,49 @@ export async function mountRules({ document, client, container, onClose, getToda
     else if (action === 'back') { state.showDetail = false; q('.studio-body')?.classList.remove('show-detail'); }
     else if (action === 'toggle-status') { const entity = selectedEntity(button.dataset.person); setEntityStatus(state.draft, entity, statusOf(entity) !== 'on', { day: currentDay() }); modified(); renderDetail(); [...root.querySelectorAll('.detail-pane [data-action="toggle-status"]')].find(item => item.dataset.person === entity.key)?.focus({ preventScroll: true }); }
     else if (action === 'add-task') startNew(current(), button.dataset.scope, button.dataset.subject || '通用');
+    else if (action === 'confirm-new') {
+      const textEl = q('[data-task="new"] [data-field="task-text"]');
+      commitNew(textEl ? textEl.value : (state.pending?.text || ''));
+    }
+    else if (action === 'pending-repeat' && state.pending) {
+      state.pending.repeat = button.dataset.value === '每周固定几天' ? '每周固定几天' : '每天';
+      if (state.pending.repeat !== '每周固定几天') state.pending.weekdays = [];
+      state.pending.message = '';
+      renderDetail();
+    }
+    else if (action === 'pending-form' && state.pending) {
+      state.pending.form = button.dataset.value === '自习' ? '自习' : '线上';
+      renderDetail();
+    }
+    else if (action === 'pending-noclass' && state.pending) {
+      state.pending.noclass = button.dataset.value === '1';
+      renderDetail();
+    }
+    else if (action === 'pending-dates-toggle' && state.pending) {
+      if (state.pending.showDates || state.pending.start || state.pending.end) {
+        state.pending.showDates = false; state.pending.start = ''; state.pending.end = '';
+      } else {
+        state.pending.showDates = true;
+      }
+      state.pending.message = '';
+      renderDetail();
+    }
+    else if (action === 'pending-weekday' && state.pending) {
+      const days = new Set(state.pending.weekdays || []), day = button.dataset.day;
+      days.has(day) ? days.delete(day) : days.add(day);
+      state.pending.weekdays = WEEKDAYS.filter(item => days.has(item));
+      state.pending.message = '';
+      renderDetail();
+    }
+    else if (action === 'new-student') newStudent();
+    else if (action === 'pick-system' && state.editor?.type === 'student') {
+      state.editor.system = button.dataset.system;
+      root.querySelectorAll('.system-option').forEach(opt => {
+        const on = opt.dataset.system === state.editor.system;
+        opt.classList.toggle('active', on);
+        opt.setAttribute('aria-pressed', String(on));
+      });
+    }
     else if (action === 'choose-subject') { state.pending = { entityKey: current()?.key || state.selected, choosingSubject: true, scope: 'attendance', subject: '', text: '', manual: true }; renderDetail(); q('[data-field="new-subject"]')?.focus(); }
     else if (action === 'cancel-subject' || action === 'cancel-new') { state.pending = null; renderDetail(); footer(); }
     else if (action === 'confirm-subject') {
@@ -1322,12 +1558,19 @@ export async function mountRules({ document, client, container, onClose, getToda
   root.addEventListener('focusout', event => {
     const target = event.target;
     if (state.busy || target.dataset?.field !== 'task-text' || target.dataset.cancelled) return;
-    const row = target.closest('[data-task]'); if (row) commitText(row, target.value);
+    const row = target.closest('[data-task]');
+    if (!row || row.dataset.task === 'new') return;
+    commitText(row, target.value);
   });
   root.addEventListener('keydown', event => {
     const target = event.target;
     if (target.dataset?.field === 'task-text') {
-      if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) { event.preventDefault(); target.blur(); }
+      if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
+        event.preventDefault();
+        const row = target.closest('[data-task]');
+        if (row?.dataset.task === 'new') commitNew(target.value);
+        else target.blur();
+      }
       else if (event.key === 'Escape') {
         event.preventDefault(); event.stopPropagation();
         const row = target.closest('[data-task]');
@@ -1373,10 +1616,13 @@ export async function mountRules({ document, client, container, onClose, getToda
     if (state.busy) return;
     const target = event.target, kind = target.dataset.field;
     if (kind === 'task-handler') setHandler(target.closest('[data-task]'), target.value === 'teacher');
+    else if (kind === 'pending-start' && state.pending) { state.pending.start = target.value; state.pending.message = ''; }
+    else if (kind === 'pending-end' && state.pending) { state.pending.end = target.value; state.pending.message = ''; }
     else if (kind?.startsWith('row-')) setRowField(target);
   });
   root.addEventListener('submit', async event => {
     if (event.target.id === 'rules-override-form') submitOverride(event);
+    else if (event.target.id === 'rules-student-form') submitStudent(event);
     else if (event.target.classList.contains('login-form')) {
       event.preventDefault(); if (state.busy) return;
       const email = event.target.elements.email.value, password = event.target.elements.password.value; event.target.elements.password.value = '';
