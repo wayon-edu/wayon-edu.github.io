@@ -3,7 +3,7 @@
 (() => {
   if (globalThis.wayonIeltsSpeaking || typeof document === 'undefined') return;
 
-  const ASSET_VER = '20261211-01';
+  const ASSET_VER = '20261211-02';
   const STANDALONE_URL = './ielts-speaking.html';
   const CLOUD_TIMEOUT_MS = 25000;
   const PREFS_KEY = 'wayon-ielts-speaking-prefs-v1';
@@ -13,11 +13,14 @@
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
     prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
     next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>',
+    chevron: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+    spinner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3.2-6.9"/></svg>',
     refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>',
     plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
     upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.5L12 4l4.5 4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
     print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V4h12v5"/><rect x="6" y="14" width="12" height="6" rx="1"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>',
     copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>',
+    copyDoc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>',
     edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.8 12 17.7 6.2 20.8 7.3 14.4 2.6 9.8 9.1 8.9 12 3"/></svg>',
@@ -211,64 +214,275 @@
     return `${m}-${day} ${hh}:${mm}`;
   }
 
-  function createTtsEngine(getPrefs, onStateChange) {
-    let speakingId = null;
+  function createNaturalAudioEngine({ getPrefs, getClient, getCore, onStateChange }) {
+    let activeId = null;
+    let phase = 'idle'; // 'idle' | 'loading' | 'playing'
+    let seq = 0;
+    let abortCtrl = null;
+    let pubCfgPromise = null;
+    const blobCache = new Map();
+    const MAX_CACHE = 120;
+    const player = typeof Audio !== 'undefined' ? new Audio() : null;
+    if (player) player.preload = 'auto';
+
+    const notify = () => onStateChange({ id: activeId, phase });
+
+    const clearAudioHandlers = () => {
+      if (!player) return;
+      player.onplaying = null;
+      player.onended = null;
+      player.onerror = null;
+    };
+
     const stop = () => {
-      speakingId = null;
+      seq += 1;
+      activeId = null;
+      phase = 'idle';
+      if (abortCtrl) {
+        try { abortCtrl.abort(); } catch (_) {}
+        abortCtrl = null;
+      }
+      if (player) {
+        clearAudioHandlers();
+        try { player.pause(); } catch (_) {}
+        try { player.currentTime = 0; } catch (_) {}
+      }
       try { globalThis.speechSynthesis?.cancel?.(); } catch (_) {}
-      onStateChange(null);
+      notify();
     };
-    const pickVoice = (accent) => {
-      try {
-        const voices = globalThis.speechSynthesis?.getVoices?.() || [];
-        const lang = accent === 'en-US' ? 'en-US' : 'en-GB';
-        const exact = voices.filter((v) => (v.lang || '').replace('_', '-').toLowerCase().startsWith(lang.toLowerCase()));
-        if (exact.length) {
-          return exact.find((v) => /natural|neural|samantha|daniel|serena|martha|alex|google/i.test(v.name)) || exact[0];
-        }
-        return voices.find((v) => /^en[-_]/i.test(v.lang || '')) || null;
-      } catch {
-        return null;
+
+    const setRate = (rate) => {
+      const r = Number(rate) || 1.0;
+      if (player && !player.paused) {
+        try { player.playbackRate = r; } catch (_) {}
       }
     };
-    const toggle = (id, text) => {
+
+    const loadPublicConfig = async () => {
+      if (!pubCfgPromise) {
+        pubCfgPromise = fetch('./checks-public-config.json', { cache: 'force-cache' })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null);
+      }
+      return pubCfgPromise;
+    };
+
+    const cacheBlobUrl = (cacheKey, blob) => {
+      const url = URL.createObjectURL(blob);
+      if (blobCache.size >= MAX_CACHE) {
+        const oldestKey = blobCache.keys().next().value;
+        const oldestUrl = blobCache.get(oldestKey);
+        blobCache.delete(oldestKey);
+        try { URL.revokeObjectURL(oldestUrl); } catch (_) {}
+      }
+      blobCache.set(cacheKey, url);
+      return url;
+    };
+
+    const fetchNeuralAudioUrl = async (cleanText, accentKey, signal) => {
+      const cacheKey = `${accentKey}|${cleanText}`;
+      const hit = blobCache.get(cacheKey);
+      if (hit) return hit;
+
+      const client = getClient?.();
+      if (!client) throw new Error('NO_CLIENT');
+      const { data: sess } = await withTimeout(client.auth.getSession(), 10000);
+      const accessToken = sess?.session?.access_token;
+      if (!accessToken) throw new Error('NO_SESSION');
+
+      let baseUrl = String(client.supabaseUrl || '').replace(/\/+$/, '');
+      let anonKey = String(client.supabaseKey || '');
+      if (!baseUrl || !anonKey) {
+        const cfg = await loadPublicConfig();
+        baseUrl = String(cfg?.url || '').replace(/\/+$/, '');
+        anonKey = String(cfg?.key || '');
+      }
+      if (!baseUrl || !anonKey) throw new Error('NO_CONFIG');
+
+      const res = await fetch(`${baseUrl}/functions/v1/wayon-speaking-tts`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          apikey: anonKey,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ text: cleanText, accent: accentKey }),
+        signal,
+      });
+      if (!res.ok) throw new Error(`TTS_HTTP_${res.status}`);
+      const blob = await res.blob();
+      if (!blob || blob.size < 128) throw new Error('TTS_EMPTY_AUDIO');
+      return cacheBlobUrl(cacheKey, blob);
+    };
+
+    const playUrl = (url, mySeq) => new Promise((resolve, reject) => {
+      if (!player || seq !== mySeq) return resolve(false);
+      clearAudioHandlers();
+      let settled = false;
+      const done = (ok, err) => {
+        if (settled) return;
+        settled = true;
+        clearAudioHandlers();
+        if (err) reject(err);
+        else resolve(ok);
+      };
+      player.onplaying = () => {
+        if (seq !== mySeq) return;
+        phase = 'playing';
+        notify();
+      };
+      player.onended = () => done(true);
+      player.onerror = () => done(false, new Error('AUDIO_PLAY_ERROR'));
+      player.src = url;
+      player.playbackRate = Number(getPrefs()?.rate) || 1.0;
+      const p = player.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch((err) => done(false, err));
+      }
+    });
+
+    const playYoudaoChunks = async (cleanText, accentKey, mySeq) => {
+      const ydType = accentKey === 'us' ? 2 : 1;
+      const core = getCore?.();
+      const chunks = core?.splitSpeechChunks ? core.splitSpeechChunks(cleanText, 165) : [cleanText];
+      for (const chunk of chunks) {
+        if (seq !== mySeq) return false;
+        const url = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(chunk)}&type=${ydType}`;
+        await playUrl(url, mySeq);
+      }
+      return true;
+    };
+
+    const playOfflineFallback = (cleanText, accentKey, mySeq) => new Promise((resolve, reject) => {
       if (!globalThis.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') {
-        showToast('当前浏览器不支持语音朗读', true);
-        return;
+        return reject(new Error('NO_SPEECH_SYNTHESIS'));
       }
-      if (speakingId === id) {
+      if (seq !== mySeq) return resolve(false);
+      const lang = accentKey === 'us' ? 'en-US' : 'en-GB';
+      const voices = globalThis.speechSynthesis.getVoices?.() || [];
+      const exact = voices.filter((v) => (v.lang || '').replace('_', '-').toLowerCase().startsWith(lang.toLowerCase()));
+      const pick = exact.find((v) => /natural|neural|enhanced|premium|siri|serena|daniel|samantha|martha|google/i.test(v.name))
+        || exact[0]
+        || voices.find((v) => /^en[-_]/i.test(v.lang || ''))
+        || null;
+      const utt = new SpeechSynthesisUtterance(cleanText);
+      utt.lang = lang;
+      utt.rate = Number(getPrefs()?.rate) || 1.0;
+      if (pick) utt.voice = pick;
+      utt.onstart = () => {
+        if (seq === mySeq) {
+          phase = 'playing';
+          notify();
+        }
+      };
+      utt.onend = () => resolve(true);
+      utt.onerror = () => reject(new Error('SPEECH_SYNTHESIS_ERROR'));
+      globalThis.speechSynthesis.speak(utt);
+    });
+
+    const toggle = (id, text, opts = {}) => {
+      if (activeId === id && phase !== 'idle') {
         stop();
         return;
       }
-      const clean = String(text || '').trim();
+      const clean = String(text || '').replace(/\s+/g, ' ').trim();
       if (!clean) return;
+
       stop();
-      const prefs = getPrefs();
-      const utt = new SpeechSynthesisUtterance(clean);
-      utt.lang = prefs.accent === 'en-US' ? 'en-US' : 'en-GB';
-      utt.rate = prefs.rate || 1.0;
-      const v = pickVoice(prefs.accent);
-      if (v) utt.voice = v;
-      speakingId = id;
-      onStateChange(id);
-      utt.onend = () => {
-        if (speakingId === id) {
-          speakingId = null;
-          onStateChange(null);
+      const mySeq = seq;
+      activeId = id;
+      phase = 'loading';
+      abortCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      notify();
+
+      const prefs = getPrefs() || {};
+      const accentKey = prefs.accent === 'en-US' ? 'us' : 'uk';
+      const ydType = accentKey === 'us' ? 2 : 1;
+
+      void (async () => {
+        let played = false;
+
+        // 1. Short vocabulary / phrase chips: instant Youdao real-human pronunciation first
+        if (opts.preferYoudao && clean.length <= 55 && !/[.!?]/.test(clean) && player) {
+          try {
+            const url = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(clean)}&type=${ydType}`;
+            await playUrl(url, mySeq);
+            played = true;
+          } catch (_) {
+            if (seq !== mySeq) return;
+          }
         }
-      };
-      utt.onerror = () => {
-        if (speakingId === id) {
-          speakingId = null;
-          onStateChange(null);
+
+        // 2. Primary path: studio-grade Microsoft Edge Neural TTS via wayon-speaking-tts (cached in Supabase Storage)
+        if (!played && player) {
+          try {
+            const timer = setTimeout(() => { try { abortCtrl?.abort(); } catch (_) {} }, 22000);
+            let objUrl;
+            try {
+              objUrl = await fetchNeuralAudioUrl(clean, accentKey, abortCtrl?.signal);
+            } finally {
+              clearTimeout(timer);
+            }
+            if (seq !== mySeq) return;
+            await playUrl(objUrl, mySeq);
+            played = true;
+          } catch (_) {
+            if (seq !== mySeq) return;
+          }
         }
-      };
-      globalThis.speechSynthesis.speak(utt);
+
+        // 3. Secondary real-human fallback: sentence-chunked Youdao dictvoice
+        if (!played && player) {
+          try {
+            await playYoudaoChunks(clean, accentKey, mySeq);
+            played = true;
+          } catch (_) {
+            if (seq !== mySeq) return;
+          }
+        }
+
+        // 4. Last-resort offline fallback
+        if (!played) {
+          try {
+            await playOfflineFallback(clean, accentKey, mySeq);
+            played = true;
+          } catch (_) {
+            if (seq === mySeq) showToast('音频暂时无法播放，请检查网络后重试', true);
+          }
+        }
+
+        if (seq === mySeq) {
+          activeId = null;
+          phase = 'idle';
+          abortCtrl = null;
+          notify();
+        }
+      })();
     };
+
+    const syncDom = (root) => {
+      if (!root) return;
+      root.querySelectorAll('[data-tts-id]').forEach((el) => {
+        const match = Boolean(activeId && el.dataset.ttsId === activeId);
+        const isLoading = match && phase === 'loading';
+        const isPlaying = match && phase === 'playing';
+        if (el.classList.contains('is-phrase-chip')) {
+          el.classList.toggle('speaking', isLoading || isPlaying);
+          return;
+        }
+        el.classList.toggle('loading', isLoading);
+        el.classList.toggle('speaking', isPlaying);
+        el.innerHTML = isLoading ? SVG.spinner : (isPlaying ? SVG.stop : SVG.speaker);
+      });
+    };
+
     return {
       toggle,
       stop,
-      currentId: () => speakingId,
+      setRate,
+      syncDom,
+      currentId: () => activeId,
+      currentPhase: () => phase,
     };
   }
 
@@ -288,12 +502,15 @@
       storyTag: '',
       query: '',
       activeSlug: null,
+      expandedKeys: new Set(),
+      outlineOpen: false,
       openCustomKeys: new Set(),
       band: prefs.band,
       showZh: prefs.showZh,
       accent: prefs.accent,
       rate: prefs.rate,
       speakingId: null,
+      audioPhase: 'idle',
       // Part 2 simulator timer state
       timerMode: 'full', // 'prep' | 'speak' | 'full'
       timerPhase: 'idle', // 'idle' | 'prep' | 'speak' | 'done'
@@ -303,17 +520,16 @@
       timerHandle: 0,
     };
 
-    const tts = createTtsEngine(
-      () => ({ accent: state.accent, rate: state.rate }),
-      (sid) => {
-        state.speakingId = sid;
-        container.querySelectorAll('[data-tts-id]').forEach((btn) => {
-          const active = sid && btn.dataset.ttsId === sid;
-          btn.classList.toggle('speaking', Boolean(active));
-          btn.innerHTML = active ? SVG.stop : SVG.speaker;
-        });
-      }
-    );
+    const tts = createNaturalAudioEngine({
+      getPrefs: () => ({ accent: state.accent, rate: state.rate }),
+      getClient: () => getClient(),
+      getCore: () => coreMod,
+      onStateChange: ({ id, phase }) => {
+        state.speakingId = id;
+        state.audioPhase = phase;
+        tts.syncDom(container);
+      },
+    });
 
     function stopTimer() {
       if (state.timerHandle) {
@@ -753,6 +969,8 @@
       stopTimer();
       resetTimer('full');
       state.activeSlug = slug;
+      state.expandedKeys.clear();
+      state.outlineOpen = false;
       state.openCustomKeys.clear();
       render();
       if (isStandalone) {
@@ -766,6 +984,8 @@
       tts.stop();
       stopTimer();
       state.activeSlug = null;
+      state.expandedKeys.clear();
+      state.outlineOpen = false;
       render();
       if (isStandalone) {
         const url = new URL(window.location.href);
@@ -774,9 +994,40 @@
       }
     }
 
+    function getAllExpandableKeys(topic) {
+      if (!topic) return [];
+      if (topic.part === 'part1') {
+        return (topic.questions || []).map((q) => `p1:${q.id}`);
+      }
+      return ['part2', ...(topic.part3_questions || []).map((q) => `p3:${q.id}`)];
+    }
+
+    function makeAudioBtn(ttsId, text, tip, opts = {}) {
+      const isMatch = state.speakingId === ttsId;
+      const isLoading = isMatch && state.audioPhase === 'loading';
+      const isPlaying = isMatch && state.audioPhase === 'playing';
+      const cls = `is-icon-btn sm${isLoading ? ' loading' : (isPlaying ? ' speaking' : '')}`;
+      const svg = isLoading ? SVG.spinner : (isPlaying ? SVG.stop : SVG.speaker);
+      const btn = makeIconBtn(cls, svg, () => tts.toggle(ttsId, text, opts), tip);
+      btn.dataset.ttsId = ttsId;
+      return btn;
+    }
+
+    function makeExpandBtn(isOpen, openLabel, closeLabel, onClick) {
+      const btn = make('button', `is-expand-btn${isOpen ? ' open' : ''}`);
+      btn.type = 'button';
+      btn.setAttribute('aria-expanded', String(Boolean(isOpen)));
+      btn.append(make('span', '', isOpen ? closeLabel : openLabel));
+      const ic = make('span', 'is-ic');
+      ic.innerHTML = SVG.chevron;
+      btn.append(ic);
+      btn.addEventListener('click', onClick);
+      return btn;
+    }
+
     function renderDualBandAnswerBlock({ answerObj, ttsPrefix, customKey, topic, labelSuffix = '' }) {
       const wrap = make('div', 'is-qa-body-inner');
-      wrap.style.cssText = 'display:flex;flex-direction:column;gap:8px';
+      wrap.style.cssText = 'display:flex;flex-direction:column;gap:10px';
 
       const grid = make('div', `is-ans-grid${state.band === 'both' ? ' dual' : ''}`);
       const makeBandBox = (bandKey, title, badgeCls, text, zhText) => {
@@ -787,14 +1038,7 @@
 
         const acts = make('div', 'is-card-quick');
         const ttsId = `${ttsPrefix}:${bandKey}`;
-        const speakBtn = makeIconBtn(
-          `is-icon-btn sm${state.speakingId === ttsId ? ' speaking' : ''}`,
-          state.speakingId === ttsId ? SVG.stop : SVG.speaker,
-          () => tts.toggle(ttsId, text),
-          `朗读 ${title}${labelSuffix}`
-        );
-        speakBtn.dataset.ttsId = ttsId;
-
+        const speakBtn = makeAudioBtn(ttsId, text, `真人朗读 ${title}${labelSuffix}`);
         const copyBtn = makeIconBtn('is-icon-btn sm', SVG.copy, () => void copyText(text, `已复制 ${title}`), `复制 ${title}`);
         acts.append(speakBtn, copyBtn);
         hd.append(acts);
@@ -816,74 +1060,78 @@
       }
       wrap.append(grid);
 
-      // Highlight phrases
+      // Highlight phrases (instant real-human pronunciation)
       const phrases = Array.isArray(answerObj?.phrases) ? answerObj.phrases : [];
       if (phrases.length) {
         const pRow = make('div', 'is-phrases');
         phrases.forEach((ph, pi) => {
-          const chip = make('button', 'is-phrase-chip');
+          const phId = `${ttsPrefix}:ph:${pi}`;
+          const active = state.speakingId === phId && state.audioPhase !== 'idle';
+          const chip = make('button', `is-phrase-chip${active ? ' speaking' : ''}`);
           chip.type = 'button';
-          chip.dataset.tip = '点击朗读该高分表达';
-          chip.title = '点击朗读该高分表达';
+          chip.dataset.ttsId = phId;
+          chip.dataset.tip = '点击标准朗读该高分表达';
+          chip.title = '点击标准朗读该高分表达';
           chip.append(make('b', '', ph.en));
           if (ph.zh) chip.append(make('span', '', ph.zh));
-          chip.addEventListener('click', () => tts.toggle(`${ttsPrefix}:ph:${pi}`, ph.en));
+          chip.addEventListener('click', () => tts.toggle(phId, ph.en, { preferYoudao: true }));
           pRow.append(chip);
         });
         wrap.append(pRow);
       }
 
-      // Inline personal custom answer editor
+      // Compact personal custom answer toggle / editor
       const savedCustom = String(topic.custom_answers?.[customKey] || '');
       const isEditing = state.openCustomKeys.has(customKey);
-      const customBox = make('div', 'is-custom-box');
-      const cHead = make('div', 'is-custom-head');
-      cHead.append(make('span', '', savedCustom ? '我的自定义答案 / 课堂改写版' : '自定义答案（可写个人化故事或给学生的改写稿）'));
-      const cActs = make('div', 'is-card-quick');
-      if (savedCustom && !isEditing) {
-        const ttsId = `${ttsPrefix}:custom`;
-        const sBtn = makeIconBtn(
-          `is-icon-btn sm${state.speakingId === ttsId ? ' speaking' : ''}`,
-          state.speakingId === ttsId ? SVG.stop : SVG.speaker,
-          () => tts.toggle(ttsId, savedCustom),
-          '朗读我的自定义答案'
-        );
-        sBtn.dataset.ttsId = ttsId;
-        cActs.append(
-          sBtn,
-          makeIconBtn('is-icon-btn sm', SVG.copy, () => void copyText(savedCustom, '已复制自定义答案'), '复制自定义答案')
-        );
-      }
-      cActs.append(makeBtn('is-btn sm ghost', isEditing ? '收起' : (savedCustom ? '编辑' : '+ 写自定义答案'), () => {
-        if (isEditing) state.openCustomKeys.delete(customKey);
-        else state.openCustomKeys.add(customKey);
-        renderBodyOnly();
-      }));
-      cHead.append(cActs);
-      customBox.append(cHead);
+      if (!savedCustom && !isEditing) {
+        const row = make('div', 'is-custom-toggle-row');
+        row.append(makeBtn('is-btn sm ghost', '+ 写自定义答案', () => {
+          state.openCustomKeys.add(customKey);
+          renderBodyOnly();
+        }));
+        wrap.append(row);
+      } else {
+        const customBox = make('div', 'is-custom-box');
+        const cHead = make('div', 'is-custom-head');
+        cHead.append(make('span', '', '我的自定义答案 / 课堂改写版'));
+        const cActs = make('div', 'is-card-quick');
+        if (savedCustom && !isEditing) {
+          cActs.append(
+            makeAudioBtn(`${ttsPrefix}:custom`, savedCustom, '真人朗读我的自定义答案'),
+            makeIconBtn('is-icon-btn sm', SVG.copy, () => void copyText(savedCustom, '已复制自定义答案'), '复制自定义答案')
+          );
+        }
+        cActs.append(makeBtn('is-btn sm ghost', isEditing ? '收起' : '编辑', () => {
+          if (isEditing) state.openCustomKeys.delete(customKey);
+          else state.openCustomKeys.add(customKey);
+          renderBodyOnly();
+        }));
+        cHead.append(cActs);
+        customBox.append(cHead);
 
-      if (isEditing) {
-        const ta = make('textarea', 'is-textarea');
-        ta.value = savedCustom;
-        ta.placeholder = '输入你自己的英文参考稿、学生定制版素材或课堂改写句…';
-        const saveRow = make('div', 'is-bar-right');
-        saveRow.style.justifyContent = 'flex-end';
-        saveRow.append(
-          makeBtn('is-btn sm ghost', '取消', () => {
-            state.openCustomKeys.delete(customKey);
-            renderBodyOnly();
-          }),
-          makeBtn('is-btn sm pri', '保存自定义答案', async () => {
-            const val = ta.value.trim();
-            state.openCustomKeys.delete(customKey);
-            await savePersonalPatch(topic.slug, { custom_answers: { [customKey]: val } });
-          })
-        );
-        customBox.append(ta, saveRow);
-      } else if (savedCustom) {
-        customBox.append(make('p', 'is-ans-text', savedCustom));
+        if (isEditing) {
+          const ta = make('textarea', 'is-textarea');
+          ta.value = savedCustom;
+          ta.placeholder = '输入你自己的英文参考稿、学生定制版素材或课堂改写句…';
+          const saveRow = make('div', 'is-bar-right');
+          saveRow.style.justifyContent = 'flex-end';
+          saveRow.append(
+            makeBtn('is-btn sm ghost', '取消', () => {
+              state.openCustomKeys.delete(customKey);
+              renderBodyOnly();
+            }),
+            makeBtn('is-btn sm pri', '保存自定义答案', async () => {
+              const val = ta.value.trim();
+              state.openCustomKeys.delete(customKey);
+              await savePersonalPatch(topic.slug, { custom_answers: { [customKey]: val } });
+            })
+          );
+          customBox.append(ta, saveRow);
+        } else if (savedCustom) {
+          customBox.append(make('p', 'is-ans-text', savedCustom));
+        }
+        wrap.append(customBox);
       }
-      wrap.append(customBox);
 
       return wrap;
     }
@@ -940,9 +1188,13 @@
           { pressed: topic.is_high_freq }
         ),
         makeIconBtn('is-icon-btn', SVG.copy, () => {
+          const txt = coreMod.formatQuestionsForCopy(topic);
+          void copyText(txt, '已复制完整题目');
+        }, '复制纯题目（标题+问题）'),
+        makeIconBtn('is-icon-btn', SVG.copyDoc, () => {
           const txt = coreMod.formatTopicForCopy(topic, { band: state.band, includeZh: state.showZh });
-          void copyText(txt, '已复制本话题题面与参考答案');
-        }, '一键复制本话题与范文'),
+          void copyText(txt, '已复制题面与参考答案');
+        }, '复制题面与参考范文'),
         makeIconBtn('is-icon-btn', SVG.print, () => openPrintWindow([topic], `${topic.title_zh || topic.title_en} · 雅思口语练习卡`), '打印本话题练习卡 / 另存 PDF'),
         makeIconBtn('is-icon-btn', SVG.edit, () => openTopicEditorDialog(topic), '编辑话题题面与标准范文')
       );
@@ -952,8 +1204,10 @@
       head.append(left, right);
       wrap.append(head);
 
-      // 2. Band switch + TTS controls bar
+      // 2. Band switch + Expand/Collapse All + Natural Audio controls bar
       const toolbar = make('div', 'is-detail-toolbar');
+      const toolbarLeft = make('div', 'is-toolbar-left');
+
       const bandSeg = make('div', 'is-seg');
       [
         ['65', 'Band 6.5 稳妥版'],
@@ -970,6 +1224,20 @@
         bandSeg.append(b);
       });
 
+      const allKeys = getAllExpandableKeys(topic);
+      const allOpen = allKeys.length > 0 && allKeys.every((k) => state.expandedKeys.has(k));
+      const expandAllBtn = make('button', `is-pill${allOpen ? ' on' : ''}`, allOpen ? '全部收起' : '全部展开');
+      expandAllBtn.type = 'button';
+      expandAllBtn.addEventListener('click', () => {
+        if (allOpen) {
+          state.expandedKeys.clear();
+        } else {
+          allKeys.forEach((k) => state.expandedKeys.add(k));
+        }
+        renderBodyOnly();
+      });
+      toolbarLeft.append(bandSeg, expandAllBtn);
+
       const zhBtn = make('button', `is-pill${state.showZh ? ' on' : ''}`, state.showZh ? '中文大意：开' : '中文大意：关');
       zhBtn.type = 'button';
       zhBtn.addEventListener('click', () => {
@@ -979,12 +1247,17 @@
       });
 
       const ttsBar = make('div', 'is-tts-bar');
-      ttsBar.append(make('span', 'is-tts-label', '朗读'));
+      ttsBar.append(make('span', 'is-tts-label', '真人朗读'));
       const accSeg = make('div', 'is-seg');
-      [['en-GB', '英音'], ['en-US', '美音']].forEach(([acc, lbl]) => {
+      [
+        ['en-GB', '英音', '英音标准朗读 · en-GB-SoniaNeural'],
+        ['en-US', '美音', '美音标准朗读 · en-US-AndrewNeural'],
+      ].forEach(([acc, lbl, tip]) => {
         const b = make('button', state.accent === acc ? 'on' : '', lbl);
         b.type = 'button';
+        b.title = tip;
         b.addEventListener('click', () => {
+          if (state.accent !== acc) tts.stop();
           state.accent = acc;
           savePrefs({ band: state.band, showZh: state.showZh, accent: state.accent, rate: state.rate });
           renderBodyOnly();
@@ -998,19 +1271,22 @@
         b.addEventListener('click', () => {
           state.rate = r;
           savePrefs({ band: state.band, showZh: state.showZh, accent: state.accent, rate: state.rate });
+          tts.setRate(r);
           renderBodyOnly();
         });
         rateSeg.append(b);
       });
       ttsBar.append(accSeg, rateSeg, zhBtn);
-      toolbar.append(bandSeg, ttsBar);
+      toolbar.append(toolbarLeft, ttsBar);
       wrap.append(toolbar);
 
-      // 3. Part 1 vs Part 2 & 3 main content
+      // 3. Part 1 vs Part 2 & 3 main content (answers collapsed by default)
       if (topic.part === 'part1') {
         const qaList = make('div', 'is-qa-list');
         (topic.questions || []).forEach((q, qi) => {
-          const card = make('article', 'is-qa-card');
+          const expKey = `p1:${q.id}`;
+          const isOpen = state.expandedKeys.has(expKey);
+          const card = make('article', `is-qa-card${isOpen ? ' is-open' : ''}`);
           const qHead = make('div', 'is-qa-head');
           const qWrap = make('div', 'is-qa-qwrap');
           const qLine = make('div', 'is-qa-q');
@@ -1018,22 +1294,28 @@
           qWrap.append(qLine);
           if (state.showZh && q.q_zh) qWrap.append(make('div', 'is-qa-qzh', q.q_zh));
 
-          const qSpeakId = `p1:${q.id}:q`;
-          const qSpeakBtn = makeIconBtn(
-            `is-icon-btn sm${state.speakingId === qSpeakId ? ' speaking' : ''}`,
-            state.speakingId === qSpeakId ? SVG.stop : SVG.speaker,
-            () => tts.toggle(qSpeakId, q.q),
-            '朗读考官问题'
+          const ctrls = make('div', 'is-qa-ctrls');
+          ctrls.append(
+            makeAudioBtn(`p1:${q.id}:q`, q.q, '真人朗读考官问题'),
+            makeExpandBtn(isOpen, '展开答案', '收起答案', () => {
+              if (state.expandedKeys.has(expKey)) state.expandedKeys.delete(expKey);
+              else state.expandedKeys.add(expKey);
+              renderBodyOnly();
+            })
           );
-          qSpeakBtn.dataset.ttsId = qSpeakId;
-          qHead.append(qWrap, qSpeakBtn);
+          qHead.append(qWrap, ctrls);
           card.append(qHead);
-          card.append(renderDualBandAnswerBlock({
-            answerObj: q,
-            ttsPrefix: `p1:${q.id}`,
-            customKey: q.id,
-            topic,
-          }));
+
+          if (isOpen) {
+            const drawer = make('div', 'is-qa-drawer');
+            drawer.append(renderDualBandAnswerBlock({
+              answerObj: q,
+              ttsPrefix: `p1:${q.id}`,
+              customKey: q.id,
+              topic,
+            }));
+            card.append(drawer);
+          }
           qaList.append(card);
         });
         wrap.append(qaList);
@@ -1070,23 +1352,24 @@
         timerCard.append(tLeft, tRight, prog);
         wrap.append(timerCard);
 
-        // Part 2 Cue Card
+        // Part 2 Cue Card with collapsible Outline & collapsible Monologue Drawer
         const cc = topic.cue_card || {};
         const p2 = topic.part2_answers || {};
+        const p2Open = state.expandedKeys.has('part2');
         const cueCard = make('section', 'is-cue-card');
         const cueTop = make('div', 'is-qa-head');
         const cueLeft = make('div', 'is-qa-qwrap');
         cueLeft.append(make('div', 'is-cue-prompt', cc.prompt || topic.title_en));
         if (state.showZh && cc.prompt_zh) cueLeft.append(make('div', 'is-cue-zh', cc.prompt_zh));
-        const cueTtsId = `p2:cue`;
-        const cueSpeakBtn = makeIconBtn(
-          `is-icon-btn sm${state.speakingId === cueTtsId ? ' speaking' : ''}`,
-          state.speakingId === cueTtsId ? SVG.stop : SVG.speaker,
-          () => tts.toggle(cueTtsId, `${cc.prompt || ''}. You should say: ${(cc.bullets || []).join('. ')}`),
-          '朗读 Part 2 题卡'
+        const cueCtrls = make('div', 'is-qa-ctrls');
+        cueCtrls.append(
+          makeAudioBtn(
+            'p2:cue',
+            `${cc.prompt || ''}. You should say: ${(cc.bullets || []).join('. ')}`,
+            '真人朗读 Part 2 题卡'
+          )
         );
-        cueSpeakBtn.dataset.ttsId = cueTtsId;
-        cueTop.append(cueLeft, cueSpeakBtn);
+        cueTop.append(cueLeft, cueCtrls);
         cueCard.append(cueTop);
 
         if (Array.isArray(cc.bullets) && cc.bullets.length) {
@@ -1095,7 +1378,8 @@
           cc.bullets.forEach((b) => ul.append(make('li', '', b)));
           cueCard.append(ul);
         }
-        if (Array.isArray(p2.outline) && p2.outline.length) {
+
+        if (state.outlineOpen && Array.isArray(p2.outline) && p2.outline.length) {
           const outBox = make('div', 'is-outline-box');
           outBox.append(make('h4', '', '1 分钟审题思路提纲'));
           const steps = make('div', 'is-outline-list');
@@ -1103,29 +1387,50 @@
           outBox.append(steps);
           cueCard.append(outBox);
         }
+
+        const cueFoot = make('div', 'is-cue-foot');
+        const cueFootLeft = make('div', 'is-bar-left');
+        if (Array.isArray(p2.outline) && p2.outline.length) {
+          cueFootLeft.append(makeBtn('is-btn sm ghost', state.outlineOpen ? '收起思路提纲' : '1 分钟思路提纲', () => {
+            state.outlineOpen = !state.outlineOpen;
+            renderBodyOnly();
+          }));
+        }
+        cueFoot.append(
+          cueFootLeft,
+          makeExpandBtn(p2Open, '展开 Part 2 范文', '收起 Part 2 范文', () => {
+            if (state.expandedKeys.has('part2')) state.expandedKeys.delete('part2');
+            else state.expandedKeys.add('part2');
+            renderBodyOnly();
+          })
+        );
+        cueCard.append(cueFoot);
+
+        if (p2Open) {
+          const p2Drawer = make('div', 'is-qa-drawer');
+          p2Drawer.style.marginTop = '4px';
+          p2Drawer.append(renderDualBandAnswerBlock({
+            answerObj: p2,
+            ttsPrefix: 'p2:main',
+            customKey: 'part2',
+            topic,
+          }));
+          cueCard.append(p2Drawer);
+        }
         wrap.append(cueCard);
 
-        // Part 2 Dual-band sample monologue
-        const p2Card = make('article', 'is-qa-card');
-        p2Card.append(make('div', 'is-sec-title', 'Part 2 个人陈述参考范文'));
-        p2Card.append(renderDualBandAnswerBlock({
-          answerObj: p2,
-          ttsPrefix: 'p2:main',
-          customKey: 'part2',
-          topic,
-        }));
-        wrap.append(p2Card);
-
-        // Part 3 Discussion questions
+        // Part 3 Discussion questions (collapsed by default)
         const p3List = Array.isArray(topic.part3_questions) ? topic.part3_questions : [];
         if (p3List.length) {
           const secHd = make('div', 'is-sec-title');
-          secHd.append(make('span', '', 'Part 3 深度追问'), make('small', '', `共 ${p3List.length} 问`));
+          secHd.append(make('span', '', 'Part 3 深度追问'), make('small', '', `共 ${p3List.length} 问 · 点击右侧展开范文`));
           wrap.append(secHd);
 
           const qaList = make('div', 'is-qa-list');
           p3List.forEach((q, qi) => {
-            const card = make('article', 'is-qa-card');
+            const expKey = `p3:${q.id}`;
+            const isOpen = state.expandedKeys.has(expKey);
+            const card = make('article', `is-qa-card${isOpen ? ' is-open' : ''}`);
             const qHead = make('div', 'is-qa-head');
             const qWrap = make('div', 'is-qa-qwrap');
             const qLine = make('div', 'is-qa-q');
@@ -1133,22 +1438,28 @@
             qWrap.append(qLine);
             if (state.showZh && q.q_zh) qWrap.append(make('div', 'is-qa-qzh', q.q_zh));
 
-            const qSpeakId = `p3:${q.id}:q`;
-            const qSpeakBtn = makeIconBtn(
-              `is-icon-btn sm${state.speakingId === qSpeakId ? ' speaking' : ''}`,
-              state.speakingId === qSpeakId ? SVG.stop : SVG.speaker,
-              () => tts.toggle(qSpeakId, q.q),
-              '朗读 Part 3 问题'
+            const ctrls = make('div', 'is-qa-ctrls');
+            ctrls.append(
+              makeAudioBtn(`p3:${q.id}:q`, q.q, '真人朗读 Part 3 问题'),
+              makeExpandBtn(isOpen, '展开答案', '收起答案', () => {
+                if (state.expandedKeys.has(expKey)) state.expandedKeys.delete(expKey);
+                else state.expandedKeys.add(expKey);
+                renderBodyOnly();
+              })
             );
-            qSpeakBtn.dataset.ttsId = qSpeakId;
-            qHead.append(qWrap, qSpeakBtn);
+            qHead.append(qWrap, ctrls);
             card.append(qHead);
-            card.append(renderDualBandAnswerBlock({
-              answerObj: q,
-              ttsPrefix: `p3:${q.id}`,
-              customKey: q.id,
-              topic,
-            }));
+
+            if (isOpen) {
+              const drawer = make('div', 'is-qa-drawer');
+              drawer.append(renderDualBandAnswerBlock({
+                answerObj: q,
+                ttsPrefix: `p3:${q.id}`,
+                customKey: q.id,
+                topic,
+              }));
+              card.append(drawer);
+            }
             qaList.append(card);
           });
           wrap.append(qaList);
@@ -1421,19 +1732,10 @@
         return;
       }
 
-      // Topic cards grid
+      // Topic cards grid (full selectable questions + one-click copy in exact format)
       const grid = make('div', 'is-grid');
       for (const topic of filtered) {
         const card = make('article', 'is-card');
-        card.tabIndex = 0;
-        card.setAttribute('role', 'button');
-        card.addEventListener('click', () => openTopic(topic.slug));
-        card.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            openTopic(topic.slug);
-          }
-        });
 
         const top = make('div', 'is-card-top');
         const badges = make('div', 'is-badges');
@@ -1448,6 +1750,15 @@
         if (coreMod.hasCustomContent(topic)) badges.append(make('span', 'is-tag custom', '已笔记'));
 
         const quick = make('div', 'is-card-quick');
+        const copyQBtn = makeIconBtn(
+          'is-icon-btn sm',
+          SVG.copy,
+          (e) => {
+            e.stopPropagation();
+            void copyText(coreMod.formatQuestionsForCopy(topic), '已复制完整题目');
+          },
+          '复制完整题目（标题+问题）'
+        );
         const starBtn = makeIconBtn(
           `is-icon-btn sm${topic.is_starred ? ' star-on' : ''}`,
           topic.is_starred ? SVG.starFill : SVG.star,
@@ -1462,16 +1773,48 @@
           topic.is_high_freq ? '取消高频' : '标高频',
           { pressed: topic.is_high_freq }
         );
-        quick.append(starBtn, hotBtn);
+        quick.append(copyQBtn, starBtn, hotBtn);
         top.append(badges, quick);
 
-        const titleEl = make('h3', 'is-card-title', topic.title_zh || topic.title_en);
-        const enEl = make('div', 'is-card-en', topic.title_en);
+        // Selectable bilingual title row (matches reference screenshot: English Title + 中文标题)
+        const headLink = make('div', 'is-card-head-link');
+        headLink.addEventListener('click', () => {
+          if (globalThis.getSelection?.()?.toString?.()?.trim()) return;
+          openTopic(topic.slug);
+        });
+        const titleEl = make('h3', 'is-card-title');
+        if (topic.title_en) titleEl.append(make('span', 'en', topic.title_en));
+        if (topic.title_zh) titleEl.append(make('span', 'zh', topic.title_zh));
+        headLink.append(titleEl);
 
-        const previewText = topic.part === 'part1'
-          ? (topic.questions || []).slice(0, 2).map((q) => q.q).join(' · ')
-          : (topic.cue_card?.prompt || '');
-        const previewEl = make('div', 'is-card-preview', previewText);
+        // Complete, untruncated, selectable questions box
+        const qListEl = make('div', 'is-card-qlist');
+        if (topic.part === 'part1') {
+          const qs = Array.isArray(topic.questions) ? topic.questions : [];
+          qs.forEach((q) => {
+            const qt = String(q?.q || '').trim();
+            if (qt) qListEl.append(make('div', 'is-card-qitem', qt));
+          });
+        } else {
+          const cc = topic.cue_card || {};
+          const prompt = String(cc.prompt || '').trim();
+          if (prompt) qListEl.append(make('div', 'is-card-cue-prompt', prompt));
+          const bullets = Array.isArray(cc.bullets) ? cc.bullets.map((b) => String(b || '').trim()).filter(Boolean) : [];
+          if (bullets.length) {
+            qListEl.append(make('div', 'is-card-cue-sub', 'You should say:'));
+            const ul = make('ul', 'is-card-cue-bullets');
+            bullets.forEach((b) => ul.append(make('li', '', b)));
+            qListEl.append(ul);
+          }
+          const p3 = Array.isArray(topic.part3_questions) ? topic.part3_questions : [];
+          if (p3.length) {
+            qListEl.append(make('div', 'is-card-p3-sep', 'Part 3'));
+            p3.forEach((q) => {
+              const qt = String(q?.q || '').trim();
+              if (qt) qListEl.append(make('div', 'is-card-qitem', qt));
+            });
+          }
+        }
 
         const foot = make('div', 'is-card-foot');
         const fLeft = make('div', 'is-card-foot-left');
@@ -1482,9 +1825,11 @@
         (topic.story_tags || []).slice(0, 2).forEach((st) => {
           fLeft.append(make('span', 'is-mini-story', `#${st}`));
         });
-        foot.append(fLeft, make('span', '', '查看范文 ›'));
+        const fActs = make('div', 'is-card-foot-acts');
+        fActs.append(makeBtn('is-btn sm ghost', '查看范文 ›', () => openTopic(topic.slug)));
+        foot.append(fLeft, fActs);
 
-        card.append(top, titleEl, enEl, previewEl, foot);
+        card.append(top, headLink, qListEl, foot);
         grid.append(card);
       }
       container.append(grid);
@@ -1543,6 +1888,7 @@
         const topic = getTopicBySlug(state.activeSlug);
         if (topic) {
           renderDetail(topic);
+          tts.syncDom(container);
           return;
         }
       }

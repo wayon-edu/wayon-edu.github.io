@@ -316,6 +316,72 @@ export function mergePersonalPatch(topic, patch) {
   return next;
 }
 
+export function formatQuestionsForCopy(topic) {
+  if (!topic) return '';
+  const titleLine = [String(topic.title_en || '').trim(), String(topic.title_zh || '').trim()]
+    .filter(Boolean)
+    .join(' ');
+  const lines = titleLine ? [titleLine] : [];
+
+  if (topic.part === 'part1') {
+    for (const q of (topic.questions || [])) {
+      const qt = String(q?.q || '').trim();
+      if (qt) lines.push(qt);
+    }
+    return lines.join('\n').trim();
+  }
+
+  const cc = topic.cue_card || {};
+  const prompt = String(cc.prompt || '').trim();
+  if (prompt) lines.push(prompt);
+  const bullets = Array.isArray(cc.bullets) ? cc.bullets.map((b) => String(b || '').trim()).filter(Boolean) : [];
+  if (bullets.length) {
+    lines.push('You should say:');
+    for (const b of bullets) lines.push(b);
+  }
+  const p3 = Array.isArray(topic.part3_questions)
+    ? topic.part3_questions.map((q) => String(q?.q || '').trim()).filter(Boolean)
+    : [];
+  if (p3.length) {
+    lines.push('Part 3:');
+    for (const q of p3) lines.push(q);
+  }
+  return lines.join('\n').trim();
+}
+
+export function splitSpeechChunks(text, maxLen = 170) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return [];
+  if (clean.length <= maxLen) return [clean];
+  const sentences = clean.match(/[^.!?;]+(?:[.!?;]+|$)/g) || [clean];
+  const out = [];
+  let cur = '';
+  for (const raw of sentences) {
+    const seg = raw.trim();
+    if (!seg) continue;
+    if (cur && cur.length + 1 + seg.length <= maxLen) {
+      cur = `${cur} ${seg}`;
+      continue;
+    }
+    if (cur) out.push(cur);
+    if (seg.length <= maxLen) {
+      cur = seg;
+    } else {
+      cur = '';
+      for (const w of seg.split(/\s+/)) {
+        if (cur && cur.length + 1 + w.length > maxLen) {
+          out.push(cur);
+          cur = w;
+        } else {
+          cur = cur ? `${cur} ${w}` : w;
+        }
+      }
+    }
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
 export function formatTopicForCopy(topic, {
   band = '80',
   includeZh = true,
