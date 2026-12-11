@@ -176,6 +176,163 @@
     return out;
   }
 
+  function sanitizeSpeakingTopic(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const slug = String(raw.slug || '').trim().slice(0, 160);
+    if (!slug) return null;
+    const part = raw.part === 'part1' ? 'part1' : 'part2_3';
+    const title_en = String(raw.title_en || '').trim().slice(0, 200);
+    const title_zh = String(raw.title_zh || '').trim().slice(0, 200);
+    if (!title_en && !title_zh) return null;
+    const show_answers = Boolean(raw.show_answers);
+    const answer_band = ['65', '80', 'both'].includes(raw.answer_band) ? raw.answer_band : 'both';
+    const show_zh = raw.show_zh !== false;
+
+    const cleanPhrases = (arr) => {
+      if (!show_answers || !Array.isArray(arr)) return [];
+      const out = [];
+      for (const ph of arr) {
+        if (!ph || typeof ph !== 'object') continue;
+        const en = String(ph.en || '').trim().slice(0, 140);
+        if (!en) continue;
+        const entry = { en };
+        if (show_zh) {
+          const zh = String(ph.zh || '').trim().slice(0, 140);
+          if (zh) entry.zh = zh;
+        }
+        out.push(entry);
+        if (out.length >= 16) break;
+      }
+      return out;
+    };
+
+    const cleanQuestion = (q, idx, prefix) => {
+      if (!q || typeof q !== 'object') return null;
+      const text = String(q.q || '').trim().slice(0, 500);
+      if (!text) return null;
+      const item = {
+        id: String(q.id || (prefix + (idx + 1))).trim().slice(0, 40),
+        q: text,
+      };
+      if (show_zh) {
+        const qz = String(q.q_zh || '').trim().slice(0, 500);
+        if (qz) item.q_zh = qz;
+      }
+      if (show_answers) {
+        if ((answer_band === '65' || answer_band === 'both') && typeof q.band65 === 'string' && q.band65.trim()) {
+          item.band65 = q.band65.trim().slice(0, 3000);
+          if (show_zh && typeof q.band65_zh === 'string' && q.band65_zh.trim()) {
+            item.band65_zh = q.band65_zh.trim().slice(0, 3000);
+          }
+        }
+        if ((answer_band === '80' || answer_band === 'both') && typeof q.band80 === 'string' && q.band80.trim()) {
+          item.band80 = q.band80.trim().slice(0, 3000);
+          if (show_zh && typeof q.band80_zh === 'string' && q.band80_zh.trim()) {
+            item.band80_zh = q.band80_zh.trim().slice(0, 3000);
+          }
+        }
+        const phrases = cleanPhrases(q.phrases);
+        if (phrases.length) item.phrases = phrases;
+      }
+      return item;
+    };
+
+    const questions = part === 'part1' && Array.isArray(raw.questions)
+      ? raw.questions.map((q, i) => cleanQuestion(q, i, 'q')).filter(Boolean).slice(0, 20)
+      : [];
+
+    let cue_card = {};
+    if (part !== 'part1' && raw.cue_card && typeof raw.cue_card === 'object') {
+      const prompt = String(raw.cue_card.prompt || title_en || '').trim().slice(0, 500);
+      const bullets = Array.isArray(raw.cue_card.bullets)
+        ? raw.cue_card.bullets.map(b => String(b || '').trim().slice(0, 300)).filter(Boolean).slice(0, 10)
+        : [];
+      cue_card = { prompt, bullets };
+      if (show_zh) {
+        const pz = String(raw.cue_card.prompt_zh || '').trim().slice(0, 500);
+        if (pz) cue_card.prompt_zh = pz;
+      }
+    }
+
+    const part2_answers = {};
+    if (part !== 'part1' && show_answers && raw.part2_answers && typeof raw.part2_answers === 'object') {
+      const p2 = raw.part2_answers;
+      if ((answer_band === '65' || answer_band === 'both') && typeof p2.band65 === 'string' && p2.band65.trim()) {
+        part2_answers.band65 = p2.band65.trim().slice(0, 3500);
+        if (show_zh && typeof p2.band65_zh === 'string' && p2.band65_zh.trim()) {
+          part2_answers.band65_zh = p2.band65_zh.trim().slice(0, 3500);
+        }
+      }
+      if ((answer_band === '80' || answer_band === 'both') && typeof p2.band80 === 'string' && p2.band80.trim()) {
+        part2_answers.band80 = p2.band80.trim().slice(0, 3500);
+        if (show_zh && typeof p2.band80_zh === 'string' && p2.band80_zh.trim()) {
+          part2_answers.band80_zh = p2.band80_zh.trim().slice(0, 3500);
+        }
+      }
+      if (Array.isArray(p2.outline)) {
+        const outline = p2.outline.map(x => String(x || '').trim().slice(0, 200)).filter(Boolean).slice(0, 10);
+        if (outline.length) part2_answers.outline = outline;
+      }
+      const phrases = cleanPhrases(p2.phrases);
+      if (phrases.length) part2_answers.phrases = phrases;
+    }
+
+    const part3_questions = part !== 'part1' && Array.isArray(raw.part3_questions)
+      ? raw.part3_questions.map((q, i) => cleanQuestion(q, i, 'p3_')).filter(Boolean).slice(0, 20)
+      : [];
+
+    return {
+      slug,
+      part,
+      category: String(raw.category || '').trim().slice(0, 40),
+      season: String(raw.season || '').trim().slice(0, 40),
+      is_new: Boolean(raw.is_new),
+      is_evergreen: Boolean(raw.is_evergreen),
+      title_en,
+      title_zh,
+      show_answers,
+      answer_band,
+      show_zh,
+      teacher_note: String(raw.teacher_note || '').trim().slice(0, 1000),
+      assigned_at: raw.assigned_at ? String(raw.assigned_at) : null,
+      cue_card,
+      questions,
+      part2_answers,
+      part3_questions,
+    };
+  }
+
+  function splitSpeakingChunks(text, maxLen = 165) {
+    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!clean) return [];
+    if (clean.length <= maxLen) return [clean];
+    const rawSents = clean.match(/[^.!?]+[.!?]*/g) || [clean];
+    const chunks = [];
+    let cur = '';
+    const pushPiece = (piece) => {
+      const p = piece.trim();
+      if (!p) return;
+      if (p.length <= maxLen) {
+        if (!cur) cur = p;
+        else if (cur.length + 1 + p.length <= maxLen) cur += ' ' + p;
+        else { chunks.push(cur); cur = p; }
+        return;
+      }
+      if (cur) { chunks.push(cur); cur = ''; }
+      const words = p.split(/\s+/);
+      let line = '';
+      for (const w of words) {
+        if (!line) line = w;
+        else if (line.length + 1 + w.length <= maxLen) line += ' ' + w;
+        else { chunks.push(line); line = w; }
+      }
+      if (line) chunks.push(line);
+    };
+    for (const s of rawSents) pushPiece(s);
+    if (cur) chunks.push(cur);
+    return chunks.filter(Boolean);
+  }
+
   function decodeFallbackHash(hash) {
     const raw = String(hash || '').trim();
     if (!raw) return null;
@@ -231,11 +388,12 @@
 
   /**
    * Splits loaded payload items into bundle tabs vs a single plain vocab list.
-   * Plain vocab list: no kind:'reading' items AND <= 1 distinct vocab group.
-   * Bundle: contains kind:'reading' items and/or >= 2 distinct vocab groups.
+   * Plain vocab list: no kind:'reading' items, no speaking topics, AND <= 1 distinct vocab group.
+   * Bundle: contains kind:'reading' items, speaking topics, and/or >= 2 distinct vocab groups.
    */
-  function parseBundlePayload(items) {
+  function parseBundlePayload(items, speaking = []) {
     const list = Array.isArray(items) ? items : [];
+    const speakingList = Array.isArray(speaking) ? speaking.filter(Boolean) : [];
     const readingMap = new Map();
     const vocabGroupMap = new Map();
     const vocabGroupOrder = [];
@@ -281,19 +439,36 @@
       };
     });
 
+    const speakingTabs = speakingList.length
+      ? [{
+          type: 'speaking',
+          id: 'speaking:all',
+          label: '口语',
+          count: speakingList.length,
+          topics: speakingList,
+        }]
+      : [];
+
     const distinctNamedGroups = vocabGroupOrder.filter(Boolean);
-    const isBundle = readingTabs.length > 0 || distinctNamedGroups.length >= 2 || vocabTabs.length >= 2;
-    const tabs = [...vocabTabs, ...readingTabs];
+    const isBundle =
+      readingTabs.length > 0 ||
+      speakingTabs.length > 0 ||
+      distinctNamedGroups.length >= 2 ||
+      vocabTabs.length >= 2;
+    const tabs = [...vocabTabs, ...readingTabs, ...speakingTabs];
     const totalVocabCount = vocabTabs.reduce((acc, t) => acc + t.count, 0);
     const totalReadingCount = readingTabs.length;
+    const totalSpeakingCount = speakingList.length;
 
     return {
       isBundle,
       vocabTabs,
       readingTabs,
+      speakingTabs,
       tabs,
       totalVocabCount,
       totalReadingCount,
+      totalSpeakingCount,
     };
   }
 
@@ -692,6 +867,7 @@
     const portalCode = String(params.get('p') || '').trim();
     const dayRaw = String(params.get('d') || '').trim();
     const day = /^\d{4}-\d{2}-\d{2}$/.test(dayRaw) ? dayRaw : '';
+    const tab = String(params.get('tab') || '').trim().toLowerCase();
     const rawHash = String(hash || '').trim();
     const hasHashData = /(?:^#|[#&])d=/.test(rawHash);
     return {
@@ -700,6 +876,7 @@
       portalCode,
       validPortalCode: /^[A-Za-z0-9]{10,16}$/.test(portalCode),
       day,
+      tab,
       hasHashData,
       rawHash,
     };
@@ -802,6 +979,9 @@
       return null;
     }
     const items = data.items.map(sanitizeIncomingItem).filter(Boolean).slice(0, 300);
+    const speaking = Array.isArray(data.speaking)
+      ? data.speaking.map(sanitizeSpeakingTopic).filter(Boolean).slice(0, 60)
+      : [];
     const rawTitle = String(data.title || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 120);
     const title = (!rawTitle || rawTitle === '每日读背') ? '每日积累' : rawTitle;
     const recentDays = Array.isArray(data.recent_days)
@@ -818,6 +998,7 @@
       has_today: Boolean(data.has_today),
       recent_days: recentDays,
       items,
+      speaking,
       updated_at: data.updated_at || null,
     };
   }
@@ -831,6 +1012,8 @@
     YOUDAO_MAX_LEN,
     speakableWordText,
     splitSpeakableSegments,
+    splitSpeakingChunks,
+    sanitizeSpeakingTopic,
     youdaoVoiceUrl,
     decodeFallbackHash,
     parseBundlePayload,
@@ -960,6 +1143,7 @@
     mrWpLemma: document.getElementById('mr-wp-lemma'),
     mrWpPlaySentBtn: document.getElementById('mr-wp-play-sent-btn'),
     mrWpLoopSentBtn: document.getElementById('mr-wp-loop-sent-btn'),
+    speakingView: document.getElementById('speaking-view'),
     toast: document.getElementById('toast'),
     liveStatus: document.getElementById('live-status'),
   };
@@ -971,6 +1155,8 @@
     portalToday: '',
     portalActiveDay: '',
     portalRecentDays: [],
+    portalSpeaking: [],
+    requestedTab: '',
     portalLastFetchAt: 0,
     portalLoading: false,
     isBundle: false,
@@ -1016,6 +1202,16 @@
     rafId: 0,
     loadSeq: 0,
     scrubbing: false,
+  };
+
+  const spState = {
+    audio: null,
+    pubCfgPromise: null,
+    blobCache: new Map(),
+    activeBtn: null,
+    seq: 0,
+    abortCtrl: null,
+    timers: new Set(),
   };
 
   function showToast(msg, duration = 2000) {
@@ -1086,6 +1282,8 @@
     syncAccentUi();
     if (state.activeTabType === 'reading' && mrState.activePassage) {
       void switchReadingAccent(accent);
+    } else if (state.activeTabType === 'speaking') {
+      stopSpeakingAudio();
     }
     showToast(accent === 'uk' ? '已切换为英音 (UK)' : '已切换为美音 (US)', 1400);
     announce(accent === 'uk' ? '已切换为英音' : '已切换为美音');
@@ -2332,10 +2530,580 @@
     }
   });
 
+  // ---------- Student Portal Speaking Controller (Edge Neural TTS + Part 2 Timer) ----------
+  function ensureSpeakingAudio() {
+    if (!spState.audio) {
+      const a = document.createElement('audio');
+      a.preload = 'auto';
+      a.playsInline = true;
+      a.setAttribute?.('playsinline', '');
+      a.setAttribute?.('webkit-playsinline', '');
+      spState.audio = a;
+    }
+    return spState.audio;
+  }
+
+  function clearSpeakingBtnState() {
+    if (spState.activeBtn) {
+      spState.activeBtn.classList?.remove('is-loading', 'is-speaking');
+      spState.activeBtn.setAttribute?.('aria-pressed', 'false');
+      spState.activeBtn = null;
+    }
+  }
+
+  function stopSpeakingAudio() {
+    spState.seq += 1;
+    if (spState.abortCtrl) {
+      try { spState.abortCtrl.abort(); } catch {}
+      spState.abortCtrl = null;
+    }
+    if (spState.audio) {
+      spState.audio.onplaying = null;
+      spState.audio.onended = null;
+      spState.audio.onerror = null;
+      try { spState.audio.pause(); } catch {}
+    }
+    try { globalThis.speechSynthesis?.cancel?.(); } catch {}
+    clearSpeakingBtnState();
+  }
+
+  function stopSpeakingTimers() {
+    for (const id of spState.timers) {
+      clearInterval(id);
+    }
+    spState.timers.clear();
+  }
+
+  function getSpeakingPublicConfig() {
+    if (!spState.pubCfgPromise) {
+      spState.pubCfgPromise = loadPublicConfig(globalThis.fetch);
+    }
+    return spState.pubCfgPromise;
+  }
+
+  function cacheSpeakingBlobUrl(key, blob) {
+    if (typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return '';
+    const url = URL.createObjectURL(blob);
+    if (spState.blobCache.size >= 80) {
+      const oldestKey = spState.blobCache.keys().next().value;
+      const oldestUrl = spState.blobCache.get(oldestKey);
+      spState.blobCache.delete(oldestKey);
+      try { URL.revokeObjectURL?.(oldestUrl); } catch {}
+    }
+    spState.blobCache.set(key, url);
+    return url;
+  }
+
+  function playSpeakingAudioUrl(url, mySeq, btn) {
+    const audio = ensureSpeakingAudio();
+    return new Promise((resolve) => {
+      if (mySeq !== spState.seq || !url) { resolve(false); return; }
+      let settled = false;
+      let started = false;
+      const cleanup = () => {
+        clearTimeout(loadGuard);
+        clearTimeout(maxGuard);
+        audio.onplaying = null;
+        audio.onended = null;
+        audio.onerror = null;
+      };
+      const done = (ok) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve(ok);
+      };
+      const markPlaying = () => {
+        started = true;
+        clearTimeout(loadGuard);
+        if (mySeq === spState.seq && btn) {
+          btn.classList?.remove('is-loading');
+          btn.classList?.add('is-speaking');
+        }
+      };
+      audio.onplaying = markPlaying;
+      audio.onended = () => done(true);
+      audio.onerror = () => done(false);
+      const loadGuard = setTimeout(() => { if (!started) done(false); }, 9000);
+      const maxGuard = setTimeout(() => done(true), 120000);
+      try {
+        audio.pause();
+        audio.src = url;
+        const p = audio.play();
+        if (p && typeof p.then === 'function') {
+          p.then(markPlaying).catch(() => done(false));
+        } else {
+          markPlaying();
+        }
+      } catch {
+        done(false);
+      }
+    });
+  }
+
+  async function playSpeakingAudio(btn, text, { preferYoudao = false } = {}) {
+    if (spState.activeBtn === btn) {
+      stopSpeakingAudio();
+      return;
+    }
+    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!clean) return;
+
+    closeDockMenus();
+    closeWordPopover();
+    stopPlayback({ keepActive: false });
+    stopReadingAudio();
+    stopSpeakingAudio();
+
+    const mySeq = ++spState.seq;
+    spState.activeBtn = btn;
+    btn.classList?.add('is-loading');
+    btn.setAttribute?.('aria-pressed', 'true');
+
+    const accent = state.accent === 'uk' ? 'uk' : 'us';
+
+    // 1. Short phrase chips use direct Youdao dictvoice for instant playback
+    if (preferYoudao && clean.length <= 55 && !/[.!?]/.test(clean)) {
+      const ok = await playSpeakingAudioUrl(youdaoVoiceUrl(clean, accent), mySeq, btn);
+      if (mySeq === spState.seq) clearSpeakingBtnState();
+      if (ok || mySeq !== spState.seq) return;
+      btn.classList?.add('is-loading');
+      btn.setAttribute?.('aria-pressed', 'true');
+      spState.activeBtn = btn;
+    }
+
+    // 2. Studio-grade Edge Neural TTS via verified portal_code
+    if (state.portalCode && typeof globalThis.fetch === 'function') {
+      const cacheKey = accent + '|' + clean;
+      try {
+        let blobUrl = spState.blobCache.get(cacheKey) || '';
+        if (!blobUrl) {
+          const cfg = await getSpeakingPublicConfig();
+          if (mySeq !== spState.seq) return;
+          const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+          spState.abortCtrl = ctrl;
+          const res = await globalThis.fetch(cfg.url + '/functions/v1/wayon-speaking-tts', {
+            method: 'POST',
+            headers: {
+              'apikey': cfg.key,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              text: clean.slice(0, 2400),
+              accent,
+              portal_code: state.portalCode,
+            }),
+            signal: ctrl?.signal,
+          });
+          if (mySeq !== spState.seq) return;
+          if (res && res.ok && typeof res.blob === 'function') {
+            const blob = await res.blob();
+            if (mySeq !== spState.seq) return;
+            if (blob && blob.size >= 128) {
+              blobUrl = cacheSpeakingBlobUrl(cacheKey, blob);
+            }
+          }
+        }
+        if (blobUrl) {
+          const ok = await playSpeakingAudioUrl(blobUrl, mySeq, btn);
+          if (mySeq === spState.seq) clearSpeakingBtnState();
+          if (ok || mySeq !== spState.seq) return;
+        }
+      } catch {
+        if (mySeq !== spState.seq) return;
+      } finally {
+        if (mySeq === spState.seq) spState.abortCtrl = null;
+      }
+    }
+
+    // 3. Fallback 1: sentence-chunked Youdao real-human audio
+    const chunks = splitSpeakingChunks(clean, 165);
+    let anyChunkOk = false;
+    for (const chunk of chunks) {
+      if (mySeq !== spState.seq) return;
+      const ok = await playSpeakingAudioUrl(youdaoVoiceUrl(chunk, accent), mySeq, btn);
+      if (ok) anyChunkOk = true;
+      else break;
+    }
+    if (mySeq !== spState.seq) return;
+    if (anyChunkOk) {
+      clearSpeakingBtnState();
+      return;
+    }
+
+    // 4. Fallback 2: Web Speech API
+    btn.classList?.remove('is-loading');
+    btn.classList?.add('is-speaking');
+    const token = ++state.playToken;
+    const spoken = await speakWithWebSpeech(clean, token, { accent, speed: 1 });
+    if (mySeq === spState.seq) {
+      clearSpeakingBtnState();
+      if (!spoken) showToast('发音加载失败，请检查网络或浏览器语音权限', 2200);
+    }
+  }
+
+  function createSpeakButton(text, ariaLabel, opts = {}) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sp-speak-btn';
+    setSpeakerIcon(btn);
+    btn.setAttribute('aria-label', ariaLabel);
+    btn.setAttribute('aria-pressed', 'false');
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      void playSpeakingAudio(btn, text, opts);
+    });
+    return btn;
+  }
+
+  function buildSpeakingTimerBar() {
+    const bar = document.createElement('div');
+    bar.className = 'sp-timer-bar';
+
+    const clock = document.createElement('span');
+    clock.className = 'sp-timer-clock';
+    clock.textContent = '00:00';
+
+    const btns = document.createElement('div');
+    btns.className = 'sp-timer-btns';
+
+    const prepBtn = document.createElement('button');
+    prepBtn.type = 'button';
+    prepBtn.className = 'sp-mini-btn';
+    prepBtn.textContent = '准备 1:00';
+
+    const speakBtn = document.createElement('button');
+    speakBtn.type = 'button';
+    speakBtn.className = 'sp-mini-btn';
+    speakBtn.textContent = '口述 2:00';
+
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'sp-mini-btn';
+    resetBtn.textContent = '重置';
+
+    let timerId = 0;
+    let remaining = 0;
+    const fmt = (s) => {
+      const n = Math.max(0, Math.floor(s));
+      const m = Math.floor(n / 60);
+      const r = n % 60;
+      return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+    };
+    const clearLocal = () => {
+      if (timerId) {
+        clearInterval(timerId);
+        spState.timers.delete(timerId);
+        timerId = 0;
+      }
+      prepBtn.classList.remove('is-active');
+      speakBtn.classList.remove('is-active');
+    };
+    const startCountdown = (seconds, activeBtn, doneMsg) => {
+      clearLocal();
+      remaining = seconds;
+      clock.textContent = fmt(remaining);
+      activeBtn.classList.add('is-active');
+      timerId = setInterval(() => {
+        remaining -= 1;
+        clock.textContent = fmt(remaining);
+        if (remaining <= 0) {
+          clearLocal();
+          showToast(doneMsg, 2600);
+        }
+      }, 1000);
+      spState.timers.add(timerId);
+    };
+
+    prepBtn.addEventListener('click', () => startCountdown(60, prepBtn, '1 分钟准备时间到，可以开始口述！'));
+    speakBtn.addEventListener('click', () => startCountdown(120, speakBtn, '2 分钟口述时间到！'));
+    resetBtn.addEventListener('click', () => {
+      clearLocal();
+      remaining = 0;
+      clock.textContent = '00:00';
+    });
+
+    btns.append(prepBtn, speakBtn, resetBtn);
+    bar.append(clock, btns);
+    return bar;
+  }
+
+  function buildSpeakingAnswerDetails(ansObj, { showZh = true, isPart2 = false, label = '查看参考范文' } = {}) {
+    if (!ansObj || typeof ansObj !== 'object') return null;
+    const hasOutline = isPart2 && Array.isArray(ansObj.outline) && ansObj.outline.length > 0;
+    const has65 = Boolean(ansObj.band65);
+    const has80 = Boolean(ansObj.band80);
+    const hasPhrases = Array.isArray(ansObj.phrases) && ansObj.phrases.length > 0;
+    if (!hasOutline && !has65 && !has80 && !hasPhrases) return null;
+
+    const details = document.createElement('details');
+    details.className = 'sp-ans-details';
+    details.open = false;
+
+    const summary = document.createElement('summary');
+    summary.className = 'sp-ans-summary';
+    summary.textContent = label;
+    details.append(summary);
+
+    const body = document.createElement('div');
+    body.className = 'sp-ans-body';
+
+    if (hasOutline) {
+      const row = document.createElement('div');
+      row.className = 'sp-outline-row';
+      for (const step of ansObj.outline) {
+        const chip = document.createElement('span');
+        chip.className = 'sp-outline-chip';
+        chip.textContent = step;
+        row.append(chip);
+      }
+      body.append(row);
+    }
+
+    const bands = [
+      { key: '65', label: 'Band 6.5 参考', text: ansObj.band65, zh: ansObj.band65_zh, isHigh: false },
+      { key: '80', label: 'Band 8.0 高分', text: ansObj.band80, zh: ansObj.band80_zh, isHigh: true },
+    ];
+    for (const b of bands) {
+      if (!b.text) continue;
+      const box = document.createElement('div');
+      box.className = 'sp-ans-box';
+      const head = document.createElement('div');
+      head.className = 'sp-ans-head';
+      const pill = document.createElement('span');
+      pill.className = b.isHigh ? 'sp-band-pill b80' : 'sp-band-pill';
+      pill.textContent = b.label;
+      head.append(pill, createSpeakButton(b.text, '朗读 ' + b.label));
+      box.append(head);
+
+      const enP = document.createElement('p');
+      enP.className = 'sp-ans-en';
+      enP.lang = 'en';
+      enP.textContent = b.text;
+      box.append(enP);
+
+      if (showZh && b.zh) {
+        const zhP = document.createElement('p');
+        zhP.className = 'sp-ans-zh';
+        zhP.textContent = b.zh;
+        box.append(zhP);
+      }
+      body.append(box);
+    }
+
+    if (hasPhrases) {
+      const phWrap = document.createElement('div');
+      phWrap.className = 'sp-phrases';
+      for (const ph of ansObj.phrases) {
+        const pBtn = document.createElement('button');
+        pBtn.type = 'button';
+        pBtn.className = 'sp-phrase-btn';
+        pBtn.setAttribute('aria-pressed', 'false');
+        const enSpan = document.createElement('span');
+        enSpan.lang = 'en';
+        enSpan.textContent = ph.en;
+        pBtn.append(enSpan);
+        if (showZh && ph.zh) {
+          const zhSpan = document.createElement('span');
+          zhSpan.className = 'sp-phrase-zh';
+          zhSpan.textContent = ph.zh;
+          pBtn.append(zhSpan);
+        }
+        pBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          void playSpeakingAudio(pBtn, ph.en, { preferYoudao: true });
+        });
+        phWrap.append(pBtn);
+      }
+      body.append(phWrap);
+    }
+
+    details.append(body);
+    return details;
+  }
+
+  function buildSpeakingQaItem(q, idx, topic) {
+    const item = document.createElement('div');
+    item.className = 'sp-qa-item';
+
+    const row = document.createElement('div');
+    row.className = 'sp-qa-row';
+
+    const textWrap = document.createElement('div');
+    textWrap.className = 'sp-qa-text-wrap';
+
+    const qDiv = document.createElement('div');
+    qDiv.className = 'sp-qa-q';
+    qDiv.lang = 'en';
+    const qNo = document.createElement('span');
+    qNo.className = 'sp-qa-qno';
+    qNo.textContent = 'Q' + (idx + 1);
+    qDiv.append(qNo, document.createTextNode(q.q));
+    textWrap.append(qDiv);
+
+    if (topic.show_zh && q.q_zh) {
+      const zhDiv = document.createElement('div');
+      zhDiv.className = 'sp-qa-zh';
+      zhDiv.textContent = q.q_zh;
+      textWrap.append(zhDiv);
+    }
+
+    row.append(textWrap, createSpeakButton(q.q, '朗读问题：' + q.q));
+    item.append(row);
+
+    if (topic.show_answers) {
+      const ansDetails = buildSpeakingAnswerDetails(q, { showZh: topic.show_zh });
+      if (ansDetails) item.append(ansDetails);
+    }
+    return item;
+  }
+
+  function renderSpeakingTopics(topics) {
+    stopSpeakingAudio();
+    stopSpeakingTimers();
+    const root = els.speakingView;
+    if (!root) return;
+    root.textContent = '';
+
+    for (const topic of (Array.isArray(topics) ? topics : [])) {
+      const card = document.createElement('article');
+      card.className = 'sp-topic-card';
+      card.dataset.slug = topic.slug;
+      card.dataset.part = topic.part;
+      card.dataset.showAnswers = topic.show_answers ? '1' : '0';
+
+      const head = document.createElement('div');
+      head.className = 'sp-topic-head';
+
+      const badges = document.createElement('div');
+      badges.className = 'sp-badges';
+      const partBadge = document.createElement('span');
+      partBadge.className = 'sp-badge sp-badge-part';
+      partBadge.textContent = topic.part === 'part1' ? 'Part 1' : 'Part 2 & 3';
+      badges.append(partBadge);
+      if (topic.category) {
+        const catBadge = document.createElement('span');
+        catBadge.className = 'sp-badge';
+        catBadge.textContent = topic.category;
+        badges.append(catBadge);
+      }
+      const ansBadge = document.createElement('span');
+      ansBadge.className = topic.show_answers ? 'sp-badge sp-badge-ans' : 'sp-badge';
+      ansBadge.textContent = topic.show_answers ? '含参考范文' : '仅题目练习';
+      badges.append(ansBadge);
+      head.append(badges);
+
+      const titleH2 = document.createElement('h2');
+      titleH2.className = 'sp-topic-title';
+      if (topic.title_en) {
+        const enSpan = document.createElement('span');
+        enSpan.className = 'sp-topic-title-en';
+        enSpan.lang = 'en';
+        enSpan.textContent = topic.title_en;
+        titleH2.append(enSpan);
+      }
+      if (topic.title_zh && (topic.show_zh || !topic.title_en)) {
+        const zhSpan = document.createElement('span');
+        zhSpan.className = 'sp-topic-title-zh';
+        zhSpan.textContent = topic.title_zh;
+        titleH2.append(zhSpan);
+      }
+      head.append(titleH2);
+      card.append(head);
+
+      if (topic.teacher_note) {
+        const noteEl = document.createElement('div');
+        noteEl.className = 'sp-teacher-note';
+        noteEl.textContent = '老师提示：' + topic.teacher_note;
+        card.append(noteEl);
+      }
+
+      if (topic.part === 'part1') {
+        if (topic.questions.length) {
+          const list = document.createElement('div');
+          list.className = 'sp-qa-list';
+          topic.questions.forEach((q, idx) => list.append(buildSpeakingQaItem(q, idx, topic)));
+          card.append(list);
+        }
+      } else {
+        const cue = topic.cue_card || {};
+        const cuePrompt = cue.prompt || topic.title_en || '';
+        const cueBullets = Array.isArray(cue.bullets) ? cue.bullets : [];
+        const cueBox = document.createElement('div');
+        cueBox.className = 'sp-cue-box';
+
+        const cueHead = document.createElement('div');
+        cueHead.className = 'sp-cue-head';
+        const promptDiv = document.createElement('div');
+        promptDiv.className = 'sp-cue-prompt';
+        promptDiv.lang = 'en';
+        promptDiv.textContent = cuePrompt;
+        const cueSpeechText = cueBullets.length
+          ? cuePrompt + '. You should say: ' + cueBullets.join('. ')
+          : cuePrompt;
+        cueHead.append(promptDiv, createSpeakButton(cueSpeechText, '朗读题卡提示'));
+        cueBox.append(cueHead);
+
+        if (topic.show_zh && cue.prompt_zh) {
+          const pz = document.createElement('div');
+          pz.className = 'sp-qa-zh';
+          pz.textContent = cue.prompt_zh;
+          cueBox.append(pz);
+        }
+
+        if (cueBullets.length) {
+          const sub = document.createElement('div');
+          sub.className = 'sp-cue-sub';
+          sub.textContent = 'You should say:';
+          cueBox.append(sub);
+
+          const ul = document.createElement('ul');
+          ul.className = 'sp-cue-bullets';
+          for (const b of cueBullets) {
+            const li = document.createElement('li');
+            li.lang = 'en';
+            li.textContent = b;
+            ul.append(li);
+          }
+          cueBox.append(ul);
+        }
+
+        cueBox.append(buildSpeakingTimerBar());
+
+        if (topic.show_answers) {
+          const p2Details = buildSpeakingAnswerDetails(topic.part2_answers, {
+            showZh: topic.show_zh,
+            isPart2: true,
+            label: '查看 Part 2 提纲与范文',
+          });
+          if (p2Details) cueBox.append(p2Details);
+        }
+        card.append(cueBox);
+
+        if (topic.part3_questions.length) {
+          const secLabel = document.createElement('div');
+          secLabel.className = 'sp-sec-label';
+          secLabel.textContent = 'Part 3 深入讨论';
+          card.append(secLabel);
+
+          const p3List = document.createElement('div');
+          p3List.className = 'sp-qa-list';
+          topic.part3_questions.forEach((q, idx) => p3List.append(buildSpeakingQaItem(q, idx, topic)));
+          card.append(p3List);
+        }
+      }
+
+      root.append(card);
+    }
+  }
+
   // ---------- Rendering ----------
   function showError(title, message, canRetry = false) {
+    stopSpeakingAudio();
+    stopSpeakingTimers();
     if (els.loadingState) els.loadingState.hidden = true;
     if (els.listView) els.listView.hidden = true;
+    if (els.speakingView) els.speakingView.hidden = true;
     if (els.playerDock) els.playerDock.hidden = true;
     if (els.mrPlayerDock) els.mrPlayerDock.hidden = true;
     if (els.headerCount) els.headerCount.hidden = true;
@@ -2516,6 +3284,8 @@
     closeWordPopover();
     stopPlayback({ keepActive: false });
     stopReadingAudio();
+    stopSpeakingAudio();
+    stopSpeakingTimers();
 
     state.activeTabId = tab.id;
     state.activeTabType = tab.type;
@@ -2526,10 +3296,20 @@
       }
     }
 
-    if (tab.type === 'reading') {
+    if (tab.type === 'speaking') {
       if (els.maskSwitch) els.maskSwitch.hidden = true;
       if (els.listRoot) els.listRoot.hidden = true;
       if (els.playerDock) els.playerDock.hidden = true;
+      if (els.readingView) els.readingView.hidden = true;
+      if (els.mrPlayerDock) els.mrPlayerDock.hidden = true;
+      if (els.speakingView) els.speakingView.hidden = false;
+      if (els.listHint) els.listHint.textContent = '轻触喇叭听标准英/美音真人朗读 · 顶部可随时切换英音或美音';
+      renderSpeakingTopics(tab.topics);
+    } else if (tab.type === 'reading') {
+      if (els.maskSwitch) els.maskSwitch.hidden = true;
+      if (els.listRoot) els.listRoot.hidden = true;
+      if (els.playerDock) els.playerDock.hidden = true;
+      if (els.speakingView) els.speakingView.hidden = true;
       if (els.readingView) els.readingView.hidden = false;
       if (els.mrPlayerDock) els.mrPlayerDock.hidden = false;
       if (els.listHint) els.listHint.textContent = '轻触任意单词可查音标与发音 · 底部支持美音/英音跟读与单句循环';
@@ -2538,6 +3318,7 @@
       if (els.maskSwitch) els.maskSwitch.hidden = false;
       if (els.readingView) els.readingView.hidden = true;
       if (els.mrPlayerDock) els.mrPlayerDock.hidden = true;
+      if (els.speakingView) els.speakingView.hidden = true;
       if (els.listRoot) els.listRoot.hidden = false;
       if (els.playerDock) els.playerDock.hidden = false;
       renderVocabItemsIntoRoot(tab.items);
@@ -2547,9 +3328,10 @@
     }
   }
 
-  function renderVocabList({ title, items, created_at, offline = false, portal = false }) {
+  function renderVocabList({ title, items, speaking = [], created_at, offline = false, portal = false }) {
+    const prevTabId = state.activeTabId;
     state.title = title;
-    const bundle = parseBundlePayload(items);
+    const bundle = parseBundlePayload(items, speaking);
     state.isBundle = bundle.isBundle;
     state.bundleTabs = bundle.tabs;
 
@@ -2572,6 +3354,7 @@
       const badgeParts = [];
       if (bundle.totalVocabCount > 0) badgeParts.push(bundle.totalVocabCount + ' 词');
       if (bundle.totalReadingCount > 0) badgeParts.push(bundle.totalReadingCount + ' 篇晨读');
+      if (bundle.totalSpeakingCount > 0) badgeParts.push(bundle.totalSpeakingCount + ' 道口语');
       const countText = badgeParts.join(' · ') || (items.length + ' 项');
       if (els.metaCount) els.metaCount.textContent = countText;
       if (els.headerCount) {
@@ -2607,7 +3390,12 @@
     if (els.errorState) els.errorState.hidden = true;
     if (els.listView) els.listView.hidden = false;
 
-    if (bundle.isBundle && els.bundleTabsWrap && els.bundleTabs) {
+    if (bundle.isBundle && bundle.tabs.length === 1 && bundle.tabs[0].type === 'speaking') {
+      if (els.bundleTabsWrap) els.bundleTabsWrap.hidden = true;
+      if (els.bundleTabs) els.bundleTabs.textContent = '';
+      state.requestedTab = '';
+      selectBundleTab(bundle.tabs[0].id);
+    } else if (bundle.isBundle && els.bundleTabsWrap && els.bundleTabs) {
       els.bundleTabs.textContent = '';
       for (const tab of bundle.tabs) {
         const b = document.createElement('button');
@@ -2621,7 +3409,7 @@
         const lbl = document.createElement('span');
         lbl.textContent = tab.label;
         b.append(lbl);
-        if (tab.type === 'vocab') {
+        if (tab.type === 'vocab' || tab.type === 'speaking') {
           const cnt = document.createElement('span');
           cnt.className = 'bundle-tab-count';
           cnt.textContent = '(' + tab.count + ')';
@@ -2637,13 +3425,22 @@
         els.bundleTabs.append(b);
       }
       els.bundleTabsWrap.hidden = false;
-      selectBundleTab(bundle.tabs[0].id);
+      const hasSpeakingTab = bundle.tabs.some(t => t.id === 'speaking:all');
+      let initialTabId = bundle.tabs[0].id;
+      if (state.requestedTab === 'speaking' && hasSpeakingTab) {
+        initialTabId = 'speaking:all';
+        state.requestedTab = '';
+      } else if (prevTabId === 'speaking:all' && hasSpeakingTab) {
+        initialTabId = 'speaking:all';
+      }
+      selectBundleTab(initialTabId);
     } else {
       state.activeTabType = 'vocab';
       state.activeTabId = '';
       if (els.bundleTabsWrap) els.bundleTabsWrap.hidden = true;
       if (els.readingView) els.readingView.hidden = true;
       if (els.mrPlayerDock) els.mrPlayerDock.hidden = true;
+      if (els.speakingView) els.speakingView.hidden = true;
       if (els.maskSwitch) els.maskSwitch.hidden = false;
       if (els.listRoot) els.listRoot.hidden = false;
       if (els.playerDock) els.playerDock.hidden = false;
@@ -2674,6 +3471,8 @@
     state.portalToday = data.today || '';
     state.portalActiveDay = data.active_day || data.today || '';
     state.portalRecentDays = Array.isArray(data.recent_days) ? data.recent_days : [];
+    const speakingList = Array.isArray(data.speaking) ? data.speaking : [];
+    state.portalSpeaking = speakingList;
 
     if (els.portalRefreshBtn) els.portalRefreshBtn.hidden = false;
     if (els.metaLive) els.metaLive.hidden = false;
@@ -2697,9 +3496,10 @@
       els.portalDateLabel.textContent = formatDayChipLabel(state.portalActiveDay, state.portalToday, false);
     }
 
+    const speakingOnlyPortal = data.items.length === 0 && state.portalRecentDays.length === 0 && speakingList.length > 0;
     if (els.portalDaysWrap && els.portalDays) {
       els.portalDays.textContent = '';
-      if (chipDays.length > 0) {
+      if (chipDays.length > 0 && !speakingOnlyPortal) {
         for (const dayStr of chipDays) {
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -2724,6 +3524,7 @@
             if (dayStr === state.portalActiveDay) {
               void loadPortalDay(dayStr, { manual: true });
             } else {
+              state.activeTabId = '';
               void loadPortalDay(dayStr, { manual: false });
             }
           });
@@ -2750,11 +3551,12 @@
     const rawPortalTitle = String(data.title || '').trim();
     const displayTitle = (!rawPortalTitle || rawPortalTitle === '每日读背') ? '每日积累' : rawPortalTitle;
 
-    if (data.items.length > 0) {
+    if (data.items.length > 0 || speakingList.length > 0) {
       if (els.portalEmptyState) els.portalEmptyState.hidden = true;
       renderVocabList({
         title: displayTitle,
         items: data.items,
+        speaking: speakingList,
         created_at: data.updated_at,
         offline: false,
         portal: true,
@@ -2765,6 +3567,8 @@
     // Calm empty state (selected day or brand-new portal has no items yet)
     stopPlayback({ keepActive: false });
     stopReadingAudio();
+    stopSpeakingAudio();
+    stopSpeakingTimers();
     state.title = displayTitle;
     state.items = [];
     state.itemEls = [];
@@ -2775,7 +3579,7 @@
     if (els.brandName) els.brandName.textContent = '每日积累';
     if (els.footerText) els.footerText.textContent = 'Wayon 维安教育 · 每日积累';
     if (els.listTitle) els.listTitle.textContent = displayTitle;
-    if (els.listHint) els.listHint.textContent = '收藏本页后，每天刷新即可自动同步最新单词与晨读';
+    if (els.listHint) els.listHint.textContent = '收藏本页后，每天刷新即可自动同步最新单词、晨读与口语';
     if (els.metaCount) els.metaCount.textContent = '暂无任务';
     if (els.headerCount) els.headerCount.hidden = true;
     if (els.loadingState) els.loadingState.hidden = true;
@@ -2789,6 +3593,10 @@
       }
     }
     if (els.readingView) els.readingView.hidden = true;
+    if (els.speakingView) {
+      els.speakingView.textContent = '';
+      els.speakingView.hidden = true;
+    }
     if (els.playerDock) els.playerDock.hidden = true;
     if (els.mrPlayerDock) els.mrPlayerDock.hidden = true;
     if (els.maskSwitch) els.maskSwitch.hidden = true;
@@ -2822,6 +3630,8 @@
       if (!initial) {
         stopPlayback({ keepActive: false });
         stopReadingAudio();
+        stopSpeakingAudio();
+        stopSpeakingTimers();
       }
       state.portalLastFetchAt = Date.now();
       renderPortalData(result);
@@ -2861,6 +3671,7 @@
       }
       state.isPortal = true;
       state.portalCode = query.portalCode;
+      state.requestedTab = query.tab || '';
       await loadPortalDay(query.day || null, { initial: true });
       return;
     }
@@ -2936,7 +3747,8 @@
     if (!state.isPortal || !state.portalCode || state.portalLoading) return;
     if (document.visibilityState !== 'visible') return;
     const isReadingPlaying = Boolean(els.mrAudio && !els.mrAudio.paused);
-    if (state.playing || isReadingPlaying) return;
+    const isSpeakingPlaying = Boolean(spState.audio && !spState.audio.paused);
+    if (state.playing || isReadingPlaying || isSpeakingPlaying) return;
     if (Date.now() - state.portalLastFetchAt > 60000) {
       void loadPortalDay(null, { manual: false });
     }

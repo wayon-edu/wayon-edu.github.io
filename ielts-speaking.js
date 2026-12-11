@@ -3,7 +3,7 @@
 (() => {
   if (globalThis.wayonIeltsSpeaking || typeof document === 'undefined') return;
 
-  const ASSET_VER = '20261211-04';
+  const ASSET_VER = '20261211-05';
   const STANDALONE_URL = './ielts-speaking.html';
   const CLOUD_TIMEOUT_MS = 25000;
   const PREFS_KEY = 'wayon-ielts-speaking-prefs-v1';
@@ -21,6 +21,8 @@
     print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V4h12v5"/><rect x="6" y="14" width="12" height="6" rx="1"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>',
     copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>',
     imageCard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="9.5" r="1.4"/><path d="M20.5 15.5l-4.5-4.5-6.5 6.5"/><path d="M13.5 14l-2-2-4.5 4.5"/></svg>',
+    assign: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M16 11h6"/></svg>',
+    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
     copyDoc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>',
     edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -647,6 +649,9 @@
     const state = {
       topics: [],
       syncRuns: [],
+      assignments: [],
+      studentPortals: new Map(),
+      rosterStudents: [],
       loading: false,
       error: '',
       ownerId: null,
@@ -656,6 +661,7 @@
       freshness: 'all',
       tagFilter: 'all',
       storyTag: '',
+      assignedStudent: '',
       query: '',
       activeSlug: null,
       expandedKeys: new Set(),
@@ -791,8 +797,43 @@
       return state.topics.find((t) => t.slug === slug) || null;
     }
 
+    function getAssignmentsForTopic(slug) {
+      return state.assignments.filter((a) => a.topic_slug === slug);
+    }
+
+    function getAssignmentsForStudent(student) {
+      return state.assignments.filter((a) => a.student === student);
+    }
+
+    function getAllAssignedSlugSet(student = '') {
+      const set = new Set();
+      for (const a of state.assignments) {
+        if (student && a.student !== student) continue;
+        if (a.topic_slug) set.add(a.topic_slug);
+      }
+      return set;
+    }
+
+    function rebuildRosterStudents(profileNames = []) {
+      const seen = new Set();
+      const out = [];
+      const add = (n) => {
+        const clean = String(n || '').trim();
+        if (!clean || seen.has(clean)) return;
+        seen.add(clean);
+        out.push(clean);
+      };
+      for (const a of state.assignments) add(a.student);
+      for (const name of state.studentPortals.keys()) add(name);
+      for (const n of profileNames) add(n);
+      state.rosterStudents = out;
+    }
+
     function getFilteredList() {
       if (!coreMod) return state.topics;
+      const assignedSlugs = (state.tagFilter === 'assigned' || state.assignedStudent)
+        ? getAllAssignedSlugSet(state.assignedStudent)
+        : null;
       return coreMod.filterTopics(state.topics, {
         season: state.season,
         part: state.part,
@@ -800,6 +841,8 @@
         freshness: state.freshness,
         tagFilter: state.tagFilter,
         storyTag: state.storyTag,
+        assignedStudent: state.assignedStudent,
+        assignedSlugs,
         onlyActive: state.season === 'all',
         query: state.query,
       });
@@ -828,7 +871,7 @@
         }
         state.ownerId = uid;
 
-        const [topicsRes, runsRes] = await Promise.all([
+        const [topicsRes, runsRes, assignsRes, portalsRes, profilesRes] = await Promise.all([
           withTimeout(
             client.from('wayon_ielts_speaking_topics')
               .select('*')
@@ -842,10 +885,40 @@
               .order('synced_at', { ascending: false })
               .limit(5)
           ),
+          withTimeout(
+            client.from('wayon_speaking_assignments')
+              .select('*')
+              .order('assigned_at', { ascending: false })
+          ).catch(() => ({ data: [], error: null })),
+          withTimeout(
+            client.from('wayon_student_portals')
+              .select('student, code, title')
+              .order('student', { ascending: true })
+          ).catch(() => ({ data: [], error: null })),
+          withTimeout(
+            client.from('wayon_student_profiles')
+              .select('name, status')
+              .order('name', { ascending: true })
+          ).catch(() => ({ data: [], error: null })),
         ]);
         if (topicsRes.error) throw new Error(topicsRes.error.message || '读取口语题库失败');
         state.topics = Array.isArray(topicsRes.data) ? topicsRes.data : [];
         state.syncRuns = Array.isArray(runsRes.data) ? runsRes.data : [];
+        state.assignments = Array.isArray(assignsRes?.data) ? assignsRes.data : [];
+
+        state.studentPortals = new Map();
+        for (const row of (Array.isArray(portalsRes?.data) ? portalsRes.data : [])) {
+          if (row?.student && row?.code) {
+            state.studentPortals.set(String(row.student).trim(), {
+              code: String(row.code).trim(),
+              title: String(row.title || '每日积累').trim(),
+            });
+          }
+        }
+        const profileNames = (Array.isArray(profilesRes?.data) ? profilesRes.data : [])
+          .filter((r) => !r?.status || r.status === 'active')
+          .map((r) => r?.name);
+        rebuildRosterStudents(profileNames);
 
         // Default season to the latest available season on first load
         const seasons = coreMod.extractSeasons(state.topics);
@@ -866,6 +939,534 @@
         render();
         return false;
       }
+    }
+
+    async function ensureStudentPortal(student) {
+      const cleanStudent = String(student || '').trim().slice(0, 80);
+      if (!cleanStudent) throw new Error('请输入学生姓名');
+      const cached = state.studentPortals.get(cleanStudent);
+      if (cached?.code) return cached;
+
+      const client = getClient();
+      if (!client) throw new Error('请先登录管理员账号');
+
+      const found = await withTimeout(
+        client.from('wayon_student_portals')
+          .select('code, title')
+          .eq('student', cleanStudent)
+          .maybeSingle()
+      );
+      if (!found.error && found.data?.code) {
+        const entry = { code: found.data.code, title: found.data.title || '每日积累' };
+        state.studentPortals.set(cleanStudent, entry);
+        return entry;
+      }
+
+      let lastErr = found.error;
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const candidate = coreMod.generatePortalCode(12);
+        const ins = await withTimeout(
+          client.from('wayon_student_portals')
+            .insert({ student: cleanStudent, code: candidate, title: '每日积累' })
+            .select('code, title')
+            .single()
+        );
+        if (!ins.error && ins.data?.code) {
+          const entry = { code: ins.data.code, title: ins.data.title || '每日积累' };
+          state.studentPortals.set(cleanStudent, entry);
+          return entry;
+        }
+        lastErr = ins.error;
+        if (String(ins.error?.code || '') === '23505') {
+          const raced = await withTimeout(
+            client.from('wayon_student_portals')
+              .select('code, title')
+              .eq('student', cleanStudent)
+              .maybeSingle()
+          );
+          if (!raced.error && raced.data?.code) {
+            const entry = { code: raced.data.code, title: raced.data.title || '每日积累' };
+            state.studentPortals.set(cleanStudent, entry);
+            return entry;
+          }
+        }
+      }
+      throw new Error(lastErr?.message || '生成学生常驻链接失败');
+    }
+
+    async function copyStudentSpeakingLink(student) {
+      try {
+        const portal = await ensureStudentPortal(student);
+        const url = coreMod.buildStudentSpeakingPortalUrl(portal.code);
+        await copyText(url, `已复制「${student}」的口语学习链接，直接发微信即可！`);
+        return url;
+      } catch (err) {
+        showToast('获取学生链接失败：' + (err?.message || err), true);
+        return '';
+      }
+    }
+
+    async function assignTopicToStudent({ slug, student, show_answers = false, answer_band = 'both', show_zh = true, teacher_note = '' }) {
+      const cleanStudent = String(student || '').trim().slice(0, 80);
+      if (!cleanStudent) throw new Error('请选择或输入学生姓名');
+      const client = getClient();
+      if (!client || !state.ownerId) throw new Error('请先登录管理员账号');
+
+      const portal = await ensureStudentPortal(cleanStudent);
+      const row = {
+        owner_id: state.ownerId,
+        student: cleanStudent,
+        topic_slug: slug,
+        show_answers: Boolean(show_answers),
+        answer_band: ['65', '80', 'both'].includes(answer_band) ? answer_band : 'both',
+        show_zh: show_zh !== false,
+        teacher_note: String(teacher_note || '').trim().slice(0, 1000),
+      };
+      const { data, error } = await withTimeout(
+        client.from('wayon_speaking_assignments')
+          .upsert(row, { onConflict: 'owner_id,student,topic_slug' })
+          .select('*')
+          .single()
+      );
+      if (error || !data) throw new Error(error?.message || '分配失败');
+
+      const idx = state.assignments.findIndex((a) => a.student === cleanStudent && a.topic_slug === slug);
+      if (idx >= 0) state.assignments[idx] = data;
+      else state.assignments.unshift(data);
+      rebuildRosterStudents(state.rosterStudents);
+      renderBodyOnly();
+      return { assignment: data, portalUrl: coreMod.buildStudentSpeakingPortalUrl(portal.code) };
+    }
+
+    async function updateSpeakingAssignment(id, patch, { silent = false } = {}) {
+      const idx = state.assignments.findIndex((a) => a.id === id);
+      if (idx < 0) return false;
+      const prev = state.assignments[idx];
+      const next = { ...prev, ...patch };
+      state.assignments[idx] = next;
+      renderBodyOnly();
+
+      const client = getClient();
+      if (!client) return false;
+      try {
+        const dbPatch = {};
+        for (const k of ['show_answers', 'answer_band', 'show_zh', 'teacher_note']) {
+          if (patch[k] !== undefined) dbPatch[k] = next[k];
+        }
+        const { data, error } = await withTimeout(
+          client.from('wayon_speaking_assignments')
+            .update(dbPatch)
+            .eq('id', id)
+            .select('*')
+            .single()
+        );
+        if (error) throw new Error(error.message || '更新开关失败');
+        if (data) state.assignments[idx] = data;
+        if (!silent) {
+          if (patch.show_answers !== undefined) {
+            showToast(patch.show_answers ? `已为「${prev.student}」开启参考范文` : `已为「${prev.student}」关闭参考范文（仅显示题目）`);
+          } else {
+            showToast('已更新学生口语设置');
+          }
+        }
+        return true;
+      } catch (err) {
+        state.assignments[idx] = prev;
+        renderBodyOnly();
+        showToast('更新失败：' + (err?.message || err), true);
+        return false;
+      }
+    }
+
+    async function removeSpeakingAssignment(id) {
+      const idx = state.assignments.findIndex((a) => a.id === id);
+      if (idx < 0) return false;
+      const prev = state.assignments[idx];
+      state.assignments.splice(idx, 1);
+      if (state.assignedStudent && !state.assignments.some((a) => a.student === state.assignedStudent)) {
+        state.assignedStudent = '';
+      }
+      renderBodyOnly();
+
+      const client = getClient();
+      if (!client) return false;
+      try {
+        const { error } = await withTimeout(
+          client.from('wayon_speaking_assignments').delete().eq('id', id)
+        );
+        if (error) throw new Error(error.message || '取消分配失败');
+        showToast(`已取消「${prev.student}」的该口语分配`);
+        return true;
+      } catch (err) {
+        state.assignments.splice(idx, 0, prev);
+        renderBodyOnly();
+        showToast('取消分配失败：' + (err?.message || err), true);
+        return false;
+      }
+    }
+
+    function openAssignTopicDialog(topic) {
+      if (!topic) return;
+      document.querySelectorAll('dialog.is-dialog').forEach((d) => d.remove());
+      const dlg = make('dialog', 'is-dialog');
+      attachLightDismiss(dlg);
+
+      const head = make('div', 'is-dialog-head');
+      head.append(
+        make('h3', '', `分配口语给学生 · ${topic.title_zh || topic.title_en}`),
+        makeIconBtn('is-icon-btn sm', SVG.close, () => dlg.close(), '关闭')
+      );
+
+      const body = make('div', 'is-dialog-body');
+      let draftShowAnswers = false;
+      let draftBand = 'both';
+      let draftShowZh = true;
+
+      const renderDialogContent = () => {
+        body.textContent = '';
+        const existing = getAssignmentsForTopic(topic.slug);
+        const assignedSet = new Set(existing.map((a) => a.student));
+
+        // 1. Add / Assign form box
+        const box = make('div', 'is-assign-card-box');
+        const subTitle = make('div', 'is-sec-title');
+        subTitle.style.margin = '0';
+        subTitle.append(
+          make('span', '', '新增分配'),
+          make('small', '', '自动同步进学生「每日积累」常驻链接的「口语」分栏')
+        );
+        box.append(subTitle);
+
+        const stuInput = make('input', 'is-input');
+        stuInput.placeholder = '输入或点选下方学生姓名（如：汪梓培）';
+        stuInput.autocomplete = 'off';
+        const dlId = 'is-assign-students-datalist';
+        let dl = document.getElementById(dlId);
+        if (!dl) {
+          dl = make('datalist');
+          dl.id = dlId;
+          document.body.append(dl);
+        }
+        dl.textContent = '';
+        state.rosterStudents.forEach((name) => {
+          const o = make('option');
+          o.value = name;
+          dl.append(o);
+        });
+        stuInput.setAttribute('list', dlId);
+        box.append(stuInput);
+
+        const candidates = state.rosterStudents.filter((n) => !assignedSet.has(n)).slice(0, 14);
+        if (candidates.length) {
+          const qPills = make('div', 'is-assign-quick-pills');
+          candidates.forEach((name) => {
+            const p = make('button', 'is-pill sub', name);
+            p.type = 'button';
+            p.addEventListener('click', () => {
+              stuInput.value = name;
+              stuInput.focus();
+            });
+            qPills.append(p);
+          });
+          box.append(qPills);
+        }
+
+        // Answer toggle switch + band selector
+        const optRow = make('div', 'is-assign-row-inline');
+        const swWrap = make('label', 'is-switch-label');
+        const swBtn = make('button', `is-switch${draftShowAnswers ? ' on' : ''}`);
+        swBtn.type = 'button';
+        swBtn.setAttribute('role', 'switch');
+        swBtn.setAttribute('aria-checked', String(draftShowAnswers));
+        const swTxt = make('span', '', draftShowAnswers ? '显示参考范文：开' : '显示参考范文：关（仅给题目）');
+        swBtn.addEventListener('click', () => {
+          draftShowAnswers = !draftShowAnswers;
+          swBtn.classList.toggle('on', draftShowAnswers);
+          swBtn.setAttribute('aria-checked', String(draftShowAnswers));
+          swTxt.textContent = draftShowAnswers ? '显示参考范文：开' : '显示参考范文：关（仅给题目）';
+          bandSel.hidden = !draftShowAnswers;
+        });
+        swWrap.append(swBtn, swTxt);
+
+        const rightOpts = make('div', 'is-bar-right');
+        const bandSel = make('select', 'is-select');
+        bandSel.style.height = '28px';
+        bandSel.style.fontSize = '12px';
+        bandSel.hidden = !draftShowAnswers;
+        [['both', '6.5 / 8.0 双档'], ['65', '仅 Band 6.5'], ['80', '仅 Band 8.0']].forEach(([v, lbl]) => {
+          const o = make('option', '', lbl);
+          o.value = v;
+          if (draftBand === v) o.selected = true;
+          bandSel.append(o);
+        });
+        bandSel.addEventListener('change', () => { draftBand = bandSel.value; });
+
+        const zhToggle = make('button', `is-pill sub${draftShowZh ? ' on' : ''}`, draftShowZh ? '含中文大意' : '纯英文');
+        zhToggle.type = 'button';
+        zhToggle.addEventListener('click', () => {
+          draftShowZh = !draftShowZh;
+          zhToggle.classList.toggle('on', draftShowZh);
+          zhToggle.textContent = draftShowZh ? '含中文大意' : '纯英文';
+        });
+        rightOpts.append(bandSel, zhToggle);
+        optRow.append(swWrap, rightOpts);
+        box.append(optRow);
+
+        const noteInp = make('input', 'is-input');
+        noteInp.placeholder = '给该生的可选提示（如：先脱稿录音再看范文，可留空）';
+        box.append(noteInp);
+
+        const submitRow = make('div', 'is-assign-row-inline');
+        submitRow.style.justifyContent = 'flex-end';
+        const assignBtn = makeBtn('is-btn sm pri', '分配并复制学生链接', async () => {
+          const targetName = stuInput.value.trim();
+          if (!targetName) {
+            showToast('请先输入或点选学生姓名', true);
+            stuInput.focus();
+            return;
+          }
+          assignBtn.disabled = true;
+          try {
+            const { portalUrl } = await assignTopicToStudent({
+              slug: topic.slug,
+              student: targetName,
+              show_answers: draftShowAnswers,
+              answer_band: draftBand,
+              show_zh: draftShowZh,
+              teacher_note: noteInp.value,
+            });
+            await copyText(portalUrl, `已分配给「${targetName}」并复制其口语链接！`);
+            renderDialogContent();
+          } catch (err) {
+            assignBtn.disabled = false;
+            showToast('分配失败：' + (err?.message || err), true);
+          }
+        });
+        const assignOnlyBtn = makeBtn('is-btn sm', '仅分配', async () => {
+          const targetName = stuInput.value.trim();
+          if (!targetName) {
+            showToast('请先输入或点选学生姓名', true);
+            stuInput.focus();
+            return;
+          }
+          assignOnlyBtn.disabled = true;
+          try {
+            await assignTopicToStudent({
+              slug: topic.slug,
+              student: targetName,
+              show_answers: draftShowAnswers,
+              answer_band: draftBand,
+              show_zh: draftShowZh,
+              teacher_note: noteInp.value,
+            });
+            showToast(`已将本话题分配给「${targetName}」`);
+            renderDialogContent();
+          } catch (err) {
+            assignOnlyBtn.disabled = false;
+            showToast('分配失败：' + (err?.message || err), true);
+          }
+        });
+        submitRow.append(assignOnlyBtn, assignBtn);
+        box.append(submitRow);
+        body.append(box);
+
+        // 2. Currently assigned students list with live ON/OFF answer switches
+        const listHd = make('div', 'is-sec-title');
+        listHd.append(
+          make('span', '', `已分配学生（${existing.length} 人）`),
+          make('small', '', '随时切换「有范文 / 仅题目」，学生刷新链接即时生效')
+        );
+        body.append(listHd);
+
+        if (!existing.length) {
+          const hint = make('div', 'is-header-sub', '暂未分配给任何学生。上方选定学生即可分配并获取直达口语分栏的链接。');
+          hint.style.padding = '6px 2px';
+          body.append(hint);
+        } else {
+          const listEl = make('div', 'is-assign-list');
+          existing.forEach((a) => {
+            const row = make('div', 'is-assign-item');
+            const info = make('div', 'is-assign-item-info');
+            info.append(
+              make('strong', '', a.student),
+              make('span', '', a.show_answers
+                ? `有范文（${a.answer_band === '65' ? '仅 6.5' : (a.answer_band === '80' ? '仅 8.0' : '6.5/8.0 双档')}）${a.teacher_note ? ' · ' + a.teacher_note : ''}`
+                : `仅显示题目（学生不可见范文）${a.teacher_note ? ' · ' + a.teacher_note : ''}`)
+            );
+
+            const ctrls = make('div', 'is-assign-item-ctrls');
+            const swLbl = make('label', 'is-switch-label');
+            const rowSw = make('button', `is-switch${a.show_answers ? ' on' : ''}`);
+            rowSw.type = 'button';
+            rowSw.setAttribute('role', 'switch');
+            rowSw.setAttribute('aria-checked', String(Boolean(a.show_answers)));
+            rowSw.title = a.show_answers ? '点击关闭参考范文（仅给题目）' : '点击开启参考范文';
+            rowSw.addEventListener('click', async () => {
+              await updateSpeakingAssignment(a.id, { show_answers: !a.show_answers });
+              renderDialogContent();
+            });
+            swLbl.append(rowSw, make('span', '', a.show_answers ? '有范文' : '无范文'));
+            ctrls.append(swLbl);
+
+            if (a.show_answers) {
+              const bSel = make('select', 'is-select');
+              bSel.style.height = '26px';
+              bSel.style.fontSize = '11.5px';
+              [['both', '双档'], ['65', '仅6.5'], ['80', '仅8.0']].forEach(([v, lbl]) => {
+                const o = make('option', '', lbl);
+                o.value = v;
+                if ((a.answer_band || 'both') === v) o.selected = true;
+                bSel.append(o);
+              });
+              bSel.addEventListener('change', async () => {
+                await updateSpeakingAssignment(a.id, { answer_band: bSel.value });
+                renderDialogContent();
+              });
+              ctrls.append(bSel);
+            }
+
+            ctrls.append(
+              makeIconBtn('is-icon-btn sm', SVG.link, () => void copyStudentSpeakingLink(a.student), `复制「${a.student}」的口语学习链接`),
+              makeIconBtn('is-icon-btn sm', SVG.trash, async () => {
+                await removeSpeakingAssignment(a.id);
+                renderDialogContent();
+              }, `取消分配给「${a.student}」`)
+            );
+
+            row.append(info, ctrls);
+            listEl.append(row);
+          });
+          body.append(listEl);
+        }
+      };
+
+      renderDialogContent();
+
+      const foot = make('div', 'is-dialog-foot');
+      foot.append(makeBtn('is-btn sm pri', '完成', () => dlg.close()));
+      dlg.append(head, body, foot);
+      document.body.append(dlg);
+      dlg.showModal();
+    }
+
+    function openStudentManagerDialog(student) {
+      if (!student) return;
+      document.querySelectorAll('dialog.is-dialog').forEach((d) => d.remove());
+      const dlg = make('dialog', 'is-dialog');
+      attachLightDismiss(dlg);
+
+      const head = make('div', 'is-dialog-head');
+      head.append(
+        make('h3', '', `管理学生口语清单 · ${student}`),
+        makeIconBtn('is-icon-btn sm', SVG.close, () => dlg.close(), '关闭')
+      );
+
+      const body = make('div', 'is-dialog-body');
+
+      const renderMgr = () => {
+        body.textContent = '';
+        const list = getAssignmentsForStudent(student);
+        const portal = state.studentPortals.get(student);
+        const portalUrl = portal?.code ? coreMod.buildStudentSpeakingPortalUrl(portal.code) : '';
+
+        const linkBar = make('div', 'is-assign-link-bar');
+        linkBar.append(
+          make('span', 'is-assign-link-url', portalUrl || '点击右侧自动生成该生「每日积累 · 口语」常驻链接')
+        );
+        const lActs = make('div', 'is-bar-right');
+        lActs.append(makeBtn('is-btn sm pri', '复制学生链接', async () => {
+          const url = await copyStudentSpeakingLink(student);
+          if (url && !portalUrl) renderMgr();
+        }));
+        if (portalUrl) {
+          lActs.append(makeIconLink('is-icon-btn sm', portalUrl, SVG.external, '新窗口预览学生看到的口语页面'));
+        }
+        linkBar.append(lActs);
+        body.append(linkBar);
+
+        const bulkRow = make('div', 'is-assign-row-inline');
+        bulkRow.append(make('span', 'is-sec-title', `已分配 ${list.length} 道口语话题`));
+        if (list.length) {
+          const bulkBtns = make('div', 'is-bar-right');
+          bulkBtns.append(
+            makeBtn('is-btn sm ghost', '全部开范文', async () => {
+              await Promise.all(list.filter((a) => !a.show_answers).map((a) => updateSpeakingAssignment(a.id, { show_answers: true }, { silent: true })));
+              showToast(`已为「${student}」全部开启参考范文`);
+              renderMgr();
+            }),
+            makeBtn('is-btn sm ghost', '全部仅题目', async () => {
+              await Promise.all(list.filter((a) => a.show_answers).map((a) => updateSpeakingAssignment(a.id, { show_answers: false }, { silent: true })));
+              showToast(`已为「${student}」全部关闭参考范文`);
+              renderMgr();
+            })
+          );
+          bulkRow.append(bulkBtns);
+        }
+        body.append(bulkRow);
+
+        if (!list.length) {
+          body.append(make('div', 'is-header-sub', '该生当前没有已分配的口语话题。'));
+        } else {
+          const listEl = make('div', 'is-assign-list');
+          list.forEach((a) => {
+            const topic = getTopicBySlug(a.topic_slug);
+            const row = make('div', 'is-assign-item');
+            const info = make('div', 'is-assign-item-info');
+            info.append(
+              make('strong', '', topic ? `${topic.title_en} ${topic.title_zh}` : a.topic_slug),
+              make('span', '', topic ? `${topic.part === 'part1' ? 'Part 1' : 'Part 2 & 3'} · ${topic.category}` : '')
+            );
+
+            const ctrls = make('div', 'is-assign-item-ctrls');
+            const swLbl = make('label', 'is-switch-label');
+            const rowSw = make('button', `is-switch${a.show_answers ? ' on' : ''}`);
+            rowSw.type = 'button';
+            rowSw.setAttribute('role', 'switch');
+            rowSw.setAttribute('aria-checked', String(Boolean(a.show_answers)));
+            rowSw.addEventListener('click', async () => {
+              await updateSpeakingAssignment(a.id, { show_answers: !a.show_answers });
+              renderMgr();
+            });
+            swLbl.append(rowSw, make('span', '', a.show_answers ? '有范文' : '无范文'));
+            ctrls.append(swLbl);
+
+            if (a.show_answers) {
+              const bSel = make('select', 'is-select');
+              bSel.style.height = '26px';
+              bSel.style.fontSize = '11.5px';
+              [['both', '双档'], ['65', '仅6.5'], ['80', '仅8.0']].forEach(([v, lbl]) => {
+                const o = make('option', '', lbl);
+                o.value = v;
+                if ((a.answer_band || 'both') === v) o.selected = true;
+                bSel.append(o);
+              });
+              bSel.addEventListener('change', async () => {
+                await updateSpeakingAssignment(a.id, { answer_band: bSel.value });
+                renderMgr();
+              });
+              ctrls.append(bSel);
+            }
+
+            ctrls.append(
+              makeIconBtn('is-icon-btn sm', SVG.trash, async () => {
+                await removeSpeakingAssignment(a.id);
+                renderMgr();
+              }, '取消分配')
+            );
+            row.append(info, ctrls);
+            listEl.append(row);
+          });
+          body.append(listEl);
+        }
+      };
+
+      renderMgr();
+
+      const foot = make('div', 'is-dialog-foot');
+      foot.append(makeBtn('is-btn sm pri', '完成', () => dlg.close()));
+      dlg.append(head, body, foot);
+      document.body.append(dlg);
+      dlg.showModal();
     }
 
     async function savePersonalPatch(slug, patch, { silent = false } = {}) {
@@ -1327,8 +1928,16 @@
         b.addEventListener('click', () => void savePersonalPatch(topic.slug, { study_status: st.key }));
         statusSeg.append(b);
       });
+      const topicAssigns = getAssignmentsForTopic(topic.slug);
       right.append(
         statusSeg,
+        makeIconBtn(
+          `is-icon-btn${topicAssigns.length ? ' assign-on' : ''}`,
+          SVG.assign,
+          () => openAssignTopicDialog(topic),
+          topicAssigns.length ? `已分配给 ${topicAssigns.length} 位学生（点击管理有无范文与链接）` : '分配给学生（可开关有无范文）',
+          { pressed: topicAssigns.length > 0 }
+        ),
         makeIconBtn(
           `is-icon-btn${topic.is_starred ? ' star-on' : ''}`,
           topic.is_starred ? SVG.starFill : SVG.star,
@@ -1821,8 +2430,12 @@
       divider.style.cssText = 'color:var(--is-muted);padding:0 2px';
       row3.append(divider);
 
+      const assignedSlugsAll = getAllAssignedSlugSet('');
+      const assignedStudents = coreMod.collectAssignedStudents(state.assignments);
+
       [
         ['all', '全部状态'],
+        ['assigned', `已分配 ${assignedSlugsAll.size}`],
         ['starred', `收藏 ${stats.starred}`],
         ['high_freq', `高频 ${stats.highFreq}`],
         ['prepared', `已备课 ${stats.prepared}`],
@@ -1838,6 +2451,33 @@
         row3.append(b);
       });
       controls.append(row3);
+
+      // Optional Row: Assigned Students quick-filter & link management strip
+      if (assignedStudents.length) {
+        const aStrip = make('div', 'is-assign-strip');
+        const aLeft = make('div', 'is-assign-strip-left');
+        aLeft.append(make('span', 'is-story-label', '已分配学生'));
+        assignedStudents.forEach(({ student, count }) => {
+          const on = state.assignedStudent === student;
+          const b = make('button', `is-pill sub${on ? ' on' : ''}`);
+          b.type = 'button';
+          b.append(document.createTextNode(student), make('span', 'cnt', String(count)));
+          b.addEventListener('click', () => {
+            state.assignedStudent = on ? '' : student;
+            renderBodyOnly();
+          });
+          aLeft.append(b);
+        });
+        const aRight = make('div', 'is-assign-strip-right');
+        if (state.assignedStudent) {
+          aRight.append(
+            makeBtn('is-btn sm', `复制「${state.assignedStudent}」口语链接`, () => void copyStudentSpeakingLink(state.assignedStudent), { svg: SVG.link }),
+            makeBtn('is-btn sm pri', '开关范文 / 管理', () => openStudentManagerDialog(state.assignedStudent))
+          );
+        }
+        aStrip.append(aLeft, aRight);
+        controls.append(aStrip);
+      }
 
       // Optional Row 4: Story-linking tag strip (shows once user tags >=1 topic)
       if (storyTags.length) {
@@ -1865,13 +2505,14 @@
       mSpan.innerHTML = `当前显示 <b>${filtered.length}</b> / ${stats.total} 题 · 已掌握 <b>${stats.mastered}</b> · 已备课 <b>${stats.prepared}</b>`;
       nums.append(mSpan);
       summary.append(nums);
-      if (state.part !== 'all' || state.category !== 'all' || state.freshness !== 'all' || state.tagFilter !== 'all' || state.storyTag || state.query.trim()) {
+      if (state.part !== 'all' || state.category !== 'all' || state.freshness !== 'all' || state.tagFilter !== 'all' || state.storyTag || state.assignedStudent || state.query.trim()) {
         summary.append(makeBtn('is-btn sm ghost', '清空筛选', () => {
           state.part = 'all';
           state.category = 'all';
           state.freshness = 'all';
           state.tagFilter = 'all';
           state.storyTag = '';
+          state.assignedStudent = '';
           state.query = '';
           syncTopbarControls();
           renderBodyOnly();
@@ -1891,10 +2532,11 @@
         return;
       }
 
-      // Topic cards grid (full selectable questions + one-click copy in exact format)
+      // Topic cards grid (full selectable questions + one-click copy + assign to student)
       const grid = make('div', 'is-grid');
       for (const topic of filtered) {
         const card = make('article', 'is-card');
+        const topicAssigns = getAssignmentsForTopic(topic.slug);
 
         const top = make('div', 'is-card-top');
         const badges = make('div', 'is-badges');
@@ -1907,8 +2549,30 @@
         if (topic.study_status === 'mastered') badges.append(make('span', 'is-tag status-mastered', '已掌握'));
         else if (topic.study_status === 'prepared') badges.append(make('span', 'is-tag status-prepared', '已备课'));
         if (coreMod.hasCustomContent(topic)) badges.append(make('span', 'is-tag custom', '已笔记'));
+        if (topicAssigns.length) {
+          const labelTxt = topicAssigns.length === 1
+            ? `已分 ${topicAssigns[0].student}${topicAssigns[0].show_answers ? '·有范文' : '·仅题'}`
+            : `已分 ${topicAssigns.length} 人`;
+          const aTag = make('span', 'is-tag assigned', labelTxt);
+          aTag.title = '点击管理已分配学生与有无范文开关';
+          aTag.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openAssignTopicDialog(topic);
+          });
+          badges.append(aTag);
+        }
 
         const quick = make('div', 'is-card-quick');
+        const assignBtn = makeIconBtn(
+          `is-icon-btn sm${topicAssigns.length ? ' assign-on' : ''}`,
+          SVG.assign,
+          (e) => {
+            e.stopPropagation();
+            openAssignTopicDialog(topic);
+          },
+          topicAssigns.length ? `已分配给 ${topicAssigns.length} 人（管理有无范文与链接）` : '分配给学生（可开关有无范文）',
+          { pressed: topicAssigns.length > 0 }
+        );
         const copyQBtn = makeIconBtn(
           'is-icon-btn sm',
           SVG.copy,
@@ -1941,7 +2605,7 @@
           topic.is_high_freq ? '取消高频' : '标高频',
           { pressed: topic.is_high_freq }
         );
-        quick.append(copyQBtn, copyImgBtn, starBtn, hotBtn);
+        quick.append(assignBtn, copyQBtn, copyImgBtn, starBtn, hotBtn);
         top.append(badges, quick);
 
         // Selectable bilingual title row (matches reference screenshot: English Title + 中文标题)

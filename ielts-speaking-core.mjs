@@ -132,6 +132,46 @@ export function buildSearchHaystack(topic) {
   return parts.filter(Boolean).join(' ').toLowerCase();
 }
 
+export const PORTAL_CODE_ALPHABET = '23456789abcdefghjkmnpqrstuvwxyz';
+
+export function generatePortalCode(len = 12) {
+  const n = Math.max(10, Math.min(16, Number(len) || 12));
+  const bytes = new Uint8Array(n);
+  if (globalThis.crypto?.getRandomValues) {
+    globalThis.crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < n; i++) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  let out = '';
+  for (let i = 0; i < n; i++) out += PORTAL_CODE_ALPHABET[bytes[i] % PORTAL_CODE_ALPHABET.length];
+  return out;
+}
+
+export function buildStudentSpeakingPortalUrl(code, baseUrl = 'https://wayon-edu.github.io/') {
+  const cleanCode = String(code || '').trim();
+  if (!/^[A-Za-z0-9]{10,16}$/.test(cleanCode)) return '';
+  const base = String(baseUrl || 'https://wayon-edu.github.io/').replace(/\/+$/, '');
+  return `${base}/vocab-list.html?p=${encodeURIComponent(cleanCode)}&tab=speaking`;
+}
+
+export function collectAssignedStudents(assignments = []) {
+  const map = new Map();
+  for (const a of (Array.isArray(assignments) ? assignments : [])) {
+    const name = String(a?.student || '').trim();
+    if (!name) continue;
+    const prev = map.get(name) || { student: name, count: 0, withAnswersCount: 0, slugs: new Set() };
+    if (a.topic_slug && !prev.slugs.has(a.topic_slug)) {
+      prev.slugs.add(a.topic_slug);
+      prev.count += 1;
+      if (a.show_answers) prev.withAnswersCount += 1;
+    }
+    map.set(name, prev);
+  }
+  return [...map.values()]
+    .map(({ student, count, withAnswersCount }) => ({ student, count, withAnswersCount }))
+    .sort((a, b) => (b.count - a.count) || a.student.localeCompare(b.student, 'zh'));
+}
+
 export function filterTopics(topics = [], filters = {}) {
   const {
     season = 'all',
@@ -140,6 +180,7 @@ export function filterTopics(topics = [], filters = {}) {
     freshness = 'all',
     tagFilter = 'all',
     storyTag = '',
+    assignedSlugs = null,
     onlyActive = true,
     query = '',
   } = filters || {};
@@ -163,6 +204,11 @@ export function filterTopics(topics = [], filters = {}) {
     if (tagFilter === 'prepared' && t.study_status !== 'prepared') return false;
     if (tagFilter === 'mastered' && t.study_status !== 'mastered') return false;
     if (tagFilter === 'customized' && !hasCustomContent(t)) return false;
+    if (tagFilter === 'assigned' && !(assignedSlugs && assignedSlugs.has(t.slug))) return false;
+
+    if (assignedSlugs && tagFilter !== 'assigned' && filters.assignedStudent) {
+      if (!assignedSlugs.has(t.slug)) return false;
+    }
 
     if (targetStory) {
       const tags = Array.isArray(t.story_tags) ? t.story_tags : [];
