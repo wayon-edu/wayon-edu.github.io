@@ -4880,9 +4880,10 @@
       vocab: '查看学生生词本与词库管理',
       passages: '浏览 150 篇托福晨读美文并派发给学生',
       ielts: '个人雅思阅读题库：二刷做题、左右分栏拖动与错题分析',
+      speaking: '雅思实考口语当季话题卡：按 Part 1 / Part 2&3 分类，含 6.5/8.0 双档标准范文、计时模拟、朗读与串题笔记',
       supplements: '轻量化补充抽查与默写卷库：一键打印学生卷、乱序重测与答案速查',
     };
-    [['vocab', '词库'], ['passages', '美文'], ['ielts', '题库'], ['supplements', '补充']].forEach(([k, label]) => {
+    [['vocab', '词库'], ['passages', '美文'], ['ielts', '题库'], ['speaking', '口语'], ['supplements', '补充']].forEach(([k, label]) => {
       const b = btnSpan(libraryView === k ? 'on' : '', label, () => {
         if (libraryView !== k) vocabQuery = '';
         libraryView = k;
@@ -4912,6 +4913,20 @@
         spApi.renderLibrarySupplements(body, topbarRight);
       } else {
         body.append(make('div', 'fb-card fb-meta', '补充抽查模块加载中，请稍候刷新重试'));
+      }
+      return;
+    }
+
+    if (libraryView === 'speaking') {
+      const topbarRight = make('div', 'fb-topbar-right fb-search-group');
+      head.append(topbarRight);
+      const body = make('div', 'lib-speaking-body');
+      libraryRoot.append(body);
+      const isApi = globalThis.wayonIeltsSpeaking;
+      if (typeof isApi?.renderLibrarySpeaking === 'function') {
+        isApi.renderLibrarySpeaking(body, topbarRight);
+      } else {
+        body.append(make('div', 'fb-card fb-meta', '雅思口语题库模块加载中，请稍候刷新重试'));
       }
       return;
     }
@@ -10994,7 +11009,7 @@
     globalThis.wayonMemo?.close?.();
     globalThis.wayonMockExams?.close?.();
     globalThis.wayonAircon?.close?.();
-    if (subView === 'vocab' || subView === 'passages' || subView === 'ielts' || subView === 'supplements') {
+    if (subView === 'vocab' || subView === 'passages' || subView === 'ielts' || subView === 'speaking' || subView === 'supplements') {
       if (libraryView !== subView) { vocabQuery = ''; vocabGroupOpen = null; }
       libraryView = subView;
     }
@@ -11103,6 +11118,7 @@
       const h = String(globalThis.location?.hash || '').toLowerCase();
       if (h === '#library' || h === '#vocab') openLibrary('vocab');
       else if (h === '#reading-library' || h === '#passages') openLibrary('passages');
+      else if (h === '#speaking' || h === '#ielts-speaking') openLibrary('speaking');
     };
     globalThis.window?.addEventListener?.('hashchange', checkLibraryHash);
     checkLibraryHash();

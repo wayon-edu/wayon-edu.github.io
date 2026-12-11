@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Wayon-edu · 雅思口语实考题库</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./favicon-180.png">
+  <script>
+    (function () {
+      try {
+        var t = new URLSearchParams(window.location.search).get('theme') || localStorage.getItem('wayon-theme');
+        if (t === 'dark' || t === 'light') {
+          document.documentElement.setAttribute('data-theme', t);
+          var m = document.querySelector('meta[name="color-scheme"]');
+          if (m) m.setAttribute('content', t);
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <link id="wayon-ielts-speaking-css" rel="stylesheet" href="./ielts-speaking.css?v=20261211-01">
+</head>
+<body class="is-standalone-page">
+  <div class="is-standalone-shell">
+    <header class="is-standalone-head">
+      <div class="is-standalone-brand">
+        <span class="is-code-badge">雅思口语实考题库</span>
+        <span id="is-header-season" class="is-header-sub"></span>
+      </div>
+      <div id="is-header-right" class="is-ws-group">
+        <a href="./" class="is-btn sm">← 返回工作台</a>
+      </div>
+    </header>
+    <main id="is-standalone-root" class="is-standalone-main"></main>
+  </div>
+
+  <script defer src="./ielts-speaking.js?v=20261211-01"></script>
+  <script type="module">
+    const root = document.getElementById('is-standalone-root');
+    const headerRight = document.getElementById('is-header-right');
+    const headerSeason = document.getElementById('is-header-season');
+    const within = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('连接超时')), ms))]);
+
+    async function loadSdk() {
+      const urls = [
+        './supabase-js-2.49.4.mjs',
+        'https://esm.sh/@supabase/supabase-js@2.49.4',
+      ];
+      let last;
+      for (const u of urls) {
+        try { return await within(import(u), 15000); } catch (e) { last = e; }
+      }
+      throw last || new Error('SDK 不可用');
+    }
+
+    async function boot() {
+      try {
+        const [sdk, cfgResp] = await Promise.all([
+          loadSdk(),
+          within(fetch('./checks-public-config.json', { cache: 'no-store' }), 12000),
+        ]);
+        if (!cfgResp.ok) throw new Error('无法读取公共配置');
+        const cfg = await cfgResp.json();
+        const client = sdk.createClient(cfg.url, cfg.key);
+        let tries = 0;
+        while (!globalThis.wayonIeltsSpeaking && tries < 40) {
+          await new Promise((r) => setTimeout(r, 50));
+          tries += 1;
+        }
+        if (!globalThis.wayonIeltsSpeaking) throw new Error('口语题库脚本未加载');
+        await globalThis.wayonIeltsSpeaking.mountStandalone({
+          container: root,
+          client,
+          headerRight,
+          headerSeason,
+        });
+      } catch (err) {
+        const box = document.createElement('div');
+        box.className = 'is-empty-card';
+        const h = document.createElement('h3');
+        h.textContent = '无法载入雅思口语题库';
+        const p = document.createElement('p');
+        p.textContent = String(err?.message || err || '请检查网络后重试');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'is-btn pri';
+        btn.textContent = '重试';
+        btn.onclick = () => location.reload();
+        box.append(h, p, btn);
+        root.replaceChildren(box);
+      }
+    }
+    boot();
+  </script>
+</body>
+</html>
