@@ -1226,7 +1226,8 @@
     };
     const distinctLessonIds = new Set(list.map(w => w?.lesson_id).filter(Boolean));
     const distinctSubjects = new Set(list.map(itemSubject).filter(Boolean));
-    const isCombined = distinctLessonIds.size >= 2 || distinctSubjects.size >= 2;
+    const allowGroup = opts?.groupByLesson !== false && !isMultiBatchPhase(opts?.phase);
+    const isCombined = allowGroup && (distinctLessonIds.size >= 2 || distinctSubjects.size >= 2);
 
     if (!isCombined) {
       const lines = [title, ''];
@@ -9162,7 +9163,7 @@
         if (replaceAll && prevSeed) {
           next.push({...prevSeed, word: capWord(p.word), pos: p.pos || prevSeed.pos || '', meaning: p.meaning !== undefined ? p.meaning : (prevSeed.meaning || '')});
         } else if (hit) {
-          const base = {...fromRow(hit), lesson_id: prevSeed?.lesson_id || null};
+          const base = {...fromRow(hit), lesson_id: prevSeed?.lesson_id || null, ...(phase === '补充' ? {subject: ''} : {})};
           const pMeta = entryMeta(p);
           const keepPasted = Boolean(p.meaning || p.pos || pMeta?.section === '发音');
           if (keepPasted) {
@@ -9670,7 +9671,7 @@
       const copyBtn = iconBtn('vq-copy', SVG_ICON.copy, null, '复制词单', '复制词单');
       let copyResetTimer = 0;
       copyBtn.onclick = async () => {
-        const text = selectedListCopyText(student, phase, sourceItems);
+        const text = selectedListCopyText(student, phase, sourceItems, day);
         if (!sourceItems.length || !text) { flash('当前清单没有可复制的单词', true); return; }
         const ok = await copyPlain(text);
         if (ok) {
@@ -9732,7 +9733,11 @@
       await renderReadyRow();
     }
   }
-  const selectedListCopyText = (student, phase, sourceItems) => wordsCopyText('【' + displayStudent(student) + '】' + listLabel(sourceItems, phase), sourceItems, {groupByLesson: !isMultiBatchPhase(phase), phase});
+  const selectedListCopyText = (student, phase, sourceItems, day) => {
+    const copyDay = day || curDay();
+    const dateSuffix = phase === '补充' && copyDay ? ' ' + md(copyDay) : '';
+    return wordsCopyText('【' + displayStudent(student) + '】' + listLabel(sourceItems, phase) + dateSuffix, sourceItems, {groupByLesson: !isMultiBatchPhase(phase), phase});
+  };
   function listLabel(items, phase) {
     if (phase === '补充') return '补充单词';
     if (phase === '错词') return '错词复抽';
@@ -10700,7 +10705,7 @@
     const copyPair = make('div', 'vx-copy-pair');
     copyPair.append(
       makeQuizShareBtn(),
-      makeQuizCopyBtn('vx-copy-all', SVG_ICON.copy, '复制全部词单（含中文）', () => selectedListCopyText(student, phase, orderedItems), '当前清单没有可复制的单词', '项', '复制全部词单', () => '已复制 ' + orderedItems.length + ' 项'),
+      makeQuizCopyBtn('vx-copy-all', SVG_ICON.copy, '复制全部词单（含中文）', () => selectedListCopyText(student, phase, orderedItems, listDay), '当前清单没有可复制的单词', '项', '复制全部词单', () => '已复制 ' + orderedItems.length + ' 项'),
       makeQuizCopyBtn('vx-copy-en', SVG_ICON.copyEn, '复制所有英文单词', () => quizAllEnglishText(orderedItems), '当前清单没有可复制的英文单词', '个英文单词', '复制所有英文单词'),
       makeQuizCopyBtn('vx-copy-zh', SVG_ICON.copyZh, '复制所有中文', () => quizAllChineseText(orderedItems), '当前清单没有可复制的中文', '条中文', '复制所有中文')
     );
