@@ -349,6 +349,89 @@ export function formatQuestionsForCopy(topic) {
   return lines.join('\n').trim();
 }
 
+export function buildQuestionCardModel(topic) {
+  if (!topic) {
+    return { titleLine: '', filenameBase: 'ielts-speaking-card', part: 'part1', blocks: [] };
+  }
+  const titleLine = [String(topic.title_en || '').trim(), String(topic.title_zh || '').trim()]
+    .filter(Boolean)
+    .join(' ');
+  const safeSlug = String(topic.slug || slugifyTopic(topic.part, topic.title_en) || 'ielts-speaking')
+    .replace(/[^a-z0-9_-]+/gi, '-')
+    .replace(/^-+|-+$/g, '') || 'ielts-speaking';
+  const blocks = [];
+
+  if (topic.part === 'part1') {
+    for (const q of (topic.questions || [])) {
+      const qt = String(q?.q || '').trim();
+      if (qt) blocks.push({ kind: 'question', text: qt });
+    }
+  } else {
+    const cc = topic.cue_card || {};
+    const prompt = String(cc.prompt || '').trim();
+    if (prompt) blocks.push({ kind: 'prompt', text: prompt });
+    const bullets = Array.isArray(cc.bullets)
+      ? cc.bullets.map((b) => String(b || '').trim()).filter(Boolean)
+      : [];
+    if (bullets.length) {
+      blocks.push({ kind: 'sublabel', text: 'You should say:' });
+      for (const b of bullets) blocks.push({ kind: 'bullet', text: b });
+    }
+    const p3 = Array.isArray(topic.part3_questions)
+      ? topic.part3_questions.map((q) => String(q?.q || '').trim()).filter(Boolean)
+      : [];
+    if (p3.length) {
+      blocks.push({ kind: 'section', text: 'Part 3' });
+      for (const q of p3) blocks.push({ kind: 'question', text: q });
+    }
+  }
+
+  return {
+    titleLine,
+    filenameBase: `${safeSlug}-card`,
+    part: topic.part === 'part1' ? 'part1' : 'part2_3',
+    blocks,
+  };
+}
+
+export function wrapCardText(text, maxWidth, measureFn) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return [];
+  if (measureFn(clean) <= maxWidth) return [clean];
+  const tokens = clean.match(/[A-Za-z0-9''’\-]+[^\sA-Za-z0-9\u4e00-\u9fff]*|\s+|./gu) || [];
+  const lines = [];
+  let cur = '';
+  for (const tok of tokens) {
+    if (!cur && /^\s+$/.test(tok)) continue;
+    const cand = cur + tok;
+    if (measureFn(cand) <= maxWidth) {
+      cur = cand;
+      continue;
+    }
+    if (cur.trim()) {
+      lines.push(cur.trimEnd());
+      cur = '';
+      if (/^\s+$/.test(tok)) continue;
+    }
+    if (measureFn(tok) <= maxWidth) {
+      cur = tok;
+    } else {
+      let piece = '';
+      for (const ch of Array.from(tok)) {
+        if (piece && measureFn(piece + ch) > maxWidth) {
+          lines.push(piece);
+          piece = ch;
+        } else {
+          piece += ch;
+        }
+      }
+      cur = piece;
+    }
+  }
+  if (cur.trim()) lines.push(cur.trimEnd());
+  return lines;
+}
+
 export function splitSpeechChunks(text, maxLen = 170) {
   const clean = String(text || '').replace(/\s+/g, ' ').trim();
   if (!clean) return [];

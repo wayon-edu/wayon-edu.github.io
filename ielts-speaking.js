@@ -3,7 +3,7 @@
 (() => {
   if (globalThis.wayonIeltsSpeaking || typeof document === 'undefined') return;
 
-  const ASSET_VER = '20261211-02';
+  const ASSET_VER = '20261211-04';
   const STANDALONE_URL = './ielts-speaking.html';
   const CLOUD_TIMEOUT_MS = 25000;
   const PREFS_KEY = 'wayon-ielts-speaking-prefs-v1';
@@ -20,6 +20,7 @@
     upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.5L12 4l4.5 4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
     print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V4h12v5"/><rect x="6" y="14" width="12" height="6" rx="1"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>',
     copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>',
+    imageCard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="9.5" r="1.4"/><path d="M20.5 15.5l-4.5-4.5-6.5 6.5"/><path d="M13.5 14l-2-2-4.5 4.5"/></svg>',
     copyDoc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>',
     edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -174,6 +175,161 @@
       showToast(label);
     } catch {
       showToast('复制失败，请手动选中复制', true);
+    }
+  }
+
+  function canvasToPngBlob(canvas) {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error('导出 PNG 失败'));
+      }, 'image/png');
+    });
+  }
+
+  function renderQuestionCardCanvas(topic) {
+    const model = coreMod.buildQuestionCardModel(topic);
+    const FONT_STACK = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", "Microsoft YaHei", sans-serif';
+    const BLUE = '#0077d4';
+    const INK = '#222226';
+    const SUB = '#6e6e73';
+    const LINE = '#e5e7eb';
+
+    const W = 700;
+    const DPR = 3;
+    const PAD_X = 48;
+    const PAD_TOP = 42;
+    const PAD_BOTTOM = 44;
+    const CONTENT_W = W - PAD_X * 2;
+
+    const scratch = document.createElement('canvas');
+    const mctx = scratch.getContext('2d');
+    const measure = (font, str) => {
+      mctx.font = font;
+      return mctx.measureText(str).width;
+    };
+
+    const FONT_TITLE = `italic 700 24px ${FONT_STACK}`;
+    const FONT_Q = `400 19.5px ${FONT_STACK}`;
+    const FONT_PROMPT = `600 19.5px ${FONT_STACK}`;
+    const FONT_SUB = `500 16.5px ${FONT_STACK}`;
+    const FONT_BULLET = `400 18.5px ${FONT_STACK}`;
+    const FONT_SEC = `italic 700 18.5px ${FONT_STACK}`;
+
+    const ops = [];
+    let y = PAD_TOP;
+
+    if (model.titleLine) {
+      const tLines = coreMod.wrapCardText(model.titleLine, CONTENT_W - 8, (s) => measure(FONT_TITLE, s));
+      tLines.forEach((ln) => {
+        ops.push({ type: 'text', x: PAD_X, y, font: FONT_TITLE, color: BLUE, text: ln });
+        y += 34;
+      });
+      if (model.blocks.length) y += 20;
+    }
+
+    const blocks = model.blocks || [];
+    blocks.forEach((blk, idx) => {
+      const isLast = idx === blocks.length - 1;
+      if (blk.kind === 'question') {
+        const lines = coreMod.wrapCardText(blk.text, CONTENT_W, (s) => measure(FONT_Q, s));
+        lines.forEach((ln) => {
+          ops.push({ type: 'text', x: PAD_X, y, font: FONT_Q, color: INK, text: ln });
+          y += 29;
+        });
+        if (!isLast) y += 18;
+      } else if (blk.kind === 'prompt') {
+        const lines = coreMod.wrapCardText(blk.text, CONTENT_W, (s) => measure(FONT_PROMPT, s));
+        lines.forEach((ln) => {
+          ops.push({ type: 'text', x: PAD_X, y, font: FONT_PROMPT, color: '#18181b', text: ln });
+          y += 29;
+        });
+        if (!isLast) y += 14;
+      } else if (blk.kind === 'sublabel') {
+        ops.push({ type: 'text', x: PAD_X, y, font: FONT_SUB, color: SUB, text: blk.text });
+        y += 24;
+        if (!isLast) y += 8;
+      } else if (blk.kind === 'bullet') {
+        const lines = coreMod.wrapCardText(blk.text, CONTENT_W - 20, (s) => measure(FONT_BULLET, s));
+        lines.forEach((ln, li) => {
+          if (li === 0) ops.push({ type: 'text', x: PAD_X + 2, y, font: FONT_BULLET, color: SUB, text: '•' });
+          ops.push({ type: 'text', x: PAD_X + 20, y, font: FONT_BULLET, color: INK, text: ln });
+          y += 27;
+        });
+        if (!isLast) y += 8;
+      } else if (blk.kind === 'section') {
+        y += 12;
+        ops.push({ type: 'line', x1: PAD_X, x2: W - PAD_X, y, color: LINE });
+        y += 18;
+        ops.push({ type: 'text', x: PAD_X, y, font: FONT_SEC, color: BLUE, text: blk.text });
+        y += 28;
+        if (!isLast) y += 10;
+      }
+    });
+
+    const totalH = Math.max(160, Math.ceil(y + PAD_BOTTOM));
+    const canvas = document.createElement('canvas');
+    canvas.width = W * DPR;
+    canvas.height = totalH * DPR;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(DPR, DPR);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, totalH);
+    ctx.textBaseline = 'top';
+
+    for (const op of ops) {
+      if (op.type === 'line') {
+        ctx.strokeStyle = op.color;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(op.x1, op.y + 0.5);
+        ctx.lineTo(op.x2, op.y + 0.5);
+        ctx.stroke();
+      } else {
+        ctx.font = op.font;
+        ctx.fillStyle = op.color;
+        ctx.fillText(op.text, op.x, op.y);
+      }
+    }
+    return { canvas, filenameBase: model.filenameBase };
+  }
+
+  async function copyQuestionCardImage(topic, btn = null) {
+    if (!topic) return;
+    if (btn) btn.disabled = true;
+    try {
+      const { canvas, filenameBase } = renderQuestionCardCanvas(topic);
+      const blobPromise = canvasToPngBlob(canvas);
+      if (navigator.clipboard && typeof ClipboardItem !== 'undefined' && navigator.clipboard.write) {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]);
+          showToast('已复制高清题卡图，可直接粘贴发微信！');
+          return;
+        } catch (_) {
+          try {
+            const blob = await blobPromise;
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            showToast('已复制高清题卡图，可直接粘贴发微信！');
+            return;
+          } catch (_err2) {
+            // Fall through to automatic PNG download
+          }
+        }
+      }
+      const blob = await blobPromise;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${filenameBase}.png`;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 20000);
+      showToast('当前浏览器不支持直接复制图片，已为您自动下载题卡 PNG');
+    } catch (err) {
+      showToast(`生成题卡图失败：${err?.message || '请稍后重试'}`, true);
+    } finally {
+      if (btn) btn.disabled = false;
     }
   }
 
@@ -1190,7 +1346,10 @@
         makeIconBtn('is-icon-btn', SVG.copy, () => {
           const txt = coreMod.formatQuestionsForCopy(topic);
           void copyText(txt, '已复制完整题目');
-        }, '复制纯题目（标题+问题）'),
+        }, '复制纯文字题目（标题+问题）'),
+        makeIconBtn('is-icon-btn', SVG.imageCard, (e) => {
+          void copyQuestionCardImage(topic, e.currentTarget);
+        }, '复制高清题卡图（⌘+V 发微信）'),
         makeIconBtn('is-icon-btn', SVG.copyDoc, () => {
           const txt = coreMod.formatTopicForCopy(topic, { band: state.band, includeZh: state.showZh });
           void copyText(txt, '已复制题面与参考答案');
@@ -1757,7 +1916,16 @@
             e.stopPropagation();
             void copyText(coreMod.formatQuestionsForCopy(topic), '已复制完整题目');
           },
-          '复制完整题目（标题+问题）'
+          '复制纯文字题目（标题+问题）'
+        );
+        const copyImgBtn = makeIconBtn(
+          'is-icon-btn sm',
+          SVG.imageCard,
+          (e) => {
+            e.stopPropagation();
+            void copyQuestionCardImage(topic, e.currentTarget);
+          },
+          '复制高清题卡图（⌘+V 发微信）'
         );
         const starBtn = makeIconBtn(
           `is-icon-btn sm${topic.is_starred ? ' star-on' : ''}`,
@@ -1773,7 +1941,7 @@
           topic.is_high_freq ? '取消高频' : '标高频',
           { pressed: topic.is_high_freq }
         );
-        quick.append(copyQBtn, starBtn, hotBtn);
+        quick.append(copyQBtn, copyImgBtn, starBtn, hotBtn);
         top.append(badges, quick);
 
         // Selectable bilingual title row (matches reference screenshot: English Title + 中文标题)
