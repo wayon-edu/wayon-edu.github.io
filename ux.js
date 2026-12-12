@@ -7248,15 +7248,19 @@
     ['pointerdown', 'keydown', 'input'].forEach(t => document.addEventListener(t, () => { lastUser = Date.now(); }, true));
     const inList = n => (n.nodeType === 1 ? n : n.parentElement)?.closest?.('#list');
     const inNav = n => (n.nodeType === 1 ? n : n.parentElement)?.closest?.('#tabs, #subtabs, .sidebar-footer');
+    const UX_IGNORE_SEL = '#wayon-hover-tip, #feedback-panel, #library-panel, #memo-panel, #mocks-panel, #ledger-panel, .vx-overlay, #wayon-rules-dialog, .ldg-dialog, .mr-dialog, .sp-dialog, .is-dialog';
+    const isIgnoredTarget = n => Boolean((n?.nodeType === 1 ? n : n?.parentElement)?.closest?.(UX_IGNORE_SEL));
     new MutationObserver(records => {
-      if (records.some(r => r.target === document.body || inNav(r.target))) {
+      const relevant = Array.isArray(records) && records.length ? records.filter(r => r.target === document.body || !isIgnoredTarget(r.target)) : records;
+      if (Array.isArray(relevant) && !relevant.length) return;
+      if (relevant.some(r => r.target === document.body || inNav(r.target))) {
         try {
           if (page.mode && !document.body.dataset.airconOpen && !document.body.dataset.memoOpen && !document.body.dataset.feedbackOpen && !document.body.dataset.libraryOpen && !document.body.dataset.mocksOpen && !document.body.dataset.ledgerOpen) readCount(page.mode);
           decorateNav();
         } catch (e) { console.warn('ux nav:', e); }
       }
       schedule();
-      if (probing || Date.now() - probed < 1000 || Date.now() - lastUser < 800 || !records.some(r => inList(r.target))) return;
+      if (probing || Date.now() - probed < 1000 || Date.now() - lastUser < 800 || !relevant.some(r => inList(r.target))) return;
       clearTimeout(recount);
       recount = setTimeout(() => { if (Date.now() - lastUser >= 800) { probe(); apply(); } }, 1200);
     }).observe(document.body, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'data-mode', 'data-feedback-open', 'data-library-open', 'data-memo-open', 'data-mocks-open', 'data-ledger-open', 'data-ledger-space', 'data-aircon-open']});

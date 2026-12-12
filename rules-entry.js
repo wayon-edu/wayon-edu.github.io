@@ -184,7 +184,16 @@
   // Expose global trigger
   window.wayonOpenRules = openRulesModal;
 
-  const mountButtons = () => {
+  let earlyObs = null;
+  let bodyObs = null;
+  const mountButtons = (records) => {
+    if (Array.isArray(records) && records.length && document.getElementById('wayon-rules-btn')?.isConnected) {
+      const relevant = records.some(r => {
+        const el = r.target?.nodeType === 1 ? r.target : r.target?.parentElement;
+        return el === document.body || Boolean(el?.closest?.('.sidebar, .sidebar-footer'));
+      });
+      if (!relevant) return;
+    }
     // 1. Clean up any deprecated or extra buttons
     document.getElementById('wayon-rules-open-btn')?.remove();
     document.getElementById('wayon-rules-sidebar-btn')?.remove();
@@ -216,10 +225,12 @@
   };
 
   const startObserving = () => {
+    if (earlyObs) { earlyObs.disconnect(); earlyObs = null; }
     mountButtons();
     const target = document.body || document.documentElement;
-    if (target) {
-      new MutationObserver(mountButtons).observe(target, { childList: true, subtree: true });
+    if (target && !bodyObs) {
+      bodyObs = new MutationObserver(mountButtons);
+      bodyObs.observe(target, { childList: true, subtree: true });
     }
   };
 
@@ -228,12 +239,13 @@
     const rootEl = document.documentElement;
     if (rootEl) {
       try {
-        new MutationObserver(mountButtons).observe(rootEl, { childList: true, subtree: true });
+        earlyObs = new MutationObserver(mountButtons);
+        earlyObs.observe(rootEl, { childList: true, subtree: true });
       } catch {}
     }
   } else {
     startObserving();
   }
 
-  window.addEventListener('load', mountButtons);
+  window.addEventListener('load', () => mountButtons());
 })();

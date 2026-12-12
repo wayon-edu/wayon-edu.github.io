@@ -203,7 +203,16 @@
     if(health&&health.parentNode!==checksPanel)checksPanel.prepend(health);
     if(status.parentNode!==checksPanel)checksPanel.append(status);
   };
-  new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});
+  new MutationObserver(records=>{
+    if(Array.isArray(records)&&records.length&&tools.isConnected&&checks.isConnected&&status.parentNode===checksPanel){
+      const health=document.getElementById('schedule-health');
+      if(!health||health.parentNode===checksPanel){
+        const relevant=records.some(r=>{const el=r.target?.nodeType===1?r.target:r.target?.parentElement;return Boolean(el?.closest?.('.workspace-sub-bar, .workspace-top-bar'));});
+        if(!relevant)return;
+      }
+    }
+    mount();
+  }).observe(document.body,{childList:true,subtree:true});
   new MutationObserver(mount).observe(document.body,{attributes:true,attributeFilter:['data-mode','data-aircon-open','data-memo-open','data-feedback-open','data-mocks-open','data-ledger-open']});
   mount();
   // One read per page load; this does not start a refresh or poll a backend.

@@ -6567,7 +6567,18 @@
   // a browser cannot tell a finger on the trackpad from momentum, so a two-finger swipe can never feel attached.
   // On touch screens the row follows the finger (touchstart/move/end are exact) and snaps open or closed.
   // canSwipe() lets an opened lesson ignore touch swipes so its text can be read and scrolled.
+  let activeSwipe = null, swipeOutsideBound = false;
+  function ensureSwipeOutsideClose() {
+    if (swipeOutsideBound || typeof document === 'undefined' || !document.addEventListener) return;
+    swipeOutsideBound = true;
+    document.addEventListener('click', e => {
+      if (!activeSwipe) return;
+      if (!activeSwipe.wrap.isConnected) { activeSwipe = null; return; }
+      if (!activeSwipe.wrap.contains(e.target) && activeSwipe.wrap.classList.contains('open')) activeSwipe.settle(0);
+    });
+  }
   function swipeable(el, actions, canSwipe) {
+    ensureSwipeOutsideClose();
     const wrap = make('div', 'fb-swipe'), inner = make('div', 'fb-swipe-inner'), tray = make('div', 'fb-swipe-tray');
     inner.append(el); wrap.append(inner, tray);
     actions.forEach(a => { const b = make('button', 'fb-swipe-act ' + a.cls); b.type = 'button'; b.innerHTML = ICON[a.icon]; b.title = a.label; b.dataset.tip = a.label; b.setAttribute('aria-label', a.label); b.onclick = e => { e.stopPropagation(); settle(0); a.run(wrap); }; tray.append(b); });
@@ -6575,7 +6586,15 @@
     wrap.style.setProperty('--tray-w', (actions.length * 38 + 8) + 'px');   // the copy button makes room for every hover icon
     let x = 0, base = 0, x0 = null, y0 = 0, startX = 0, axis = null, lastT = 0, lastX = 0, v = 0;
     const paint = to => { x = to; inner.style.transform = to ? 'translate3d(' + to + 'px,0,0)' : ''; wrap.style.setProperty('--p', Math.min(1, -to / width).toFixed(3)); };
-    const settle = to => { wrap.classList.remove('dragging'); wrap.classList.toggle('open', to !== 0); paint(to); base = to; };
+    const settle = to => {
+      wrap.classList.remove('dragging'); wrap.classList.toggle('open', to !== 0); paint(to); base = to;
+      if (to !== 0) {
+        if (activeSwipe && activeSwipe.wrap !== wrap && activeSwipe.wrap.isConnected) activeSwipe.settle(0);
+        activeSwipe = {wrap, settle};
+      } else if (activeSwipe?.wrap === wrap) {
+        activeSwipe = null;
+      }
+    };
     wrap.addEventListener('touchstart', e => { if (canSwipe && !canSwipe()) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; startX = base; axis = null; lastT = 0; v = 0; }, {passive: true});
     wrap.addEventListener('touchmove', e => {
       if (x0 === null) return;
@@ -6586,7 +6605,6 @@
       const t = performance.now(); if (lastT) v = (x - lastX) / Math.max(1, t - lastT); lastT = t; lastX = x;
     }, {passive: true});
     wrap.addEventListener('touchend', () => { if (x0 === null) return; x0 = null; if (axis !== 'x') return; settle((v < -0.3 && x < -width * 0.2) || (x < -width * 0.5 && v <= 0.3) ? -width : 0); });
-    document.addEventListener('click', e => { if (!wrap.contains(e.target) && wrap.classList.contains('open')) settle(0); });
     return wrap;
   }
   // Collapse a row smoothly before the list is redrawn without it.
@@ -11140,7 +11158,16 @@
     document.addEventListener('keydown', e => {
       if (open && calOpen && e.key === 'Escape') { e.stopPropagation(); calOpen = false; renderPanel(); }
     });
-    mountObserver = new MutationObserver(mount);
+    mountObserver = new MutationObserver(records => {
+      if (Array.isArray(records) && records.length && document.getElementById('nav-feedback') && document.getElementById('nav-library') && root?.parentNode && libraryRoot?.parentNode) {
+        const relevant = records.some(r => {
+          const el = r.target?.nodeType === 1 ? r.target : r.target?.parentElement;
+          return el === document.body || Boolean(el?.closest?.('#tabs, #list'));
+        });
+        if (!relevant) return;
+      }
+      mount();
+    });
     mountObserver.observe(document.body, {childList: true, subtree: true});
     new MutationObserver(() => {
       const ds = document.body.dataset || {};

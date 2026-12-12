@@ -1367,7 +1367,7 @@
         const value = height + 'px';
         if (frame.style.getPropertyValue('--room-frame-height') !== value) frame.style.setProperty('--room-frame-height', value);
       };
-      const schedule = () => { if (!scheduled) { scheduled = true; requestAnimationFrame(fit); } };
+      const schedule = () => { if (!scheduled && document.getElementById('classroom-frame')) { scheduled = true; requestAnimationFrame(fit); } };
       if (typeof MutationObserver === 'function') {
         new MutationObserver(schedule).observe(document.body, {childList: true, subtree: true});
         if (document.documentElement) new MutationObserver(syncFrameTheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});

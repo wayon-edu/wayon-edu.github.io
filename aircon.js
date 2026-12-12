@@ -380,7 +380,13 @@
     window.addEventListener?.('wayon-refresh-updated',()=>{if(isOpen)render();});
     window.addEventListener?.('pagehide',()=>flushDraftSync());
     document.addEventListener?.('visibilitychange',()=>{if(document.hidden)flushDraftSync();});
-    new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});
+    new MutationObserver(records=>{
+      if(Array.isArray(records)&&records.length&&!isOpen&&document.getElementById('nav-aircon')&&root?.parentNode){
+        const relevant=records.some(r=>{const el=r.target?.nodeType===1?r.target:r.target?.parentElement;return el===document.body||Boolean(el?.closest?.('#tabs, #list'));});
+        if(!relevant)return;
+      }
+      mount();
+    }).observe(document.body,{childList:true,subtree:true});
     new MutationObserver(()=>{
       const ds=document.body.dataset||{};
       if(isOpen && (ds.memoOpen || ds.feedbackOpen || ds.mocksOpen || ds.ledgerOpen))closePanel();

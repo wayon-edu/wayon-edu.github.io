@@ -86,5 +86,14 @@
       const input=e.closest('.note-disclosure')?.querySelector('input');e.classList.toggle('has-note',Boolean(input?.value));
     }
   };
-  new MutationObserver(refresh).observe(document.body,{childList:true,subtree:true,characterData:true});refresh();
+  const ICON_IGNORE_SEL='#wayon-hover-tip, #wayon-rules-dialog, #feedback-panel, #library-panel, .mr-dialog, .sp-dialog, .is-dialog, .vx-overlay, #tlsh, #tlhall, #memo-panel, #mocks-panel, #ledger-panel, .ldg-dialog, .cloud-panel, .cloud-auth, .wayon-sync-notice, #wayon-cloud-dialog, .vq-card, .vq, #workflow-guide, #wayon-targeted-dialog, #ux-student, .wayon-vshare-toast';
+  let queued=false;
+  const schedule=records=>{
+    if(Array.isArray(records)&&records.length&&records.every(r=>{const el=r.target?.nodeType===1?r.target:r.target?.parentElement;return Boolean(el?.closest?.(ICON_IGNORE_SEL));}))return;
+    if(queued)return;
+    queued=true;
+    const run=()=>{queued=false;refresh();};
+    if(typeof requestAnimationFrame==='function')requestAnimationFrame(run); else run();
+  };
+  new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,characterData:true});refresh();
 })();

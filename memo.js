@@ -1056,7 +1056,16 @@
     document.addEventListener('pointercancel', clearPointer, true);
     addEventListener('blur', clearPointer);
     document.addEventListener('click', e => { const nav = e.target.closest?.('#tabs button'); if (open && nav && nav.id !== 'nav-memo') close(); }, true);
-    mountObserver = new MutationObserver(mount);
+    mountObserver = new MutationObserver(records => {
+      if (Array.isArray(records) && records.length && document.getElementById('nav-memo') && root?.parentNode && banner?.parentNode && alertBanner?.parentNode) {
+        const relevant = records.some(r => {
+          const el = r.target?.nodeType === 1 ? r.target : r.target?.parentElement;
+          return el === document.body || Boolean(el?.closest?.('#tabs, #list'));
+        });
+        if (!relevant) return;
+      }
+      mount();
+    });
     mountObserver.observe(document.body, {childList: true, subtree: true});
     new MutationObserver(() => {
       const ds = document.body.dataset || {};
@@ -1070,10 +1079,12 @@
         void sync();
       }
     }, 1000);
+    let lastFocusSyncAt = 0;
+    const syncOnFocus = () => { const now = Date.now(); if (now - lastFocusSyncAt < 2000) return; lastFocusSyncAt = now; bindAuth(); void sync(); };
     addEventListener('wayon-refresh-ready', () => { bindAuth(); void sync(); });
-    addEventListener('focus', () => { bindAuth(); void sync(); });
+    addEventListener('focus', syncOnFocus);
     addEventListener('online', () => { bindAuth(); void sync(); });
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { bindAuth(); void sync(); } });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncOnFocus(); });
     if (bindAuth()) void sync();
   }
   globalThis.wayonMemo = {

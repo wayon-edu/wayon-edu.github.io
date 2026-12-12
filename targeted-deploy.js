@@ -494,6 +494,7 @@
   }
 
   const mountButton = () => {
+    if (openBtn.isConnected && openBtn.parentNode?.id === 'workflow-tools') return;
     const tools = document.getElementById('workflow-tools');
     if (tools && openBtn.parentNode !== tools) {
       tools.prepend(openBtn);
