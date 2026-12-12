@@ -1004,19 +1004,19 @@ export function buildCheckReportCopyText(sheet, session = {}) {
   m.wrongItems.forEach((it, idx) => {
     const meta = [it.pos, it.zh].filter(Boolean).join(' ');
     const ansText = it.abbr ? `${it.en} (${it.abbr})` : it.en;
-    const wrongNote = it.studentInput ? `误写：${it.studentInput}` : m.blankLabel;
-    lines.push(`${idx + 1}. #${it.num} ${ansText}${meta ? `（${meta}）` : ''} — ${wrongNote}`);
+    const wrongNote = it.studentInput ? ` — 误写：${it.studentInput}` : '';
+    lines.push(`${idx + 1}. #${it.num} ${ansText}${meta ? `（${meta}）` : ''}${wrongNote}`);
   });
   return lines.join('\n');
 }
 
-function renderReportClozeSegmentsHtml(segments, blankLabel) {
+function renderReportClozeSegmentsHtml(segments) {
   return segments.map((seg) => {
     if (seg.type === 'text') return escapeHtml(seg.text);
     if (seg.status === 'wrong') {
       const wrongPart = seg.studentInput
         ? `<del class="rp-c-del">${escapeHtml(seg.studentInput)}</del>`
-        : `<span class="rp-c-blank">${escapeHtml(blankLabel)}</span>`;
+        : '';
       return `<span class="rp-c-tok is-wrong"><sup>#${seg.num}</sup>${wrongPart}<strong class="rp-c-fix">${escapeHtml(seg.en)}</strong></span>`;
     }
     if (seg.status === 'pending') {
@@ -1065,16 +1065,16 @@ export function buildCheckReportInnerHtml(model) {
     if (m.wrongItems.length > 0) {
       const singleCol = m.wrongItems.length <= 3 || m.kind === 'cloze_sheet';
       const renderWrongRow = (it) => {
-        const wrongTag = it.studentInput
-          ? `<del class="rp-w-del">${escapeHtml(it.studentInput)}</del>`
-          : `<span class="rp-w-empty">${escapeHtml(m.blankLabel)}</span>`;
+        const wrongRight = it.studentInput
+          ? `<span class="rp-w-right"><del class="rp-w-del">${escapeHtml(it.studentInput)}</del></span>`
+          : '';
         const ansDisplay = it.abbr ? `${it.en} (${it.abbr})` : it.en;
         return (
           `<div class="rp-w-item">`
           + `<div class="rp-w-main">`
           + `<span class="rp-w-num">${it.num}.</span>`
           + `<strong class="rp-w-en">${escapeHtml(ansDisplay)}</strong>`
-          + `<span class="rp-w-right">${wrongTag}</span>`
+          + wrongRight
           + `</div>`
           + `<div class="rp-w-zh">${it.pos ? `<em>${escapeHtml(it.pos)}</em>` : ''}${escapeHtml(it.zh)}</div>`
           + `</div>`
@@ -1105,7 +1105,7 @@ export function buildCheckReportInnerHtml(model) {
         const linesHtml = blk.lines.map((ln) => (
           `<div class="rp-cloze-line">`
           + (ln.label ? `<span class="rp-cloze-lbl">${escapeHtml(ln.label)}</span>` : '')
-          + `<span class="rp-cloze-txt">${renderReportClozeSegmentsHtml(ln.segments, m.blankLabel)}</span>`
+          + `<span class="rp-cloze-txt">${renderReportClozeSegmentsHtml(ln.segments)}</span>`
           + (ln.tip ? `<span class="rp-cloze-tip">${escapeHtml(ln.tip)}</span>` : '')
           + `</div>`
         )).join('');
@@ -1133,7 +1133,7 @@ export function buildCheckReportInnerHtml(model) {
         } else if (it.status === 'wrong') {
           const left = it.studentInput
             ? `<del class="rp-t-del">${escapeHtml(it.studentInput)}</del>`
-            : `<span class="rp-t-miss">${escapeHtml(m.blankLabel)}</span>`;
+            : '';
           ansCell = `${left}<strong class="rp-t-fix">${escapeHtml(ansText)}</strong>`;
           markHtml = '<span class="rp-mk bad">✗</span>';
         } else {

@@ -4,7 +4,7 @@
 (() => {
   if (globalThis.wayonSupplements || typeof document === 'undefined') return;
 
-  const ASSET_VER = '20261209-03';
+  const ASSET_VER = '20261212-01';
   const STORAGE_BUCKET = 'wayon-supplements';
   const CLOUD_TIMEOUT_MS = 25000;
   const AUTO_SYNC_TAB_TTL_MS = 15000;
@@ -355,10 +355,13 @@
           const ansDisplay = it.abbr ? `${it.en} (${it.abbr})` : it.en;
           setFont(mctx, '700', 13.5);
           const ansW = mctx.measureText(ansDisplay).width;
-          const wrongText = it.studentInput || model.blankLabel;
-          setFont(mctx, '400', it.studentInput ? 11.5 : 11);
-          const wrongW = mctx.measureText(wrongText).width;
-          const stackWrong = (26 + ansW + 12 + wrongW) > colW;
+          const wrongText = it.studentInput || '';
+          let wrongW = 0;
+          if (wrongText) {
+            setFont(mctx, '400', 11.5);
+            wrongW = mctx.measureText(wrongText).width;
+          }
+          const stackWrong = wrongText ? ((26 + ansW + 12 + wrongW) > colW) : false;
           const ansLines = wrapCanvasText(mctx, ansDisplay, colW - 26);
           setFont(mctx, '400', 11.5);
           const zhText = `${it.pos ? `${it.pos} ` : ''}${it.zh}`;
@@ -401,8 +404,7 @@
             for (const seg of ln.segments) {
               if (seg.type === 'text') parts.push(seg.text);
               else if (seg.status === 'wrong') {
-                const wrong = seg.studentInput || model.blankLabel;
-                parts.push(`[#${seg.num} ${wrong} → ${seg.en}]`);
+                parts.push(seg.studentInput ? `[#${seg.num} ${seg.studentInput} → ${seg.en}]` : `[#${seg.num} ${seg.en} ✗]`);
               } else {
                 parts.push(`[#${seg.num} ${seg.en} ✓]`);
               }
@@ -440,9 +442,10 @@
           let ansLines = [];
           let wrongLines = [];
           if (it.status === 'wrong') {
-            const rawWrong = it.studentInput || model.blankLabel;
-            setFont(mctx, '400', 10.2);
-            wrongLines = wrapCanvasText(mctx, rawWrong, cAns - 8);
+            if (it.studentInput) {
+              setFont(mctx, '400', 10.2);
+              wrongLines = wrapCanvasText(mctx, it.studentInput, cAns - 8);
+            }
             setFont(mctx, '700', 11.2);
             ansLines = wrapCanvasText(mctx, ansText, cAns - 8);
           } else {
@@ -616,10 +619,10 @@
               ctx.fillText(aln, startX + 26, iy + 5.5 + aIdx * 18);
             });
 
-            // Wrong spelling or blank label (right-aligned if fits, else stacked cleanly below)
-            const colRightX = startX + fl.colW;
-            const wrongY = stackWrong ? (iy + 5.5 + ansLines.length * 18) : (iy + 7);
-            if (it.studentInput) {
+            // Wrong spelling (only drawn when explicit studentInput exists; right-aligned if fits, else stacked below)
+            if (it.studentInput && wrongText) {
+              const colRightX = startX + fl.colW;
+              const wrongY = stackWrong ? (iy + 5.5 + ansLines.length * 18) : (iy + 7);
               setFont(ctx, '400', 11.5);
               const ww = ctx.measureText(wrongText).width;
               const wx = stackWrong ? (startX + 26) : (colRightX - ww);
@@ -631,12 +634,6 @@
               ctx.moveTo(wx - 1, wrongY + 6);
               ctx.lineTo(wx + ww + 1, wrongY + 6);
               ctx.stroke();
-            } else {
-              setFont(ctx, '400', 11);
-              const bw = ctx.measureText(wrongText).width;
-              const bx = stackWrong ? (startX + 26) : (colRightX - bw);
-              ctx.fillStyle = 'rgba(190, 18, 60, 0.78)';
-              ctx.fillText(wrongText, bx, wrongY + 0.5);
             }
 
             // Meaning lines
