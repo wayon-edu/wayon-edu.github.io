@@ -3593,14 +3593,92 @@
         padding:16px 24px 20px;
       }
     }
+    body.wayon-workbench .ux-plan-quiz.is-mobile{
+      flex:0 0 auto;
+      display:flex;
+      flex-direction:column;
+      gap:0;
+      min-width:0;
+      margin-top:12px;
+      padding:10px 0 0;
+      border-top:1px solid var(--apple-hairline);
+      background:transparent;
+      box-sizing:border-box;
+    }
+    body.wayon-workbench .ux-plan-quiz.is-mobile.is-open{
+      gap:10px;
+    }
+    body.wayon-workbench .ux-plan-quiz-toggle{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      width:100%;
+      min-height:36px;
+      padding:0;
+      border:0;
+      background:transparent;
+      color:var(--fg);
+      font:inherit;
+      cursor:pointer;
+      text-align:left;
+      -webkit-tap-highlight-color:transparent;
+    }
+    body.wayon-workbench .ux-plan-quiz-toggle-main{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      min-width:0;
+    }
+    body.wayon-workbench .ux-plan-quiz-toggle-main>b{
+      font-size:14px;
+      font-weight:650;
+      letter-spacing:-.01em;
+      color:var(--fg);
+      line-height:1.2;
+    }
+    body.wayon-workbench .ux-plan-quiz-chev{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:38px;
+      height:32px;
+      color:var(--muted);
+      flex:none;
+    }
+    body.wayon-workbench .ux-plan-quiz-chev svg{
+      width:16px;
+      height:16px;
+      display:block;
+      transition:transform .18s var(--apple-ease,ease);
+      pointer-events:none;
+    }
+    body.wayon-workbench .ux-plan-quiz.is-mobile.is-open .ux-plan-quiz-chev svg{
+      transform:rotate(90deg);
+    }
+    body.wayon-workbench .ux-plan-quiz-body{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      min-width:0;
+    }
+    body.wayon-workbench .ux-plan-quiz-body[hidden]{
+      display:none!important;
+    }
+    body.wayon-workbench .ux-plan-quiz.is-mobile .ux-plan-quiz-head:not(:has(.ux-plan-quiz-members)){
+      display:none!important;
+    }
     @media(max-width:1023px){
       body.wayon-workbench[data-mode=plan] #list.ux-focus-layout>.ux-focus-stage>.ux-plan-quiz,
       body.wayon-workbench[data-mode=done] #list.ux-focus-layout>.ux-focus-stage>.ux-plan-quiz{
-        padding:16px 16px 18px;
-        border:1px solid var(--wayon-panel-border);
-        border-radius:var(--wayon-r-panel);
-        background:var(--wayon-panel-bg);
-        box-shadow:var(--wayon-panel-shadow);
+        display:none!important;
+      }
+      body.wayon-workbench .ux-plan-quiz .vq-done{
+        margin:0!important;
+        width:100%!important;
+        padding:10px 12px!important;
+        border-radius:12px!important;
+        box-sizing:border-box!important;
       }
     }
     /* Compact buttonized pre-class word picker + copy button living inside .ux-card-foot on offline notice cards */
@@ -3727,6 +3805,9 @@
     @media(max-width:599px){
       body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-btn{height:38px;min-height:38px}
       body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-copy{width:38px;min-width:38px;height:38px;min-height:38px}
+      body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz.is-group .ux-notice-prequiz-btn{height:34px;min-height:34px;padding:0 11px;font-size:12.5px}
+      body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz.is-group .ux-notice-prequiz-copy{width:34px;min-width:34px;height:34px;min-height:34px}
+      body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz.is-group .ux-notice-prequiz-copy svg{width:14px;height:14px}
     }
     body.wayon-workbench .ux-plan-quiz-head{
       display:flex;
@@ -5568,6 +5649,26 @@
         width:auto!important;
         padding:0 15px!important;
       }
+      body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs button{
+        height:32px!important;
+        min-height:32px!important;
+        padding:0 9px!important;
+      }
+      body.wayon-workbench .ux-plan-quiz .vq-actions button.fb-icon-btn,
+      body.wayon-workbench .ux-plan-quiz .mr-bar-actions button.fb-icon-btn.wayon-icon-btn,
+      body.wayon-workbench .ux-plan-quiz .mr-row-acts button.fb-icon-btn.wayon-icon-btn,
+      body.wayon-workbench .ux-plan-quiz .vq-paste .vq-paste-add,
+      body.wayon-workbench .ux-plan-quiz .vq-ready:not(.vq-done)>button.fb-icon-btn,
+      body.wayon-workbench .ux-plan-quiz .vq-result-actions button.fb-icon-btn{
+        width:38px!important;
+        min-width:38px!important;
+        height:38px!important;
+        min-height:38px!important;
+      }
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task:not(.study-task)>.mark,
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task.study-task>.study-marks{
+        margin:0 6px 0 0!important;
+      }
     }
 
     /* ---- 2026-12-05 Desktop Hover-Only Sidebar Labels + Sitewide Card/Row Hover-Reveal Action Controls ---- */
@@ -6188,6 +6289,7 @@
   // ---- Three-Column Focus Workbench (plan / done / chasing) & right vertical folded rail ----
   const FOCUS_MODES = new Set(['plan', 'done', 'chasing']);
   const focusSelected = new Map();
+  const mobileQuizOpen = new Set();
   const focusLastAnimated = new Map();
   let focusNavIntent = null;
   let pendingCopyFly = null;
@@ -6404,32 +6506,124 @@
       }
       let planQuizHost = [...(stage.children || [])].find(c => c.classList?.contains('ux-plan-quiz'));
       const embedQuizMode = page.mode === 'plan' || page.mode === 'done';
-      const students = embedQuizMode && visibleCard ? planQuizStudentsFromCard(visibleCard) : [];
-      if (embedQuizMode && visibleCard && students.length) {
-        const day = page.cur || page.today || '';
-        const cardKey = visibleCard.dataset?.uxKey || '';
-        const sig = day + '|' + cardKey + '|' + students.join('\u0000');
-        if (!planQuizHost) {
-          planQuizHost = make('section', 'ux-plan-quiz');
-          planQuizHost.setAttribute?.('aria-label', '抽背准备');
-          stage.append(planQuizHost);
-        } else if (stage.lastElementChild !== planQuizHost && typeof stage.append === 'function') {
-          stage.append(planQuizHost);
+      const desktopFocus = isDesktopFocus();
+      const day = page.cur || page.today || '';
+      if (embedQuizMode && desktopFocus) {
+        for (const c of activeCards) {
+          c.querySelector?.(':scope > .ux-plan-quiz.is-mobile')?.remove();
         }
-        if (planQuizHost.dataset) {
-          planQuizHost.dataset.uxDay = day;
-          planQuizHost.dataset.uxCardKey = cardKey;
-          planQuizHost.dataset.uxStudents = JSON.stringify(students);
+        const students = visibleCard ? planQuizStudentsFromCard(visibleCard) : [];
+        if (visibleCard && students.length) {
+          const cardKey = visibleCard.dataset?.uxKey || '';
+          const sig = day + '|' + cardKey + '|' + students.join('\u0000');
+          if (!planQuizHost) {
+            planQuizHost = make('section', 'ux-plan-quiz');
+            planQuizHost.setAttribute?.('aria-label', '抽背准备');
+            stage.append(planQuizHost);
+          } else if (stage.lastElementChild !== planQuizHost && typeof stage.append === 'function') {
+            stage.append(planQuizHost);
+          }
+          if (planQuizHost.dataset) {
+            planQuizHost.dataset.uxActive = '1';
+            planQuizHost.dataset.uxDay = day;
+            planQuizHost.dataset.uxCardKey = cardKey;
+            planQuizHost.dataset.uxStudents = JSON.stringify(students);
+          }
+          const needsSync = !planQuizHost.dataset || planQuizHost.dataset.uxPlanQuizSig !== sig || !(planQuizHost.children?.length);
+          if (needsSync) {
+            if (planQuizHost.dataset) planQuizHost.dataset.uxPlanQuizSig = sig;
+            if (typeof globalThis.wayonVocab?.syncPlanQuiz === 'function') {
+              globalThis.wayonVocab.syncPlanQuiz(planQuizHost, students, day, cardKey);
+            }
+          }
+        } else if (planQuizHost) {
+          planQuizHost.remove();
         }
-        const needsSync = !planQuizHost.dataset || planQuizHost.dataset.uxPlanQuizSig !== sig || !(planQuizHost.children?.length);
-        if (needsSync) {
-          if (planQuizHost.dataset) planQuizHost.dataset.uxPlanQuizSig = sig;
-          if (typeof globalThis.wayonVocab?.syncPlanQuiz === 'function') {
-            globalThis.wayonVocab.syncPlanQuiz(planQuizHost, students, day, cardKey);
+      } else if (embedQuizMode && !desktopFocus) {
+        planQuizHost?.remove();
+        const CHEV_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>';
+        const dayText = day ? md(day) : '';
+        for (const card of activeCards) {
+          const students = planQuizStudentsFromCard(card);
+          let drawer = [...(card.children || [])].find(c => c.classList?.contains('ux-plan-quiz') && c.classList?.contains('is-mobile'));
+          if (!students.length) { drawer?.remove(); continue; }
+          const cardKey = card.dataset?.uxKey || '';
+          const openKey = day + '|' + cardKey;
+          const sig = day + '|' + cardKey + '|' + students.join('\u0000');
+          const isOpen = mobileQuizOpen.has(openKey);
+          if (!drawer || drawer.dataset?.uxSig !== sig) {
+            drawer?.remove();
+            drawer = make('section', 'ux-plan-quiz is-mobile' + (isOpen ? ' is-open' : ''));
+            drawer.setAttribute?.('aria-label', '抽背准备');
+            if (drawer.dataset) {
+              drawer.dataset.uxSig = sig;
+              drawer.dataset.uxDay = day;
+              drawer.dataset.uxCardKey = cardKey;
+              drawer.dataset.uxStudents = JSON.stringify(students);
+            }
+            const toggle = make('button', 'ux-plan-quiz-toggle');
+            toggle.type = 'button';
+            toggle.setAttribute?.('aria-expanded', isOpen ? 'true' : 'false');
+            const main = make('span', 'ux-plan-quiz-toggle-main');
+            main.append(make('b', '', '抽背'));
+            if (dayText) main.append(make('span', 'ux-plan-quiz-day', dayText));
+            const chev = make('span', 'ux-plan-quiz-chev');
+            chev.innerHTML = CHEV_SVG;
+            toggle.append(main, chev);
+            const body = make('div', 'ux-plan-quiz-body');
+            body.hidden = !isOpen;
+            if (body.dataset) {
+              body.dataset.uxDay = day;
+              body.dataset.uxCardKey = cardKey;
+              body.dataset.uxStudents = JSON.stringify(students);
+            }
+            toggle.onclick = e => {
+              e?.preventDefault?.();
+              e?.stopPropagation?.();
+              const nextOpen = !mobileQuizOpen.has(openKey);
+              if (nextOpen) mobileQuizOpen.add(openKey); else mobileQuizOpen.delete(openKey);
+              drawer.classList?.toggle?.('is-open', nextOpen);
+              toggle.setAttribute?.('aria-expanded', nextOpen ? 'true' : 'false');
+              body.hidden = !nextOpen;
+              if (nextOpen) {
+                if (body.dataset) body.dataset.uxActive = '1';
+                if (typeof globalThis.wayonVocab?.syncPlanQuiz === 'function') {
+                  globalThis.wayonVocab.syncPlanQuiz(body, students, day, cardKey);
+                }
+              } else if (body.dataset) {
+                delete body.dataset.uxActive;
+              }
+            };
+            drawer.append(toggle, body);
+            card.append(drawer);
+          } else {
+            drawer.classList?.toggle?.('is-open', isOpen);
+            const toggle = [...(drawer.children || [])].find(c => c.classList?.contains('ux-plan-quiz-toggle'));
+            toggle?.setAttribute?.('aria-expanded', isOpen ? 'true' : 'false');
+            if (drawer.parentElement !== card || card.lastElementChild !== drawer) card.append(drawer);
+          }
+          const body = [...(drawer.children || [])].find(c => c.classList?.contains('ux-plan-quiz-body'));
+          if (body) {
+            body.hidden = !isOpen;
+            if (isOpen) {
+              if (body.dataset) body.dataset.uxActive = '1';
+              const needsSync = !body.dataset || body.dataset.uxPlanQuizSig !== sig || !(body.children?.length);
+              if (needsSync) {
+                if (body.dataset) body.dataset.uxPlanQuizSig = sig;
+                if (typeof globalThis.wayonVocab?.syncPlanQuiz === 'function') {
+                  globalThis.wayonVocab.syncPlanQuiz(body, students, day, cardKey);
+                }
+              }
+            } else if (body.dataset) {
+              delete body.dataset.uxActive;
+            }
           }
         }
-      } else if (planQuizHost) {
-        planQuizHost.remove();
+      } else {
+        planQuizHost?.remove();
+        for (const c of activeCards) {
+          c.querySelector?.(':scope > .ux-plan-quiz.is-mobile')?.remove();
+        }
       }
     }
   }
@@ -6479,7 +6673,7 @@
       return;
     }
     list.classList.add('ux-focus-layout');
-    for (const item of folded) formatFoldedNameOnly(item);
+    for (const item of folded) { item.querySelector?.(':scope > .ux-plan-quiz.is-mobile')?.remove(); formatFoldedNameOnly(item); }
     assignCardKeys([...activeCards, ...folded]);
     const pendingCards = activeCards.filter(c => !c.classList?.contains('copied'));
     const expandedCopied = activeCards.filter(c => c.classList?.contains('copied'));
@@ -6663,6 +6857,7 @@
     if (oldStage) {
       for (const c of [...(oldStage.children || [])].filter(x => x.classList?.contains('item'))) {
         c.removeAttribute?.('data-ux-stage-hidden');
+        c.querySelector?.(':scope > .ux-plan-quiz.is-mobile')?.remove();
         oldStage.before(c);
       }
       oldStage.remove();
@@ -7817,9 +8012,18 @@
       schedule();
     });
     let resizeRaf = 0;
+    let lastDesktopFocus = isDesktopFocus();
     window.addEventListener('resize', () => {
       if (resizeRaf) return;
-      resizeRaf = requestAnimationFrame(() => { resizeRaf = 0; resizeVisibleTextareas($('#list')); });
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        resizeVisibleTextareas($('#list'));
+        const nextDesktopFocus = isDesktopFocus();
+        if (nextDesktopFocus !== lastDesktopFocus) {
+          lastDesktopFocus = nextDesktopFocus;
+          decorateFoldedRail();
+        }
+      });
     }, {passive: true});
     // A lesson ending turns into something due without a redraw; re-check the clock once a minute.
     setInterval(() => {

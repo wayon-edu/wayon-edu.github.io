@@ -1345,6 +1345,23 @@ dialog.sp-summary-dialog {
   color: #b91c1c;
 }
 @media (max-width: 639px) {
+  .sp-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp-btn.sp-icon-only {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+  }
+  .sp-btn.sm.sp-icon-only {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+  }
+  .sp-sum-search {
+    width: 100%;
+    flex: 1 1 100%;
+  }
   .sp-sum-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

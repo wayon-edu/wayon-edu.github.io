@@ -8818,12 +8818,17 @@
   const isEmbedQuizMode = () => pageMode() === 'plan' || pageMode() === 'done';
   function syncPlanQuizHost({force = false} = {}) {
     if (!isEmbedQuizMode()) return;
-    const host = document.querySelector?.('.ux-plan-quiz');
-    if (!host) return;
-    let students = [];
-    try { students = JSON.parse(host.dataset?.uxStudents || '[]'); } catch { students = []; }
-    if (!Array.isArray(students) || !students.length) return;
-    syncPlanQuiz(host, students, host.dataset?.uxDay || curDay(), host.dataset?.uxCardKey || '', {force});
+    const activeHosts = [...(document.querySelectorAll?.('.ux-plan-quiz[data-ux-active="1"], .ux-plan-quiz-body[data-ux-active="1"]') || [])];
+    const hosts = activeHosts.length ? activeHosts : (() => {
+      const single = document.querySelector?.('.ux-plan-quiz');
+      return single && !single.classList?.contains('is-mobile') ? [single] : [];
+    })();
+    for (const host of hosts) {
+      let students = [];
+      try { students = JSON.parse(host.dataset?.uxStudents || '[]'); } catch { students = []; }
+      if (!Array.isArray(students) || !students.length) continue;
+      syncPlanQuiz(host, students, host.dataset?.uxDay || curDay(), host.dataset?.uxCardKey || '', {force});
+    }
   }
   const noticeDay = () => { try { return typeof curN === 'string' && curN ? curN : curDay(); } catch { return curDay(); } };
   const preQuizCountCache = new Map();
