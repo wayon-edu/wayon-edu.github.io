@@ -2813,6 +2813,11 @@
           let m = preQuizCountCache.get(day);
           if (!m) { m = new Map(); preQuizCountCache.set(day, m); }
           m.set(keyOf(st), items.length);
+          if (typeof preQuizSigCache !== 'undefined') {
+            let sm = preQuizSigCache.get(day);
+            if (!sm) { sm = new Map(); preQuizSigCache.set(day, sm); }
+            sm.set(keyOf(st), preQuizListSig(items));
+          }
         }
       }
     } catch {}
@@ -8860,7 +8865,24 @@
   }
   const noticeDay = () => { try { return typeof curN === 'string' && curN ? curN : curDay(); } catch { return curDay(); } };
   const preQuizCountCache = new Map();
+  const preQuizSigCache = new Map();
   const preQuizCountLoaded = new Map();
+  const preQuizHoldRerendered = new Set();
+  const preQuizListSig = items => {
+    const arr = Array.isArray(items) ? items : [];
+    if (!arr.length) return '';
+    return arr.length + ':' + arr.map(x => String(x?.word || x?.id || '').trim().toLowerCase()).join('|');
+  };
+  const noticePreQuizCopyKey = day => 'wayon-notice-prequiz-copy-' + day;
+  const readNoticePreQuizCopy = day => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(noticePreQuizCopyKey(day)) || '{}');
+      return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    } catch { return {}; }
+  };
+  const writeNoticePreQuizCopy = (day, map) => {
+    try { localStorage.setItem(noticePreQuizCopyKey(day), JSON.stringify(map || {})); } catch {}
+  };
   function preQuizCountFor(day, student) {
     const st = displayStudent(student);
     if (!st) return 0;
@@ -8874,28 +8896,83 @@
     }
     return 0;
   }
+  function preQuizSigFor(day, student) {
+    const st = displayStudent(student);
+    if (!st) return '';
+    const cached = listCache.get(day + '|' + st);
+    if (cached && Array.isArray(cached['课前'])) return preQuizListSig(cached['课前']);
+    const map = preQuizSigCache.get(day);
+    if (!map) return '';
+    if (map.has(keyOf(st))) return map.get(keyOf(st)) || '';
+    for (const [k, sig] of map) {
+      if (sameSinglePerson(k, st)) return sig || '';
+    }
+    return '';
+  }
+  function isPreQuizListCopied(day, student) {
+    const st = displayStudent(student);
+    if (!st) return false;
+    const sig = preQuizSigFor(day, st);
+    if (!sig) return false;
+    const rec = readNoticePreQuizCopy(day)[keyOf(st)];
+    return Boolean(rec && rec.sig === sig);
+  }
+  function offlineStudentsFromNoticeRow(row) {
+    if (!Array.isArray(row)) return [];
+    const text = String(row[2] || '');
+    const modeMatch = text.match(/形式[：:]\s*([^\n]+)/);
+    if (modeMatch && /线上/.test(modeMatch[1])) return [];
+    if (!modeMatch || !/线下/.test(modeMatch[1])) return [];
+    const stuMatch = text.match(/^\s*学生[：:]\s*(.+)$/m);
+    const rawName = stuMatch ? stuMatch[1].trim() : String(row[0] || '').replace(/[【】「」]/g, '').trim();
+    const seen = new Set(), out = [];
+    for (const part of rawName.split(/[&＆/／、]/)) {
+      const name = displayStudent(part);
+      if (!name || seen.has(name)) continue;
+      seen.add(name);
+      out.push(name);
+    }
+    return out;
+  }
+  function shouldHoldNoticeOpen(day, row) {
+    const d = String(day || noticeDay() || '');
+    if (!d) return false;
+    const students = offlineStudentsFromNoticeRow(row);
+    if (!students.length) return false;
+    for (const st of students) {
+      if (preQuizCountFor(d, st) > 0 && !isPreQuizListCopied(d, st)) return true;
+    }
+    return false;
+  }
   function syncNoticePreQuizChips(targetDay) {
     const day = String(targetDay || noticeDay() || '');
     if (!day) return;
     document.querySelectorAll?.('.ux-notice-prequiz').forEach(wrap => {
       if (wrap.dataset?.uxDay && wrap.dataset.uxDay !== day) return;
-      wrap.querySelectorAll?.('.ux-notice-prequiz-row').forEach(b => {
+      wrap.querySelectorAll?.('.ux-notice-prequiz-btn').forEach(b => {
         const st = b.dataset?.student || '';
         const cnt = preQuizCountFor(day, st);
         const on = cnt > 0;
         b.classList.toggle('is-set', on);
-        const val = b.querySelector?.('.ux-notice-prequiz-val');
-        const nextTxt = on ? cnt + ' 词' : '未选';
+        const val = b.querySelector?.('.cnt');
+        const nextTxt = on ? String(cnt) : '';
         if (val && val.textContent !== nextTxt) val.textContent = nextTxt;
       });
-      wrap.querySelectorAll?.('.ux-notice-prequiz-chip').forEach(b => {
-        const st = b.dataset?.student || '';
+      wrap.querySelectorAll?.('.ux-notice-prequiz-copy').forEach(cp => {
+        const st = cp.dataset?.student || '';
         const cnt = preQuizCountFor(day, st);
         const on = cnt > 0;
-        b.classList.toggle('is-set', on);
-        const span = b.querySelector?.('span');
-        const nextTxt = on ? String(cnt) : '未选';
-        if (span && span.textContent !== nextTxt) span.textContent = nextTxt;
+        const copied = on && isPreQuizListCopied(day, st);
+        cp.hidden = !on;
+        cp.classList.toggle('is-copied', copied);
+        const nextIcon = copied ? SVG_ICON.check : SVG_ICON.copy;
+        if (cp.dataset?.iconState !== (copied ? '1' : '0')) {
+          cp.innerHTML = nextIcon;
+          if (cp.dataset) cp.dataset.iconState = copied ? '1' : '0';
+        }
+        const tip = copied ? '课前词单已复制 · 点击再复制' : (cp.dataset?.student ? '复制 ' + cp.dataset.student + ' 课前词单' : '复制课前词单');
+        if (cp.dataset && cp.dataset.tip !== tip) cp.dataset.tip = tip;
+        cp.setAttribute?.('aria-label', tip);
       });
     });
   }
@@ -8917,6 +8994,7 @@
     preQuizCountLoaded.set(day, tag);
     try {
       const next = new Map();
+      const nextSigs = new Map();
       if (mode === 'preview') {
         const prefix = 'wayon-vocab-lists-' + day + '|';
         for (let i = 0; i < localStorage.length; i++) {
@@ -8925,7 +9003,10 @@
           const st = displayStudent(k.slice(prefix.length));
           const obj = JSON.parse(localStorage.getItem(k) || '{}') || {};
           const items = Array.isArray(obj['课前']) ? obj['课前'] : [];
-          if (st) next.set(keyOf(st), items.length);
+          if (st) {
+            next.set(keyOf(st), items.length);
+            nextSigs.set(keyOf(st), preQuizListSig(items));
+          }
         }
       } else {
         const {data, error} = await vocabDeadline(client().from('wayon_vocab_lists').select('student,items').eq('day', day).eq('phase', '课前'));
@@ -8933,13 +9014,62 @@
         for (const r of (data || [])) {
           const st = displayStudent(r?.student || '');
           const items = Array.isArray(r?.items) ? r.items : [];
-          if (st) next.set(keyOf(st), items.length);
+          if (st) {
+            next.set(keyOf(st), items.length);
+            nextSigs.set(keyOf(st), preQuizListSig(items));
+          }
         }
       }
       preQuizCountCache.set(day, next);
+      preQuizSigCache.set(day, nextSigs);
       syncNoticePreQuizChips(day);
+      if (pageMode() === 'notice' && day === noticeDay() && typeof globalThis.render === 'function' && !preQuizHoldRerendered.has(day)) {
+        const hasFoldedNeedingHold = (() => {
+          try {
+            const rows = (typeof NOTICE !== 'undefined' ? NOTICE[day] : null) || pageData()?._notice?.[day] || [];
+            if (!rows.length || !document.querySelector?.('#list .folded')) return false;
+            return rows.some(r => typeof noticeCopied === 'function' && noticeCopied(r) && shouldHoldNoticeOpen(day, r));
+          } catch { return false; }
+        })();
+        if (hasFoldedNeedingHold) {
+          preQuizHoldRerendered.add(day);
+          globalThis.render();
+        }
+      }
     } catch {
       preQuizCountLoaded.delete(day);
+    }
+  }
+  async function copyNoticePreQuiz(student, targetDay) {
+    const day = String(targetDay || noticeDay() || '');
+    const st = displayStudent(student);
+    if (!day || !st) return;
+    await ready();
+    if (mode !== 'cloud' && mode !== 'preview') { flash('请先登录', true); return; }
+    let lists;
+    try {
+      lists = await getLists(day, st);
+    } catch (e) {
+      flash('读取失败：' + (e.message || e), true);
+      return;
+    }
+    const items = Array.isArray(lists?.['课前']) ? lists['课前'] : [];
+    const text = selectedListCopyText(st, '课前', items, day);
+    if (!items.length || !text) { flash('当前清单没有可复制的单词', true); return; }
+    const ok = await copyPlain(text);
+    if (!ok) {
+      const pop = overlay('复制课前词单 · ' + st);
+      pop.body.append(make('pre', 'fb-body', text));
+      pop.foot.append(btn('fb-btn', '关闭', pop.close));
+      return;
+    }
+    const map = readNoticePreQuizCopy(day);
+    map[keyOf(st)] = {copied_at: typeof hhmm === 'function' ? hhmm() : new Date().toTimeString().slice(0, 5), sig: preQuizListSig(items)};
+    writeNoticePreQuizCopy(day, map);
+    syncNoticePreQuizChips(day);
+    flash('已复制 ' + items.length + ' 项');
+    if (pageMode() === 'notice' && day === noticeDay() && typeof globalThis.render === 'function') {
+      globalThis.render();
     }
   }
   async function openNoticePreQuiz(student, targetDay) {
@@ -8963,6 +9093,9 @@
       saveList(day, st, '课前');
       syncNoticePreQuizChips(day);
       syncPlanQuizHost({force: true});
+      if (pageMode() === 'notice' && day === noticeDay() && typeof globalThis.render === 'function') {
+        globalThis.render();
+      }
     }, {phase: '课前', day});
   }
   function syncQuizFolds() {
@@ -11482,7 +11615,7 @@
         if (nextMode !== 'cloud' && nextMode !== 'preview') activeOwner = null;
         if (prevOwner && activeOwner !== prevOwner) {
           index = null; allVocabCache = null; bodies.clear(); customWords.clear(); vocabCache.clear(); listCache.clear();
-          ignored = null; kinds = null; kindNames.clear(); dayActiveQuiz.clear(); preQuizCountCache.clear(); preQuizCountLoaded.clear(); suppCloudCache.clear(); sessionCloudCache.clear(); freshSuppLists.clear();
+          ignored = null; kinds = null; kindNames.clear(); dayActiveQuiz.clear(); preQuizCountCache.clear(); preQuizSigCache.clear(); preQuizCountLoaded.clear(); preQuizHoldRerendered.clear(); suppCloudCache.clear(); sessionCloudCache.clear(); freshSuppLists.clear();
           billingMonthsCache = null; billingMonthsLoading = null; exemptLocalByYm.clear(); attendanceLocalByYm.clear(); attendanceClearedByYm.clear();
         }
         dayActiveLoaded.clear();
@@ -11598,7 +11731,7 @@
     }
   }
   globalThis.wayonVocab = {parseFeedback, lessonNo, subjectOf, learnersFor};
-  Object.assign(globalThis.wayonVocab, {parsePastedVocab, extractPastedLineMark, baseSubjectOf, close, openLibrary, closeLibrary, renderLibraryPanel, shareDailyBundleForStudent, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, resolveBillingTeacherName, normalizeSlotKey, sessionRoster, sessionScheduledCount, isGroupSession, getAttendanceCheck, saveAttendanceCheck, formatAttendanceNote, applyAttendanceToRecord, recomputeBillingMetaFromRecords, isMonthEndWindow, speakableQuizText, splitQuizSpeakSegments, youdaoDictVoiceUrl, getVocabAccent, setVocabAccent, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncPlanQuiz, syncPlanQuizHost, openNoticePreQuiz, ensureNoticePreQuizCounts, syncNoticePreQuizChips, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab, openAddToTodayQuizModal, collectTodayDispatchCandidates, displayStudent, addPronunciationWords, copyPlain, flash, syncExtraQuizCards});
+  Object.assign(globalThis.wayonVocab, {parsePastedVocab, extractPastedLineMark, baseSubjectOf, close, openLibrary, closeLibrary, renderLibraryPanel, shareDailyBundleForStudent, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, resolveBillingTeacherName, normalizeSlotKey, sessionRoster, sessionScheduledCount, isGroupSession, getAttendanceCheck, saveAttendanceCheck, formatAttendanceNote, applyAttendanceToRecord, recomputeBillingMetaFromRecords, isMonthEndWindow, speakableQuizText, splitQuizSpeakSegments, youdaoDictVoiceUrl, getVocabAccent, setVocabAccent, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncPlanQuiz, syncPlanQuizHost, openNoticePreQuiz, copyNoticePreQuiz, shouldHoldNoticeOpen, ensureNoticePreQuizCounts, syncNoticePreQuizChips, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab, openAddToTodayQuizModal, collectTodayDispatchCandidates, displayStudent, addPronunciationWords, copyPlain, flash, syncExtraQuizCards});
   globalThis.wayonLibrary = {open: openLibrary, close: closeLibrary, isOpen: () => libraryOpen, getView: () => libraryView};
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true}); else start();
 })();

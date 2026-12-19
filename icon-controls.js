@@ -64,7 +64,7 @@
   `;document.head.append(style);
   const refresh=()=>{
     for(const e of document.querySelectorAll('button,summary')){
-      if(e.closest?.('#wayon-rules-dialog, #feedback-panel, #library-panel, .mr-dialog, .vx-overlay, #tlsh, #tlhall, #memo-panel, #mocks-panel, #ledger-panel, .ldg-dialog, .cloud-panel, .cloud-auth, .wayon-sync-notice, #wayon-cloud-dialog, .vq-card, .vq, #workflow-guide, #wayon-targeted-dialog, #ux-student, .wayon-vshare-toast') || e.classList?.contains?.('wayon-icon-btn') || e.id==='reset')continue;
+      if(e.closest?.('#wayon-rules-dialog, #feedback-panel, #library-panel, .mr-dialog, .vx-overlay, #tlsh, #tlhall, #memo-panel, #mocks-panel, #ledger-panel, .ldg-dialog, .cloud-panel, .cloud-auth, .wayon-sync-notice, #wayon-cloud-dialog, .vq-card, .vq, .ux-plan-quiz, .ux-notice-prequiz, #workflow-guide, #wayon-targeted-dialog, #ux-student, .wayon-vshare-toast') || e.classList?.contains?.('wayon-icon-btn') || e.id==='reset')continue;
       // Source renderers replace text when an action changes; reapply only to known action labels.
       const raw=e.textContent.trim();
       const quiz=/^(?:Before Class|After Class)(?: ✓)?$/.test(raw)?[raw.startsWith('Before')?'before':'after',raw]:null;
@@ -86,7 +86,7 @@
       const input=e.closest('.note-disclosure')?.querySelector('input');e.classList.toggle('has-note',Boolean(input?.value));
     }
   };
-  const ICON_IGNORE_SEL='#wayon-hover-tip, #wayon-rules-dialog, #feedback-panel, #library-panel, .mr-dialog, .sp-dialog, .is-dialog, .vx-overlay, #tlsh, #tlhall, #memo-panel, #mocks-panel, #ledger-panel, .ldg-dialog, .cloud-panel, .cloud-auth, .wayon-sync-notice, #wayon-cloud-dialog, .vq-card, .vq, #workflow-guide, #wayon-targeted-dialog, #ux-student, .wayon-vshare-toast';
+  const ICON_IGNORE_SEL='#wayon-hover-tip, #wayon-rules-dialog, #feedback-panel, #library-panel, .mr-dialog, .sp-dialog, .is-dialog, .vx-overlay, #tlsh, #tlhall, #memo-panel, #mocks-panel, #ledger-panel, .ldg-dialog, .cloud-panel, .cloud-auth, .wayon-sync-notice, #wayon-cloud-dialog, .vq-card, .vq, .ux-plan-quiz, .ux-notice-prequiz, #workflow-guide, #wayon-targeted-dialog, #ux-student, .wayon-vshare-toast';
   let queued=false;
   const schedule=records=>{
     if(Array.isArray(records)&&records.length&&records.every(r=>{const el=r.target?.nodeType===1?r.target:r.target?.parentElement;return Boolean(el?.closest?.(ICON_IGNORE_SEL));}))return;

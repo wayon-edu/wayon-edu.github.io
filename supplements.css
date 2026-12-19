@@ -202,9 +202,32 @@
 
 .sp-card-top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
+  min-width: 0;
+}
+
+.sp-card-top-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.sp-btn.sp-icon-only {
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 999px;
+}
+
+.sp-btn.sm.sp-icon-only {
+  width: 26px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0;
 }
 
 .sp-badges {
@@ -283,15 +306,25 @@
   padding-top: 6px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
+  flex-wrap: wrap;
   gap: 6px;
+  min-width: 0;
 }
 
-.sp-card-act-left,
+.sp-card-act-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
 .sp-card-act-right {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+  flex: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1143,4 +1176,197 @@ dialog.sp-check-dlg {
 :root[data-theme="dark"] .sp-chk-item.is-wrong {
   background: rgba(225, 29, 72, 0.18);
   border-color: rgba(251, 113, 133, 0.35);
+}
+
+/* Student supplement check summary dialog */
+dialog.sp-summary-dialog {
+  width: min(820px, calc(100vw - 24px));
+  max-height: calc(100dvh - 36px);
+}
+.sp-sum-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sp-sum-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.sp-sum-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--code-bg, #f5f5f7);
+  border: 1px solid var(--line, rgba(0, 0, 0, 0.06));
+}
+.sp-sum-stat .lbl {
+  font-size: 11.5px;
+  color: var(--muted, #86868b);
+}
+.sp-sum-stat .val {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--fg, #1d1d1f);
+  font-variant-numeric: tabular-nums;
+}
+.sp-sum-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sp-sum-search {
+  width: 210px;
+  max-width: 100%;
+  height: 30px;
+  font-size: 12.5px;
+}
+.sp-sum-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sp-sum-card {
+  border-radius: 14px;
+  border: 1px solid var(--line, rgba(0, 0, 0, 0.08));
+  background: var(--card, #ffffff);
+  overflow: hidden;
+}
+.sp-sum-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--code-bg, #f5f5f7);
+  border-bottom: 1px solid var(--line, rgba(0, 0, 0, 0.06));
+}
+.sp-sum-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.sp-sum-card-title b {
+  font-size: 14.5px;
+  font-weight: 650;
+  color: var(--fg, #1d1d1f);
+}
+.sp-sum-rows {
+  display: flex;
+  flex-direction: column;
+}
+.sp-sum-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line, rgba(0, 0, 0, 0.06));
+}
+.sp-sum-row:last-child {
+  border-bottom: 0;
+}
+.sp-sum-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.sp-sum-row-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sp-sum-date {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted, #86868b);
+  font-variant-numeric: tabular-nums;
+}
+.sp-sum-sheet {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--fg, #1d1d1f);
+}
+.sp-sum-wrong {
+  font-size: 12px;
+  color: #b42318;
+  word-break: break-word;
+}
+.sp-sum-wrong.is-clean {
+  color: #15803d;
+}
+.sp-sum-row-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.sp-sum-score {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--fg-secondary, #515156);
+  font-variant-numeric: tabular-nums;
+}
+.sp-sum-acc {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sp-sum-acc.sm {
+  height: 22px;
+  padding: 0 8px;
+  font-size: 11.5px;
+}
+.sp-sum-acc.ok {
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+}
+.sp-sum-acc.mid {
+  background: rgba(217, 119, 6, 0.12);
+  color: #b45309;
+}
+.sp-sum-acc.bad {
+  background: rgba(220, 38, 38, 0.12);
+  color: #b91c1c;
+}
+@media (max-width: 639px) {
+  .sp-sum-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp-sum-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .sp-sum-row-right {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+:root[data-theme="dark"] .sp-sum-wrong {
+  color: #fca5a5;
+}
+:root[data-theme="dark"] .sp-sum-wrong.is-clean,
+:root[data-theme="dark"] .sp-sum-acc.ok {
+  color: #86efac;
+}
+:root[data-theme="dark"] .sp-sum-acc.mid {
+  color: #fcd34d;
+}
+:root[data-theme="dark"] .sp-sum-acc.bad {
+  color: #fca5a5;
 }

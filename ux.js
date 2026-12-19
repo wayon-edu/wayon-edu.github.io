@@ -3603,102 +3603,130 @@
         box-shadow:var(--wayon-panel-shadow);
       }
     }
-    /* Simplified pre-class word picker strip on offline notice cards */
-    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz{
-      display:flex;
+    /* Compact buttonized pre-class word picker + copy button living inside .ux-card-foot on offline notice cards */
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-card-foot:has(>.ux-notice-prequiz){
+      display:flex!important;
+      align-items:center!important;
+      justify-content:flex-end!important;
+      flex-wrap:wrap!important;
+      gap:8px!important;
+      width:100%!important;
+      box-sizing:border-box!important;
+    }
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-card-foot>.ux-notice-prequiz{
+      display:inline-flex;
       align-items:center;
       flex-wrap:wrap;
       gap:6px;
-      min-width:0;
-      margin:0;
-    }
-    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-row{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:8px;
-      width:100%;
-      min-height:34px;
-      padding:0 12px;
-      border:1px solid var(--line);
-      border-radius:10px;
-      background:var(--card);
-      color:var(--fg-secondary);
-      font:inherit;
-      font-size:12.5px;
-      cursor:pointer;
-      transition:border-color .15s ease,background-color .15s ease,color .15s ease;
-    }
-    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-row:hover{
-      border-color:var(--line-strong);
-      background:var(--code-bg);
-      color:var(--fg);
-    }
-    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-row.is-set{
-      border-color:var(--done-border);
-      background:var(--done-bg);
-      color:var(--done-dark);
-    }
-    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-lbl{
-      font-size:12px;
-      font-weight:550;
-      color:var(--muted);
-      white-space:nowrap;
-    }
-    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-row.is-set .ux-notice-prequiz-lbl{
-      color:var(--done-dark);
-    }
-    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-val{
-      font-size:12px;
-      font-weight:600;
-      font-variant-numeric:tabular-nums;
-      white-space:nowrap;
-      color:var(--muted);
-    }
-    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-row.is-set .ux-notice-prequiz-val{
-      color:var(--done-dark);
-    }
-    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-members{
-      display:flex;
-      align-items:center;
-      flex-wrap:wrap;
-      gap:5px;
+      margin:0 auto 0 0;
       min-width:0;
       flex:1 1 auto;
     }
-    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-chip{
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-pair{
       display:inline-flex;
       align-items:center;
       gap:5px;
-      min-height:28px;
-      height:28px;
-      padding:0 10px;
-      border:1px solid var(--line);
+      min-width:0;
+    }
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-btn{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      height:34px;
+      min-height:34px;
+      padding:0 12px;
+      border:1px solid var(--line-strong);
       border-radius:999px;
       background:var(--card);
       color:var(--fg-secondary);
       font:inherit;
-      font-size:12px;
-      font-weight:500;
+      font-size:12.5px;
+      font-weight:550;
       cursor:pointer;
       white-space:nowrap;
-      transition:border-color .15s ease,background-color .15s ease,color .15s ease;
+      transition:border-color .15s ease,background-color .15s ease,color .15s ease,transform .12s ease;
     }
-    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-chip:hover{
-      border-color:var(--line-strong);
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-btn:hover{
+      border-color:var(--wayon-ink,#18181b);
       background:var(--code-bg);
       color:var(--fg);
     }
-    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-chip.is-set{
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-btn:active{
+      transform:scale(.96);
+    }
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-btn.is-set{
       border-color:var(--done-border);
       background:var(--done-bg);
       color:var(--done-dark);
       font-weight:600;
     }
-    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-chip>span{
-      font-size:11px;
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-btn .cnt{
+      font-size:12px;
+      font-weight:650;
       font-variant-numeric:tabular-nums;
-      opacity:.82;
+      opacity:.9;
+    }
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-btn .cnt:empty{
+      display:none;
+    }
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-copy{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:34px;
+      min-width:34px;
+      height:34px;
+      min-height:34px;
+      padding:0;
+      border:1px solid var(--line-strong);
+      border-radius:999px;
+      background:var(--card);
+      color:var(--fg-secondary);
+      cursor:pointer;
+      flex:none;
+      transition:border-color .15s ease,background-color .15s ease,color .15s ease,transform .12s ease;
+    }
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-copy[hidden]{
+      display:none!important;
+    }
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-copy svg{
+      width:14.5px;
+      height:14.5px;
+      display:block;
+      pointer-events:none;
+    }
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-copy:hover{
+      border-color:var(--wayon-ink,#18181b);
+      background:var(--code-bg);
+      color:var(--fg);
+    }
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-copy.is-copied{
+      border-color:var(--done-border);
+      background:var(--done-bg);
+      color:var(--done-dark);
+    }
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-copy:active{
+      transform:scale(.94);
+    }
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz.is-group .ux-notice-prequiz-btn{
+      height:28px;
+      min-height:28px;
+      padding:0 10px;
+      font-size:12px;
+    }
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz.is-group .ux-notice-prequiz-copy{
+      width:28px;
+      min-width:28px;
+      height:28px;
+      min-height:28px;
+    }
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz.is-group .ux-notice-prequiz-copy svg{
+      width:13px;
+      height:13px;
+    }
+    @media(max-width:599px){
+      body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-btn{height:38px;min-height:38px}
+      body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-copy{width:38px;min-width:38px;height:38px;min-height:38px}
     }
     body.wayon-workbench .ux-plan-quiz-head{
       display:flex;
@@ -5625,6 +5653,7 @@
       body.wayon-workbench #list .item:not(.folded) .ux-card-foot:is(:hover,:focus-within),
       body.wayon-workbench[data-mode=plan] #list .item:not(.folded):is(:hover,:focus-within) .ux-card-foot,
       body.wayon-workbench[data-mode=notice] #list .item:not(.folded):is(:hover,:focus-within) .ux-card-foot,
+      body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-card-foot:has(>.ux-notice-prequiz),
       body.wayon-workbench #list .item:not(.folded) .ux-card-foot:has(button.copy[data-icon-action="Retry Copy"]),
       body.wayon-workbench #list .item:not(.folded) .head button.copy[data-icon-action="Retry Copy"]{
         opacity:1;
@@ -6876,15 +6905,20 @@
     const list = $('#list'); if (!list) return;
     const day = noticeDay() || page.tomorrow || '';
     if (!day) return;
+    const COPY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
     const cards = $$('.item', list);
     let foundOffline = false;
     for (const card of cards) {
-      const existing = [...(card.children || [])].find(c => c.classList?.contains('ux-notice-prequiz'));
+      const oldDirect = [...(card.children || [])].find(c => c.classList?.contains('ux-notice-prequiz'));
+      let foot = [...(card.children || [])].find(c => c.classList?.contains('ux-card-foot'));
+      const existing = (foot && [...(foot.children || [])].find(c => c.classList?.contains('ux-notice-prequiz'))) || oldDirect;
       const info = noticePreQuizInfo(card);
-      if (!info) { existing?.remove(); continue; }
+      if (!info) { oldDirect?.remove(); existing?.remove(); continue; }
       foundOffline = true;
+      if (!foot) { foot = make('div', 'ux-card-foot'); card.append(foot); }
       const sig = day + '|' + info.students.join('\u0000');
-      if (existing?.dataset?.sig === sig) continue;
+      if (existing && existing.dataset?.sig === sig && existing.parentElement === foot) continue;
+      oldDirect?.remove();
       existing?.remove();
       const wrap = make('div', 'ux-notice-prequiz' + (info.students.length > 1 ? ' is-group' : ''));
       if (wrap.dataset) {
@@ -6896,33 +6930,37 @@
           void globalThis.wayonVocab.openNoticePreQuiz(st, day);
         }
       };
-      if (info.students.length === 1) {
-        const st = info.students[0];
-        const b = make('button', 'ux-notice-prequiz-row');
-        b.type = 'button';
-        if (b.dataset) b.dataset.student = st;
-        b.setAttribute?.('aria-label', '选择 ' + st + ' ' + md(day) + ' 课前抽背单词');
-        b.append(make('span', 'ux-notice-prequiz-lbl', '课前抽背'), make('span', 'ux-notice-prequiz-val', '未选'));
-        b.onclick = openFor(st);
-        wrap.append(b);
-      } else {
-        wrap.append(make('span', 'ux-notice-prequiz-lbl', '课前抽背'));
-        const members = make('div', 'ux-notice-prequiz-members');
-        for (const st of info.students) {
-          const b = make('button', 'ux-notice-prequiz-chip');
-          b.type = 'button';
-          if (b.dataset) b.dataset.student = st;
-          b.setAttribute?.('aria-label', '选择 ' + st + ' ' + md(day) + ' 课前抽背单词');
-          b.append(document.createTextNode(st), make('span', '', '未选'));
-          b.onclick = openFor(st);
-          members.append(b);
+      const copyFor = (st, btnEl) => e => {
+        e?.preventDefault?.();
+        e?.stopPropagation?.();
+        if (typeof globalThis.wayonVocab?.copyNoticePreQuiz === 'function') {
+          void globalThis.wayonVocab.copyNoticePreQuiz(st, day, btnEl);
         }
-        wrap.append(members);
+      };
+      for (const st of info.students) {
+        const pair = make('span', 'ux-notice-prequiz-pair');
+        const b = make('button', 'ux-notice-prequiz-btn');
+        b.type = 'button';
+        if (b.dataset) {
+          b.dataset.student = st;
+          b.dataset.tip = info.students.length === 1 ? '选择课前抽背单词' : '选择 ' + st + ' 课前抽背单词';
+        }
+        b.append(make('span', 'lbl', info.students.length === 1 ? '课前抽背' : st), make('span', 'cnt', ''));
+        b.onclick = openFor(st);
+        const cp = make('button', 'ux-notice-prequiz-copy');
+        cp.type = 'button';
+        cp.hidden = true;
+        if (cp.dataset) {
+          cp.dataset.student = st;
+          cp.dataset.tip = info.students.length === 1 ? '复制课前词单' : '复制 ' + st + ' 课前词单';
+        }
+        cp.setAttribute?.('aria-label', cp.dataset?.tip || '复制课前词单');
+        cp.innerHTML = COPY_SVG;
+        cp.onclick = copyFor(st, cp);
+        pair.append(b, cp);
+        wrap.append(pair);
       }
-      const foot = [...(card.children || [])].find(c => c.classList?.contains('ux-card-foot'));
-      if (foot && foot.before) foot.before(wrap);
-      else if (info.pre && info.pre.after) info.pre.after(wrap);
-      else card.append(wrap);
+      foot.prepend(wrap);
     }
     if (foundOffline) {
       globalThis.wayonVocab?.syncNoticePreQuizChips?.(day);

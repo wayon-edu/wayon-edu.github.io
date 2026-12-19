@@ -4,12 +4,15 @@
 (() => {
   if (globalThis.wayonSupplements || typeof document === 'undefined') return;
 
-  const ASSET_VER = '20261212-01';
+  const ASSET_VER = '20261219-02';
   const STORAGE_BUCKET = 'wayon-supplements';
   const CLOUD_TIMEOUT_MS = 25000;
   const AUTO_SYNC_TAB_TTL_MS = 15000;
   const AUTO_SYNC_VISIBILITY_TTL_MS = 30000;
   const RECENT_STUDENTS_KEY = 'wayon-sp-recent-students-v1';
+  const CHECK_LOG_LOCAL_KEY = 'wayon-sp-checks-log-v1';
+  const CHECK_LOG_DOC_SLUG = 'supplement-checks-log-v1';
+  const CHECK_LOG_MAX = 500;
   const hasOpenSupplementDialog = () => Boolean(document.querySelector?.('.sp-dialog[open]'));
 
   const SVG = {
@@ -874,6 +877,9 @@
     selectedIds: new Set(),
     ownerId: '',
     studentNames: null,
+    checkRecords: null,
+    checkDocId: '',
+    checkLoaded: false,
     syncing: false,
     lastLoadedAt: 0,
     activeCtrl: null,
@@ -890,6 +896,115 @@
       if (uid) sharedState.ownerId = uid;
       return uid;
     }
+
+    const readLocalChecks = () => {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(CHECK_LOG_LOCAL_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch { return []; }
+    };
+    const writeLocalChecks = (records) => {
+      try { localStorage.setItem(CHECK_LOG_LOCAL_KEY, JSON.stringify((records || []).slice(0, CHECK_LOG_MAX))); } catch {}
+    };
+    const loadCheckRecords = async (force = false) => {
+      if (!force && sharedState.checkLoaded && Array.isArray(sharedState.checkRecords)) return sharedState.checkRecords;
+      let records = readLocalChecks();
+      const client = getClient();
+      if (client) {
+        try {
+          const ownerId = await ensureOwner(client);
+          if (ownerId) {
+            const { data, error } = await withTimeout(
+              client.from('wayon_reference_docs').select('id,body_md').eq('owner_id', ownerId).eq('slug', CHECK_LOG_DOC_SLUG).maybeSingle(),
+              8000,
+              '读取抽查汇总超时'
+            );
+            if (!error && data) {
+              sharedState.checkDocId = data.id || '';
+              const body = JSON.parse(data.body_md || '{}');
+              if (Array.isArray(body?.records)) {
+                const byKey = new Map();
+                for (const r of [...body.records, ...records]) {
+                  if (!r || !r.key) continue;
+                  const prev = byKey.get(r.key);
+                  if (!prev || String(r.updated_at || '') >= String(prev.updated_at || '')) byKey.set(r.key, r);
+                }
+                records = [...byKey.values()].sort((a, b) => String(b.date_str || '').localeCompare(String(a.date_str || '')) || String(b.updated_at || '').localeCompare(String(a.updated_at || ''))).slice(0, CHECK_LOG_MAX);
+                writeLocalChecks(records);
+              }
+            }
+          }
+        } catch {}
+      }
+      sharedState.checkRecords = records;
+      sharedState.checkLoaded = true;
+      return records;
+    };
+    const saveCheckRecordsToCloud = async (records) => {
+      const trimmed = (Array.isArray(records) ? records : []).slice(0, CHECK_LOG_MAX);
+      sharedState.checkRecords = trimmed;
+      sharedState.checkLoaded = true;
+      writeLocalChecks(trimmed);
+      const client = getClient();
+      if (!client) return true;
+      try {
+        const ownerId = await ensureOwner(client);
+        if (!ownerId) return true;
+        const payload = {
+          owner_id: ownerId,
+          slug: CHECK_LOG_DOC_SLUG,
+          title: '补充任务抽查汇总记录',
+          category: 'system',
+          body_md: JSON.stringify({ schema: 1, records: trimmed }),
+          updated_at: new Date().toISOString(),
+        };
+        const { data, error } = await withTimeout(
+          sharedState.checkDocId
+            ? client.from('wayon_reference_docs').update({ body_md: payload.body_md, category: 'system', updated_at: payload.updated_at }).eq('id', sharedState.checkDocId).select('id').single()
+            : client.from('wayon_reference_docs').upsert(payload, { onConflict: 'owner_id,slug' }).select('id').single(),
+          8000,
+          '保存抽查汇总超时'
+        );
+        if (!error && data?.id) sharedState.checkDocId = data.id;
+        return !error;
+      } catch {
+        return true;
+      }
+    };
+    const persistCheckRecord = async (sheet, model) => {
+      const student = String(model?.studentName || '').trim();
+      if (!student || !sheet) return false;
+      const records = [...await loadCheckRecords(false)];
+      const dateStr = String(model.dateStr || (coreMod ? coreMod.formatLocalDateISO() : new Date().toISOString().slice(0, 10)));
+      const checkMode = String(model.checkMode || 'dictation');
+      const sheetKey = String(sheet.id || sheet.slug || sheet.title || '');
+      const key = `${student.toLowerCase()}|${sheetKey}|${dateStr}|${checkMode}`;
+      const sum = model.summary || {};
+      const wrongWords = (Array.isArray(sum.wrongItems) ? sum.wrongItems : [])
+        .map((it) => String(it.en || it.word || it.prompt || it.answer || '').trim())
+        .filter(Boolean)
+        .slice(0, 40);
+      const rec = {
+        key,
+        sheet_id: String(sheet.id || ''),
+        sheet_title: String(sheet.title || ''),
+        series: String(sheet.series || sheet.category || ''),
+        student_name: student,
+        date_str: dateStr,
+        check_mode: checkMode,
+        total: Number(sum.total) || 0,
+        checked_count: Number(sum.checkedCount) || 0,
+        correct_count: Number(sum.correctCount) || 0,
+        wrong_count: Number(sum.wrongCount) || 0,
+        accuracy_pct: Number(sum.accuracyPct) || 0,
+        wrong_words: wrongWords,
+        updated_at: new Date().toISOString(),
+      };
+      const next = [rec, ...records.filter((r) => r && r.key !== key)]
+        .sort((a, b) => String(b.date_str || '').localeCompare(String(a.date_str || '')) || String(b.updated_at || '').localeCompare(String(a.updated_at || '')))
+        .slice(0, CHECK_LOG_MAX);
+      return saveCheckRecordsToCloud(next);
+    };
 
     function reconcileFilterAndSelection() {
       const validIds = new Set(sharedState.sheets.map((s) => s.id));
@@ -1506,7 +1621,10 @@
         const rightActs = make('div', 'sp-batch-acts');
 
         const ensureNameNote = (model) => {
-          if (model.studentName) rememberRecentStudent(model.studentName);
+          if (model.studentName) {
+            rememberRecentStudent(model.studentName);
+            void persistCheckRecord(sheet, model);
+          }
         };
 
         leftActs.append(
@@ -1514,6 +1632,17 @@
             state.step = 'check';
             renderDialog();
           }),
+          makeBtn('sp-btn sm', '记录抽查', async () => {
+            const model = buildCurrentModel();
+            if (!String(model.studentName || '').trim()) {
+              showToast('请先填写学生姓名再记录抽查', true);
+              inpStu.focus();
+              return;
+            }
+            rememberRecentStudent(model.studentName);
+            const saved = await persistCheckRecord(sheet, model);
+            showToast(saved ? `已记录「${model.studentName}」本次抽查结果` : '保存失败', !saved);
+          }, { svg: SVG.clipboardCheck, tip: '保存本次抽查记录到「抽查汇总」（复制/下载/打印时也会自动保存）' }),
           makeBtn('sp-btn sm', '复制文字', async () => {
             const model = buildCurrentModel();
             ensureNameNote(model);
@@ -2162,12 +2291,165 @@
         }));
       }
 
+      const openSummaryDialog = async () => {
+        const dlg = make('dialog', 'sp-dialog sp-summary-dialog');
+        const head = make('div', 'sp-dlg-head');
+        const titleBox = make('div', 'sp-dlg-title');
+        titleBox.append(make('h1', '', '学生补充任务抽查汇总'), make('span', 'sp-dlg-sub', '自动记录每次「在线检查」生成的报告结果'));
+        const closeBtn = makeBtn('sp-dlg-close', '', () => dlg.close(), { svg: SVG.close, tip: '关闭' });
+        head.append(titleBox, closeBtn);
+        const body = make('div', 'sp-dlg-body sp-sum-body');
+        body.append(make('div', 'sp-empty', '正在读取抽查记录…'));
+        const foot = make('div', 'sp-dlg-foot');
+        const leftFoot = make('div', 'sp-batch-acts');
+        const rightFoot = make('div', 'sp-batch-acts');
+        rightFoot.append(makeBtn('sp-btn sm', '关闭', () => dlg.close()));
+        foot.append(leftFoot, rightFoot);
+        dlg.append(head, body, foot);
+        dlg.addEventListener('close', () => dlg.remove(), { once: true });
+        document.body.appendChild(dlg);
+        if (typeof dlg.showModal === 'function') dlg.showModal();
+        else dlg.setAttribute('open', '');
+
+        let allRecords = await loadCheckRecords(true);
+        let activeStudent = '全部';
+        let query = '';
+        const modeLabel = (m) => (m === 'oral' ? '口头' : m === 'retest' ? '重测' : '默写');
+
+        const buildCopyText = (rows) => {
+          if (!rows.length) return '';
+          const grouped = new Map();
+          for (const r of rows) {
+            if (!grouped.has(r.student_name)) grouped.set(r.student_name, []);
+            grouped.get(r.student_name).push(r);
+          }
+          const lines = ['【补充任务抽查汇总】'];
+          for (const [stu, list] of grouped) {
+            const avg = Math.round(list.reduce((s, r) => s + (Number(r.accuracy_pct) || 0), 0) / list.length);
+            lines.push('', `${stu}（${list.length} 次 · 平均 ${avg}%）`);
+            for (const r of list) {
+              const wr = r.wrong_words?.length ? ` · 错：${r.wrong_words.join(', ')}` : ' · 全对';
+              lines.push(`- ${r.date_str} ${r.sheet_title} [${modeLabel(r.check_mode)}] ${r.correct_count}/${r.total} (${r.accuracy_pct}%)${wr}`);
+            }
+          }
+          return lines.join('\n');
+        };
+
+        const renderSummary = () => {
+          body.textContent = '';
+          leftFoot.textContent = '';
+          const counts = new Map();
+          for (const r of allRecords) {
+            const s = String(r.student_name || '').trim();
+            if (s) counts.set(s, (counts.get(s) || 0) + 1);
+          }
+          const studentList = [...counts.keys()].sort((a, b) => (counts.get(b) - counts.get(a)) || a.localeCompare(b, 'zh'));
+          if (activeStudent !== '全部' && !counts.has(activeStudent)) activeStudent = '全部';
+
+          const q = query.trim().toLowerCase();
+          const filtered = allRecords.filter((r) => {
+            if (activeStudent !== '全部' && r.student_name !== activeStudent) return false;
+            if (!q) return true;
+            return [r.student_name, r.sheet_title, r.series, r.date_str, ...(r.wrong_words || [])].join(' ').toLowerCase().includes(q);
+          });
+
+          const totalChecks = filtered.length;
+          const totalStudents = new Set(filtered.map((r) => r.student_name)).size;
+          const avgAcc = totalChecks ? Math.round(filtered.reduce((s, r) => s + (Number(r.accuracy_pct) || 0), 0) / totalChecks) : 0;
+          const totalWrong = filtered.reduce((s, r) => s + (Number(r.wrong_count) || 0), 0);
+
+          const stats = make('div', 'sp-sum-stats');
+          for (const [lbl, val] of [['抽查次数', `${totalChecks} 次`], ['涉及学生', `${totalStudents} 人`], ['平均正确率', totalChecks ? `${avgAcc}%` : '—'], ['累计错词', `${totalWrong} 词`]]) {
+            const tile = make('div', 'sp-sum-stat');
+            tile.append(make('span', 'lbl', lbl), make('b', 'val', val));
+            stats.append(tile);
+          }
+          body.append(stats);
+
+          const toolbar = make('div', 'sp-sum-toolbar');
+          const pills = make('div', 'sp-pills');
+          pills.append(makeBtn(`sp-pill sub${activeStudent === '全部' ? ' on' : ''}`, `全部 ${allRecords.length}`, () => { activeStudent = '全部'; renderSummary(); }));
+          for (const stu of studentList) {
+            pills.append(makeBtn(`sp-pill sub${activeStudent === stu ? ' on' : ''}`, `${stu} ${counts.get(stu)}`, () => { activeStudent = stu; renderSummary(); }));
+          }
+          const searchIn = make('input', 'sp-input sp-sum-search');
+          searchIn.type = 'search';
+          searchIn.placeholder = '搜学生 / 单元 / 错词';
+          searchIn.value = query;
+          searchIn.addEventListener('input', () => { query = searchIn.value; renderSummary(); });
+          toolbar.append(pills, searchIn);
+          body.append(toolbar);
+
+          leftFoot.append(
+            makeBtn('sp-btn sm', '复制汇总', async () => {
+              const txt = buildCopyText(filtered);
+              if (!txt) { showToast('当前没有可复制的抽查记录', true); return; }
+              const ok = await copyPlain(txt);
+              showToast(ok ? '已复制补充任务抽查汇总' : '复制失败', !ok);
+            }, { svg: SVG.copy })
+          );
+
+          if (!filtered.length) {
+            body.append(make('div', 'sp-empty', allRecords.length ? '没有匹配的抽查记录' : '暂无抽查记录；在任意补充卷点「在线检查」，填学生姓名并保存/复制/下载报告后会自动汇总到这里。'));
+            return;
+          }
+
+          const grouped = new Map();
+          for (const r of filtered) {
+            if (!grouped.has(r.student_name)) grouped.set(r.student_name, []);
+            grouped.get(r.student_name).push(r);
+          }
+          const wrap = make('div', 'sp-sum-groups');
+          for (const [stu, list] of grouped) {
+            const card = make('section', 'sp-sum-card');
+            const avg = Math.round(list.reduce((s, r) => s + (Number(r.accuracy_pct) || 0), 0) / list.length);
+            const accCls = avg >= 90 ? 'ok' : avg >= 75 ? 'mid' : 'bad';
+            const cHead = make('div', 'sp-sum-card-head');
+            const cLeft = make('div', 'sp-sum-card-title');
+            cLeft.append(make('b', '', stu), make('span', 'sp-meta-chip', `${list.length} 次 · 最近 ${list[0].date_str}`));
+            cHead.append(cLeft, make('span', `sp-sum-acc ${accCls}`, `平均 ${avg}%`));
+            const rowsWrap = make('div', 'sp-sum-rows');
+            for (const r of list) {
+              const rCls = r.accuracy_pct >= 90 ? 'ok' : r.accuracy_pct >= 75 ? 'mid' : 'bad';
+              const row = make('div', 'sp-sum-row');
+              const info = make('div', 'sp-sum-row-main');
+              const line1 = make('div', 'sp-sum-row-top');
+              line1.append(make('span', 'sp-sum-date', r.date_str), make('span', 'sp-sum-sheet', r.sheet_title), make('span', 'sp-tag', modeLabel(r.check_mode)));
+              info.append(line1);
+              if (r.wrong_words?.length) info.append(make('div', 'sp-sum-wrong', `错词：${r.wrong_words.join('、')}`));
+              else info.append(make('div', 'sp-sum-wrong is-clean', '本次全对'));
+              const right = make('div', 'sp-sum-row-right');
+              right.append(
+                make('span', 'sp-sum-score', `${r.correct_count}/${r.total}`),
+                make('span', `sp-sum-acc sm ${rCls}`, `${r.accuracy_pct}%`),
+                makeBtn('sp-btn sm sp-icon-only', '', async () => {
+                  allRecords = allRecords.filter((x) => x.key !== r.key);
+                  await saveCheckRecordsToCloud(allRecords);
+                  renderSummary();
+                  showToast('已移除该条抽查记录');
+                }, { svg: SVG.trash, tip: '移除此记录' })
+              );
+              row.append(info, right);
+              rowsWrap.append(row);
+            }
+            card.append(cHead, rowsWrap);
+            wrap.append(card);
+          }
+          body.append(wrap);
+        };
+
+        renderSummary();
+      };
+
       const rightBox = make('div', 'sp-filter-right');
       const totalBytes = sharedState.sheets.reduce((sum, s) => sum + (Number(s.byte_size) || 0), 0);
       if (core) {
         rightBox.append(make('span', 'sp-meta-chip', `${sharedState.sheets.length} 份 · ${core.formatByteSize(totalBytes)}`));
       }
-      rightBox.append(makeBtn('sp-btn pri', '新增 / 导入', () => void openEditorDialog(null), { svg: SVG.upload, tip: '粘贴新建默写卷或上传轻量化 PDF / JSON' }));
+      const addIconBtn = makeBtn('sp-btn pri sp-icon-only', '', () => void openEditorDialog(null), { svg: SVG.upload, tip: '新增 / 导入补充抽查卷' });
+      addIconBtn.setAttribute('aria-label', '新增 / 导入补充抽查卷');
+      const sumBtn = makeBtn('sp-btn sp-sum-trigger', '抽查汇总', () => void openSummaryDialog(), { svg: SVG.clipboardCheck, tip: '查看各学生补充任务抽查情况汇总' });
+      rightBox.append(addIconBtn, sumBtn);
       filterRow.append(pills, rightBox);
       root.append(filterRow);
 
@@ -2204,7 +2486,7 @@
 
       const list = filteredSheets();
       if (!list.length) {
-        const empty = make('div', 'sp-empty', sharedState.sheets.length ? '没有匹配的抽查卷' : '还没有放入抽查资料，点右上角「新增 / 导入」即可粘贴建卷或导入');
+        const empty = make('div', 'sp-empty', sharedState.sheets.length ? '没有匹配的抽查卷' : '还没有放入抽查资料，点右上角上传按钮即可粘贴建卷或导入');
         if (!sharedState.sheets.length) {
           empty.append(makeBtn('sp-btn pri', '新增第一份抽查卷', () => void openEditorDialog(null), { svg: SVG.upload }));
         }
@@ -2224,6 +2506,28 @@
         if (sheet.kind === 'cloze_sheet') badges.append(make('span', 'sp-tag cloze', '挖空卷'));
         if (sheet.kind === 'file_sheet') badges.append(make('span', 'sp-tag file', 'PDF附件'));
 
+        const topRight = make('div', 'sp-card-top-right');
+        const actR = make('div', 'sp-card-act-right');
+        if (sheet.kind !== 'file_sheet') {
+          actR.append(
+            makeBtn('sp-btn sm sp-icon-only', '', () => void printSheet(sheet, { mode: 'student', shuffle: true }), {
+              svg: SVG.shuffle,
+              tip: '乱序打印学生卷',
+            }),
+            makeBtn('sp-btn sm sp-icon-only', '', () => void openEditorDialog(sheet), {
+              svg: SVG.edit,
+              tip: '编辑内容',
+            })
+          );
+        } else if (sheet.student_file_path) {
+          actR.append(
+            makeBtn('sp-btn sm sp-icon-only', '', () => void downloadStoredFile(getClient(), sheet.student_file_path, `${sheet.title}.pdf`), {
+              svg: SVG.download,
+              tip: '下载学生版文件',
+            })
+          );
+        }
+
         const chkWrap = make('label', 'sp-check-wrap');
         chkWrap.title = '勾选加入批量打印';
         const chk = make('input');
@@ -2236,7 +2540,8 @@
           renderBodyOnly();
         });
         chkWrap.append(chk);
-        top.append(badges, chkWrap);
+        topRight.append(actR, chkWrap);
+        top.append(badges, topRight);
 
         const titleEl = make('div', 'sp-card-title', sheet.title);
         const subParts = [];
@@ -2249,7 +2554,6 @@
 
         const acts = make('div', 'sp-card-actions');
         const actL = make('div', 'sp-card-act-left');
-        const actR = make('div', 'sp-card-act-right');
 
         actL.append(
           makeBtn('sp-btn sm pri', '打印', () => void printSheet(sheet, { mode: 'student' }), {
@@ -2272,27 +2576,7 @@
           })
         );
 
-        if (sheet.kind !== 'file_sheet') {
-          actR.append(
-            makeBtn('sp-btn sm', '', () => void printSheet(sheet, { mode: 'student', shuffle: true }), {
-              svg: SVG.shuffle,
-              tip: '乱序打印学生卷',
-            }),
-            makeBtn('sp-btn sm', '', () => void openEditorDialog(sheet), {
-              svg: SVG.edit,
-              tip: '编辑内容',
-            })
-          );
-        } else if (sheet.student_file_path) {
-          actR.append(
-            makeBtn('sp-btn sm', '', () => void downloadStoredFile(getClient(), sheet.student_file_path, `${sheet.title}.pdf`), {
-              svg: SVG.download,
-              tip: '下载学生版文件',
-            })
-          );
-        }
-
-        acts.append(actL, actR);
+        acts.append(actL);
         card.append(top, titleEl, subEl, acts);
         grid.append(card);
       }
