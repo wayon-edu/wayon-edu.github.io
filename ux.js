@@ -44,7 +44,7 @@
     #subtabs .ux-badge{position:static;margin-left:-2px}
     #subtabs .ux-label{white-space:nowrap}
     .ux-badge[data-zero]{display:none}
-    #nav-aircon,#tab-assigned{display:none!important}
+    #nav-aircon,#tab-assigned,#tab-quiz{display:none!important}
     body[data-aircon-open] #nav-notice{background:var(--wayon-brand-soft,rgba(24,24,27,.08))!important;color:var(--wayon-ink,#18181B)!important}
     .wayon-workbench .item .head .meta{font-size:12px}
     .ux-assign{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 10px}
@@ -539,7 +539,7 @@
       body.wayon-workbench #tabs button:hover{background:var(--apple-rail-hover)!important;color:var(--fg)!important}
       body.wayon-workbench #tabs button:active{transform:scale(.95)}
       body.wayon-workbench #tabs #nav-aircon,
-      body.wayon-workbench #subtabs #tab-assigned{display:none!important}
+      body.wayon-workbench #subtabs #tab-assigned,body.wayon-workbench #subtabs #tab-quiz{display:none!important}
       body.wayon-workbench:not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) #tabs button.on,
       body.wayon-workbench[data-feedback-open] #tabs #nav-feedback,
       body.wayon-workbench[data-library-open] #tabs #nav-library,
@@ -1521,7 +1521,7 @@
       box-shadow:inset 0 1px .5px var(--apple-glass-rim-top),0 32px 84px -16px rgba(0,0,0,.36),0 0 0 .5px var(--apple-glass-hairline)!important;
     }
     body.wayon-workbench #tabs #nav-aircon,
-    body.wayon-workbench #subtabs #tab-assigned{display:none!important}
+    body.wayon-workbench #subtabs #tab-assigned,body.wayon-workbench #subtabs #tab-quiz{display:none!important}
 
     /* ---- 2026-11-22 Architectural White Panels, Unified Monochrome Ink Palette & Focus Workbench ---- */
     :root{
@@ -3008,6 +3008,11 @@
         box-shadow:none!important;
         padding:26px 30px 22px!important;
       }
+      body.wayon-workbench[data-mode=plan] #list.ux-focus-layout>.ux-focus-stage>.item:not(.folded),
+      body.wayon-workbench[data-mode=done] #list.ux-focus-layout>.ux-focus-stage>.item:not(.folded){
+        flex:0 0 auto!important;
+        padding:22px 28px 16px!important;
+      }
       body.wayon-workbench #list.ux-focus-layout>.ux-focus-stage>.item:not(.folded) .head{
         margin:0 0 4px!important;
         padding:0 0 16px!important;
@@ -3562,8 +3567,369 @@
       background:var(--wayon-pre-bg)!important;
       box-shadow:inset 0 0 0 .5px var(--wayon-card-head-line)!important;
     }
+    body.wayon-workbench[data-mode=plan] #list .item:not(.folded)>pre{
+      flex:0 0 auto!important;
+    }
+    /* Embedded quiz preparation panel inside plan / done center stage */
+    body.wayon-workbench[data-mode=plan] #list.ux-focus-layout>.ux-focus-stage>.ux-plan-quiz,
+    body.wayon-workbench[data-mode=done] #list.ux-focus-layout>.ux-focus-stage>.ux-plan-quiz{
+      flex:1 1 auto;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      min-width:0;
+      padding:18px 28px 22px;
+      border-top:1px solid var(--wayon-divider);
+      background:transparent;
+      box-sizing:border-box;
+    }
+    @media(min-width:1024px) and (max-width:1199px){
+      body.wayon-workbench[data-mode=plan] #list.ux-focus-layout>.ux-focus-stage>.item:not(.folded),
+      body.wayon-workbench[data-mode=done] #list.ux-focus-layout>.ux-focus-stage>.item:not(.folded){
+        padding:20px 24px 14px!important;
+      }
+      body.wayon-workbench[data-mode=plan] #list.ux-focus-layout>.ux-focus-stage>.ux-plan-quiz,
+      body.wayon-workbench[data-mode=done] #list.ux-focus-layout>.ux-focus-stage>.ux-plan-quiz{
+        padding:16px 24px 20px;
+      }
+    }
+    @media(max-width:1023px){
+      body.wayon-workbench[data-mode=plan] #list.ux-focus-layout>.ux-focus-stage>.ux-plan-quiz,
+      body.wayon-workbench[data-mode=done] #list.ux-focus-layout>.ux-focus-stage>.ux-plan-quiz{
+        padding:16px 16px 18px;
+        border:1px solid var(--wayon-panel-border);
+        border-radius:var(--wayon-r-panel);
+        background:var(--wayon-panel-bg);
+        box-shadow:var(--wayon-panel-shadow);
+      }
+    }
+    /* Simplified pre-class word picker strip on offline notice cards */
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz{
+      display:flex;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:6px;
+      min-width:0;
+      margin:0;
+    }
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      width:100%;
+      min-height:34px;
+      padding:0 12px;
+      border:1px solid var(--line);
+      border-radius:10px;
+      background:var(--card);
+      color:var(--fg-secondary);
+      font:inherit;
+      font-size:12.5px;
+      cursor:pointer;
+      transition:border-color .15s ease,background-color .15s ease,color .15s ease;
+    }
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-row:hover{
+      border-color:var(--line-strong);
+      background:var(--code-bg);
+      color:var(--fg);
+    }
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-row.is-set{
+      border-color:var(--done-border);
+      background:var(--done-bg);
+      color:var(--done-dark);
+    }
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-lbl{
+      font-size:12px;
+      font-weight:550;
+      color:var(--muted);
+      white-space:nowrap;
+    }
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-row.is-set .ux-notice-prequiz-lbl{
+      color:var(--done-dark);
+    }
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-val{
+      font-size:12px;
+      font-weight:600;
+      font-variant-numeric:tabular-nums;
+      white-space:nowrap;
+      color:var(--muted);
+    }
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-row.is-set .ux-notice-prequiz-val{
+      color:var(--done-dark);
+    }
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-members{
+      display:flex;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:5px;
+      min-width:0;
+      flex:1 1 auto;
+    }
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-chip{
+      display:inline-flex;
+      align-items:center;
+      gap:5px;
+      min-height:28px;
+      height:28px;
+      padding:0 10px;
+      border:1px solid var(--line);
+      border-radius:999px;
+      background:var(--card);
+      color:var(--fg-secondary);
+      font:inherit;
+      font-size:12px;
+      font-weight:500;
+      cursor:pointer;
+      white-space:nowrap;
+      transition:border-color .15s ease,background-color .15s ease,color .15s ease;
+    }
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-chip:hover{
+      border-color:var(--line-strong);
+      background:var(--code-bg);
+      color:var(--fg);
+    }
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-chip.is-set{
+      border-color:var(--done-border);
+      background:var(--done-bg);
+      color:var(--done-dark);
+      font-weight:600;
+    }
+    body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-notice-prequiz-chip>span{
+      font-size:11px;
+      font-variant-numeric:tabular-nums;
+      opacity:.82;
+    }
+    body.wayon-workbench .ux-plan-quiz-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      gap:8px 12px;
+      min-width:0;
+    }
+    body.wayon-workbench .ux-plan-quiz-title{
+      display:inline-flex;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:8px;
+      min-width:0;
+    }
+    body.wayon-workbench .ux-plan-quiz-title>b{
+      font-size:14px;
+      font-weight:650;
+      letter-spacing:-.01em;
+      color:var(--fg);
+      line-height:1.2;
+    }
+    body.wayon-workbench .ux-plan-quiz-day{
+      display:inline-flex;
+      align-items:center;
+      height:22px;
+      padding:0 9px;
+      border-radius:999px;
+      background:var(--apple-seg-track);
+      color:var(--fg-secondary);
+      font-size:11.5px;
+      font-weight:600;
+      font-variant-numeric:tabular-nums;
+      white-space:nowrap;
+    }
+    body.wayon-workbench .ux-plan-quiz-members{
+      display:inline-flex;
+      align-items:center;
+      gap:2px;
+      padding:2px;
+      border-radius:999px;
+      background:var(--apple-seg-track);
+      flex-wrap:wrap;
+    }
+    body.wayon-workbench .ux-plan-quiz-members button{
+      height:24px;
+      min-height:24px;
+      padding:0 10px;
+      border:0;
+      border-radius:999px;
+      background:transparent;
+      color:var(--muted);
+      font:inherit;
+      font-size:12px;
+      font-weight:500;
+      cursor:pointer;
+      white-space:nowrap;
+    }
+    body.wayon-workbench .ux-plan-quiz-members button.on{
+      background:var(--card);
+      color:var(--fg);
+      font-weight:600;
+      box-shadow:0 1px 2px rgba(0,0,0,.1);
+    }
+    body.wayon-workbench .ux-plan-quiz-meta{
+      display:inline-flex;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:6px 8px;
+      margin-left:auto;
+      min-width:0;
+    }
+    body.wayon-workbench .ux-plan-quiz-session{
+      display:inline-flex;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:5px;
+      font-size:12px;
+      color:var(--muted);
+    }
+    body.wayon-workbench .ux-plan-quiz-session>span{
+      white-space:nowrap;
+    }
+    body.wayon-workbench .ux-plan-quiz-hint{
+      font-size:11.5px;
+      color:var(--muted);
+      white-space:nowrap;
+    }
+    body.wayon-workbench .ux-plan-quiz .vq{
+      margin:0!important;
+      padding:0!important;
+      border:0!important;
+      background:transparent!important;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      min-width:0;
+    }
+    body.wayon-workbench .ux-plan-quiz .vq-bar{
+      display:flex!important;
+      align-items:center!important;
+      flex-wrap:wrap!important;
+      gap:8px!important;
+      width:100%!important;
+      min-width:0!important;
+    }
+    body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs{
+      display:inline-flex!important;
+      align-items:center!important;
+      flex-wrap:nowrap!important;
+      gap:2px!important;
+      border:0!important;
+      border-radius:999px!important;
+      padding:2.5px!important;
+      background:var(--apple-seg-track)!important;
+      margin:0!important;
+      max-width:100%;
+      overflow-x:auto;
+      scrollbar-width:none;
+    }
+    body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs::-webkit-scrollbar{display:none}
+    body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs button{
+      border:0!important;
+      border-radius:999px!important;
+      min-height:28px!important;
+      height:28px!important;
+      padding:0 10px!important;
+      font-size:12px!important;
+      white-space:nowrap!important;
+      background:transparent;
+      color:var(--muted);
+    }
+    body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs button.on{
+      background:var(--card)!important;
+      color:var(--fg)!important;
+      font-weight:600!important;
+      box-shadow:0 1px 3px rgba(0,0,0,.1)!important;
+    }
+    body.wayon-workbench .ux-plan-quiz .vq-bar .vq-actions{
+      display:inline-flex!important;
+      align-items:center!important;
+      gap:6px!important;
+      margin:0 0 0 auto!important;
+      flex:0 0 auto!important;
+    }
+    body.wayon-workbench .ux-plan-quiz .vq-actions button.fb-icon-btn,
+    body.wayon-workbench .ux-plan-quiz .mr-bar-actions button.fb-icon-btn.wayon-icon-btn,
+    body.wayon-workbench .ux-plan-quiz .mr-row-acts button.fb-icon-btn.wayon-icon-btn,
+    body.wayon-workbench .ux-plan-quiz .vq-paste .vq-paste-add,
+    body.wayon-workbench .ux-plan-quiz .vq-ready:not(.vq-done)>button.fb-icon-btn,
+    body.wayon-workbench .ux-plan-quiz .vq-result-actions button.fb-icon-btn{
+      width:34px!important;
+      min-width:34px!important;
+      height:34px!important;
+      min-height:34px!important;
+      margin:0!important;
+      padding:0!important;
+      border:0!important;
+      border-radius:999px!important;
+      box-sizing:border-box!important;
+    }
+    body.wayon-workbench .ux-plan-quiz .vq-bar .vq-actions .vq-primary-add,
+    body.wayon-workbench .ux-plan-quiz .vq-paste .vq-paste-add,
+    body.wayon-workbench .ux-plan-quiz .vq-ready:not(.vq-done) .vq-start,
+    body.wayon-workbench .ux-plan-quiz .mr-bar-actions button.fb-icon-btn.wayon-icon-btn.pri{
+      background:var(--wayon-ink)!important;
+      color:var(--wayon-ink-fg)!important;
+      box-shadow:0 2px 8px -2px rgba(15,23,42,.24)!important;
+    }
+    body.wayon-workbench .ux-plan-quiz .vq-ready:not(.vq-done) .vq-copy{
+      background:var(--wayon-panel-bg)!important;
+      color:var(--fg-secondary)!important;
+      box-shadow:inset 0 0 0 1px var(--wayon-panel-border)!important;
+    }
+    body.wayon-workbench .ux-plan-quiz .vq-paste-wrap{
+      display:flex!important;
+      flex-direction:column!important;
+      gap:8px!important;
+      width:100%!important;
+      min-width:0!important;
+    }
+    body.wayon-workbench .ux-plan-quiz .vq-paste{
+      display:flex!important;
+      align-items:center!important;
+      gap:8px!important;
+      width:100%!important;
+      min-width:0!important;
+    }
+    body.wayon-workbench .ux-plan-quiz .vq-paste textarea{
+      flex:1 1 0%!important;
+      width:auto!important;
+      min-width:0!important;
+      min-height:64px!important;
+      margin:0!important;
+      resize:vertical!important;
+    }
+    body.wayon-workbench .ux-plan-quiz .vq-ready:not(.vq-done){
+      display:flex!important;
+      align-items:center!important;
+      flex-wrap:wrap!important;
+      gap:6px!important;
+      width:100%!important;
+      margin:2px 0 0!important;
+      padding:10px 0 2px!important;
+      border-radius:0!important;
+      background:transparent!important;
+      border-top:1px solid var(--apple-hairline)!important;
+    }
+    body.wayon-workbench .ux-plan-quiz .vq-ready:not(.vq-done)>button:first-of-type{
+      margin-left:auto!important;
+    }
+    body.wayon-workbench .ux-plan-quiz .vq-ready:not(.vq-done)>.vq-label{
+      font-weight:600;
+      font-size:13.5px;
+      color:var(--fg);
+    }
+    body.wayon-workbench .ux-plan-quiz .vq-ready:not(.vq-done)>.vq-n{
+      font-size:12.5px;
+      color:var(--muted);
+    }
+    body.wayon-workbench .ux-plan-quiz .vq-done{
+      margin:0!important;
+    }
+    body.wayon-workbench .ux-plan-quiz .vq-empty{
+      margin:4px 0!important;
+      font-size:13px!important;
+      color:var(--muted)!important;
+    }
     body.wayon-workbench[data-mode=done] #list .item:not(.folded) .tasks{
-      flex:1 1 auto!important;
+      flex:0 0 auto!important;
       display:flex!important;
       flex-direction:column!important;
       gap:0!important;
@@ -5654,8 +6020,8 @@
     const hold = !settled();
     const air = airconDue();
     const noticeLeft = left.notice === undefined && !air.hasReady ? undefined : (left.notice || 0) + air.uncopied;
-    const todayLeft = ['plan', 'done', 'quiz', 'chasing'].some(m => left[m] !== undefined)
-      ? (left.plan || 0) + (left.done || 0) + (left.quiz || 0) + (left.chasing || 0) : undefined;   // 侧栏「今天」= 安排+完成+抽背+待催四个标签的数字之和
+    const todayLeft = ['plan', 'done', 'chasing'].some(m => left[m] !== undefined)
+      ? (left.plan || 0) + (left.done || 0) + (left.chasing || 0) : undefined;   // 侧栏「今天」= 安排+完成+待催三个可见标签的数字之和
     for (const [id, text] of Object.entries(NAV)) {
       const b = document.getElementById(id); if (!b) continue;
       const n = id === 'nav-notice' ? noticeLeft : id === 'nav-today' ? todayLeft : undefined;
@@ -5937,6 +6303,22 @@
       if (ta.scrollHeight > 0) ta.style.height = ta.scrollHeight + 'px';
     }
   }
+  function planQuizStudentsFromCard(card) {
+    if (!card) return [];
+    const head = [...(card.children || [])].find(c => c.classList?.contains('head'));
+    const nameEl = head ? [...(head.children || [])].find(c => c.classList?.contains('name')) : null;
+    const cleaned = cleanCardDisplayName(nameEl?.textContent || '');
+    if (!cleaned) return [];
+    const seen = new Set();
+    const out = [];
+    for (const part of cleaned.split(/[&＆/／、]/)) {
+      const name = part.trim();
+      if (!name || seen.has(name)) continue;
+      seen.add(name);
+      out.push(name);
+    }
+    return out;
+  }
   function applyStageSelection(list, activeCards, pendingRail, foldedRail, selectedKey, animDir) {
     const scope = focusScope();
     const prevKey = focusLastAnimated.get(scope);
@@ -5985,6 +6367,35 @@
         }
       } else if (empty) {
         empty.remove();
+      }
+      let planQuizHost = [...(stage.children || [])].find(c => c.classList?.contains('ux-plan-quiz'));
+      const embedQuizMode = page.mode === 'plan' || page.mode === 'done';
+      const students = embedQuizMode && visibleCard ? planQuizStudentsFromCard(visibleCard) : [];
+      if (embedQuizMode && visibleCard && students.length) {
+        const day = page.cur || page.today || '';
+        const cardKey = visibleCard.dataset?.uxKey || '';
+        const sig = day + '|' + cardKey + '|' + students.join('\u0000');
+        if (!planQuizHost) {
+          planQuizHost = make('section', 'ux-plan-quiz');
+          planQuizHost.setAttribute?.('aria-label', '抽背准备');
+          stage.append(planQuizHost);
+        } else if (stage.lastElementChild !== planQuizHost && typeof stage.append === 'function') {
+          stage.append(planQuizHost);
+        }
+        if (planQuizHost.dataset) {
+          planQuizHost.dataset.uxDay = day;
+          planQuizHost.dataset.uxCardKey = cardKey;
+          planQuizHost.dataset.uxStudents = JSON.stringify(students);
+        }
+        const needsSync = !planQuizHost.dataset || planQuizHost.dataset.uxPlanQuizSig !== sig || !(planQuizHost.children?.length);
+        if (needsSync) {
+          if (planQuizHost.dataset) planQuizHost.dataset.uxPlanQuizSig = sig;
+          if (typeof globalThis.wayonVocab?.syncPlanQuiz === 'function') {
+            globalThis.wayonVocab.syncPlanQuiz(planQuizHost, students, day, cardKey);
+          }
+        }
+      } else if (planQuizHost) {
+        planQuizHost.remove();
       }
     }
   }
@@ -6436,6 +6847,87 @@
       row.append(group);
     }
     if (topPanel) topPanel.prepend(row); else list.prepend(row);
+  }
+  function noticePreQuizInfo(card) {
+    if (!card || card.classList?.contains('folded') || card.classList?.contains('online-card') || card.classList?.contains('aircon-card')) return null;
+    const pre = [...(card.children || [])].find(c => c.tagName === 'PRE');
+    const preText = String(pre?.textContent || '');
+    const modeMatch = preText.match(/形式[：:]\s*([^\n]+)/);
+    if (modeMatch && /线上/.test(modeMatch[1])) return null;
+    if (!modeMatch || !/线下/.test(modeMatch[1])) return null;
+    const studentMatch = preText.match(/^\s*学生[：:]\s*(.+)$/m);
+    let rawName = studentMatch ? studentMatch[1].trim() : '';
+    if (!rawName) {
+      const head = [...(card.children || [])].find(c => c.classList?.contains('head'));
+      const nameEl = head ? [...(head.children || [])].find(c => c.classList?.contains('name')) : null;
+      rawName = cleanCardDisplayName(nameEl?.textContent || '');
+    }
+    const seen = new Set(), students = [];
+    for (const part of rawName.split(/[&＆/／、]/)) {
+      const name = cleanCardDisplayName(part);
+      if (!name || seen.has(name)) continue;
+      seen.add(name);
+      students.push(name);
+    }
+    return students.length ? {pre, students} : null;
+  }
+  function decorateNoticePreQuiz() {
+    if (page.mode !== 'notice') return;
+    const list = $('#list'); if (!list) return;
+    const day = noticeDay() || page.tomorrow || '';
+    if (!day) return;
+    const cards = $$('.item', list);
+    let foundOffline = false;
+    for (const card of cards) {
+      const existing = [...(card.children || [])].find(c => c.classList?.contains('ux-notice-prequiz'));
+      const info = noticePreQuizInfo(card);
+      if (!info) { existing?.remove(); continue; }
+      foundOffline = true;
+      const sig = day + '|' + info.students.join('\u0000');
+      if (existing?.dataset?.sig === sig) continue;
+      existing?.remove();
+      const wrap = make('div', 'ux-notice-prequiz' + (info.students.length > 1 ? ' is-group' : ''));
+      if (wrap.dataset) {
+        wrap.dataset.sig = sig;
+        wrap.dataset.uxDay = day;
+      }
+      const openFor = st => () => {
+        if (typeof globalThis.wayonVocab?.openNoticePreQuiz === 'function') {
+          void globalThis.wayonVocab.openNoticePreQuiz(st, day);
+        }
+      };
+      if (info.students.length === 1) {
+        const st = info.students[0];
+        const b = make('button', 'ux-notice-prequiz-row');
+        b.type = 'button';
+        if (b.dataset) b.dataset.student = st;
+        b.setAttribute?.('aria-label', '选择 ' + st + ' ' + md(day) + ' 课前抽背单词');
+        b.append(make('span', 'ux-notice-prequiz-lbl', '课前抽背'), make('span', 'ux-notice-prequiz-val', '未选'));
+        b.onclick = openFor(st);
+        wrap.append(b);
+      } else {
+        wrap.append(make('span', 'ux-notice-prequiz-lbl', '课前抽背'));
+        const members = make('div', 'ux-notice-prequiz-members');
+        for (const st of info.students) {
+          const b = make('button', 'ux-notice-prequiz-chip');
+          b.type = 'button';
+          if (b.dataset) b.dataset.student = st;
+          b.setAttribute?.('aria-label', '选择 ' + st + ' ' + md(day) + ' 课前抽背单词');
+          b.append(document.createTextNode(st), make('span', '', '未选'));
+          b.onclick = openFor(st);
+          members.append(b);
+        }
+        wrap.append(members);
+      }
+      const foot = [...(card.children || [])].find(c => c.classList?.contains('ux-card-foot'));
+      if (foot && foot.before) foot.before(wrap);
+      else if (info.pre && info.pre.after) info.pre.after(wrap);
+      else card.append(wrap);
+    }
+    if (foundOffline) {
+      globalThis.wayonVocab?.syncNoticePreQuizChips?.(day);
+      void globalThis.wayonVocab?.ensureNoticePreQuizCounts?.(day);
+    }
   }
 
   // ---- reminders: exam already over goes to the bottom, collapsed -------------------
@@ -7019,7 +7511,7 @@
     // The cloud copy has just been applied: count every view once on it, then let the numbers show.
     if (!cloudCounted && cloudReady()) { readyAt ||= Date.now(); if (cloudComplete()) { probe(); cloudCounted = probed > 0 && Date.now() - probed < 50; } }
     if (page.mode && !document.body.dataset.airconOpen && !document.body.dataset.memoOpen && !document.body.dataset.feedbackOpen && !document.body.dataset.libraryOpen && !document.body.dataset.mocksOpen && !document.body.dataset.ledgerOpen) readCount(page.mode);
-    try { decorateNav(); decorateTopBarPanel(); decorateSyncPopup(); decorateCards(); decorateNotice(); decorateChasing(); decorateFoldedRail(); decorateQuizRail(); decorateCardFooters(); reopen(); brandMark(); } catch (e) { console.warn('ux:', e); }
+    try { decorateNav(); decorateTopBarPanel(); decorateSyncPopup(); decorateCards(); decorateNotice(); decorateChasing(); decorateFoldedRail(); decorateQuizRail(); decorateCardFooters(); decorateNoticePreQuiz(); reopen(); brandMark(); } catch (e) { console.warn('ux:', e); }
   }
   function initScrollDock() {
     const docEl = document.documentElement;
@@ -7248,7 +7740,7 @@
     ['pointerdown', 'keydown', 'input'].forEach(t => document.addEventListener(t, () => { lastUser = Date.now(); }, true));
     const inList = n => (n.nodeType === 1 ? n : n.parentElement)?.closest?.('#list');
     const inNav = n => (n.nodeType === 1 ? n : n.parentElement)?.closest?.('#tabs, #subtabs, .sidebar-footer');
-    const UX_IGNORE_SEL = '#wayon-hover-tip, #feedback-panel, #library-panel, #memo-panel, #mocks-panel, #ledger-panel, .vx-overlay, #wayon-rules-dialog, .ldg-dialog, .mr-dialog, .sp-dialog, .is-dialog';
+    const UX_IGNORE_SEL = '#wayon-hover-tip, #feedback-panel, #library-panel, #memo-panel, #mocks-panel, #ledger-panel, .vx-overlay, #wayon-rules-dialog, .ldg-dialog, .mr-dialog, .sp-dialog, .is-dialog, .ux-plan-quiz, .ux-notice-prequiz';
     const isIgnoredTarget = n => Boolean((n?.nodeType === 1 ? n : n?.parentElement)?.closest?.(UX_IGNORE_SEL));
     new MutationObserver(records => {
       const relevant = Array.isArray(records) && records.length ? records.filter(r => r.target === document.body || !isIgnoredTarget(r.target)) : records;

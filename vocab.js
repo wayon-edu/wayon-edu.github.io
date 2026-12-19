@@ -2802,6 +2802,20 @@
   }
   function saveList(day, student, phase) {
     const k = day + '|' + student + '|' + phase;
+    try {
+      const items = listCache.get(day + '|' + student)?.[phase];
+      const st = displayStudent(student);
+      if (Array.isArray(items) && st) {
+        if (items.length && typeof dayActiveQuiz !== 'undefined' && dayActiveQuiz.has(day)) {
+          dayActiveQuiz.get(day).add(st);
+        }
+        if (phase === '课前' && typeof preQuizCountCache !== 'undefined') {
+          let m = preQuizCountCache.get(day);
+          if (!m) { m = new Map(); preQuizCountCache.set(day, m); }
+          m.set(keyOf(st), items.length);
+        }
+      }
+    } catch {}
     clearTimeout(saveTimers.get(k));
     pendingSaves.set(k, {day, student, phase});
     saveTimers.set(k, setTimeout(() => void flushSaveKey(k), 500));
@@ -8678,6 +8692,279 @@
     syncExtraQuizCards();
     void loadDayActiveQuizStudents(curDay());
   }
+  const planQuizMember = new Map();
+  function planQuizDayLabel(day) {
+    const d = String(day || curDay() || '');
+    if (!d) return '';
+    try {
+      if (typeof globalThis.rel === 'function' && typeof globalThis.mdOf === 'function') {
+        return String(globalThis.rel(d) || '') + String(globalThis.mdOf(d) || md(d));
+      }
+    } catch {}
+    return md(d);
+  }
+  function planQuizRowsFor(day, student) {
+    const target = displayStudent(student);
+    if (!target) return [];
+    try {
+      if (day === curDay() && typeof quizRows === 'function') {
+        return (quizRows(pageData()?.[day] || []) || []).filter(r => displayStudent(r[0]) === target);
+      }
+      const src = ((pageData()?._sess || {})[day] || []).filter(s => Array.isArray(s) && s.length >= 5 && s[4] === '线下');
+      const out = [];
+      src.slice().sort((a, b) => String(a[1] || '').localeCompare(String(b[1] || ''))).forEach(s => {
+        String(s[0] || '').split(/[&＆/／、]/).map(x => x.trim()).filter(Boolean).forEach(n => {
+          if (displayStudent(n) === target) out.push([n, s[1], s[2] || '', s[3] || '', s[0]]);
+        });
+      });
+      return out;
+    } catch { return []; }
+  }
+  function syncPlanQuizChecks(host = document.querySelector?.('.ux-plan-quiz')) {
+    if (!host || typeof qget !== 'function' || typeof qk !== 'function') return;
+    const day = host.dataset?.uxDay || curDay();
+    if (day !== curDay()) return;
+    const student = host.dataset?.uxActiveStudent || '';
+    if (!student) return;
+    const matched = planQuizRowsFor(day, student);
+    host.querySelectorAll?.('.ux-plan-quiz-session').forEach((sess, si) => {
+      const targetRow = matched[si] || matched[0];
+      if (!targetRow) return;
+      const q = qget(qk(targetRow));
+      sess.querySelectorAll?.('.vq-check').forEach(chkBtn => {
+        const isPre = chkBtn.dataset?.phase === 'pre' || /^前|课前/.test(chkBtn.textContent || '');
+        const k = isPre ? 'pre' : 'post';
+        const label = isPre ? '课前' : '课后';
+        const shortLabel = isPre ? '前' : '后';
+        const isDone = Boolean(q[k]);
+        const nextCls = 'vq-check' + (isDone ? ' on' : '');
+        const nextTxt = shortLabel + (isDone ? ' ✓' : ' ○');
+        const nextAria = label + '抽背状态：' + (isDone ? '已抽' : '未抽');
+        if (chkBtn.className !== nextCls) chkBtn.className = nextCls;
+        if (chkBtn.textContent !== nextTxt) chkBtn.textContent = nextTxt;
+        if (chkBtn.getAttribute?.('aria-label') !== nextAria) chkBtn.setAttribute?.('aria-label', nextAria);
+      });
+    });
+  }
+  function syncPlanQuiz(host, rawStudents, targetDay, cardKey = '', {force = false} = {}) {
+    if (!host) return;
+    const day = String(targetDay || host.dataset?.uxDay || curDay() || '');
+    const seen = new Set();
+    const students = [];
+    for (const raw of (Array.isArray(rawStudents) ? rawStudents : [])) {
+      const name = displayStudent(raw);
+      if (!name || seen.has(name)) continue;
+      seen.add(name);
+      students.push(name);
+    }
+    if (!students.length) {
+      host.textContent = '';
+      if (host.dataset) {
+        delete host.dataset.uxActiveStudent;
+        delete host.dataset.planQuizRendered;
+      }
+      return;
+    }
+    const memberKey = day + '|' + (cardKey || students.join('\u0000'));
+    const savedMember = planQuizMember.get(memberKey);
+    const activeStudent = savedMember && students.includes(savedMember) ? savedMember : students[0];
+    const renderSig = day + '|' + cardKey + '|' + activeStudent + '|' + students.join('\u0000');
+    const existingVq = host.querySelector?.(':scope > .vq');
+    if (!force && host.dataset?.planQuizRendered === renderSig && existingVq) {
+      syncPlanQuizChecks(host);
+      return;
+    }
+    if (host.dataset) {
+      host.dataset.uxDay = day;
+      host.dataset.uxCardKey = cardKey;
+      host.dataset.uxStudents = JSON.stringify(students);
+      host.dataset.uxActiveStudent = activeStudent;
+      host.dataset.planQuizRendered = renderSig;
+    }
+    const head = make('div', 'ux-plan-quiz-head');
+    const titleWrap = make('div', 'ux-plan-quiz-title');
+    titleWrap.append(make('b', '', '抽背'));
+    const dayLabel = planQuizDayLabel(day);
+    if (dayLabel) titleWrap.append(make('span', 'ux-plan-quiz-day', dayLabel));
+    if (students.length > 1) {
+      const members = make('div', 'ux-plan-quiz-members');
+      members.setAttribute('role', 'group');
+      members.setAttribute('aria-label', '选择抽背学生');
+      students.forEach(name => {
+        const mb = btn(name === activeStudent ? 'on' : '', name, () => {
+          if (name === activeStudent) return;
+          planQuizMember.set(memberKey, name);
+          syncPlanQuiz(host, students, day, cardKey, {force: true});
+        }, '切换至 ' + name + ' 抽背');
+        mb.setAttribute('aria-pressed', String(name === activeStudent));
+        members.append(mb);
+      });
+      titleWrap.append(members);
+    }
+    const metaWrap = make('div', 'ux-plan-quiz-meta');
+    const matched = planQuizRowsFor(day, activeStudent);
+    if (matched.length && day === curDay() && typeof qget === 'function' && typeof qk === 'function') {
+      matched.forEach(row => {
+        const sess = make('span', 'ux-plan-quiz-session');
+        const label = [row[2], row[1]].filter(Boolean).join(' · ');
+        if (label) sess.append(make('span', '', label));
+        const q = qget(qk(row));
+        ['pre', 'post'].forEach(k => {
+          const isPre = k === 'pre';
+          const lbl = isPre ? '课前' : '课后';
+          const shortLbl = isPre ? '前' : '后';
+          const isDone = Boolean(q[k]);
+          const chkBtn = btn('vq-check' + (isDone ? ' on' : ''), shortLbl + (isDone ? ' ✓' : ' ○'), e => {
+            e?.preventDefault?.();
+            e?.stopPropagation?.();
+            try {
+              if (typeof qzDay !== 'undefined' && qzDay !== day && typeof qload === 'function') qload();
+              const curQ = qget(qk(row));
+              curQ[k] = !curQ[k];
+              if (typeof qsave === 'function') qsave();
+              syncPlanQuizChecks(host);
+              globalThis.wayonVocabSync?.();
+            } catch {}
+          }, lbl + '抽背状态：' + (isDone ? '已抽' : '未抽'));
+          chkBtn.dataset.phase = k;
+          chkBtn.dataset.tip = chkBtn.title = lbl + '抽背状态';
+          sess.append(chkBtn);
+        });
+        metaWrap.append(sess);
+      });
+    }
+    const todayStr = (() => { try { return typeof today === 'string' ? today : curDay(); } catch { return ''; } })();
+    if (!matched.length) {
+      metaWrap.append(make('span', 'ux-plan-quiz-hint', '非排课 · 选后自动加入 ' + md(day) + ' 抽背'));
+    } else {
+      metaWrap.append(make('span', 'ux-plan-quiz-hint', day && todayStr && day > todayStr ? '自动记住，' + md(day) + ' 抽背直接用' : '自动同步至当日抽背'));
+    }
+    head.append(titleWrap, metaWrap);
+    const vq = make('div', 'vq');
+    vq.dataset.student = activeStudent;
+    vq.dataset.planEmbed = '1';
+    vq.dataset.day = day;
+    host.textContent = '';
+    host.append(head, vq);
+    void fillLists(vq, activeStudent);
+  }
+  const isEmbedQuizMode = () => pageMode() === 'plan' || pageMode() === 'done';
+  function syncPlanQuizHost({force = false} = {}) {
+    if (!isEmbedQuizMode()) return;
+    const host = document.querySelector?.('.ux-plan-quiz');
+    if (!host) return;
+    let students = [];
+    try { students = JSON.parse(host.dataset?.uxStudents || '[]'); } catch { students = []; }
+    if (!Array.isArray(students) || !students.length) return;
+    syncPlanQuiz(host, students, host.dataset?.uxDay || curDay(), host.dataset?.uxCardKey || '', {force});
+  }
+  const noticeDay = () => { try { return typeof curN === 'string' && curN ? curN : curDay(); } catch { return curDay(); } };
+  const preQuizCountCache = new Map();
+  const preQuizCountLoaded = new Map();
+  function preQuizCountFor(day, student) {
+    const st = displayStudent(student);
+    if (!st) return 0;
+    const cached = listCache.get(day + '|' + st);
+    if (cached && Array.isArray(cached['课前'])) return cached['课前'].length;
+    const map = preQuizCountCache.get(day);
+    if (!map) return 0;
+    if (map.has(keyOf(st))) return map.get(keyOf(st)) || 0;
+    for (const [k, cnt] of map) {
+      if (sameSinglePerson(k, st)) return cnt || 0;
+    }
+    return 0;
+  }
+  function syncNoticePreQuizChips(targetDay) {
+    const day = String(targetDay || noticeDay() || '');
+    if (!day) return;
+    document.querySelectorAll?.('.ux-notice-prequiz').forEach(wrap => {
+      if (wrap.dataset?.uxDay && wrap.dataset.uxDay !== day) return;
+      wrap.querySelectorAll?.('.ux-notice-prequiz-row').forEach(b => {
+        const st = b.dataset?.student || '';
+        const cnt = preQuizCountFor(day, st);
+        const on = cnt > 0;
+        b.classList.toggle('is-set', on);
+        const val = b.querySelector?.('.ux-notice-prequiz-val');
+        const nextTxt = on ? cnt + ' 词' : '未选';
+        if (val && val.textContent !== nextTxt) val.textContent = nextTxt;
+      });
+      wrap.querySelectorAll?.('.ux-notice-prequiz-chip').forEach(b => {
+        const st = b.dataset?.student || '';
+        const cnt = preQuizCountFor(day, st);
+        const on = cnt > 0;
+        b.classList.toggle('is-set', on);
+        const span = b.querySelector?.('span');
+        const nextTxt = on ? String(cnt) : '未选';
+        if (span && span.textContent !== nextTxt) span.textContent = nextTxt;
+      });
+    });
+  }
+  async function ensureNoticePreQuizCounts(targetDay, force = false) {
+    const day = String(targetDay || noticeDay() || '');
+    if (!day) return;
+    const earlyTag = (mode === 'cloud' || mode === 'preview') ? (activeOwner || 'preview') + '|' + mode : '';
+    if (!force && earlyTag && preQuizCountLoaded.get(day) === earlyTag) {
+      syncNoticePreQuizChips(day);
+      return;
+    }
+    await ready();
+    if (mode !== 'cloud' && mode !== 'preview') return;
+    const tag = (activeOwner || 'preview') + '|' + mode;
+    if (!force && preQuizCountLoaded.get(day) === tag) {
+      syncNoticePreQuizChips(day);
+      return;
+    }
+    preQuizCountLoaded.set(day, tag);
+    try {
+      const next = new Map();
+      if (mode === 'preview') {
+        const prefix = 'wayon-vocab-lists-' + day + '|';
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k?.startsWith(prefix)) continue;
+          const st = displayStudent(k.slice(prefix.length));
+          const obj = JSON.parse(localStorage.getItem(k) || '{}') || {};
+          const items = Array.isArray(obj['课前']) ? obj['课前'] : [];
+          if (st) next.set(keyOf(st), items.length);
+        }
+      } else {
+        const {data, error} = await vocabDeadline(client().from('wayon_vocab_lists').select('student,items').eq('day', day).eq('phase', '课前'));
+        if (error) throw error;
+        for (const r of (data || [])) {
+          const st = displayStudent(r?.student || '');
+          const items = Array.isArray(r?.items) ? r.items : [];
+          if (st) next.set(keyOf(st), items.length);
+        }
+      }
+      preQuizCountCache.set(day, next);
+      syncNoticePreQuizChips(day);
+    } catch {
+      preQuizCountLoaded.delete(day);
+    }
+  }
+  async function openNoticePreQuiz(student, targetDay) {
+    const day = String(targetDay || noticeDay() || '');
+    const st = displayStudent(student);
+    if (!day || !st) return;
+    await ready();
+    if (mode !== 'cloud' && mode !== 'preview') { flash('请先登录', true); return; }
+    let lists, learners;
+    try {
+      await lessonIndex();
+      lists = await getLists(day, st);
+      learners = learnersFor(st, allLearners());
+    } catch (e) {
+      flash('读取失败：' + (e.message || e), true);
+      return;
+    }
+    if (!Array.isArray(lists['课前'])) lists['课前'] = [];
+    const items = lists['课前'];
+    openPicker(st, learners, items, () => {
+      saveList(day, st, '课前');
+      syncNoticePreQuizChips(day);
+      syncPlanQuizHost({force: true});
+    }, {phase: '课前', day});
+  }
   function syncQuizFolds() {
     const box = document.querySelector('#list .quiz');
     if (!box) return;
@@ -8699,6 +8986,7 @@
     });
   }
   globalThis.wayonVocabSync = function() {
+    syncPlanQuizChecks();
     if (typeof quizRows !== "function" || typeof qget !== "function" || typeof qk !== "function") {
       syncExtraQuizCards();
       syncQuizFolds();
@@ -10528,7 +10816,7 @@
       quickBar.textContent = '';
       const {activeLearners, activeLib} = activeScope();
       if (!activeLearners.length) return;
-      const day = curDay();
+      const day = opts?.day || curDay();
       const scopedLessons = buildScopedLessons(activeLearners, activeLib, '').filter(l => !l.pseudo);
       const latestLesson = scopedLessons[0] || null;
       const latestCached = latestLesson ? (lessonWordCache.get(latestLesson.id) || activeLib.filter(r => r.lesson_id === latestLesson.id)) : [];
@@ -10560,7 +10848,7 @@
       modes.textContent = '';
       [['lesson', '按课选'], ['all', '全部单词']].forEach(([k, t]) => modes.append(btn(mode === k ? 'on' : '', t, () => { mode = k; search.value = ''; pickerWordLimit = 150; paint(); })));
       filters.textContent = ''; list.textContent = '';
-      const rawQ = search.value.trim(), q = normSearch(rawQ), day = curDay();
+      const rawQ = search.value.trim(), q = normSearch(rawQ), day = opts?.day || curDay();
       const {activeLearners, activeLib} = activeScope();
       paintQuickPicks();
       if (!activeLearners.length) {
@@ -11123,6 +11411,8 @@
         }
       }
       decorateQuiz();
+      syncPlanQuizHost();
+      if (pageMode() === 'notice') { syncNoticePreQuizChips(); void ensureNoticePreQuizCounts(noticeDay()); }
     } finally {
       mountObserver?.takeRecords?.();
       mounting = false;
@@ -11162,6 +11452,7 @@
       if (Array.isArray(records) && records.length && document.getElementById('nav-feedback') && document.getElementById('nav-library') && root?.parentNode && libraryRoot?.parentNode) {
         const relevant = records.some(r => {
           const el = r.target?.nodeType === 1 ? r.target : r.target?.parentElement;
+          if (el?.closest?.('.ux-plan-quiz .vq, .ux-notice-prequiz')) return false;
           return el === document.body || Boolean(el?.closest?.('#tabs, #list'));
         });
         if (!relevant) return;
@@ -11182,6 +11473,7 @@
       (open && root?.querySelector('.fb-edit, .fb-paste, .fb-att-panel, .fb-word-edit, .fb-wedit, .fb-vrow-edit, .fb-vocab-addbar, .fb-vrow.is-picked')) ||
       (libraryOpen && libraryRoot?.querySelector('.fb-vrow-edit, .fb-vocab-addbar, .fb-vrow.is-picked, .fb-vocab-dock:not([hidden]), .fb-vlesson[open]'))
     );
+    const hasQuizSurface = () => pageMode() === 'quiz' || (isEmbedQuizMode() && Boolean(document.querySelector?.('.ux-plan-quiz .vq')));
     const refreshAfterAuthOrData = () => {
       if (wait) { clearInterval(wait); wait = 0; }
       const prevOwner = activeOwner;
@@ -11190,21 +11482,25 @@
         if (nextMode !== 'cloud' && nextMode !== 'preview') activeOwner = null;
         if (prevOwner && activeOwner !== prevOwner) {
           index = null; allVocabCache = null; bodies.clear(); customWords.clear(); vocabCache.clear(); listCache.clear();
-          ignored = null; kinds = null; kindNames.clear(); dayActiveQuiz.clear(); suppCloudCache.clear(); sessionCloudCache.clear(); freshSuppLists.clear();
+          ignored = null; kinds = null; kindNames.clear(); dayActiveQuiz.clear(); preQuizCountCache.clear(); preQuizCountLoaded.clear(); suppCloudCache.clear(); sessionCloudCache.clear(); freshSuppLists.clear();
           billingMonthsCache = null; billingMonthsLoading = null; exemptLocalByYm.clear(); attendanceLocalByYm.clear(); attendanceClearedByYm.clear();
         }
         dayActiveLoaded.clear();
+        preQuizCountLoaded.clear();
         void updateBadge();
         if (open && !isEditingFeedback()) renderPanel();
         if (libraryOpen && libraryView === 'vocab' && !isEditingFeedback()) void renderLibraryPanel();
         decorateQuiz();
+        syncPlanQuizHost();
+        if (pageMode() === 'notice') { syncNoticePreQuizChips(); void ensureNoticePreQuizCounts(noticeDay(), true); }
         refreshVocabLists();
       });
     };
     window.addEventListener('wayon-refresh-ready', refreshAfterAuthOrData);
     window.addEventListener('wayon-refresh-updated', () => {
       if (mode === 'cloud') {
-        void refreshCloudData({force: true, feedback: true, quiz: pageMode() === 'quiz'});
+        void refreshCloudData({force: true, feedback: true, quiz: hasQuizSurface()});
+        if (pageMode() === 'notice') void ensureNoticePreQuizCounts(noticeDay(), true);
       } else {
         void updateBadge();
         if (open && view === 'today' && !isEditingFeedback()) renderPanel();
@@ -11212,7 +11508,7 @@
       }
     });
     window.addEventListener('wayon-checks-applied', e => {
-      if (mode === 'cloud' && pageMode() === 'quiz' && (!e?.detail?.day || e.detail.day === curDay())) {
+      if (mode === 'cloud' && hasQuizSurface() && (!e?.detail?.day || e.detail.day === curDay())) {
         void refreshCloudData({quiz: true});
       }
     });
@@ -11220,20 +11516,27 @@
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) { flushAllPendingSaves(); return; }
       void flushVocabBackups(activeOwner);
-      if (mode === 'cloud') void refreshCloudData({feedback: true, quiz: pageMode() === 'quiz'});
-      else void updateBadge();
+      if (mode === 'cloud') {
+        void refreshCloudData({feedback: true, quiz: hasQuizSurface()});
+        if (pageMode() === 'notice') void ensureNoticePreQuizCounts(noticeDay(), true);
+      } else void updateBadge();
     });
     window.addEventListener('focus', () => {
-      if (!document.hidden && mode === 'cloud') void refreshCloudData({feedback: true, quiz: pageMode() === 'quiz'});
+      if (!document.hidden && mode === 'cloud') {
+        void refreshCloudData({feedback: true, quiz: hasQuizSurface()});
+        if (pageMode() === 'notice') void ensureNoticePreQuizCounts(noticeDay(), true);
+      }
     });
     let tries = 0;
     wait = setInterval(() => {
       if (client() || ++tries > 60) {
         clearInterval(wait); wait = 0;
-        mode = 'pending'; dayActiveLoaded.clear();
+        mode = 'pending'; dayActiveLoaded.clear(); preQuizCountLoaded.clear();
         if (open && !isEditingFeedback()) renderPanel(); else void updateBadge();
         if (libraryOpen && libraryView === 'vocab' && !isEditingFeedback()) void renderLibraryPanel();
         decorateQuiz();
+        syncPlanQuizHost();
+        if (pageMode() === 'notice') { syncNoticePreQuizChips(); void ensureNoticePreQuizCounts(noticeDay(), true); }
         refreshVocabLists();
       }
     }, 1000);
@@ -11281,6 +11584,7 @@
           sessionCloudCache.clear();
           suppCloudCache.clear();
           dayActiveLoaded.delete(day);
+          preQuizCountLoaded.delete(day);
           await loadDayActiveQuizStudents(day);
           document.querySelectorAll('.vq').forEach(v => {
             if (!v.dataset.student || v.contains(document.activeElement)) return;
@@ -11294,7 +11598,7 @@
     }
   }
   globalThis.wayonVocab = {parseFeedback, lessonNo, subjectOf, learnersFor};
-  Object.assign(globalThis.wayonVocab, {parsePastedVocab, extractPastedLineMark, baseSubjectOf, close, openLibrary, closeLibrary, renderLibraryPanel, shareDailyBundleForStudent, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, resolveBillingTeacherName, normalizeSlotKey, sessionRoster, sessionScheduledCount, isGroupSession, getAttendanceCheck, saveAttendanceCheck, formatAttendanceNote, applyAttendanceToRecord, recomputeBillingMetaFromRecords, isMonthEndWindow, speakableQuizText, splitQuizSpeakSegments, youdaoDictVoiceUrl, getVocabAccent, setVocabAccent, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab, openAddToTodayQuizModal, collectTodayDispatchCandidates, displayStudent, addPronunciationWords, copyPlain, flash, syncExtraQuizCards});
+  Object.assign(globalThis.wayonVocab, {parsePastedVocab, extractPastedLineMark, baseSubjectOf, close, openLibrary, closeLibrary, renderLibraryPanel, shareDailyBundleForStudent, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, resolveBillingTeacherName, normalizeSlotKey, sessionRoster, sessionScheduledCount, isGroupSession, getAttendanceCheck, saveAttendanceCheck, formatAttendanceNote, applyAttendanceToRecord, recomputeBillingMetaFromRecords, isMonthEndWindow, speakableQuizText, splitQuizSpeakSegments, youdaoDictVoiceUrl, getVocabAccent, setVocabAccent, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncPlanQuiz, syncPlanQuizHost, openNoticePreQuiz, ensureNoticePreQuizCounts, syncNoticePreQuizChips, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab, openAddToTodayQuizModal, collectTodayDispatchCandidates, displayStudent, addPronunciationWords, copyPlain, flash, syncExtraQuizCards});
   globalThis.wayonLibrary = {open: openLibrary, close: closeLibrary, isOpen: () => libraryOpen, getView: () => libraryView};
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true}); else start();
 })();
