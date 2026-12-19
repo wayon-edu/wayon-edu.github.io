@@ -8806,45 +8806,7 @@
       });
       titleWrap.append(members);
     }
-    const metaWrap = make('div', 'ux-plan-quiz-meta');
-    const matched = planQuizRowsFor(day, activeStudent);
-    if (matched.length && day === curDay() && typeof qget === 'function' && typeof qk === 'function') {
-      matched.forEach(row => {
-        const sess = make('span', 'ux-plan-quiz-session');
-        const label = [row[2], row[1]].filter(Boolean).join(' · ');
-        if (label) sess.append(make('span', '', label));
-        const q = qget(qk(row));
-        ['pre', 'post'].forEach(k => {
-          const isPre = k === 'pre';
-          const lbl = isPre ? '课前' : '课后';
-          const shortLbl = isPre ? '前' : '后';
-          const isDone = Boolean(q[k]);
-          const chkBtn = btn('vq-check' + (isDone ? ' on' : ''), shortLbl + (isDone ? ' ✓' : ' ○'), e => {
-            e?.preventDefault?.();
-            e?.stopPropagation?.();
-            try {
-              if (typeof qzDay !== 'undefined' && qzDay !== day && typeof qload === 'function') qload();
-              const curQ = qget(qk(row));
-              curQ[k] = !curQ[k];
-              if (typeof qsave === 'function') qsave();
-              syncPlanQuizChecks(host);
-              globalThis.wayonVocabSync?.();
-            } catch {}
-          }, lbl + '抽背状态：' + (isDone ? '已抽' : '未抽'));
-          chkBtn.dataset.phase = k;
-          chkBtn.dataset.tip = chkBtn.title = lbl + '抽背状态';
-          sess.append(chkBtn);
-        });
-        metaWrap.append(sess);
-      });
-    }
-    const todayStr = (() => { try { return typeof today === 'string' ? today : curDay(); } catch { return ''; } })();
-    if (!matched.length) {
-      metaWrap.append(make('span', 'ux-plan-quiz-hint', '非排课 · 选后自动加入 ' + md(day) + ' 抽背'));
-    } else {
-      metaWrap.append(make('span', 'ux-plan-quiz-hint', day && todayStr && day > todayStr ? '自动记住，' + md(day) + ' 抽背直接用' : '自动同步至当日抽背'));
-    }
-    head.append(titleWrap, metaWrap);
+    head.append(titleWrap);
     const vq = make('div', 'vq');
     vq.dataset.student = activeStudent;
     vq.dataset.planEmbed = '1';

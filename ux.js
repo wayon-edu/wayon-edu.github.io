@@ -3011,7 +3011,7 @@
       body.wayon-workbench[data-mode=plan] #list.ux-focus-layout>.ux-focus-stage>.item:not(.folded),
       body.wayon-workbench[data-mode=done] #list.ux-focus-layout>.ux-focus-stage>.item:not(.folded){
         flex:0 0 auto!important;
-        padding:22px 28px 16px!important;
+        padding:22px 28px 14px!important;
       }
       body.wayon-workbench #list.ux-focus-layout>.ux-focus-stage>.item:not(.folded) .head{
         margin:0 0 4px!important;
@@ -3949,7 +3949,11 @@
       color:var(--muted);
     }
     body.wayon-workbench .ux-plan-quiz .vq-done{
-      margin:0!important;
+      margin:0 -12px!important;
+      width:calc(100% + 24px)!important;
+      padding:10px 12px!important;
+      border-radius:12px!important;
+      box-sizing:border-box!important;
     }
     body.wayon-workbench .ux-plan-quiz .vq-empty{
       margin:4px 0!important;
@@ -3965,7 +3969,7 @@
     }
     body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task{
       position:relative!important;
-      padding:8px 2px!important;
+      padding:8px 0!important;
       min-height:42px!important;
       border-bottom:1px solid var(--apple-hairline)!important;
       row-gap:0!important;
@@ -3986,7 +3990,7 @@
         grid-area:1/-2!important;
         justify-self:end!important;
         align-self:center!important;
-        margin:0!important;
+        margin:0 4px 0 0!important;
       }
       body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task:not(.study-task)>.note-disclosure:not([open]):has(>summary.has-note){
         grid-column:2!important;
@@ -4004,7 +4008,7 @@
         grid-area:auto!important;
         grid-row:auto!important;
         grid-column:auto!important;
-        right:66px!important;
+        right:70px!important;
         top:0!important;
         bottom:0!important;
         height:26px!important;
@@ -4021,7 +4025,7 @@
         grid-area:auto!important;
         grid-row:auto!important;
         grid-column:auto!important;
-        right:34px!important;
+        right:38px!important;
         top:0!important;
         bottom:0!important;
         height:26px!important;
@@ -4054,7 +4058,7 @@
         grid-area:1/-2!important;
         justify-self:end!important;
         align-self:center!important;
-        margin:0!important;
+        margin:0 4px 0 0!important;
       }
       body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task.study-task>.note-disclosure:not([open]):has(>summary.has-note){
         grid-column:2!important;
@@ -4072,7 +4076,7 @@
         grid-area:auto!important;
         grid-row:auto!important;
         grid-column:auto!important;
-        right:98px!important;
+        right:102px!important;
         top:0!important;
         bottom:0!important;
         height:26px!important;
@@ -4089,7 +4093,7 @@
         grid-area:auto!important;
         grid-row:auto!important;
         grid-column:auto!important;
-        right:66px!important;
+        right:70px!important;
         top:0!important;
         bottom:0!important;
         height:26px!important;
@@ -5290,10 +5294,10 @@
     body.wayon-workbench #list .ux-card-foot button.copy,
     body.wayon-workbench #list .ux-card-foot button.copy.wayon-icon-control{
       margin-inline-start:auto!important;
-      width:36px!important;
-      min-width:36px!important;
-      height:36px!important;
-      min-height:36px!important;
+      width:34px!important;
+      min-width:34px!important;
+      height:34px!important;
+      min-height:34px!important;
       padding:0!important;
       border-radius:999px!important;
       background:var(--wayon-brand-cta)!important;
@@ -5651,7 +5655,8 @@
       }
       body.wayon-workbench #list .item:not(.folded) .head:is(:hover,:focus-within) :is(button.small,button.copy,.study-actions),
       body.wayon-workbench #list .item:not(.folded) .ux-card-foot:is(:hover,:focus-within),
-      body.wayon-workbench[data-mode=plan] #list .item:not(.folded):is(:hover,:focus-within) .ux-card-foot,
+      body.wayon-workbench[data-mode=plan] #list .item:not(.folded) .ux-card-foot,
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .ux-card-foot,
       body.wayon-workbench[data-mode=notice] #list .item:not(.folded):is(:hover,:focus-within) .ux-card-foot,
       body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-card-foot:has(>.ux-notice-prequiz),
       body.wayon-workbench #list .item:not(.folded) .ux-card-foot:has(button.copy[data-icon-action="Retry Copy"]),
