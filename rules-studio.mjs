@@ -590,6 +590,7 @@ const uuid = () => globalThis.crypto?.randomUUID?.() || 'rule-' + Date.now().toS
 const dateLabel = value => value ? String(value).slice(0, 10).replace(/^\d{4}-(\d{2})-(\d{2})$/, (_, month, day) => Number(month) + '月' + Number(day) + '日') : '';
 const completed = row => row['本次已完成'] === true || row['本次已完成'] === '__YES__';
 function frequency(row) {
+  if (row['重复'] === '每天' && Number.isInteger(row.every_n_days) && row.every_n_days >= 2) return '每' + row.every_n_days + '天';
   return row['重复'] === '每周固定几天' ? '每周' + (row['周几'] || []).map(day => String(day).replace(/^周/, '')).join('、') : row['重复'] === '随课/每天' ? '有课日' : row['重复'] || '未设频率';
 }
 function effectiveStartDate(row, today) {
@@ -599,9 +600,12 @@ function effectiveStartDate(row, today) {
 function freqGroupSignature(row, today) {
   const repeat = row['重复'] || '未设频率';
   const weekdays = repeat === '每周固定几天' ? WEEKDAYS.filter(day => (row['周几'] || []).includes(day)) : [];
+  const every = Number.isInteger(row.every_n_days) && row.every_n_days >= 2 ? row.every_n_days : null;
   return JSON.stringify([
     row['状态'] === '进行中' ? '进行中' : String(row['状态'] || ''),
     repeat,
+    every,
+    every ? isoDatePart(row['date:下次日期:start']) : '',
     weekdays,
     Boolean(row['仅无课日']),
     String(row['形式'] || ''),
@@ -1404,6 +1408,7 @@ export async function mountRules({ document, client, container, onClose, getToda
         if (value === row['重复']) continue;
         row['重复'] = value;
         if (value !== '每周固定几天') row['周几'] = [];
+        if (value !== '每天') delete row.every_n_days;
         changed = true;
       } else if (kind === 'row-start' || kind === 'row-end') {
         const key = kind === 'row-start' ? 'date:下次日期:start' : 'date:重复截止:start';

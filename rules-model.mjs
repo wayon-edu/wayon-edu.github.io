@@ -179,6 +179,14 @@ export function frequencyReason(row, day) {
     RULE_SPEC.weekdays[(new Date(day + "T12:00:00Z").getUTCDay() + 6) % 7];
   if (row["重复"] === "每周固定几天" && !(row["周几"] || []).includes(weekday))
     return "不是约定执行日";
+  const every = row.every_n_days;
+  if (every !== undefined && every !== null) {
+    const start = isoDatePart(row["date:下次日期:start"]);
+    if (!Number.isInteger(every) || every < 2 || every > 30 || row["重复"] !== "每天" || !start)
+      return "间隔天数配置无效";
+    const diff = Math.round((Date.parse(day + "T12:00:00Z") - Date.parse(start + "T12:00:00Z")) / 86400000);
+    if (diff % every !== 0) return "不是约定执行日";
+  }
   return "";
 }
 export function changedOwners(base, draft) {
@@ -281,6 +289,16 @@ export function validateDraft(payload, base = {}) {
       typeof row["仅无课日"] !== "boolean"
     )
       errors.push(label + "：打卡有课日配置无效");
+    if (row.every_n_days !== undefined && row.every_n_days !== null) {
+      if (
+        !Number.isInteger(row.every_n_days) ||
+        row.every_n_days < 2 ||
+        row.every_n_days > 30 ||
+        row["重复"] !== "每天" ||
+        !isoDatePart(row["date:下次日期:start"])
+      )
+        errors.push(label + "：间隔天数配置无效");
+    }
     if (
       row["date:下次日期:start"] &&
       row["date:重复截止:start"] &&
