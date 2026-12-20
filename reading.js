@@ -51,7 +51,7 @@
       .replace(/[\u2018\u2019\u2032]/g, "'")
       .replace(/[\u2010\u2011\u2012\u2013]/g, '-')
       .trim()
-      .replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$/g, '')
+      .replace(/^[^a-zA-Z0-9$]+|[^a-zA-Z0-9%]+$/g, '')
       .toLowerCase();
   }
 

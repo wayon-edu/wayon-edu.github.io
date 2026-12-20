@@ -244,8 +244,46 @@ export function gradeTest(test, userAnswers = {}, scope = 'full', wrongFilterNum
   const wrongNums = [];
   let score = 0;
 
-  // Track mcq_multi groups so unordered choices receive accurate credit without double-counting duplicates
+  // Track mcq_multi and unordered fill ("in either order") pools so duplicate entries cannot claim credit twice
   const multiConsumed = new Map();
+  const unorderedFillPools = new Map();
+  for (const q of ordered) {
+    if (q.group_type === 'mcq_multi' || /^(?:tfng|ynng|mcq_|matching_)/.test(q.group_type)) continue;
+    const canon = [...expandAnswerVariants(q.answers, q.group_type)].sort();
+    if (canon.length < 2) continue;
+    const poolKey = `${q.group_id}::${canon.join('||')}`;
+    const list = unorderedFillPools.get(poolKey) || [];
+    list.push(q);
+    unorderedFillPools.set(poolKey, list);
+  }
+  const qToFillBuckets = new Map();
+  for (const [poolKey, poolQs] of unorderedFillPools.entries()) {
+    if (poolQs.length < 2) continue;
+    // Cluster each answer variant into disjoint synonym buckets (e.g. "(outright) fraud" -> {'outright fraud', 'fraud'})
+    const buckets = [];
+    for (const rawAns of (poolQs[0].answers || [])) {
+      const vars = expandAnswerVariants([rawAns], poolQs[0].group_type);
+      if (!vars.size) continue;
+      let merged = buckets.find((b) => {
+        for (const v of vars) {
+          if (b.has(v)) return true;
+          for (const existing of b) {
+            if (existing.length >= 4 && v.length >= 4 && (existing.includes(v) || v.includes(existing))) return true;
+          }
+        }
+        return false;
+      });
+      if (merged) {
+        for (const v of vars) merged.add(v);
+      } else {
+        buckets.push(new Set(vars));
+      }
+    }
+    if (buckets.length >= 2) {
+      for (const pq of poolQs) qToFillBuckets.set(pq.num, { poolKey, buckets });
+    }
+  }
+  const fillPoolConsumed = new Map();
 
   for (const q of targetQuestions) {
     const rawUser = String(userAnswers?.[String(q.num)] ?? userAnswers?.[q.num] ?? '').trim();
@@ -261,6 +299,22 @@ export function gradeTest(test, userAnswers = {}, scope = 'full', wrongFilterNum
         used.add(normUser);
       }
       multiConsumed.set(q.group_id, used);
+    } else if (qToFillBuckets.has(q.num)) {
+      const { poolKey, buckets } = qToFillBuckets.get(q.num);
+      const used = fillPoolConsumed.get(poolKey) || new Set();
+      let hitBucket = -1;
+      for (let bi = 0; bi < buckets.length; bi++) {
+        if (used.has(bi)) continue;
+        if (normUser && (buckets[bi].has(normUser) || buckets[bi].has(looseUser))) {
+          hitBucket = bi;
+          break;
+        }
+      }
+      if (hitBucket !== -1) {
+        correct = true;
+        used.add(hitBucket);
+        fillPoolConsumed.set(poolKey, used);
+      }
     } else {
       const accepted = expandAnswerVariants(q.answers, q.group_type);
       if (normUser && (accepted.has(normUser) || accepted.has(looseUser))) {

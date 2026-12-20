@@ -128,7 +128,7 @@
   };
   const normWordKey = w => String(w || '')
     .replace(/[’‘`´]/g, "'")
-    .replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '')
+    .replace(/^[^A-Za-z0-9$]+|[^A-Za-z0-9%]+$/g, '')
     .toLowerCase();
 
   let lastLiveMsg = '';
