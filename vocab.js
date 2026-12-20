@@ -7725,10 +7725,10 @@
       const subjects = [...subjSet];
       const formatSubjPart = subj => {
         const rangeStr = formatLessonRanges(lNoBySubj.get(subj) || []);
-        return rangeStr ? (subj + ' ' + rangeStr) : subj;
+        return rangeStr ? (subj + rangeStr) : subj;
       };
-      if (subjects.length >= 1 && subjects.length <= 3) {
-        return displayName + '-' + subjects.map(formatSubjPart).join('·');
+      if (subjects.length >= 1) {
+        return displayName + '-' + subjects.map(formatSubjPart).join('+');
       }
       return displayName + '-' + md(today()) + '选词';
     };
