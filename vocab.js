@@ -1706,6 +1706,7 @@
   const isLocal = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   let mode = 'pending', preview = null, index = null, activeOwner = null;
   const bodies = new Map(), vocabCache = new Map(), listCache = new Map();
+  const capMap = (m, limit) => { while (m.size > limit) m.delete(m.keys().next().value); };
   async function ready() {
     if (mode === 'cloud' || mode === 'preview') return mode;
     const c = client();
@@ -1795,7 +1796,7 @@
     let custom = null;
     if (mode === 'preview') { const l = preview.lessons.find(x => x.id === id); body = l?.body || ''; custom = l?.words || null; }
     else { const {data, error} = await client().from('wayon_lessons').select('body,words').eq('id', id).single(); if (error) throw error; body = data.body; custom = data.words; }
-    bodies.set(id, body); customWords.set(id, Array.isArray(custom) ? custom : null); return body;
+    bodies.set(id, body); capMap(bodies, 80); customWords.set(id, Array.isArray(custom) ? custom : null); capMap(customWords, 80); return body;
   }
   // A lesson's words: the list you edited by hand if there is one, otherwise what the parser finds in its text.
   const customWords = new Map();
@@ -2024,7 +2025,7 @@
     let rows;
     if (mode === 'preview') rows = preview.words.filter(w => !w.archived && learners.includes(w.learner));
     else rows = learners.length ? await pageAll(() => client().from('wayon_vocab').select('*', {count: 'exact'}).in('learner', learners).eq('archived', false).order('lesson_date', {ascending: false, nullsFirst: false}).order('id', {ascending: true}), {parallel: true}) : [];
-    vocabCache.set(key, rows); return rows;
+    vocabCache.set(key, rows); capMap(vocabCache, 30); return rows;
   }
   const dropVocabCache = learner => { allVocabCache = null; allVocabLoading = null; for (const k of [...vocabCache.keys()]) if (!learner || k.split('|').includes(learner)) vocabCache.delete(k); };
   // New words for a learner's library: one row per word (the database key is lower(trim(word)) per learner, archived
@@ -2866,13 +2867,21 @@
   function vocabDeadline(work, ms = 10000) {
     let timer; return Promise.race([work, new Promise((_, reject) => { timer = setTimeout(() => reject(Error('备份暂未完成')), ms); })]).finally(() => clearTimeout(timer));
   }
-  const backupRunning = new Set(), backupListeners = new Map(), backupRetry = new Map();
+  const backupRunning = new Set(), backupListeners = new Map(), backupRetry = new Map(), backupRetryStep = new Map();
   function backupStatus(key, text) {
     const fn = backupListeners.get(key);
     if (!fn) return;
     if (fn(text) === false) backupListeners.delete(key);
   }
-  function retryVocabBackup(owner) { if (!backupRetry.has(owner)) backupRetry.set(owner, setTimeout(() => { backupRetry.delete(owner); void flushVocabBackups(owner); }, 30000)); }
+  function retryVocabBackup(owner) {
+    if (backupRetry.has(owner)) return;
+    const step = Math.min(4, backupRetryStep.get(owner) || 0);
+    backupRetryStep.set(owner, step + 1);
+    const delay = Math.min(300000, 30000 * (2 ** step));
+    const t = setTimeout(() => { backupRetry.delete(owner); void flushVocabBackups(owner); }, delay);
+    if (typeof t === 'object' && t?.unref) t.unref();
+    backupRetry.set(owner, t);
+  }
   async function pendingStatus(owner, text) { for (const r of await pendingBackups(owner)) backupStatus(r.key, text); }
   async function flushVocabBackups(owner) {
     if (!owner || owner === 'preview' || backupRunning.has(owner)) return;
@@ -2890,6 +2899,7 @@
           if (!ack) { const check = await vocabDeadline(c.from('wayon_vocab_sessions').select('id,owner_id,payload_hash').eq('id', row.id).eq('owner_id', owner).single()); if (check.error) throw check.error; ack = check.data; }
           if (ack?.id !== row.id || ack?.owner_id !== owner || ack?.payload_hash !== row.payload_hash) throw Error('备份内容不一致');
           await localRecords([{...record, status: 'backed_up'}]);
+          backupRetryStep.delete(owner);
           backupStatus(record.key, '已备份 · 下班统一处理');
         } catch (err) {
           if (isPermanentPgError(err)) {
@@ -5257,6 +5267,11 @@
   function buildCalendarPopover(viewedDay, onClose) {
     const activeYm = calMonth || viewedDay.slice(0, 7);
     const audit = getMonthAuditSummary(activeYm);
+    const auditByYm = new Map([[activeYm, audit]]);
+    const auditForYm = ym => {
+      if (!auditByYm.has(ym)) auditByYm.set(ym, getMonthAuditSummary(ym));
+      return auditByYm.get(ym);
+    };
     const pop = make('div', 'fb-cal-pop');
     pop.setAttribute('role', 'dialog');
     pop.setAttribute('aria-label', '选择考勤日期');
@@ -5287,7 +5302,7 @@
       cell.type = 'button';
       cell.dataset.date = iso;
       cell.append(make('span', '', String(cellDt.getUTCDate())));
-      const dayAudit = inMonth ? audit : getMonthAuditSummary(iso.slice(0, 7));
+      const dayAudit = inMonth ? audit : auditForYm(iso.slice(0, 7));
       const missFb = dayAudit.missing_by_day?.[iso] || 0;
       const missAtt = dayAudit.unverified_attendance_by_day?.[iso] || 0;
       const pendCnt = dayAudit.pending_by_day?.[iso] ?? missFb;
@@ -11419,10 +11434,24 @@
   }
 
   // ---------- Sidebar button and mounting ----------
-  let mountObserver = null, mounting = false;
+  let mountObserver = null, mounting = false, libraryCacheIdleTimer = 0;
   function close() { open = false; calOpen = false; learnerQuery = ''; if (root) root.hidden = true; delete document.body.dataset.feedbackOpen; const b = document.getElementById('nav-feedback'); b?.classList.remove('on'); b?.setAttribute('aria-pressed', 'false'); }
-  function closeLibrary() { libraryOpen = false; if (libraryRoot) libraryRoot.hidden = true; delete document.body.dataset.libraryOpen; const b = document.getElementById('nav-library'); b?.classList.remove('on'); b?.setAttribute('aria-pressed', 'false'); }
+  function closeLibrary() {
+    libraryOpen = false;
+    if (libraryRoot) libraryRoot.hidden = true;
+    delete document.body.dataset.libraryOpen;
+    const b = document.getElementById('nav-library');
+    b?.classList.remove('on');
+    b?.setAttribute('aria-pressed', 'false');
+    if (libraryCacheIdleTimer) clearTimeout(libraryCacheIdleTimer);
+    libraryCacheIdleTimer = setTimeout(() => {
+      libraryCacheIdleTimer = 0;
+      if (!libraryOpen) { allVocabCache = null; vocabCache.clear(); }
+    }, 180000);
+    if (typeof libraryCacheIdleTimer === 'object' && libraryCacheIdleTimer?.unref) libraryCacheIdleTimer.unref();
+  }
   function openLibrary(subView = null) {
+    if (libraryCacheIdleTimer) { clearTimeout(libraryCacheIdleTimer); libraryCacheIdleTimer = 0; }
     mount();
     close();
     globalThis.wayonLedger?.close?.();
@@ -11562,6 +11591,7 @@
         const relevant = records.some(r => {
           const el = r.target?.nodeType === 1 ? r.target : r.target?.parentElement;
           if (el?.closest?.('.ux-plan-quiz .vq, .ux-notice-prequiz')) return false;
+          if (el?.closest?.('.ux-past, #wayon-hover-tip, #memo-panel, #mocks-panel, #ledger-panel, #wayon-rules-dialog')) return false;
           return el === document.body || Boolean(el?.closest?.('#tabs, #list'));
         });
         if (!relevant) return;
@@ -11606,9 +11636,13 @@
       });
     };
     window.addEventListener('wayon-refresh-ready', refreshAfterAuthOrData);
+    let lastRefreshUpdatedAt = 0;
     window.addEventListener('wayon-refresh-updated', () => {
       if (mode === 'cloud') {
-        void refreshCloudData({force: true, feedback: true, quiz: hasQuizSurface()});
+        const now = Date.now();
+        const allowForce = now - lastRefreshUpdatedAt >= 5000;
+        if (allowForce) lastRefreshUpdatedAt = now;
+        void refreshCloudData({force: allowForce, feedback: true, quiz: hasQuizSurface()});
         if (pageMode() === 'notice') void ensureNoticePreQuizCounts(noticeDay(), true);
       } else {
         void updateBadge();
@@ -11671,7 +11705,8 @@
         lastFeedbackRefreshAt = now;
         try {
           const tasks = [lessonIndex(true), loadBillingSchedules(true)];
-          if (allVocabCache || (libraryOpen && libraryView === 'vocab')) tasks.push(loadAllVocab(true));
+          if (libraryOpen && libraryView === 'vocab') tasks.push(loadAllVocab(true));
+          else allVocabCache = null;
           await Promise.all(tasks);
           bodies.clear(); customWords.clear(); vocabCache.clear();
           void updateBadge();

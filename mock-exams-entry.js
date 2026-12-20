@@ -409,7 +409,14 @@
       if (open && nav && nav.id !== 'nav-mocks') close();
     }, true);
     if (typeof MutationObserver === 'function') {
-      mountObserver = new MutationObserver(mount);
+      mountObserver = new MutationObserver(records => {
+        if (Array.isArray(records) && records.length && document.getElementById('nav-mocks') && root?.parentNode) {
+          const listParent = root.parentNode;
+          const relevant = records.some(r => r.target === document.body || r.target === listParent || Boolean((r.target?.nodeType === 1 ? r.target : r.target?.parentElement)?.closest?.('#tabs')));
+          if (!relevant) return;
+        }
+        mount();
+      });
       mountObserver.observe(document.body, {childList: true, subtree: true});
       new MutationObserver(() => {
         const ds = document.body.dataset || {};

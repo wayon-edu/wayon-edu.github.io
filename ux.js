@@ -6431,13 +6431,25 @@
     if (!el?.classList) return;
     el.classList.remove('ux-anim-from-left', 'ux-anim-from-right', 'ux-anim-next', 'ux-anim-fly-out');
   }
-  function resizeVisibleTextareas(root) {
+  const sizedTextareaState = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function resizeVisibleTextareas(root, force = false) {
     if (!root || typeof root.querySelectorAll !== 'function') return;
+    const dirty = [];
     for (const ta of root.querySelectorAll('textarea.txt')) {
       if (!ta.style) continue;
-      ta.style.height = 'auto';
-      if (ta.scrollHeight > 0) ta.style.height = ta.scrollHeight + 'px';
+      const val = ta.value || '';
+      if (!force && sizedTextareaState?.get(ta) === val && ta.style.height && ta.style.height !== 'auto') continue;
+      dirty.push(ta);
     }
+    if (!dirty.length) return;
+    for (const ta of dirty) ta.style.height = 'auto';
+    const heights = dirty.map(ta => ta.scrollHeight);
+    dirty.forEach((ta, idx) => {
+      if (heights[idx] > 0) {
+        ta.style.height = heights[idx] + 'px';
+        sizedTextareaState?.set(ta, ta.value || '');
+      }
+    });
   }
   function planQuizStudentsFromCard(card) {
     if (!card) return [];
@@ -6475,8 +6487,8 @@
         clearAnimClasses(card);
       }
     }
-    if (visibleCard) resizeVisibleTextareas(visibleCard);
-    if (!isDesktopFocus()) resizeVisibleTextareas(list);
+    if (visibleCard) resizeVisibleTextareas(visibleCard, changed);
+    if (!isDesktopFocus()) resizeVisibleTextareas(list, changed);
     if (selectedKey) focusLastAnimated.set(scope, selectedKey); else focusLastAnimated.delete(scope);
     if (pendingRail) {
       for (const btn of [...(pendingRail.children || [])].filter(c => c.classList?.contains('ux-roster-btn'))) {
@@ -7193,7 +7205,11 @@
     } else if (box && !$('.item', box)) {
       box.remove(); box = null;
     }
-    if (box) $('summary', box).textContent = '考期已过 · ' + $$('.item', box).length + ' 人';
+    if (box) {
+      const sum = $('summary', box);
+      const next = '考期已过 · ' + $$('.item', box).length + ' 人';
+      if (sum && sum.textContent !== next) sum.textContent = next;
+    }
     const foldedChasing = (() => {
       const rail = [...(list.children || [])].find(c => c.classList?.contains('ux-folded-rail'));
       return [
@@ -7748,14 +7764,20 @@
   }
 
   // ---- keep everything applied as the page re-renders --------------------------------
-  let queued = false;
+  let queued = false, isApplying = false, mainObserver = null;
   function apply() {
     queued = false;
-    if (probing) return;
-    // The cloud copy has just been applied: count every view once on it, then let the numbers show.
-    if (!cloudCounted && cloudReady()) { readyAt ||= Date.now(); if (cloudComplete()) { probe(); cloudCounted = probed > 0 && Date.now() - probed < 50; } }
-    if (page.mode && !document.body.dataset.airconOpen && !document.body.dataset.memoOpen && !document.body.dataset.feedbackOpen && !document.body.dataset.libraryOpen && !document.body.dataset.mocksOpen && !document.body.dataset.ledgerOpen) readCount(page.mode);
-    try { decorateNav(); decorateTopBarPanel(); decorateSyncPopup(); decorateCards(); decorateNotice(); decorateChasing(); decorateFoldedRail(); decorateQuizRail(); decorateCardFooters(); decorateNoticePreQuiz(); reopen(); brandMark(); } catch (e) { console.warn('ux:', e); }
+    if (probing || isApplying) return;
+    isApplying = true;
+    try {
+      // The cloud copy has just been applied: count every view once on it, then let the numbers show.
+      if (!cloudCounted && cloudReady()) { readyAt ||= Date.now(); if (cloudComplete()) { probe(); cloudCounted = probed > 0 && Date.now() - probed < 50; } }
+      if (page.mode && !document.body.dataset.airconOpen && !document.body.dataset.memoOpen && !document.body.dataset.feedbackOpen && !document.body.dataset.libraryOpen && !document.body.dataset.mocksOpen && !document.body.dataset.ledgerOpen) readCount(page.mode);
+      try { decorateNav(); decorateTopBarPanel(); decorateSyncPopup(); decorateCards(); decorateNotice(); decorateChasing(); decorateFoldedRail(); decorateQuizRail(); decorateCardFooters(); decorateNoticePreQuiz(); reopen(); brandMark(); } catch (e) { console.warn('ux:', e); }
+    } finally {
+      isApplying = false;
+      mainObserver?.takeRecords?.();
+    }
   }
   function initScrollDock() {
     const docEl = document.documentElement;
@@ -7981,12 +8003,16 @@
     // after the first count, or another device. When the list redraws on its own (not right after a tap or a key),
     // count every view again once it has settled.
     let recount = 0;
-    ['pointerdown', 'keydown', 'input'].forEach(t => document.addEventListener(t, () => { lastUser = Date.now(); }, true));
+    ['pointerdown', 'keydown', 'input'].forEach(t => document.addEventListener(t, e => {
+      lastUser = Date.now();
+      if (t === 'input' && e?.target?.matches?.('#list textarea.txt')) resizeVisibleTextareas(e.target.parentElement || $('#list'), true);
+    }, true));
     const inList = n => (n.nodeType === 1 ? n : n.parentElement)?.closest?.('#list');
     const inNav = n => (n.nodeType === 1 ? n : n.parentElement)?.closest?.('#tabs, #subtabs, .sidebar-footer');
-    const UX_IGNORE_SEL = '#wayon-hover-tip, #feedback-panel, #library-panel, #memo-panel, #mocks-panel, #ledger-panel, .vx-overlay, #wayon-rules-dialog, .ldg-dialog, .mr-dialog, .sp-dialog, .is-dialog, .ux-plan-quiz, .ux-notice-prequiz';
+    const UX_IGNORE_SEL = '#wayon-hover-tip, #feedback-panel, #library-panel, #memo-panel, #mocks-panel, #ledger-panel, .vx-overlay, #wayon-rules-dialog, .ldg-dialog, .mr-dialog, .sp-dialog, .is-dialog, .ux-plan-quiz, .ux-notice-prequiz, .ux-past';
     const isIgnoredTarget = n => Boolean((n?.nodeType === 1 ? n : n?.parentElement)?.closest?.(UX_IGNORE_SEL));
-    new MutationObserver(records => {
+    mainObserver = new MutationObserver(records => {
+      if (isApplying) return;
       const relevant = Array.isArray(records) && records.length ? records.filter(r => r.target === document.body || !isIgnoredTarget(r.target)) : records;
       if (Array.isArray(relevant) && !relevant.length) return;
       if (relevant.some(r => r.target === document.body || inNav(r.target))) {
@@ -7999,7 +8025,8 @@
       if (probing || Date.now() - probed < 1000 || Date.now() - lastUser < 800 || !relevant.some(r => inList(r.target))) return;
       clearTimeout(recount);
       recount = setTimeout(() => { if (Date.now() - lastUser >= 800) { probe(); apply(); } }, 1200);
-    }).observe(document.body, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'data-mode', 'data-feedback-open', 'data-library-open', 'data-memo-open', 'data-mocks-open', 'data-ledger-open', 'data-ledger-space', 'data-aircon-open']});
+    });
+    mainObserver.observe(document.body, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'data-mode', 'data-feedback-open', 'data-library-open', 'data-memo-open', 'data-mocks-open', 'data-ledger-open', 'data-ledger-space', 'data-aircon-open']});
     apply();
     if (typeof globalThis.__wayonBootReveal === 'function') {
       const revealBoot = () => { try { globalThis.__wayonBootReveal?.(); } catch {} };
@@ -8023,7 +8050,7 @@
       if (resizeRaf) return;
       resizeRaf = requestAnimationFrame(() => {
         resizeRaf = 0;
-        resizeVisibleTextareas($('#list'));
+        resizeVisibleTextareas($('#list'), true);
         const nextDesktopFocus = isDesktopFocus();
         if (nextDesktopFocus !== lastDesktopFocus) {
           lastDesktopFocus = nextDesktopFocus;

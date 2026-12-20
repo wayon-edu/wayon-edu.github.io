@@ -349,6 +349,7 @@
       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.42);
       osc.connect(gain);
       gain.connect(ctx.destination);
+      osc.onended = () => { try { void ctx.close?.(); } catch (_) {} };
       osc.start();
       osc.stop(ctx.currentTime + 0.44);
     } catch (_) {}

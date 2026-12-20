@@ -1747,6 +1747,7 @@
     return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
   }
 
+  let academicStale = false;
   function loadAcademic({force = false} = {}) {
     if (force) reloadForce = true;
     if (loading) {
@@ -1796,6 +1797,7 @@
           if (ltDraft && !ltDraft.dirty) ltDraft = null;
           loadState = 'ready';
           lastAcademicLoadAt = Date.now();
+          academicStale = false;
           loadError = '';
         }
       } catch (e) {
@@ -1842,11 +1844,15 @@
         if (sessErr) throw sessErr;
         if (!privateUnlocked || ownerCheckState !== 'owner') { clearPrivateSensitiveStore(); break; }
         if (!sess?.session) { clearAllAndSignOut(); break; }
+        if (force && loadPromise) {
+          try { await loadPromise; } catch {}
+        }
         const queries = [
           c.from('wayon_salary_records').select('*').order('work_month', {ascending: false}),
           c.from('wayon_leave_ledger').select('*').order('seq', {ascending: true, nullsFirst: false}).order('created_at', {ascending: true}),
         ];
-        const needBilling = force || !store.billing.length;
+        const freshBilling = store.billing.length > 0 && Date.now() - lastAcademicLoadAt < 3000;
+        const needBilling = (force && !freshBilling) || !store.billing.length;
         if (needBilling) {
           queries.push(c.from('wayon_billing_months').select('*').order('year_month', {ascending: false}));
         }
@@ -8409,7 +8415,7 @@
     if (loadState === 'signedout') loadState = 'idle';
     render();
     if (loadState !== 'ready') void loadAcademic();
-    else if (!sheetDraft?.dirty && !ltDraft?.dirty && !isInteractionBusy() && Date.now() - lastAcademicLoadAt > 30000) void loadAcademic({force: true});
+    else if (!sheetDraft?.dirty && !ltDraft?.dirty && !isInteractionBusy() && (academicStale || Date.now() - lastAcademicLoadAt > 30000)) { academicStale = false; void loadAcademic({force: true}); }
   }
 
   function openPrivate(tabId) {
@@ -8548,10 +8554,11 @@
 
   function needsRemount(records) {
     if (!root || !root.parentNode) return true;
-    if (!document.body.classList?.contains('wayon-room') && (!navBtn || !navBtn.parentNode)) return true;
+    const isRoom = Boolean(document.body.classList?.contains('wayon-room'));
+    if (!isRoom && (!navBtn || !navBtn.parentNode)) return true;
     if (!Array.isArray(records) || !records.length) return true;
-    const listParent = document.getElementById('list')?.parentNode || null;
-    const footer = document.querySelector('.sidebar-footer');
+    const listParent = root.parentNode;
+    const footer = !isRoom ? navBtn.parentNode : null;
     for (const r of records) {
       const t = r?.target;
       if (!t) continue;
@@ -8606,7 +8613,10 @@
       if (open) render();
     });
     addEventListener('wayon-refresh-updated', () => {
-      if (loadState === 'ready') void loadAcademic({force: true});
+      if (loadState === 'ready') {
+        if (open) void loadAcademic({force: true});
+        else academicStale = true;
+      }
       if (privateUnlocked && ownerCheckState === 'owner') void loadPrivate({force: true});
     });
     addEventListener('hashchange', checkHash);

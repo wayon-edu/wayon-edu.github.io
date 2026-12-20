@@ -2513,7 +2513,7 @@
       }
     };
     document.addEventListener('visibilitychange', onHideFlush);
-    window.addEventListener('pagehide', () => void syncDirtyToCloud({ silent: true }));
+    window.addEventListener('pagehide', () => { stopTimer(); void syncDirtyToCloud({ silent: true }); });
 
     return {
       state,

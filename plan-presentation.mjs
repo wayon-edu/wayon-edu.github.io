@@ -172,7 +172,13 @@ export function planDisplayText(value) {
      }
    };
    const list=document.getElementById('list');
-   if(list)new MutationObserver(titles).observe(list,{childList:true,subtree:true,characterData:true});
+   let titleRaf=0;
+   const scheduleTitles=records=>{
+     if(Array.isArray(records)&&records.length&&records.every(r=>{const el=r.target?.nodeType===1?r.target:r.target?.parentElement;return Boolean(el?.closest?.('.ux-past > summary, .ux-plan-quiz, .ux-notice-prequiz'));}))return;
+     if(titleRaf)return;
+     titleRaf=(typeof requestAnimationFrame==='function'?requestAnimationFrame:cb=>setTimeout(cb,0))(()=>{titleRaf=0;titles();});
+   };
+   if(list)new MutationObserver(scheduleTitles).observe(list,{childList:true,subtree:true,characterData:true});
    if(typeof render==='function')render();
    titles();
  })();`;
@@ -248,7 +254,7 @@ export async function admittedReminderRows(rows,policy) {
     if(globalThis.wayonChasingCopyFormatInstalled)return;
     globalThis.wayonChasingCopyFormatInstalled=true;
     const planDisplayName=${planDisplayName.toString()},format=${formatChasingReminder.toString()},admit=${admittedReminderRows.toString()},copyText=${copyChasingText.toString()};
-    const bound=new WeakSet();let busy=false,again=false;
+    const bound=new WeakSet();let busy=false,again=false,retries=0;
     // The 待催 badge must count what this view will show: the same admission projection,
     // the same stop / confirmed-done / copied state as the count line under the list.
     // Read-only: has the cloud copy of this day been read? Display layers ask this instead of holding the sync object.
@@ -304,7 +310,7 @@ export async function admittedReminderRows(rows,policy) {
           };
           bound.add(button);
         }
-      }finally{busy=false;if(again){again=false;queueMicrotask(bind);}}
+      retries=0;}finally{busy=false;if(again){again=false;if(++retries<=3)queueMicrotask(bind);else{retries=0;const t=setTimeout(bind,60);if(typeof t==='object'&&t?.unref)t.unref();}}}
     };
     const start=()=>{const list=document.getElementById('list');if(!list)return;new MutationObserver(bind).observe(list,{childList:true});bind();};
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
