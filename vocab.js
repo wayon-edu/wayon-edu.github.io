@@ -8351,7 +8351,14 @@
     for (const row of (Array.isArray(data?.[day]) ? data[day] : [])) {
       const rName = row?.[0];
       if (!rName) continue;
-      const tasks = Array.isArray(doneState?.[rName]?.tk) ? doneState[rName].tk : (row?.[3] || []);
+      const rState = doneState?.[rName];
+      const rawBase = data?._task_base?.[day]?.[rName];
+      const hasTaskBase = Array.isArray(rawBase) && rawBase.every(t => typeof t === 'string');
+      const baseTasks = hasTaskBase ? rawBase : (Array.isArray(row?.[3]) ? row[3] : []);
+      const hasTd = globalThis.wayonTaskDiffTools?.normalizeTaskDiff ? Boolean(globalThis.wayonTaskDiffTools.normalizeTaskDiff(rState?.td)) : Boolean(rState?.td);
+      const tasks = (hasTd || Array.isArray(rState?.tk)) && typeof globalThis.wayonResolveTasks === 'function'
+        ? globalThis.wayonResolveTasks(baseTasks.map(t => typeof t === 'string' ? t : t[0]), rState)
+        : (Array.isArray(rState?.tk) ? rState.tk : baseTasks);
       if (taskHasVisibleQuiz(data, day, rName, tasks)) {
         String(rName).split(/[&＆/／、]/).forEach(part => add(part, '今日任务含抽背'));
       }

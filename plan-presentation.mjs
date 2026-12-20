@@ -129,7 +129,9 @@ export function planDisplayText(value) {
    document.documentElement.dataset.wayonStudentNames='1';
    const taskMatchKey=${taskMatchKey.toString()},generatedTaskIndices=${generatedTaskIndices.toString()},taskUnitTexts=globalThis.wayonTaskUnitTexts;
    globalThis.wayonGeneratedTaskVisible=(name,index)=>{
-     const state=get(name);if(Array.isArray(state.tk))return true;
+     const state=get(name);const tdTools=globalThis.wayonTaskDiffTools;const hasTd=tdTools?.normalizeTaskDiff?Boolean(tdTools.normalizeTaskDiff(state.td)):Boolean(state.td);if(Array.isArray(state.tk)||hasTd)return true;
+     const tb=DATA._task_base?.[cur]?.[name];
+     if(Array.isArray(tb)&&tb.every(x=>typeof x==='string'))return generatedTaskIndices(tb,state).includes(index);
      const rows=(DATA[cur]||[]).filter(row=>row[0]===name);
      return rows.length!==1||generatedTaskIndices(rows[0][3],state).includes(index);
    };

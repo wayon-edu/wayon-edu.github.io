@@ -7313,7 +7313,13 @@
             ? st[row[0]]
             : ((JSON.parse(localStorage.getItem('wayon-done-' + day) || '{}') || {})[row[0]] || {});
         } catch {}
-        const own = Array.isArray(marks.tk) ? marks.tk.map(t => [t, '', '']) : row[3] || [];
+        const rawBase = data?._task_base?.[day]?.[row[0]];
+        const hasTaskBase = Array.isArray(rawBase) && rawBase.every(t => typeof t === 'string');
+        const baseTexts = hasTaskBase ? rawBase : (row[3] || []).map(t => typeof t === 'string' ? t : t[0]);
+        const hasTd = globalThis.wayonTaskDiffTools?.normalizeTaskDiff ? Boolean(globalThis.wayonTaskDiffTools.normalizeTaskDiff(marks.td)) : Boolean(marks.td);
+        const own = (hasTd || Array.isArray(marks.tk)) && typeof globalThis.wayonResolveTasks === 'function'
+          ? globalThis.wayonResolveTasks(baseTexts, marks).map(t => [t, '', ''])
+          : (Array.isArray(marks.tk) ? marks.tk.map(t => [t, '', '']) : (hasTaskBase ? rawBase.map(t => [t, '', '']) : (row[3] || [])));
         own.forEach((t, i) => {
           if (!dayTaskVisible(day, row[0], t, i)) return;
           const mark = (marks.m || {})[i] ?? t[1];
