@@ -10184,11 +10184,11 @@
     o.body.append(make('div', 'fb-meta', '单词'), word, make('div', 'fb-meta', '词性'), pos, make('div', 'fb-meta', '中文'), meaning);
     const save = btn('fb-btn pri', '保存', async () => {
       const beforeWord = it.word;
+      const beforeKey = entryKey(it);
       const patch = {word: capWord(word.value.trim() || it.word), pos: normPos(pos.value), meaning: meaning.value.trim()};
       save.disabled = true;
       try {
         let saved = false;
-        const beforeKey = entryKey(it);
         const targetLesson = lesson || (it.lesson_id && (await lessonIndex().catch(() => [])).find(l => l.id === it.lesson_id));
         if (targetLesson) {
           const ws = await lessonWords(targetLesson.id);
@@ -10198,18 +10198,20 @@
         }
         if (!saved && it.vocab_id) { await updateVocab(it.vocab_id, {...patch, pos: patch.pos || null}); if (it.learner) dropVocabCache(it.learner); }
       } catch (e) { flash('单词库未能更新：' + (e.message || e), true); save.disabled = false; return; }
-      Object.assign(it, patch);
-      if (listCtx?.day && listCtx?.student && ['课前', '课后', '补充', '错词'].includes(listCtx.phase)) {
-        const cached = listCache.get(listCtx.day + '|' + listCtx.student)?.[listCtx.phase];
-        if (Array.isArray(cached)) {
-          const hit = cached.find(x => x === it || entryKey(x) === beforeKey) || cached.find(x => (it.vocab_id && x.vocab_id === it.vocab_id) || wordKey(x.word) === wordKey(beforeWord));
-          if (hit) {
-            if (hit !== it) Object.assign(hit, patch);
-            saveList(listCtx.day, listCtx.student, listCtx.phase);
+      try {
+        Object.assign(it, patch);
+        if (listCtx?.day && listCtx?.student && ['课前', '课后', '补充', '错词'].includes(listCtx.phase)) {
+          const cached = listCache.get(listCtx.day + '|' + listCtx.student)?.[listCtx.phase];
+          if (Array.isArray(cached)) {
+            const hit = cached.find(x => x === it || entryKey(x) === beforeKey) || cached.find(x => (it.vocab_id && x.vocab_id === it.vocab_id) || wordKey(x.word) === wordKey(beforeWord));
+            if (hit) {
+              if (hit !== it) Object.assign(hit, patch);
+              saveList(listCtx.day, listCtx.student, listCtx.phase);
+            }
           }
         }
-      }
-      o.close(); done();
+        o.close(); done(); flash('已保存修改');
+      } catch (e) { flash('保存失败：' + (e.message || e), true); save.disabled = false; }
     }), close = btn('fb-btn', '取消', () => o.close());
     o.foot.append(close, save);
     o.body.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); save.click(); } };
@@ -11232,7 +11234,7 @@
             notesWrap.hidden = !ns.length;
           };
           paintText(); text.title = '双击修改';
-          text.ondblclick = e => { e.preventDefault(); getSelection()?.removeAllRanges(); row.classList.remove('peek'); editItem(it, paintText, {day: listDay, student, phase}); };
+          text.ondblclick = e => { e.preventDefault(); getSelection()?.removeAllRanges(); row.classList.remove('peek'); editItem(it, () => { paintText(); paintRow(); }, {day: listDay, student, phase}); };
           text.append(en, zh, notesWrap);
           const speak = make('button', 'vx-speak');
           speak.type = 'button';
