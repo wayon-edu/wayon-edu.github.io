@@ -7690,11 +7690,40 @@
       syncLessonHeaders.forEach(fn => fn());
     };
 
+    const vocabSelectionCopyTitle = (displayName, rows) => {
+      const list = Array.isArray(rows) ? rows : [];
+      const subjSet = new Set();
+      const lNoBySubj = new Map();
+      for (const r of list) {
+        const lObj = r?.lesson_id ? lessonById.get(r.lesson_id) : null;
+        const rawSubj = lObj?.subject || r?.subject || '';
+        const subj = rawSubj ? subjectOf(rawSubj) : '';
+        if (subj) {
+          subjSet.add(subj);
+          if (!lNoBySubj.has(subj)) lNoBySubj.set(subj, new Set());
+        }
+        const lNo = lObj ? lessonNo(lObj.title) : null;
+        if (subj && lNo) lNoBySubj.get(subj).add(lNo);
+      }
+      const subjects = [...subjSet];
+      if (subjects.length === 1) {
+        const subj = subjects[0];
+        const lNos = [...(lNoBySubj.get(subj) || [])].sort((a, b) => a - b);
+        if (lNos.length === 1) return displayName + '-' + subj + ' L' + lNos[0];
+        if (lNos.length >= 2 && lNos.length <= 3) return displayName + '-' + subj + ' ' + lNos.map(n => 'L' + n).join('、');
+        return displayName + '-' + subj;
+      }
+      if (subjects.length >= 2 && subjects.length <= 3) {
+        return displayName + '-' + subjects.join('·');
+      }
+      return displayName + '-' + md(today()) + '选词';
+    };
+
     const buildSelectionButtons = (rows, allVisPicked) => {
       const selList = [
         iconBtn('pri fb-vocab-to-quiz', SVG_ICON.quizAdd, () => openAddToTodayQuizModal(group.display, group.primary, rows), '加入今日抽背', '加入今日抽背 (' + rows.length + ')'),
         iconBtn('fb-vocab-copy-sel', SVG_ICON.copy, async () => {
-          const ok = await copyPlain(wordsCopyText(group.display + '-' + md(today()) + '选词', rows));
+          const ok = await copyPlain(wordsCopyText(vocabSelectionCopyTitle(group.display, rows), rows));
           flash(ok ? '已复制 ' + rows.length + ' 词' : '复制失败', !ok);
         }, '复制所选', '复制所选 (' + rows.length + ')'),
       ];
