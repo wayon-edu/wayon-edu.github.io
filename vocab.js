@@ -7690,6 +7690,23 @@
       syncLessonHeaders.forEach(fn => fn());
     };
 
+    const formatLessonRanges = nums => {
+      const sorted = [...nums].sort((a, b) => a - b);
+      if (!sorted.length) return '';
+      const ranges = [];
+      let start = sorted[0], end = sorted[0];
+      for (let i = 1; i < sorted.length; i++) {
+        if (sorted[i] === end + 1) {
+          end = sorted[i];
+        } else {
+          ranges.push(start === end ? 'L' + start : 'L' + start + '-L' + end);
+          start = end = sorted[i];
+        }
+      }
+      ranges.push(start === end ? 'L' + start : 'L' + start + '-L' + end);
+      return ranges.length <= 3 ? ranges.join('、') : 'L' + sorted[0] + '-L' + sorted[sorted.length - 1];
+    };
+
     const vocabSelectionCopyTitle = (displayName, rows) => {
       const list = Array.isArray(rows) ? rows : [];
       const subjSet = new Set();
@@ -7706,15 +7723,12 @@
         if (subj && lNo) lNoBySubj.get(subj).add(lNo);
       }
       const subjects = [...subjSet];
-      if (subjects.length === 1) {
-        const subj = subjects[0];
-        const lNos = [...(lNoBySubj.get(subj) || [])].sort((a, b) => a - b);
-        if (lNos.length === 1) return displayName + '-' + subj + ' L' + lNos[0];
-        if (lNos.length >= 2 && lNos.length <= 3) return displayName + '-' + subj + ' ' + lNos.map(n => 'L' + n).join('、');
-        return displayName + '-' + subj;
-      }
-      if (subjects.length >= 2 && subjects.length <= 3) {
-        return displayName + '-' + subjects.join('·');
+      const formatSubjPart = subj => {
+        const rangeStr = formatLessonRanges(lNoBySubj.get(subj) || []);
+        return rangeStr ? (subj + ' ' + rangeStr) : subj;
+      };
+      if (subjects.length >= 1 && subjects.length <= 3) {
+        return displayName + '-' + subjects.map(formatSubjPart).join('·');
       }
       return displayName + '-' + md(today()) + '选词';
     };
