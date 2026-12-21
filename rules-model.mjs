@@ -359,7 +359,7 @@ export function previewRules(
       hasClass &&
       (profile.system === "sat" ||
         subjects.some((x) => /SAT|语法/.test(x) || x === "数学")) &&
-      (!/郭璟|Jack|George|吴洋亿|Charlotte/i.test(name) ||
+      (!/郭璟|Jack|George|吴洋亿|Charlotte|Tiger|卢泰戈|黄号然/i.test(name) ||
         inspection.kind !== "vocab")
     ) {
       mode = "manual";
