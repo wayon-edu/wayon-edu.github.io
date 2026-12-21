@@ -34,6 +34,22 @@
   const MAX_PIN_LEN = 64;
   const SPLIT_TEACHERS = new Set(['王银屏', '徐梓淞']);
   const BASE_PAY_DAYS = {1: 22, 2: 20, 3: 22, 4: 22, 5: 21, 6: 22, 7: 23, 8: 21, 9: 23, 10: 21, 11: 21, 12: 23};
+  function resolveBasePayDays(yearMonth) {
+    const m = /^(\d{4})-(\d{2})$/.exec(String(yearMonth || '').trim());
+    if (!m) {
+      const mo0 = Number(String(yearMonth || '').split('-')[1]) || 0;
+      return BASE_PAY_DAYS[mo0] || 21;
+    }
+    const y = Number(m[1]), mo = Number(m[2]);
+    if (y === 2026 && BASE_PAY_DAYS[mo]) return BASE_PAY_DAYS[mo];
+    const days = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+    let wd = 0;
+    for (let d = 1; d <= days; d++) {
+      const dow = new Date(Date.UTC(y, mo - 1, d)).getUTCDay();
+      if (dow >= 1 && dow <= 5) wd++;
+    }
+    return wd || 21;
+  }
   const isForecastMonth = m => Boolean(m && m.meta && m.meta.is_forecast === true);
   const monthEndDate = ym => {
     const m = /^(\d{4})-(\d{2})$/.exec(String(ym || '').trim());
@@ -139,13 +155,13 @@
     return String(iso).slice(5, 16).replace('T', ' ');
   };
   const computeCommissionFromRecords = (records, yearMonth) => {
-    const mo = Number(String(yearMonth || '').split('-')[1]) || 0;
-    const pay_days = BASE_PAY_DAYS[mo] || 21;
+    const pay_days = resolveBasePayDays(yearMonth);
     const base = pay_days * 4;
     let h12 = 0, h3 = 0, classes = 0;
     for (const r of (records || [])) {
       const hrs = Math.max(0, Math.round(num(r.hours) * 100) / 100);
       if (!String(r.teacher || '').trim() || hrs <= 0) continue;
+      if (r.attendance_verified && Math.round(num(r.count)) === 0) continue;
       classes += 1;
       const cnt = Math.max(1, Math.round(num(r.count || 1)));
       if (cnt <= 2) h12 = Math.round((h12 + hrs) * 100) / 100;
@@ -705,8 +721,9 @@
     }
   }
 
+  const getWebCrypto = () => globalThis.crypto || (typeof window !== 'undefined' ? window.crypto : undefined);
   function randomSaltB64() {
-    const cryptoObj = globalThis.crypto;
+    const cryptoObj = getWebCrypto();
     if (!cryptoObj?.getRandomValues) throw new Error('当前环境不支持安全随机数生成，请使用 HTTPS 访问');
     const bytes = new Uint8Array(16);
     cryptoObj.getRandomValues(bytes);
@@ -714,7 +731,7 @@
   }
 
   async function derivePinHash(pin, saltB64, iterations = PBKDF2_ITERATIONS) {
-    const subtle = globalThis.crypto?.subtle;
+    const subtle = getWebCrypto()?.subtle;
     if (!subtle) throw new Error('当前环境不支持 WebCrypto 加密，请使用 HTTPS 访问');
     const enc = new TextEncoder();
     const key = await subtle.importKey('raw', enc.encode(String(pin)), 'PBKDF2', false, ['deriveBits']);

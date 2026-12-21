@@ -15,7 +15,7 @@ export function overlay(fields, operations) {
   return result;
 }
 export class CheckSync {
-  constructor({client,owner,storage,capture,apply,status,uuid}) {
+  constructor({client,owner,storage,capture,apply,status,uuid=()=>globalThis.crypto?.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16);})}) {
     Object.assign(this,{client,owner,storage,capture,apply,status,uuid});
     this.days = new Map(); this.running=false;this.deferredRefresh=new Set();
   }
@@ -192,7 +192,7 @@ export async function readChasingHistory(client,owner,through) {
         if(value!=='no')continue;let k;try{k=JSON.parse(raw);}catch(e){continue;}
         if(!Array.isArray(k)||k.length!==7||k[0]!=='task'||k.at(-1)!=='mark')continue;
         const bytes=new TextEncoder().encode(JSON.stringify([row.day,...k.slice(0,-1)]));
-        const digest=await crypto.subtle.digest('SHA-256',bytes);
+        const subtle=globalThis.crypto?.subtle;if(!subtle)throw Error('CRYPTO_SUBTLE_UNAVAILABLE');const digest=await subtle.digest('SHA-256',bytes);
         manual.push({name:k[1],id:'manual:'+Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join(''),title:k[4],date:row.day,source:'manual'});
       }
       // Self-study definitions and marks are private fields, not published source DATA.
@@ -729,12 +729,12 @@ export async function boot({config,capture,apply,status:report,currentDay,refres
           }
         }
       }
-      const uuidGen=()=>crypto.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16);});
+      const uuidGen=()=>globalThis.crypto?.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16);});
       engine=new CheckSync({client,owner:user,storage:localStorage,capture,apply:(day,fields)=>applyCloudView(apply,day,fields),status,uuid:uuidGen});
       email.hidden=password.hidden=login.hidden=true;if(!cloudDialog?.open)panel.open=false;syncDialogState();
       for(const d of getDays())remember(d);
       const days=[...getDays(),...initialViews.keys()].filter((d,i,a)=>a.indexOf(d)===i);
-      for(const day of days)await engine.open(day,{initialView:initialViews.get(day)});
+      for(const day of days){await engine.open(day,{initialView:initialViews.get(day)});if(engine.days.get(day)?.ready)initialViews.delete(day);}
       void announceRefresh();return engine.days.get(currentDay())?.ready===true;
     })().catch(()=>{status('云端连接失败或超时；本机输入保留，请重新连接');return false;}).finally(()=>{connecting=null;});
     return connecting;

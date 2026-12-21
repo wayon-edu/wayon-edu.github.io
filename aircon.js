@@ -267,7 +267,7 @@
     backBtn.innerHTML=ICON_BACK;
     backBtn.onclick=()=>closePanel();
     const picker=make('select');picker.id='aircon-day-picker';picker.setAttribute('aria-label','空调开启日期');
-    const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Shanghai'});
+    const today=new Date(new Date().getTime()+8*3600000).toISOString().slice(0,10);
     const dates=[...new Set([today,shift(today,1),selected,...Object.keys(snapshot._sess||{}),...Object.keys(snapshot._aircon_schedule||{})])].filter(iso).sort();
     for(const day of dates){const o=make('option','',(day===today?'今天 · ':day===shift(today,1)?'明天 · ':'')+label(day));o.value=day;o.selected=day===selected;picker.append(o);}
     picker.onchange=()=>{flushDraftSync(selected);selected=picker.value;watch(selected,true);render();};
@@ -345,7 +345,7 @@
   openPanel=day=>{
     mount();
     if(iso(day))selected=day;
-    else if(!iso(selected))selected=shift(new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Shanghai'}),1);
+    else if(!iso(selected))selected=shift(new Date(new Date().getTime()+8*3600000).toISOString().slice(0,10),1);
     isOpen=true;deferredRender=false;document.body.dataset.airconOpen='true';if(root)root.hidden=false;
     const button=document.getElementById('nav-aircon');if(button){button.classList.add('on');button.setAttribute('aria-pressed','true');}
     watch(selected,true);
@@ -372,7 +372,7 @@
     const ac=document.getElementById('nav-aircon');ac?.classList.remove('on');ac?.setAttribute('aria-pressed','false');
   };
   function start() {
-    selected=shift(new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Shanghai'}),1);mount();
+    selected=shift(new Date(new Date().getTime()+8*3600000).toISOString().slice(0,10),1);mount();
     document.addEventListener('click',event=>{
       const nav=event.target.closest?.('#tabs button');
       if(isOpen && nav && nav.id!=='nav-aircon')closePanel();
@@ -381,7 +381,7 @@
     window.addEventListener?.('pagehide',()=>flushDraftSync());
     document.addEventListener?.('visibilitychange',()=>{if(document.hidden)flushDraftSync();});
     new MutationObserver(records=>{
-      if(Array.isArray(records)&&records.length&&!isOpen&&document.getElementById('nav-aircon')&&root?.parentNode){
+      if(Array.isArray(records)&&records.length&&document.getElementById('nav-aircon')&&root?.parentNode){
         const relevant=records.some(r=>{const el=r.target?.nodeType===1?r.target:r.target?.parentElement;return el===document.body||Boolean(el?.closest?.('#tabs, #list'));});
         if(!relevant)return;
       }

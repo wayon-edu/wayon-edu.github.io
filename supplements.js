@@ -1837,6 +1837,7 @@
           body.append(loading);
           client.storage.from(STORAGE_BUCKET).download(target).then(({ data, error }) => {
             loading.remove();
+            if (!dlg.open) return;
             if (error || !data) {
               body.append(make('div', 'sp-empty', `预览加载失败：${error?.message || '未知错误'}`));
               return;
@@ -1855,6 +1856,9 @@
               iframe.title = sheet.title;
               body.append(iframe);
             }
+          }).catch((err) => {
+            loading.remove();
+            if (dlg.open) body.append(make('div', 'sp-empty', `预览加载失败：${err?.message || '网络异常'}`));
           });
         }
       }

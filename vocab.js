@@ -61,7 +61,7 @@
     if (t) { b.dataset.tip = t; b.title = t; }
     return b;
   };
-  const bjDay = (d = new Date()) => d.toLocaleDateString('en-CA', {timeZone: 'Asia/Shanghai'});
+  const bjDay = (d = new Date()) => new Date((d instanceof Date ? d : new Date(d)).getTime() + 8 * 3600000).toISOString().slice(0, 10);
   const today = () => bjDay();
   const addDays = (d, n) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
   const md = d => d ? Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)) : '日期未知';
@@ -82,8 +82,8 @@
     let t = plainName(raw).replace(/[()（）]/g, '').trim();
     for (;;) {
       const next = t
-        .replace(/(?:[-\s]*(?:雅思|托福|新托福|SAT|ACT|MAP|AP|IB|GRE|校内英语|校内|能力提升|强化|基础|冲刺|听说|语法阅读|听力|阅读|写作|口语|读写|语法|数学|词汇)?\s*(?:1\s*v\s*1|一对一|1对1|班课|课程|自习|暂停))+$/i, '')
-        .replace(/(?:[-\s]+(?:雅思|托福|新托福|SAT|ACT|MAP)(?:基础|强化|冲刺)?|(?:雅思|托福|新托福|SAT|ACT|MAP)(?:基础|强化|冲刺)?)$/i, '')
+        .replace(/(?:[-－—\s]*(?:雅思|托福|新托福|SAT|ACT|MAP|AP|IB|GRE|校内英语|校内|能力提升|强化|基础|冲刺|听说|语法阅读|听力|阅读|写作|口语|读写|语法|数学|词汇)?\s*(?:1\s*v\s*1|一对一|1对1|班课|课程|自习|暂停)(?:课程|班)?)+$/i, '')
+        .replace(/(?:[-－—\s]+(?:雅思|托福|新托福|SAT|ACT|MAP)(?:基础|强化|冲刺)?(?:课程|班)?|(?:雅思|托福|新托福|SAT|ACT|MAP)(?:基础|强化|冲刺)?(?:课程|班)?)$/i, '')
         .trim();
       if (next === t) break;
       t = next;
@@ -1405,7 +1405,7 @@
       }
       words.push(item); return item;
     };
-    const itemPrefix = /^\s*(?:(?:\d\uFE0F?\u20E3|\d+[.、)）])\s*|[-–•·*]\s*)/u;
+    const itemPrefix = /^\s*(?:(?:(?:\d\uFE0F?\u20E3|\u{1F51F})|\d+[.、)）])\s*|[-–•·*]\s*)/u;
     for (const raw of markBareLists(cleanText.split('\n'))) {
       if (raw === BARE_END) { section = ''; heading = ''; parent = null; inVocab = inlineVocabIntro = false; continue; }
       let line = raw.replace(/\s+$/, '');
@@ -2827,8 +2827,48 @@
     saveTimers.set(k, setTimeout(() => void flushSaveKey(k), 500));
   }
   async function sha256(text) {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+    if (globalThis.crypto?.subtle?.digest && typeof TextEncoder !== 'undefined') {
+      const buf = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    if (typeof globalThis.wayonVocabShare?.sha256HexSync === 'function') {
+      return globalThis.wayonVocabShare.sha256HexSync(text);
+    }
+    const K = [
+      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+    ];
+    const utf8 = unescape(encodeURIComponent(String(text ?? '')));
+    const bitLen = utf8.length * 8;
+    const words = [];
+    for (let i = 0; i < utf8.length; i++) words[i >> 2] |= (utf8.charCodeAt(i) & 0xff) << (24 - (i % 4) * 8);
+    words[bitLen >> 5] |= 0x80 << (24 - (bitLen % 32));
+    words[(((bitLen + 64) >> 9) << 4) + 14] = Math.floor(bitLen / 0x100000000);
+    words[(((bitLen + 64) >> 9) << 4) + 15] = bitLen >>> 0;
+    let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;
+    const w = new Array(64), rr = (v, n) => (v >>> n) | (v << (32 - n));
+    for (let i = 0; i < words.length; i += 16) {
+      for (let t = 0; t < 16; t++) w[t] = words[i + t] | 0;
+      for (let t = 16; t < 64; t++) {
+        const s0 = rr(w[t-15],7) ^ rr(w[t-15],18) ^ (w[t-15]>>>3);
+        const s1 = rr(w[t-2],17) ^ rr(w[t-2],19) ^ (w[t-2]>>>10);
+        w[t] = (w[t-16] + s0 + w[t-7] + s1) | 0;
+      }
+      let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;
+      for (let t = 0; t < 64; t++) {
+        const S1 = rr(e,6) ^ rr(e,11) ^ rr(e,25), ch = (e & f) ^ (~e & g), t1 = (h + S1 + ch + K[t] + w[t]) | 0;
+        const S0 = rr(a,2) ^ rr(a,13) ^ rr(a,22), maj = (a & b) ^ (a & c) ^ (b & c), t2 = (S0 + maj) | 0;
+        h=g; g=f; f=e; e=(d+t1)|0; d=c; c=b; b=a; a=(t1+t2)|0;
+      }
+      h0=(h0+a)|0; h1=(h1+b)|0; h2=(h2+c)|0; h3=(h3+d)|0; h4=(h4+e)|0; h5=(h5+f)|0; h6=(h6+g)|0; h7=(h7+h)|0;
+    }
+    return [h0,h1,h2,h3,h4,h5,h6,h7].map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
   }
 
   // Local transactions finish before the UI reports saved. Cloud backups run separately.
@@ -4876,7 +4916,7 @@
     const primary = [];
     const others = [];
     const add = (raw, bucket) => {
-      for (const seg of String(raw || '').split(/[&＆/／、]/)) {
+      for (const seg of String(raw || '').split(LEARNER_SPLIT_RE)) {
         const name = displayStudent(seg);
         if (!name) continue;
         const k = normSearch(name);
@@ -5067,13 +5107,14 @@
     return {learner, subject, done: idx === unmatched.length - 1 ? untimed.slice(idx) : [untimed[idx]]};
   }
   // Red count on the sidebar button: today's lessons that still need feedback or group-class headcount verification.
-  let badgeBusy = false, lastBadgeTodo = '';
+  let badgeBusy = false, badgePending = false, badgePendingForce = false, lastBadgeTodo = '';
   const sessionEnd = time => {
     const m = /[-–—~～至]\s*(\d{1,2}):(\d{2})/.exec(String(time || ''));
     return m ? m[1].padStart(2, '0') + ':' + m[2] : '';
   };
   async function updateBadge({force = false} = {}) {
-    if (badgeBusy || !document.getElementById('nav-feedback')) return;
+    if (!document.getElementById('nav-feedback')) return;
+    if (badgeBusy) { badgePending = true; badgePendingForce = badgePendingForce || Boolean(force); return; }
     badgeBusy = true;
     let n = 0;
     try {
@@ -5096,6 +5137,11 @@
     lastBadgeTodo = text;
     const b = document.getElementById('nav-feedback');
     if (b && (b.dataset.todo || '') !== text) { if (text) b.dataset.todo = text; else delete b.dataset.todo; }
+    if (badgePending) {
+      const nextForce = badgePendingForce;
+      badgePending = false; badgePendingForce = false;
+      void updateBadge({force: nextForce});
+    }
   }
   function buildAttendancePanel(info, existing, onClose) {
     const dayIso = info.lessonDate || info.date || collectDay || today();
@@ -6918,7 +6964,7 @@
     const splitNames = raw => {
       const mems = canonicalMemberList(raw, {sort: false});
       if (mems.length) return mems;
-      return String(raw || '').split(/[&＆/／、]/).map(x => displayStudent(x)).filter(Boolean);
+      return String(raw || '').split(LEARNER_SPLIT_RE).map(x => displayStudent(x)).filter(Boolean);
     };
     // 1. Current folder's students (prioritized at top, preserving folder display order)
     splitNames(studentDisplay || primaryLearner).forEach((m, idx) => {
@@ -8321,7 +8367,7 @@
       } else {
         for (const s of (pageData()?._sess?.[day] || [])) {
           if (!Array.isArray(s) || s.length < 5 || s[4] !== '线下') continue;
-          String(s[0] || '').split(/[&＆/／、]/).map(x => displayStudent(x)).filter(Boolean).forEach(n => set.add(n));
+          String(s[0] || '').split(LEARNER_SPLIT_RE).map(x => displayStudent(x)).filter(Boolean).forEach(n => set.add(n));
         }
       }
     } catch {}
@@ -8348,7 +8394,7 @@
   function taskHasVisibleQuiz(data, day, rowName, tasks) {
     const targetNames = parts(displayStudent(rowName));
     const sessions = (data?._sess?.[day] || []).filter(s =>
-      String(s[0] || '').split(/[&＆/／、]/).some(n => {
+      String(s[0] || '').split(LEARNER_SPLIT_RE).some(n => {
         const dn = displayStudent(n);
         return dn && targetNames.some(t => aliasMatch(dn, t));
       })
@@ -8418,12 +8464,12 @@
         ? globalThis.wayonResolveTasks(baseTasks.map(t => typeof t === 'string' ? t : t[0]), rState)
         : (Array.isArray(rState?.tk) ? rState.tk : baseTasks);
       if (taskHasVisibleQuiz(data, day, rName, tasks)) {
-        String(rName).split(/[&＆/／、]/).forEach(part => add(part, '今日任务含抽背'));
+        String(rName).split(LEARNER_SPLIT_RE).forEach(part => add(part, '今日任务含抽背'));
       }
     }
     for (const card of studyCardsFor(day)) {
       if ((card.tasks || []).some(t => /抽背|默写/.test(t?.text || ''))) {
-        String(card.studentName || '').split(/[&＆/／、]/).forEach(part => add(part, '今日自习含抽背'));
+        String(card.studentName || '').split(LEARNER_SPLIT_RE).forEach(part => add(part, '今日自习含抽背'));
       }
     }
     for (const stName of (dayActiveQuiz.get(day) || [])) {
@@ -8562,7 +8608,7 @@
       if (members.length === 1) noteStudent(row[0], 0, '', '今日任务');
     }
     for (const card of studyCardsFor(day)) {
-      String(card.studentName || '').split(/[&＆/／、]/).forEach(p => noteStudent(p, 0, '', '今日自习'));
+      String(card.studentName || '').split(LEARNER_SPLIT_RE).forEach(p => noteStudent(p, 0, '', '今日自习'));
     }
     const aliasMap = buildDataAliasMap();
     const allEntries = [...stats.values()].map(entry => ({
@@ -8783,7 +8829,7 @@
       const src = ((pageData()?._sess || {})[day] || []).filter(s => Array.isArray(s) && s.length >= 5 && s[4] === '线下');
       const out = [];
       src.slice().sort((a, b) => String(a[1] || '').localeCompare(String(b[1] || ''))).forEach(s => {
-        String(s[0] || '').split(/[&＆/／、]/).map(x => x.trim()).filter(Boolean).forEach(n => {
+        String(s[0] || '').split(LEARNER_SPLIT_RE).map(x => x.trim()).filter(Boolean).forEach(n => {
           if (displayStudent(n) === target) out.push([n, s[1], s[2] || '', s[3] || '', s[0]]);
         });
       });
@@ -8958,7 +9004,7 @@
     const stuMatch = text.match(/^\s*学生[：:]\s*(.+)$/m);
     const rawName = stuMatch ? stuMatch[1].trim() : String(row[0] || '').replace(/[【】「」]/g, '').trim();
     const seen = new Set(), out = [];
-    for (const part of rawName.split(/[&＆/／、]/)) {
+    for (const part of rawName.split(LEARNER_SPLIT_RE)) {
       const name = displayStudent(part);
       if (!name || seen.has(name)) continue;
       seen.add(name);
@@ -11029,7 +11075,7 @@
         if (!lessons.length) { list.append(make('div', 'vq-empty', '暂无课程')); return; }
         const groups = new Map(); lessons.forEach(l => { const k = subjectOf(l.subject); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(l); });
         [...groups.entries()].forEach(([name, ls], gi) => {
-          const box = make('details', 'fb-subject'); box.open = gi === 0 || !!q;
+          const box = make('details', 'fb-subject'); box.open = gi === 0 || !!q || ls.some(l => l.pseudo);
           const sum = make('summary'); sum.append(document.createTextNode(name), make('span', 'fb-pill', ls.length + ' 节')); box.append(sum);
           const fill = () => { if (box.dataset.filled) return; box.dataset.filled = '1'; ls.forEach(l => box.append(lessonBlock(l))); };
           if (box.open) fill(); box.addEventListener('toggle', () => { if (box.open) fill(); });
@@ -11662,6 +11708,7 @@
       mode = 'pending';
       void ready().then(nextMode => {
         if (nextMode !== 'cloud' && nextMode !== 'preview') activeOwner = null;
+        if (activeOwner !== prevOwner) { billingMonthsCache = null; billingMonthsLoading = null; }
         if (prevOwner && activeOwner !== prevOwner) {
           index = null; allVocabCache = null; bodies.clear(); customWords.clear(); vocabCache.clear(); listCache.clear();
           ignored = null; kinds = null; kindNames.clear(); dayActiveQuiz.clear(); preQuizCountCache.clear(); preQuizSigCache.clear(); preQuizCountLoaded.clear(); preQuizHoldRerendered.clear(); suppCloudCache.clear(); sessionCloudCache.clear(); freshSuppLists.clear();

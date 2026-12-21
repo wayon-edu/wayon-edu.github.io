@@ -235,8 +235,8 @@ export async function admittedReminderRows(rows,policy) {
       const date=String(item.date||''),id=String(item.id||'');
       const stamp=new Date(date+'T00:00:00Z');
       let allowed=/^\d{4}-\d{2}-\d{2}$/.test(date)&&id&&Number.isFinite(stamp.getTime())&&stamp.toISOString().slice(0,10)===date&&date<activeFrom;
-      if(!allowed&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&id&&proofs.size){
-        const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('wayon-reminder-v1:'+date+':'+id));
+      if(!allowed&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&id&&proofs.size&&globalThis.crypto?.subtle?.digest){
+        const digest=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode('wayon-reminder-v1:'+date+':'+id));
         allowed=proofs.has(Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join(''));
       }
       if(allowed)details.push({...item});else deferred++;
@@ -310,7 +310,7 @@ export async function admittedReminderRows(rows,policy) {
           };
           bound.add(button);
         }
-      retries=0;}finally{busy=false;if(again){again=false;if(++retries<=3)queueMicrotask(bind);else{retries=0;const t=setTimeout(bind,60);if(typeof t==='object'&&t?.unref)t.unref();}}}
+      retries=0;}catch(e){console.warn('chasing bind:',e);}finally{busy=false;if(again){again=false;if(++retries<=3)queueMicrotask(bind);else{retries=0;const t=setTimeout(bind,60);if(typeof t==='object'&&t?.unref)t.unref();}}}
     };
     const start=()=>{const list=document.getElementById('list');if(!list)return;new MutationObserver(bind).observe(list,{childList:true});bind();};
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();

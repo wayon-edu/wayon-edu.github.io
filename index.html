@@ -15,13 +15,13 @@
       const response=await fetch('./workspace-source.html?release='+Date.now(),{cache:'no-store'});
       if(!response.ok)throw Error('PAGE_UNAVAILABLE');
       const source=await response.text();
-      const stamp='20261220-07';
+      const stamp='20261221-01';
       const pattern=/import\(\s*(['"])\.\/checks-sync(?:-\d{8}-\d{2})?\.mjs(?:\?[^'"]*)?\1\s*\)/g;
       let replacements=0;
       let next=source.replace(pattern,()=>{replacements++;return "import('./checks-sync-20261024-02.mjs?v="+stamp+"')";});
       if(replacements!==1)throw Error('ENTRY_CHANGED');
       next=next.replace(/(<script\b[^>]*\bsrc=(['"])\.\/[A-Za-z0-9._-]+\.(?:m?js))(?:\?[^'"]*)?\2/g,'$1?v='+stamp+'$2');
-      next=next.replace(/(<link\b[^>]*\bhref=(['"])(?:\.\/)?[A-Za-z0-9._-]+\.(?:m?js))(?:\?[^'"]*)?\2/g,'$1?v='+stamp+'$2');
+      next=next.replace(/(<link\b[^>]*\bhref=(['"])(?:\.\/)?[A-Za-z0-9._-]+\.(?:m?js|css))(?:\?[^'"]*)?\2/g,'$1?v='+stamp+'$2');
       next=next.replace(/<title>[\s\S]*?<\/title>/i,'<title>Wayon-edu</title>');
       const colorMeta=!/<meta\b[^>]*name=['"]color-scheme['"]/i.test(next)?'<meta name="color-scheme" content="light dark">':'';
       // Critical spacing and subtitle styles apply even when the cloud SDK is unavailable.

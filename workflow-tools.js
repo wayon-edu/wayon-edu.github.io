@@ -97,7 +97,7 @@
     const deadline=Date.now()+12*60*1000;
     try{
       if(!pending){
-        pending=crypto.randomUUID();pendingScope=activeScope;
+        pending=(globalThis.crypto?.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16);}));pendingScope=activeScope;
         message(activeScope==='schedule'?'正在请求快速刷新课表…':'正在请求刷新…');
         const result=activeScope==='schedule'?await api.start(pending,'schedule'):await api.start(pending);
         if(result.state==='busy'){pending=null;pendingScope='all';message('已有状态刷新正在运行，请稍后查看。');return;}

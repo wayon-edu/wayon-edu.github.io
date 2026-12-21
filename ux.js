@@ -18,14 +18,14 @@
     get mode() { try { return mode; } catch { return ''; } },
     set mode(v) { try { mode = v; } catch {} },
     get cur() { try { return cur; } catch { return ''; } },
-    get today() { try { return today; } catch { return new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Shanghai'}); } },
+    get today() { try { return today; } catch { return new Date(new Date().getTime() + 8 * 3600000).toISOString().slice(0, 10); } },
     get tomorrow() { try { return tomorrow; } catch { return ''; } },
     get chasing() { try { return CHASING; } catch { return []; } },
     render() { try { render(); } catch (e) { console.warn('ux render:', e); } },
   };
   const clean = v => String(v || '').replace(/[【】「」\s]/g, '');
   const shown = v => clean(globalThis.wayonDisplayName?.(v) || globalThis.wayonBaseDisplayName?.(v) || v);
-  const members = v => String(v || '').replace(/^\d+\.\s*/, '').replace(/\s*\[(?:已停止催缴|本人已确认完成|已停止)[^\]]*\]/g, '').replace(/\s*考期[：:]\s*\S+/g, '').replace(/\s*\((?:距考期|考期|已停止)[^)]*\)/g, '').replace(/（.*?）/g, '').split(/[&＆/／、]/).map(shown).filter(Boolean);
+  const members = v => String(v || '').replace(/^\d+\.\s*/, '').replace(/\s*\[(?:已停止催缴|本人已确认完成|已停止)[^\]]*\]/g, '').replace(/\s*考期[：:]\s*\S+/g, '').replace(/\s*\((?:距考期|考期|已停止)[^)]*\)/g, '').replace(/（.*?）/g, '').split(/[&＆/／、,，+＋·]|\s+and\s+/i).map(shown).filter(Boolean);
   const md = d => { const p = String(d).split('-'); return Number(p[1]) + '月' + Number(p[2]) + '日'; };
 
   const NAV = {'nav-today': ['今天', '今天的任务'], 'nav-notice': ['通知', '课程通知与空调加时'], 'nav-rooms': ['教室', '教室使用'],
@@ -6459,7 +6459,7 @@
     if (!cleaned) return [];
     const seen = new Set();
     const out = [];
-    for (const part of cleaned.split(/[&＆/／、]/)) {
+    for (const part of cleaned.split(/[&＆/／、,，+＋·]|\s+and\s+/i)) {
       const name = part.trim();
       if (!name || seen.has(name)) continue;
       seen.add(name);
@@ -7104,7 +7104,7 @@
       rawName = cleanCardDisplayName(nameEl?.textContent || '');
     }
     const seen = new Set(), students = [];
-    for (const part of rawName.split(/[&＆/／、]/)) {
+    for (const part of rawName.split(/[&＆/／、,，+＋·]|\s+and\s+/i)) {
       const name = cleanCardDisplayName(part);
       if (!name || seen.has(name)) continue;
       seen.add(name);
@@ -7309,13 +7309,13 @@
   }
   async function studentPage(raw) {
     const names = members(raw); if (!names.length) return;
-    const data = page.data, mine = v => String(v || '').split(/[&＆/／、]/).some(n => names.includes(shown(n)));
+    const data = page.data, mine = v => String(v || '').split(/[&＆/／、,，+＋·]|\s+and\s+/i).some(n => names.includes(shown(n)));
     dialog ||= (() => { const d = make('dialog'); d.id = 'ux-student'; d.addEventListener('click', e => { if (e.target === d) d.close(); }); document.body.append(d); return d; })();
     const dayTaskVisible = (day, name, t, idx) => {
       if (day === page.cur && typeof taskVisible === 'function') return taskVisible(name, t, idx);
       const lbl = typeof t === 'string' ? t : t[0];
       if (lbl !== '课堂生词抽背') return true;
-      const sessions = (data._sess?.[day] || []).filter(s => String(s[0] || '').split(/[&＆/／、]/).some(n => shown(n) === shown(name) || clean(n) === clean(name)));
+      const sessions = (data._sess?.[day] || []).filter(s => String(s[0] || '').split(/[&＆/／、,，+＋·]|\s+and\s+/i).some(n => shown(n) === shown(name) || clean(n) === clean(name)));
       return !sessions.length || sessions.some(s => s[4] !== '线上');
     };
     const days = Object.keys(data).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort();
@@ -7389,7 +7389,7 @@
   }
   document.addEventListener('click', event => {
     const name = event.target.closest?.('#list .item .head .name');
-    if (name && !event.target.closest('button,a,input,textarea,summary')) { void studentPage(name.textContent); return; }
+    if (name && !event.target.closest('button,a,input,textarea,summary')) { void studentPage(name.textContent).catch(e => console.warn('ux studentPage:', e)); return; }
   });
   // ---- Double-click right completed rail to undo back to pending across all 5 views ----
   let undoToastTimer = 0, pendingRailClick = null, lastUndoAt = 0;

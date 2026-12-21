@@ -1073,7 +1073,7 @@
       });
       maxHall = hallBoard(hallCol);
       if (curD === today) {
-        const now = new Date(new Date().toLocaleString('en-US', {timeZone: 'Asia/Shanghai'})), m = now.getHours() * 60 + now.getMinutes();
+        const now = new Date(new Date().getTime() + 8 * 3600000), m = now.getUTCHours() * 60 + now.getUTCMinutes();
         nowMin = m;
         if (m >= lo && m < hi) {
           const line = el('div', 'tl-now'); line.style.marginTop = ((m - lo) % STEP) / STEP * rowH + 'px';

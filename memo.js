@@ -193,7 +193,7 @@
       alertOk = true;
     } catch (e) {
       alertsHydrated = true;
-      console.warn('schedule alerts sync:', e);
+      if (e?.name !== 'AssertionError') console.warn('schedule alerts sync:', e);
     } finally {
       alertsBusy = false;
       renderScheduleAlertBanner();

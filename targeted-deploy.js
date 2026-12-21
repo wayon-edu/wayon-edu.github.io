@@ -219,7 +219,7 @@
   };
 
   const todayStr = () => {
-    try { return new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Shanghai'}); }
+    try { return new Date(new Date().getTime() + 8 * 3600000).toISOString().slice(0, 10); }
     catch { return ''; }
   };
 
