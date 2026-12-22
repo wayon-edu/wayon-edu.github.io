@@ -90,6 +90,12 @@
       const orig = Math.max(0, Math.round(num(r.hours) * 100) / 100);
       if (orig <= 0) continue;
       const cnt = Math.max(1, Math.round(num(r.count || 1)));
+      if (info?.group_rule === 'exclude_group') {
+        const schedCnt = Math.max(cnt, Math.round(num(r.scheduled_count || r.scheduled_students_count || 1)));
+        const subj = String(r.scheduled_subject || r.subject || '');
+        const is1v1Name = /1v1|1对1|一对一/i.test(subj);
+        if (cnt >= 2 || schedCnt >= 2 || (subj.includes('班') && !is1v1Name)) continue;
+      }
       const effective = (info?.group_rule === '1v2_2h_is_1.5' && cnt === 2 && orig === 2) ? 1.5 : orig;
       rawHours = Math.round((rawHours + orig) * 100) / 100;
       if (r.phase === 'upcoming') {
