@@ -1039,8 +1039,14 @@ export async function mountRules({ document, client, container, onClose, getToda
     const addTip = grouped.length ? '添加新频率 / 打卡任务' : '添加打卡任务';
     return `<section class="rule-block" data-scope="checkin" data-person="${escape(entity.key)}"><header class="block-head">${head}<div class="block-head-actions">${statusSwitch(entity)}<button type="button" class="icon-btn add-icon-btn" data-action="add-task" data-scope="checkin" aria-label="${addTip}" data-tip="${addTip}" title="${addTip}">${PLUS}</button></div></header>${pendingRow(entity, 'checkin', '通用', '')}${groups || (pendingHere ? '' : '<p class="empty-line">暂无打卡任务，点右上角 + 添加</p>')}</section>`;
   }
+  function overrideWeekdayText(rule) {
+    const wd = Array.isArray(rule?.weekdays) ? [...new Set(rule.weekdays)].sort((a, b) => a - b) : [];
+    if (!wd.length) return '';
+    if (wd.length === 2 && wd[0] === 5 && wd[1] === 6) return '每周末 · ';
+    return '每' + wd.map(i => WEEKDAYS[i]).filter(Boolean).join('、') + ' · ';
+  }
   function overrideSummaryText(rule) {
-    return (rule.subject || (rule.kind === 'vocab' ? '单词' : '自动任务')) + ' · ' + (rule.action === 'pause' ? '暂停' : '交老师处理') + ' · ' + (rule.start || '立即') + ' 至 ' + (rule.end || '另行恢复');
+    return overrideWeekdayText(rule) + (rule.subject || (rule.kind === 'vocab' ? '单词' : '自动任务')) + ' · ' + (rule.action === 'pause' ? '暂停' : '交老师处理') + ' · ' + (rule.start || '立即') + ' 至 ' + (rule.end || '另行恢复');
   }
   function specialsBlock(entity) {
     const list = activeOverrides(entity);
@@ -1454,7 +1460,7 @@ export async function mountRules({ document, client, container, onClose, getToda
     const all = (state.draft.overrides || []).map((rule, index) => ({ rule, index }));
     const active = all.filter(({ rule }) => !isOverrideExpired(rule, day));
     const expired = all.filter(({ rule }) => isOverrideExpired(rule, day)).sort((a, b) => isoDatePart(b.rule.end).localeCompare(isoDatePart(a.rule.end)));
-    const card = ({ rule, index }, archived = false) => `<article class="diff-item"><strong>${escape(rule.student)}</strong>${archived ? ` <span class="archive-date-pill">已于 ${escape(dateLabel(rule.end))} 到期</span>` : ''}<p>${escape((rule.subject || rule.kind || '自动任务') + ' · ' + (rule.action === 'pause' ? '暂停' : '交老师处理'))}</p><p class="small-note">${escape((rule.start || '立即') + ' 至 ' + (rule.end || '另行恢复'))}${rule.reason ? ' · ' + escape(rule.reason) : ''}</p><button type="button" class="button small" data-action="edit-override" data-index="${index}"><span>编辑</span></button></article>`;
+    const card = ({ rule, index }, archived = false) => `<article class="diff-item"><strong>${escape(rule.student)}</strong>${archived ? ` <span class="archive-date-pill">已于 ${escape(dateLabel(rule.end))} 到期</span>` : ''}<p>${escape(overrideWeekdayText(rule) + (rule.subject || (rule.kind === 'vocab' ? '单词' : '自动任务')) + ' · ' + (rule.action === 'pause' ? '暂停' : '交老师处理'))}</p><p class="small-note">${escape((rule.start || '立即') + ' 至 ' + (rule.end || '另行恢复'))}${rule.reason ? ' · ' + escape(rule.reason) : ''}</p><button type="button" class="button small" data-action="edit-override" data-index="${index}"><span>编辑</span></button></article>`;
     const archivedSection = expired.length
       ? `<details class="archive-disclosure drawer-archive"><summary class="archive-summary"><span class="archive-summary-main"><span class="archive-chevron" aria-hidden="true">▸</span><span>已过期特殊安排</span><span class="count-badge">${expired.length}</span></span><span class="archive-toggle-hint"><span class="archive-toggle-open">展开</span><span class="archive-toggle-close">收起</span></span></summary><div class="archive-body"><div class="diff-list">${expired.map(entry => card(entry, true)).join('')}</div></div></details>`
       : '';

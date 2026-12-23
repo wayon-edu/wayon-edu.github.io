@@ -71,7 +71,8 @@ export function inspectTask(text, system, manual = false) {
       return { mode: "unknown", label: "单词体系与所选课程不一致" };
     if (!re("quantity").test(text))
       return { mode: "unknown", label: "请写明每次词数" };
-    if (!["ielts", "toefl", "sat"].includes(system))
+    const cet4 = /四级(?:词汇|单词)/.test(text);
+    if (!["ielts", "toefl", "sat"].includes(system) && !(system === "ability" && cet4))
       return { mode: "unknown", label: "请选择词汇体系或交老师处理" };
     return { mode: "auto", kind: "vocab", subject: "单词", label: "自动布置" };
   }
@@ -313,6 +314,18 @@ export function validateDraft(payload, base = {}) {
       label,
     );
   }
+  for (const ov of payload.overrides || []) {
+    if (ov?.weekdays !== undefined && ov?.weekdays !== null) {
+      const wd = ov.weekdays;
+      if (
+        !Array.isArray(wd) ||
+        !wd.length ||
+        wd.some((x) => !Number.isInteger(x) || x < 0 || x > 6) ||
+        new Set(wd).size !== wd.length
+      )
+        errors.push((ov.student || "特殊安排") + "：特殊安排星期配置无效");
+    }
+  }
   return [...new Set(errors)];
 }
 export function previewRules(
@@ -328,6 +341,7 @@ export function previewRules(
 ) {
   const profile = payload.attendance_rules?.[attendanceKey] || {};
   const name = studentName || profile.name || attendanceKey || "";
+  const dayWeekday = (new Date(day + "T12:00:00Z").getUTCDay() + 6) % 7;
   const result = [];
   const add = (text, rule, source) => {
     const inspection = inspectTask(
@@ -370,6 +384,7 @@ export function previewRules(
         clean(x.student) === clean(name) &&
         (!x.start || x.start <= day) &&
         (!x.end || x.end >= day) &&
+        (!Array.isArray(x.weekdays) || x.weekdays.includes(dayWeekday)) &&
         (!x.system || x.system === (rule.system || profile.system)) &&
         (!x.kind ||
           (x.kind === "automatic" && ["auto", "unknown"].includes(mode)) ||
