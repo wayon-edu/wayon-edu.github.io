@@ -9,6 +9,8 @@ export const todayShanghai = () =>
   new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" });
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}/;
 const CHECKIN_FORMS = ["线上", "自习", "线下"];
+const LEGACY_SAT_CLASS_VOCAB_RE =
+  /郭璟|Jack|George|吴洋亿|Charlotte|Tiger|卢泰戈|黄号然|王明泽|李子熙/i;
 export function isoDatePart(value) {
   const match = String(value ?? "").trim().match(ISO_DATE_RE);
   return match ? match[0] : "";
@@ -369,12 +371,17 @@ export function previewRules(
       mode = "manual";
       reason = "当日该科由任课老师安排，不另发布套卷";
     }
+    const classDayVocabAllowed =
+      inspection.kind === "vocab" &&
+      (Boolean(profile && String(profile.vocab_task || "").trim()) ||
+        (source === "定期任务" &&
+          (rule?.["仅无课日"] === false || rule?.["重复"] === "随课/每天")) ||
+        LEGACY_SAT_CLASS_VOCAB_RE.test(name));
     if (
       hasClass &&
       (profile.system === "sat" ||
         subjects.some((x) => /SAT|语法/.test(x) || x === "数学")) &&
-      (!/郭璟|Jack|George|吴洋亿|Charlotte|Tiger|卢泰戈|黄号然|王明泽|李子熙/i.test(name) ||
-        inspection.kind !== "vocab")
+      !classDayVocabAllowed
     ) {
       mode = "manual";
       reason = "此课程由老师处理，不自动向系统发布";
