@@ -82,6 +82,10 @@ export function inspectTask(text, system, manual = false) {
     return system === "toefl" && re("cloze").test(text)
       ? { mode: "auto", kind: "cloze", subject: "完形", label: "自动布置" }
       : { mode: "unknown", label: "自动完形目前支持托福5篇" };
+  if (/造句|build\s*a\s*sentence/i.test(text))
+    return system === "toefl" && re("build_sentence").test(text)
+      ? { mode: "auto", kind: "build_sentence", subject: "造句", label: "自动布置" }
+      : { mode: "unknown", label: "自动造句目前支持托福1-5套" };
   for (const subject of ["听力", "阅读", "口语", "写作"])
     if (text.includes(subject) && re("suite").test(text)) {
       if (
