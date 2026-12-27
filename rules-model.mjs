@@ -281,8 +281,18 @@ export function validateDraft(payload, base = {}) {
         errors.push(label + "：" + text + "（" + inspected.label + "）");
     }
   };
-  for (const [key, rule] of Object.entries(payload.attendance_rules || {}))
-    check(rule, base.attendance_rules?.[key], "attendance", rule.name || key);
+  for (const [key, rule] of Object.entries(payload.attendance_rules || {})) {
+    const label = rule.name || key;
+    if (
+      rule.skip_extra_tasks_min_lessons !== undefined &&
+      rule.skip_extra_tasks_min_lessons !== null &&
+      (!Number.isInteger(rule.skip_extra_tasks_min_lessons) ||
+        rule.skip_extra_tasks_min_lessons < 2 ||
+        rule.skip_extra_tasks_min_lessons > 10)
+    )
+      errors.push(label + "：多节课免附加任务阈值配置无效");
+    check(rule, base.attendance_rules?.[key], "attendance", label);
+  }
   for (const row of payload.frequency_rows || []) {
     const label = row["学员"] || "未命名规则";
     if (!row.id || ids.has(row.id)) errors.push(label + "：规则编号缺失或重复");
@@ -363,6 +373,7 @@ export function previewRules(
     attendanceKey,
     studentName,
     subjects = [],
+    lessonCount = null,
     hasClass = false,
     facts = [],
   } = {},
@@ -454,14 +465,23 @@ export function previewRules(
     if (!result.some((x) => x.key === key))
       result.push({ key, text, mode, reason, source });
   };
+  const effectiveLessonCount = Number.isInteger(lessonCount)
+    ? lessonCount
+    : subjects.length;
+  const skipExtra =
+    Number.isInteger(profile.skip_extra_tasks_min_lessons) &&
+    profile.skip_extra_tasks_min_lessons >= 2 &&
+    effectiveLessonCount >= profile.skip_extra_tasks_min_lessons;
   if (hasClass) {
     if (profile.vocab_task) add(profile.vocab_task, profile, "有课日基础任务");
-    for (const text of profile.attendance_tasks || [])
-      add(text, profile, "有课日基础任务");
-    for (const subject of subjects)
-      for (const [key, tasks] of Object.entries(profile.subject_rules || {}))
-        if (subject.includes(key))
-          for (const text of tasks) add(text, profile, subject + "课附加");
+    if (!skipExtra) {
+      for (const text of profile.attendance_tasks || [])
+        add(text, profile, "有课日基础任务");
+      for (const subject of subjects)
+        for (const [key, tasks] of Object.entries(profile.subject_rules || {}))
+          if (subject.includes(key))
+            for (const text of tasks) add(text, profile, subject + "课附加");
+    }
   }
   for (const row of payload.frequency_rows || []) {
     if (clean(row["学员"]) !== clean(name) && row.id !== attendanceKey)
@@ -483,22 +503,18 @@ export function contextFromData(data, day) {
   const plans = data._plan?.[day] || [];
   const lessons = plans
     .filter((r) => Array.isArray(r) && r[1] !== "自习")
-    .map((r) => ({
-      name: r[0],
-      time: r[1],
-      subjects: [
-        ...new Set(
-          (r[3] || [])
-            .filter(
-              (x) =>
-                typeof x === "string" &&
-                x.endsWith("课") &&
-                !x.includes("课后"),
-            )
-            .map((x) => x.slice(0, -1)),
-        ),
-      ],
-    }));
+    .map((r) => {
+      const courseItems = (r[3] || []).filter(
+        (x) =>
+          typeof x === "string" && x.endsWith("课") && !x.includes("课后"),
+      );
+      return {
+        name: r[0],
+        time: r[1],
+        lessonCount: courseItems.length,
+        subjects: [...new Set(courseItems.map((x) => x.slice(0, -1)))],
+      };
+    });
   const record = data._assigned?.[day];
   const facts = [];
   if (["verified", "partial"].includes(record?.status))
