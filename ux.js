@@ -7493,8 +7493,13 @@
           const p = rows.find(row => matchDisplayName(row[0], displayName));
           if (p && typeof ps !== 'undefined') {
             const meta = p[5], cardKey = (meta && meta.isGroup) ? meta.key : p[0];
-            delete ps[cardKey];
-            if (meta?.isGroup) for (const mName of meta.members || []) delete ps[mName];
+            if (typeof clearPlanCopy === 'function') {
+              const body = typeof ptext === 'function' ? ptext(p) : '';
+              clearPlanCopy(cardKey, typeof planFinalText === 'function' ? planFinalText(body) : body, meta, p[6]);
+            } else {
+              delete ps[cardKey];
+              if (meta?.isGroup) for (const mName of meta.members || []) delete ps[mName];
+            }
             if (typeof openCards !== 'undefined') openCards.delete('plan:' + day + ':' + cardKey);
             if (typeof psave === 'function') psave();
             undone = true;
