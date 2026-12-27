@@ -1387,3 +1387,314 @@ dialog.sp-summary-dialog {
 :root[data-theme="dark"] .sp-sum-acc.bad {
   color: #fca5a5;
 }
+
+/* Click-to-grade choice mode (选择题点选批改) */
+.sp-tag.choice {
+  background: rgba(124, 58, 237, 0.11);
+  color: #6d28d9;
+}
+
+.sp-ans-keystrip {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--bg, #f5f5f7);
+  border: 1px solid var(--line, rgba(0, 0, 0, 0.08));
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--fg, #1d1d1f);
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+
+.sp-choice-cols {
+  gap: 10px;
+}
+
+.sp-choice-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px 9px;
+  border-radius: 11px;
+  background: rgba(0, 0, 0, 0.02);
+  border: 1px solid var(--line, rgba(0, 0, 0, 0.07));
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.sp-choice-card.is-correct {
+  background: rgba(22, 163, 74, 0.045);
+  border-color: rgba(22, 163, 74, 0.22);
+}
+
+.sp-choice-card.is-wrong {
+  background: rgba(225, 29, 72, 0.065);
+  border-color: rgba(225, 29, 72, 0.3);
+}
+
+.sp-choice-row {
+  display: grid;
+  grid-template-columns: 22px auto minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 8px;
+}
+
+.sp-choice-num {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted, #86868b);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.sp-choice-card.is-wrong .sp-choice-num {
+  color: #e11d48;
+  font-weight: 700;
+}
+
+.sp-choice-opts {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.sp-opt-btn {
+  appearance: none;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0 7px;
+  border-radius: 8px;
+  border: 1px solid var(--line, rgba(0, 0, 0, 0.14));
+  background: var(--card, #ffffff);
+  color: var(--fg, #1d1d1f);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.1s ease;
+}
+
+.sp-opt-btn:hover {
+  border-color: rgba(0, 0, 0, 0.3);
+  background: var(--bg, #f5f5f7);
+}
+
+.sp-opt-btn:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.sp-opt-btn.is-key {
+  border-color: rgba(22, 163, 74, 0.42);
+  background: rgba(22, 163, 74, 0.08);
+  color: #15803d;
+}
+
+.sp-opt-btn.is-ok {
+  border-color: #16a34a;
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.sp-opt-btn.is-bad {
+  border-color: #e11d48;
+  background: #e11d48;
+  color: #ffffff;
+}
+
+.sp-choice-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.sp-choice-ansline {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  line-height: 1.3;
+}
+
+.sp-choice-ans {
+  font-size: 12.8px;
+  font-weight: 650;
+  color: var(--fg, #1d1d1f);
+}
+
+.sp-choice-ans.is-fix {
+  color: #be123c;
+  font-weight: 700;
+}
+
+.sp-choice-del {
+  font-size: 11.8px;
+  color: #be123c;
+  text-decoration: line-through;
+  opacity: 0.85;
+}
+
+.sp-choice-zh {
+  font-size: 11.5px;
+  color: var(--muted, #86868b);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sp-choice-mk {
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.sp-choice-mk.is-correct {
+  color: #16a34a;
+}
+
+.sp-choice-mk.is-wrong {
+  color: #e11d48;
+}
+
+.sp-choice-mk.is-pending {
+  color: var(--muted, #a1a1aa);
+  opacity: 0.55;
+}
+
+.sp-choice-detail {
+  padding-top: 6px;
+  margin-top: 2px;
+  border-top: 1px dashed var(--line, rgba(0, 0, 0, 0.08));
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sp-choice-stem {
+  font-size: 12px;
+  line-height: 1.48;
+  color: var(--fg, #1d1d1f);
+  opacity: 0.88;
+}
+
+.sp-choice-optwords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 11.5px;
+  color: var(--muted, #71717a);
+}
+
+.sp-choice-optword.is-key {
+  color: #15803d;
+  font-weight: 650;
+}
+
+.sp-choice-optword.is-bad {
+  color: #be123c;
+  text-decoration: line-through;
+  font-weight: 600;
+}
+
+.sp-stu-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.sp-rep-stu-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+@media (pointer: coarse) {
+  .sp-opt-btn {
+    min-width: 38px;
+    min-height: 38px;
+    font-size: 13.5px;
+  }
+}
+
+@media (max-width: 520px) {
+  .sp-choice-row {
+    grid-template-columns: 20px auto 16px;
+    row-gap: 4px;
+  }
+  .sp-choice-meta {
+    grid-column: 2 / 4;
+  }
+  .sp-choice-mk {
+    grid-row: 1;
+    grid-column: 3;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sp-tag.choice {
+    background: rgba(167, 139, 250, 0.2);
+    color: #c4b5fd;
+  }
+  :root:not([data-theme="light"]) .sp-choice-card {
+    background: rgba(255, 255, 255, 0.035);
+  }
+  :root:not([data-theme="light"]) .sp-choice-card.is-correct {
+    background: rgba(22, 163, 74, 0.12);
+    border-color: rgba(74, 222, 128, 0.28);
+  }
+  :root:not([data-theme="light"]) .sp-choice-card.is-wrong {
+    background: rgba(225, 29, 72, 0.17);
+    border-color: rgba(251, 113, 133, 0.35);
+  }
+  :root:not([data-theme="light"]) .sp-opt-btn.is-key {
+    background: rgba(34, 197, 94, 0.16);
+    border-color: rgba(74, 222, 128, 0.45);
+    color: #86efac;
+  }
+  :root:not([data-theme="light"]) .sp-choice-ans.is-fix,
+  :root:not([data-theme="light"]) .sp-choice-del,
+  :root:not([data-theme="light"]) .sp-choice-optword.is-bad {
+    color: #fda4af;
+  }
+  :root:not([data-theme="light"]) .sp-choice-optword.is-key {
+    color: #86efac;
+  }
+}
+
+:root[data-theme="dark"] .sp-tag.choice {
+  background: rgba(167, 139, 250, 0.2);
+  color: #c4b5fd;
+}
+:root[data-theme="dark"] .sp-choice-card {
+  background: rgba(255, 255, 255, 0.035);
+}
+:root[data-theme="dark"] .sp-choice-card.is-correct {
+  background: rgba(22, 163, 74, 0.12);
+  border-color: rgba(74, 222, 128, 0.28);
+}
+:root[data-theme="dark"] .sp-choice-card.is-wrong {
+  background: rgba(225, 29, 72, 0.17);
+  border-color: rgba(251, 113, 133, 0.35);
+}
+:root[data-theme="dark"] .sp-opt-btn.is-key {
+  background: rgba(34, 197, 94, 0.16);
+  border-color: rgba(74, 222, 128, 0.45);
+  color: #86efac;
+}
+:root[data-theme="dark"] .sp-choice-ans.is-fix,
+:root[data-theme="dark"] .sp-choice-del,
+:root[data-theme="dark"] .sp-choice-optword.is-bad {
+  color: #fda4af;
+}
+:root[data-theme="dark"] .sp-choice-optword.is-key {
+  color: #86efac;
+}
