@@ -265,9 +265,9 @@
       --done-dark:#1B7F37;
       --done-bg:rgba(52,199,89,.13);
       --done-border:rgba(52,199,89,.28);
-      --vq-pending-fg:#B25000;
-      --vq-pending-bg:rgba(255,149,0,.14);
-      --vq-pending-border:rgba(255,149,0,.38);
+      --vq-pending-fg:#D70015;
+      --vq-pending-bg:rgba(255,59,48,.11);
+      --vq-pending-border:rgba(255,59,48,.34);
       --bad:#D70015;
       --bad-dark:#B3261E;
       --bad-bg:rgba(255,59,48,.11);
@@ -358,9 +358,9 @@
         --done-dark:#32D74B;
         --done-bg:rgba(48,209,88,.18);
         --done-border:rgba(48,209,88,.34);
-        --vq-pending-fg:#FFB340;
-        --vq-pending-bg:rgba(255,159,10,.2);
-        --vq-pending-border:rgba(255,159,10,.42);
+        --vq-pending-fg:#FF6961;
+        --vq-pending-bg:rgba(255,69,58,.2);
+        --vq-pending-border:rgba(255,69,58,.42);
         --bad:#FF453A;
         --bad-dark:#FF6961;
         --bad-bg:rgba(255,69,58,.2);
@@ -431,9 +431,9 @@
       --done-dark:#32D74B;
       --done-bg:rgba(48,209,88,.18);
       --done-border:rgba(48,209,88,.34);
-      --vq-pending-fg:#FFB340;
-      --vq-pending-bg:rgba(255,159,10,.2);
-      --vq-pending-border:rgba(255,159,10,.42);
+      --vq-pending-fg:#FF6961;
+      --vq-pending-bg:rgba(255,69,58,.2);
+      --vq-pending-border:rgba(255,69,58,.42);
       --bad:#FF453A;
       --bad-dark:#FF6961;
       --bad-bg:rgba(255,69,58,.2);
@@ -448,9 +448,9 @@
       --accent-hover:var(--wayon-ink-hover-light);
       --accent-subtle:rgba(24,24,27,.08);
       --accent-soft:rgba(24,24,27,.08);
-      --vq-pending-fg:#B25000;
-      --vq-pending-bg:rgba(255,149,0,.14);
-      --vq-pending-border:rgba(255,149,0,.38);
+      --vq-pending-fg:#D70015;
+      --vq-pending-bg:rgba(255,59,48,.11);
+      --vq-pending-border:rgba(255,59,48,.34);
     }
     html{scroll-padding-top:76px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
     body.wayon-workbench{
@@ -3955,8 +3955,8 @@
       transition:background-color .16s ease,color .16s ease,box-shadow .16s ease;
     }
     body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs button[data-quiz-state="pending"]{
-      background:var(--vq-pending-bg,rgba(255,149,0,.14))!important;
-      color:var(--vq-pending-fg,#B25000)!important;
+      background:var(--vq-pending-bg,rgba(255,59,48,.11))!important;
+      color:var(--vq-pending-fg,#D70015)!important;
       font-weight:550!important;
     }
     body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs button[data-quiz-state="done"]{
@@ -3972,8 +3972,8 @@
     }
     body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs button.on[data-quiz-state="pending"]{
       background:var(--card)!important;
-      color:var(--vq-pending-fg,#B25000)!important;
-      box-shadow:inset 0 0 0 1px var(--vq-pending-border,rgba(255,149,0,.38)),0 1px 3px rgba(0,0,0,.1)!important;
+      color:var(--vq-pending-fg,#D70015)!important;
+      box-shadow:inset 0 0 0 1px var(--vq-pending-border,rgba(255,59,48,.34)),0 1px 3px rgba(0,0,0,.1)!important;
     }
     body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs button.on[data-quiz-state="done"]{
       background:var(--card)!important;
@@ -5007,8 +5007,8 @@
       transition:background-color .16s ease,color .16s ease,box-shadow .16s ease;
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-bar .vq-tabs button[data-quiz-state="pending"]{
-      background:var(--vq-pending-bg,rgba(255,149,0,.14))!important;
-      color:var(--vq-pending-fg,#B25000)!important;
+      background:var(--vq-pending-bg,rgba(255,59,48,.11))!important;
+      color:var(--vq-pending-fg,#D70015)!important;
       font-weight:550!important;
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-bar .vq-tabs button[data-quiz-state="done"]{
@@ -5018,9 +5018,9 @@
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-bar .vq-tabs button.on[data-quiz-state="pending"]{
       background:var(--card)!important;
-      color:var(--vq-pending-fg,#B25000)!important;
+      color:var(--vq-pending-fg,#D70015)!important;
       font-weight:600!important;
-      box-shadow:inset 0 0 0 1px var(--vq-pending-border,rgba(255,149,0,.38)),0 1px 3px rgba(0,0,0,.1)!important;
+      box-shadow:inset 0 0 0 1px var(--vq-pending-border,rgba(255,59,48,.34)),0 1px 3px rgba(0,0,0,.1)!important;
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-bar .vq-tabs button.on[data-quiz-state="done"]{
       background:var(--card)!important;

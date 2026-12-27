@@ -3541,10 +3541,10 @@
     .vq-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .vq-bar .vq-tabs{margin:0;display:inline-flex;gap:3px;padding:2px;border-radius:999px;background:var(--code-bg);border:1px solid var(--line)}
     .vq-bar .vq-tabs button{min-height:30px;border:0;border-radius:999px;background:transparent;color:var(--muted);padding:0 12px;font-size:13px;transition:background-color .16s ease,color .16s ease,box-shadow .16s ease}
-    .vq-bar .vq-tabs button[data-quiz-state="pending"]{background:var(--vq-pending-bg,rgba(255,149,0,.14));color:var(--vq-pending-fg,#B25000);font-weight:550}
+    .vq-bar .vq-tabs button[data-quiz-state="pending"]{background:var(--vq-pending-bg,rgba(255,59,48,.11));color:var(--vq-pending-fg,#D70015);font-weight:550}
     .vq-bar .vq-tabs button[data-quiz-state="done"]{background:var(--done-bg,rgba(52,199,89,.13));color:var(--done-dark,#1B7F37);font-weight:550}
     .vq-bar .vq-tabs button.on{background:var(--card);color:var(--fg);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-    .vq-bar .vq-tabs button.on[data-quiz-state="pending"]{background:var(--card);color:var(--vq-pending-fg,#B25000);box-shadow:inset 0 0 0 1px var(--vq-pending-border,rgba(255,149,0,.38)),0 1px 3px rgba(0,0,0,.1)}
+    .vq-bar .vq-tabs button.on[data-quiz-state="pending"]{background:var(--card);color:var(--vq-pending-fg,#D70015);box-shadow:inset 0 0 0 1px var(--vq-pending-border,rgba(255,59,48,.34)),0 1px 3px rgba(0,0,0,.1)}
     .vq-bar .vq-tabs button.on[data-quiz-state="done"]{background:var(--card);color:var(--done-dark,#1B7F37);box-shadow:inset 0 0 0 1px var(--done-border,rgba(52,199,89,.32)),0 1px 3px rgba(0,0,0,.1)}
     .vq-bar .vq-actions{margin-left:auto}
     .vq-result-info{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;min-width:0}
@@ -9503,15 +9503,25 @@
     tabs.title = learners.length ? '词库：' + learners.map(l => l.replace(/\//g, '、')).join('，') : '暂无词库';
     ['课前', '课后', '补充', '错词'].forEach(p => {
       let label = p + ' ' + lists[p].length;
+      let doneBatches = 0;
       if (p === '补充' && suppCompleted.length) {
+        doneBatches = suppCompleted.length;
         const pendingCnt = legacyDoneSupp ? 0 : lists[p].length;
-        label = pendingCnt ? '补充 ' + pendingCnt + ' · 已抽' + suppCompleted.length : '补充 已抽' + suppCompleted.length;
+        const doneWords = suppCompleted.reduce((n, r) => n + (Array.isArray(r?.payload?.items) ? r.payload.items.length : 0), 0);
+        label = pendingCnt ? '补充 ' + pendingCnt : (doneWords ? '补充 ' + doneWords : '补充');
       } else if (p === '错词' && wrongCompleted.length) {
+        doneBatches = wrongCompleted.length;
         const pendingCnt = legacyDoneWrong ? 0 : lists[p].length;
-        label = pendingCnt ? '错词 ' + pendingCnt + ' · 已抽' + wrongCompleted.length : '错词 已抽' + wrongCompleted.length;
+        const doneWords = wrongCompleted.reduce((n, r) => n + (Array.isArray(r?.payload?.items) ? r.payload.items.length : 0), 0);
+        label = pendingCnt ? '错词 ' + pendingCnt : (doneWords ? '错词 ' + doneWords : '错词');
       }
       const qState = phaseQuizState(p);
-      const stateSuffix = qState === 'done' ? '（今日已抽）' : qState === 'pending' ? '（待抽背）' : '（暂无词条）';
+      const batchNote = doneBatches > 0 ? ' · 今日已抽 ' + doneBatches + ' 份' : '';
+      const stateSuffix = qState === 'done'
+        ? (doneBatches > 0 ? '（今日已抽 ' + doneBatches + ' 份）' : '（今日已抽）')
+        : qState === 'pending'
+          ? '（待抽背' + batchNote + '）'
+          : '（暂无词条）';
       const tabBtn = btn(p === phase ? 'on' : '', label, () => {
         if (p === phase) return;
         for (const sib of tabs.children || []) sib.classList?.toggle('on', sib === tabBtn);
