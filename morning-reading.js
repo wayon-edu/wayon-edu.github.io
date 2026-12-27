@@ -606,6 +606,12 @@
     return '晨读 ' + pending.length;
   }
 
+  function tabState(day, student) {
+    const rows = rowsForDayStudent(day, student);
+    if (!rows.length) return 'empty';
+    return rows.every(r => r.status === 'completed') ? 'done' : 'pending';
+  }
+
   async function loadStudentHistory(student, force = false) {
     const clean = displayStudent(student);
     const k = normStudentKey(clean);
@@ -3241,6 +3247,10 @@
       if (btn) {
         const next = tabLabel(d, student);
         if (btn.textContent !== next) btn.textContent = next;
+        const st = tabState(d, student);
+        if (btn.dataset) btn.dataset.quizState = st;
+        const tip = '切换至晨读抽查' + (st === 'done' ? '（今日已完成）' : st === 'pending' ? '（待抽查）' : '');
+        if (btn.title !== tip) btn.title = tip;
       }
     });
   }
@@ -3592,6 +3602,7 @@
     renderLibraryPassages,
     openLibraryPassageModal,
     tabLabel,
+    tabState,
     openPassagePicker,
     openCheckModal,
     openReportCardModal,

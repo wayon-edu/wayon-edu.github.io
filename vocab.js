@@ -3539,9 +3539,13 @@
     .vq-check.on{background:var(--done-bg);border-color:var(--done-border);color:var(--done-dark);font-weight:600}
     .vq{margin:0;padding:0;border:0;background:transparent}
     .vq-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    .vq-bar .vq-tabs{margin:0;display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:var(--code-bg);border:1px solid var(--line)}
-    .vq-bar .vq-tabs button{min-height:30px;border:0;border-radius:999px;background:transparent;color:var(--muted);padding:0 12px;font-size:13px}
+    .vq-bar .vq-tabs{margin:0;display:inline-flex;gap:3px;padding:2px;border-radius:999px;background:var(--code-bg);border:1px solid var(--line)}
+    .vq-bar .vq-tabs button{min-height:30px;border:0;border-radius:999px;background:transparent;color:var(--muted);padding:0 12px;font-size:13px;transition:background-color .16s ease,color .16s ease,box-shadow .16s ease}
+    .vq-bar .vq-tabs button[data-quiz-state="pending"]{background:var(--vq-pending-bg,rgba(255,149,0,.14));color:var(--vq-pending-fg,#B25000);font-weight:550}
+    .vq-bar .vq-tabs button[data-quiz-state="done"]{background:var(--done-bg,rgba(52,199,89,.13));color:var(--done-dark,#1B7F37);font-weight:550}
     .vq-bar .vq-tabs button.on{background:var(--card);color:var(--fg);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+    .vq-bar .vq-tabs button.on[data-quiz-state="pending"]{background:var(--card);color:var(--vq-pending-fg,#B25000);box-shadow:inset 0 0 0 1px var(--vq-pending-border,rgba(255,149,0,.38)),0 1px 3px rgba(0,0,0,.1)}
+    .vq-bar .vq-tabs button.on[data-quiz-state="done"]{background:var(--card);color:var(--done-dark,#1B7F37);box-shadow:inset 0 0 0 1px var(--done-border,rgba(52,199,89,.32)),0 1px 3px rgba(0,0,0,.1)}
     .vq-bar .vq-actions{margin-left:auto}
     .vq-result-info{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;min-width:0}
     .vq-result-info .vq-label{overflow-wrap:anywhere}
@@ -9286,17 +9290,49 @@
     const isMorning = phase === '晨读';
     const mrApi = globalThis.wayonMorningReading;
     const localKey = !isMorning && activeOwner ? draftKey(activeOwner, day, student, phase) : null;
+    const preKey = activeOwner ? draftKey(activeOwner, day, student, '课前') : null;
+    const postKey = activeOwner ? draftKey(activeOwner, day, student, '课后') : null;
+    const suppDraftKey = activeOwner ? draftKey(activeOwner, day, student, '补充') : null;
+    const wrongDraftKey = activeOwner ? draftKey(activeOwner, day, student, '错词') : null;
     const suppKey = activeOwner ? suppHistoryKey(activeOwner, day, student) : null;
     const wrongKey = activeOwner ? wrongHistoryKey(activeOwner, day, student) : null;
-    let localDraft = null, previousResult = null, localSuppHistory = null, localWrongHistory = null;
+    let preLocalDraft = null, preLocalResult = null, postLocalDraft = null, postLocalResult = null;
+    let suppLocalDraft = null, suppLocalResult = null, wrongLocalDraft = null, wrongLocalResult = null;
+    let localSuppHistory = null, localWrongHistory = null;
     try {
-      [localDraft, previousResult, localSuppHistory, localWrongHistory] = await Promise.all([
-        localKey ? localRecord(localKey) : null,
-        localKey ? localRecord('result:' + localKey) : null,
+      [
+        preLocalDraft, preLocalResult,
+        postLocalDraft, postLocalResult,
+        suppLocalDraft, suppLocalResult,
+        wrongLocalDraft, wrongLocalResult,
+        localSuppHistory, localWrongHistory,
+      ] = await Promise.all([
+        preKey ? localRecord(preKey) : null,
+        preKey ? localRecord('result:' + preKey) : null,
+        postKey ? localRecord(postKey) : null,
+        postKey ? localRecord('result:' + postKey) : null,
+        suppDraftKey ? localRecord(suppDraftKey) : null,
+        suppDraftKey ? localRecord('result:' + suppDraftKey) : null,
+        wrongDraftKey ? localRecord(wrongDraftKey) : null,
+        wrongDraftKey ? localRecord('result:' + wrongDraftKey) : null,
         suppKey ? localRecord(suppKey) : null,
-        wrongKey ? localRecord(wrongKey) : null
+        wrongKey ? localRecord(wrongKey) : null,
       ]);
     } catch (e) { flash(e.message, true); }
+    const localDraftByPhase = {
+      '课前': preLocalDraft,
+      '课后': postLocalDraft,
+      '补充': suppLocalDraft,
+      '错词': wrongLocalDraft,
+    };
+    const localResultByPhase = {
+      '课前': preLocalResult,
+      '课后': postLocalResult,
+      '补充': suppLocalResult,
+      '错词': wrongLocalResult,
+    };
+    const localDraft = isMorning ? null : (localDraftByPhase[phase] || null);
+    const previousResult = isMorning ? null : (localResultByPhase[phase] || null);
     if (staleDay()) return;
     let lists = cachedLists, learners, listsLoadFailed = false;
     if (!lists) {
@@ -9364,7 +9400,13 @@
     const wordsOf = list => JSON.stringify((list || []).map(x => entryKey(x) || String(x.word || '').trim().toLowerCase()));
     const wordSetSig = list => JSON.stringify((list || []).map(x => entryKey(x) || String(x.word || '').trim().toLowerCase()).sort());
     const sameList = (a, b) => isMultiBatchPhase(phase) ? wordsOf(a) === wordsOf(b) : wordSetSig(a) === wordSetSig(b);
-    const draft = localDraft?.value?.state === 'draft' ? localDraft.value : null;
+    const phaseDraftMap = {
+      '课前': preLocalDraft?.value?.state === 'draft' ? preLocalDraft.value : null,
+      '课后': postLocalDraft?.value?.state === 'draft' ? postLocalDraft.value : null,
+      '补充': suppLocalDraft?.value?.state === 'draft' ? suppLocalDraft.value : null,
+      '错词': wrongLocalDraft?.value?.state === 'draft' ? wrongLocalDraft.value : null,
+    };
+    const draft = isMorning ? null : (phaseDraftMap[phase] || null);
     const suppCacheKey = day + '|' + student;
     const redraw = () => { sessionCloudCache.delete(suppCacheKey); wrongSourceCache.delete(suppCacheKey); fillLists(vq, student); };
     const keep = async () => {
@@ -9375,7 +9417,15 @@
       }
       redraw();
     };
-    let finished = previousResult?.value?.state === 'completed' && previousResult.value.payload?.day === day && !previousResult.value.payload?.re_quiz ? previousResult.value : null;
+    const validCompletedRec = rec => (
+      rec?.value?.state === 'completed' && rec.value.payload?.day === day && !rec.value.payload?.re_quiz
+        ? rec.value : null
+    );
+    const phaseFinishedMap = {
+      '课前': validCompletedRec(preLocalResult),
+      '课后': validCompletedRec(postLocalResult),
+    };
+    let finished = validCompletedRec(previousResult);
     let cloudSuppRows = suppCloudCache.get(suppCacheKey) || [];
     let cloudWrongRows = wrongCloudCache.get(suppCacheKey) || [];
     let cloudRows = [];
@@ -9405,32 +9455,47 @@
         if (staleDay()) return;
       }
     }
-    const suppCompleted = mergeCompletedSessions(localSuppHistory?.value, phase === '补充' ? previousResult?.value : null, cloudSuppRows, day);
-    const wrongCompleted = mergeCompletedSessions(localWrongHistory?.value, phase === '错词' ? previousResult?.value : null, cloudWrongRows, day);
+    for (const p of ['课前', '课后']) {
+      const cm = cloudRows.find(r => (r.phase || r.payload?.phase) === p && !r.payload?.re_quiz) || null;
+      if (cm && (!phaseFinishedMap[p] || sessionTime(cm) > sessionTime(phaseFinishedMap[p]))) {
+        phaseFinishedMap[p] = cm;
+      }
+    }
+    const suppCompleted = mergeCompletedSessions(localSuppHistory?.value, suppLocalResult?.value, cloudSuppRows, day);
+    const wrongCompleted = mergeCompletedSessions(localWrongHistory?.value, wrongLocalResult?.value, cloudWrongRows, day);
     const legacyDoneSupp = !!(suppCompleted.length && lists['补充'].length && !freshSuppLists.has(suppCacheKey)
-      && !(phase === '补充' && draft) && suppCompleted.some(r => wordsOf(r.payload?.items) === wordsOf(lists['补充'])));
+      && !phaseDraftMap['补充'] && suppCompleted.some(r => wordsOf(r.payload?.items) === wordsOf(lists['补充'])));
     const legacyDoneWrong = !!(wrongCompleted.length && lists['错词'].length && !freshWrongLists.has(suppCacheKey)
-      && !(phase === '错词' && draft) && wrongCompleted.some(r => wordsOf(r.payload?.items) === wordsOf(lists['错词'])));
+      && !phaseDraftMap['错词'] && wrongCompleted.some(r => wordsOf(r.payload?.items) === wordsOf(lists['错词'])));
     // Finished today and the list is unchanged since: the card shows the result instead of 「开始抽背」.
     const doneNow = phase === '补充'
       ? (suppCompleted.length > 0 && (!lists['补充'].length || legacyDoneSupp))
       : phase === '错词'
         ? (wrongCompleted.length > 0 && (!lists['错词'].length || legacyDoneWrong))
         : !!(finished?.state === 'completed' && finished.payload?.day === day && items.length && sameList(finished.payload?.items, items));
+    const phaseQuizState = p => {
+      if (p === '补充') {
+        const pendingCnt = legacyDoneSupp ? 0 : lists[p].length;
+        if (pendingCnt > 0 || Boolean(phaseDraftMap[p])) return 'pending';
+        return suppCompleted.length > 0 ? 'done' : 'empty';
+      }
+      if (p === '错词') {
+        const pendingCnt = legacyDoneWrong ? 0 : lists[p].length;
+        if (pendingCnt > 0 || Boolean(phaseDraftMap[p])) return 'pending';
+        return wrongCompleted.length > 0 ? 'done' : 'empty';
+      }
+      const pItems = lists[p] || [];
+      if (phaseDraftMap[p]) return 'pending';
+      const pFin = p === phase ? finished : phaseFinishedMap[p];
+      if (pFin?.state === 'completed' && pFin.payload?.day === day && pItems.length > 0 && wordSetSig(pFin.payload?.items) === wordSetSig(pItems)) {
+        return 'done';
+      }
+      return pItems.length > 0 ? 'pending' : 'empty';
+    };
     const extraCard = vq.closest?.('.vq-card');
     let anyPhaseDone = doneNow || suppCompleted.length > 0 || wrongCompleted.length > 0;
     if (!anyPhaseDone && extraCard?.classList?.contains('vq-extra')) {
-      if (cloudRows.some(r => !r.payload?.re_quiz)) anyPhaseDone = true;
-      else if (activeOwner) {
-        for (const p of ['课前', '课后']) {
-          if (p === phase) continue;
-          try {
-            const rec = await localRecord('result:' + draftKey(activeOwner, day, student, p));
-            if (staleDay()) return;
-            if (rec?.value?.state === 'completed' && rec.value.payload?.day === day && !rec.value.payload?.re_quiz) { anyPhaseDone = true; break; }
-          } catch {}
-        }
-      }
+      if (cloudRows.some(r => !r.payload?.re_quiz) || phaseFinishedMap['课前'] || phaseFinishedMap['课后']) anyPhaseDone = true;
     }
     if (staleDay()) return;
     vq.textContent = '';
@@ -9445,23 +9510,29 @@
         const pendingCnt = legacyDoneWrong ? 0 : lists[p].length;
         label = pendingCnt ? '错词 ' + pendingCnt + ' · 已抽' + wrongCompleted.length : '错词 已抽' + wrongCompleted.length;
       }
+      const qState = phaseQuizState(p);
+      const stateSuffix = qState === 'done' ? '（今日已抽）' : qState === 'pending' ? '（待抽背）' : '（暂无词条）';
       const tabBtn = btn(p === phase ? 'on' : '', label, () => {
         if (p === phase) return;
         for (const sib of tabs.children || []) sib.classList?.toggle('on', sib === tabBtn);
         vqTab.set(student, p);
         fillLists(vq, student, listsLoadFailed ? null : lists);
-      }, undefined, '切换至' + p + '抽背清单');
+      }, undefined, '切换至' + p + '抽背清单' + stateSuffix);
+      tabBtn.dataset.phase = p;
+      tabBtn.dataset.quizState = qState;
       tabs.append(tabBtn);
     });
     if (typeof mrApi?.renderPane === 'function') {
       const mrLabel = typeof mrApi.tabLabel === 'function' ? mrApi.tabLabel(day, student) : '晨读';
+      const mrState = typeof mrApi.tabState === 'function' ? mrApi.tabState(day, student) : 'empty';
       const mrTabBtn = btn(phase === '晨读' ? 'on' : '', mrLabel, () => {
         if (phase === '晨读') return;
         for (const sib of tabs.children || []) sib.classList?.toggle('on', sib === mrTabBtn);
         vqTab.set(student, '晨读');
         fillLists(vq, student, listsLoadFailed ? null : lists);
-      }, undefined, '切换至晨读抽查');
+      }, undefined, '切换至晨读抽查' + (mrState === 'done' ? '（今日已完成）' : mrState === 'pending' ? '（待抽查）' : ''));
       mrTabBtn.dataset.phase = '晨读';
+      mrTabBtn.dataset.quizState = mrState;
       tabs.append(mrTabBtn);
       void mrApi.ensureDayLoaded?.(day).then(() => mrApi.updateAllTabLabels?.(day)).catch(() => {});
     }
