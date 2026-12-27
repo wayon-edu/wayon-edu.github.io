@@ -591,6 +591,7 @@ const dateLabel = value => value ? String(value).slice(0, 10).replace(/^\d{4}-(\
 const completed = row => row['本次已完成'] === true || row['本次已完成'] === '__YES__';
 function frequency(row) {
   if (row['重复'] === '每天' && Number.isInteger(row.every_n_days) && row.every_n_days >= 2) return '每' + row.every_n_days + '天';
+  if (row['重复'] === '随课/每天' && Number.isInteger(row.every_n_lessons) && row.every_n_lessons >= 2) return '每' + row.every_n_lessons + '节课';
   return row['重复'] === '每周固定几天' ? '每周' + (row['周几'] || []).map(day => String(day).replace(/^周/, '')).join('、') : row['重复'] === '随课/每天' ? '有课日' : row['重复'] || '未设频率';
 }
 function effectiveStartDate(row, today) {
@@ -601,11 +602,13 @@ function freqGroupSignature(row, today) {
   const repeat = row['重复'] || '未设频率';
   const weekdays = repeat === '每周固定几天' ? WEEKDAYS.filter(day => (row['周几'] || []).includes(day)) : [];
   const every = Number.isInteger(row.every_n_days) && row.every_n_days >= 2 ? row.every_n_days : null;
+  const everyLessons = Number.isInteger(row.every_n_lessons) && row.every_n_lessons >= 2 ? row.every_n_lessons : null;
   return JSON.stringify([
     row['状态'] === '进行中' ? '进行中' : String(row['状态'] || ''),
     repeat,
     every,
-    every ? isoDatePart(row['date:下次日期:start']) : '',
+    everyLessons,
+    (every || everyLessons) ? isoDatePart(row['date:下次日期:start']) : '',
     weekdays,
     Boolean(row['仅无课日']),
     String(row['形式'] || ''),
@@ -1415,6 +1418,7 @@ export async function mountRules({ document, client, container, onClose, getToda
         row['重复'] = value;
         if (value !== '每周固定几天') row['周几'] = [];
         if (value !== '每天') delete row.every_n_days;
+        if (value !== '随课/每天') delete row.every_n_lessons;
         changed = true;
       } else if (kind === 'row-start' || kind === 'row-end') {
         const key = kind === 'row-start' ? 'date:下次日期:start' : 'date:重复截止:start';
@@ -1424,7 +1428,7 @@ export async function mountRules({ document, client, container, onClose, getToda
       } else if (kind === 'row-noclass') {
         const next = value === '1';
         if (Boolean(row['仅无课日']) === next) continue;
-        if (next) row['仅无课日'] = true; else delete row['仅无课日'];
+        if (next) { row['仅无课日'] = true; delete row.every_n_lessons; } else delete row['仅无课日'];
         changed = true;
       } else if (kind === 'row-form') {
         if (value === row['形式']) continue;

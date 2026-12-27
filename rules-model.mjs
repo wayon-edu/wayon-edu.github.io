@@ -86,6 +86,10 @@ export function inspectTask(text, system, manual = false) {
     return system === "toefl" && re("build_sentence").test(text)
       ? { mode: "auto", kind: "build_sentence", subject: "造句", label: "自动布置" }
       : { mode: "unknown", label: "自动造句目前支持托福1-5套" };
+  if (text.includes("数学") && re("suite").test(text))
+    return system === "sat"
+      ? { mode: "auto", kind: "suite", subject: "数学", label: "自动布置" }
+      : { mode: "unknown", label: "此项请交老师处理" };
   for (const subject of ["听力", "阅读", "口语", "写作"])
     if (text.includes(subject) && re("suite").test(text)) {
       if (
@@ -193,6 +197,12 @@ export function frequencyReason(row, day) {
       return "间隔天数配置无效";
     const diff = Math.round((Date.parse(day + "T12:00:00Z") - Date.parse(start + "T12:00:00Z")) / 86400000);
     if (diff % every !== 0) return "不是约定执行日";
+  }
+  const everyLessons = row.every_n_lessons;
+  if (everyLessons !== undefined && everyLessons !== null) {
+    const start = isoDatePart(row["date:下次日期:start"]);
+    if (!Number.isInteger(everyLessons) || everyLessons < 2 || everyLessons > 10 || row["重复"] !== "随课/每天" || Boolean(row["仅无课日"]) || (every !== undefined && every !== null) || !start)
+      return "每N节课配置无效";
   }
   return "";
 }
@@ -306,6 +316,18 @@ export function validateDraft(payload, base = {}) {
       )
         errors.push(label + "：间隔天数配置无效");
     }
+    if (row.every_n_lessons !== undefined && row.every_n_lessons !== null) {
+      if (
+        !Number.isInteger(row.every_n_lessons) ||
+        row.every_n_lessons < 2 ||
+        row.every_n_lessons > 10 ||
+        row["重复"] !== "随课/每天" ||
+        Boolean(row["仅无课日"]) ||
+        (row.every_n_days !== undefined && row.every_n_days !== null) ||
+        !isoDatePart(row["date:下次日期:start"])
+      )
+        errors.push(label + "：每N节课配置无效");
+    }
     if (
       row["date:下次日期:start"] &&
       row["date:重复截止:start"] &&
@@ -381,11 +403,18 @@ export function previewRules(
         (source === "定期任务" &&
           (rule?.["仅无课日"] === false || rule?.["重复"] === "随课/每天")) ||
         LEGACY_SAT_CLASS_VOCAB_RE.test(name));
+    const classDaySatMathAllowed =
+      source === "定期任务" &&
+      inspection.kind === "suite" &&
+      inspection.subject === "数学" &&
+      (rule?.system || profile.system) === "sat" &&
+      (rule?.["仅无课日"] === false || rule?.["重复"] === "随课/每天");
     if (
       hasClass &&
       (profile.system === "sat" ||
         subjects.some((x) => /SAT|语法/.test(x) || x === "数学")) &&
-      !classDayVocabAllowed
+      !classDayVocabAllowed &&
+      !classDaySatMathAllowed
     ) {
       mode = "manual";
       reason = "此课程由老师处理，不自动向系统发布";
