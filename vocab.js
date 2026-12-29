@@ -1230,17 +1230,43 @@
     const isCombined = allowGroup && (distinctLessonIds.size >= 2 || distinctSubjects.size >= 2);
 
     if (!isCombined) {
-      const lines = [title, ''];
-      let previous = '';
+      const stripHead = raw => String(raw || '')
+        .replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '')
+        .replace(/^[【\[（(]+|[】\]）)]?\s*[:：]*$/g, '')
+        .trim();
+      const bucketOrder = [];
+      const buckets = new Map();
+      let activeHeading = '', prevKey = null, hadInterleaved = false;
+      const seenKeys = new Set();
       for (const w of list) {
         const heading = entryHeading(w);
-        if (heading && heading !== previous) {
-          if (lines[lines.length - 1] !== '') lines.push('');
-          lines.push(heading);
+        if (heading) activeHeading = heading;
+        const key = heading || activeHeading;
+        if (key !== prevKey) {
+          if (seenKeys.has(key)) hadInterleaved = true;
+          seenKeys.add(key);
+          prevKey = key;
         }
-        if (heading) previous = heading;
-        const outLine = rawLine(w);
-        lines.push(outLine, ...copyNotes(w, outLine));
+        if (!buckets.has(key)) {
+          buckets.set(key, []);
+          bucketOrder.push(key);
+        }
+        buckets.get(key).push(w);
+      }
+      const isPlainHead = k => !k || DEFAULT_VOCAB_HEAD_RE.test(stripHead(k));
+      const orderedKeys = hadInterleaved
+        ? [...bucketOrder.filter(isPlainHead), ...bucketOrder.filter(k => !isPlainHead(k))]
+        : bucketOrder;
+      const lines = [title, ''];
+      for (const key of orderedKeys) {
+        if (key) {
+          if (lines[lines.length - 1] !== '') lines.push('');
+          lines.push(key);
+        }
+        for (const w of buckets.get(key)) {
+          const outLine = rawLine(w);
+          lines.push(outLine, ...copyNotes(w, outLine));
+        }
       }
       return lines.join('\n').trim();
     }
@@ -7783,12 +7809,21 @@
       return displayName + '-' + md(today()) + '选词';
     };
 
+    const warmLessonBodies = list => {
+      const ids = [...new Set((list || []).map(r => r?.lesson_id).filter(id => id && !bodies.has(id) && lessonById.has(id)))];
+      ids.slice(0, 6).forEach(id => { void lessonBody(id).catch(() => {}); });
+    };
+
     const buildSelectionButtons = (rows, allVisPicked) => {
       const selList = [
         iconBtn('pri fb-vocab-to-quiz', SVG_ICON.quizAdd, () => openAddToTodayQuizModal(group.display, group.primary, rows), '加入今日抽背', '加入今日抽背 (' + rows.length + ')'),
         iconBtn('fb-vocab-copy-sel', SVG_ICON.copy, async () => {
-          const ok = await copyPlain(wordsCopyText(vocabSelectionCopyTitle(group.display, rows), rows));
-          flash(ok ? '已复制 ' + rows.length + ' 词' : '复制失败', !ok);
+          const lessonIds = [...new Set(rows.map(r => r?.lesson_id).filter(id => id && lessonById.has(id)))];
+          const allCached = lessonIds.every(id => bodies.has(id));
+          let orderedRows = rows;
+          try { orderedRows = await feedbackOrder(rows.map(r => ({...r}))); } catch {}
+          const ok = await copyPlain(wordsCopyText(vocabSelectionCopyTitle(group.display, orderedRows), orderedRows));
+          flash(ok ? '已复制 ' + orderedRows.length + ' 词' : allCached ? '复制失败' : '词序已同步，请再点一次复制', !ok);
         }, '复制所选', '复制所选 (' + rows.length + ')'),
       ];
       if (typeof globalThis.wayonVocabShare?.shareList === 'function') {
@@ -7824,6 +7859,7 @@
         return;
       }
       const rows = [...selectedIds].map(id => selectedRowById.get(id)).filter(Boolean);
+      warmLessonBodies(rows);
       const allVisPicked = lastVisibleRows.length > 0 && lastVisibleRows.every(r => selectedIds.has(r.id));
       selActs.append(make('span', 'fb-pill fb-sel-count', '已选 ' + rows.length), ...buildSelectionButtons(rows, allVisPicked));
       const dockActs = make('div', 'fb-vocab-dock-acts');
