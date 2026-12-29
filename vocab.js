@@ -262,6 +262,55 @@
   // Titles: 学生名_课程_日期 on the feedback page; quiz titles add the teacher's lesson number, e.g. "陈书进_阅读L3_11/7".
   const lessonLabel = (learner, course, no, day) => String(learner || '').replace(/\//g, '、') + '_' + (course || '课程') + (no ? 'L' + no : '') + '_' + md(day);
   const lessonNo = title => { let n = null; for (const m of String(title || '').matchAll(LESSON_NO)) n = Number(m[1] || m[2]); return n && n <= 150 ? n : null; };
+  const parseLessonNoInput = raw => {
+    const trimmed = String(raw ?? '').trim();
+    if (!trimmed || /^[-—–无]+$/.test(trimmed)) return {ok: true, value: null};
+    const stripped = trimmed.replace(/^(?:Lesson|L|反馈|第)\s*/i, '').replace(/\s*[节课讲]$/, '').trim();
+    if (!/^\d{1,3}$/.test(stripped)) return {ok: false, error: '请输入 1–150 的课次数字（如 5 或 L5），留空可清除'};
+    const n = Number(stripped);
+    if (n < 1 || n > 150) return {ok: false, error: '课次需在 1–150 之间'};
+    return {ok: true, value: n};
+  };
+  const setTitleLessonNo = (title, nextNo, fallback = '') => {
+    const orig = String(title || '').trim();
+    const cleanNo = (nextNo === null || nextNo === undefined || nextNo === '') ? null : Number(nextNo);
+    const stripOneMatch = (str, m) => {
+      const full = m[0], idx = m.index, end = idx + full.length;
+      let rep = '';
+      if (/^反馈/i.test(full)) rep = '反馈';
+      else if (/^(?:听说|听力|阅读|写作|口语|读写|托福阅读|能力提升)/.test(full)) {
+        rep = /反馈\s*\d{1,3}\s*$/.test(full)
+          ? full.replace(/\d{1,3}\s*$/, '').trimEnd()
+          : full.replace(/(?:\s*(?:Lesson|L|第)\s*)?\d{1,3}\s*$/i, '').trimEnd();
+      } else if (/^第/.test(full)) {
+        const tailUnit = str.slice(end).match(/^\s*[节课讲]/);
+        return (str.slice(0, idx) + str.slice(end + (tailUnit ? tailUnit[0].length : 0))).replace(/\s{2,}/g, ' ').trim();
+      }
+      return (str.slice(0, idx) + rep + str.slice(end)).replace(/\s{2,}/g, ' ').trim();
+    };
+    if (cleanNo === null) {
+      let out = orig;
+      for (let guard = 0; guard < 6; guard++) {
+        const matches = [...out.matchAll(LESSON_NO)];
+        if (!matches.length) break;
+        out = stripOneMatch(out, matches[matches.length - 1]);
+      }
+      return (out || String(fallback || '').trim()).slice(0, 120);
+    }
+    const matches = [...orig.matchAll(LESSON_NO)];
+    if (matches.length) {
+      const last = matches[matches.length - 1];
+      const full = last[0], numStr = last[1] || last[2];
+      const numPos = full.lastIndexOf(numStr);
+      const replaced = full.slice(0, numPos) + String(cleanNo) + full.slice(numPos + numStr.length);
+      const cand = (orig.slice(0, last.index) + replaced + orig.slice(last.index + full.length)).replace(/\s{2,}/g, ' ').trim().slice(0, 120);
+      if (lessonNo(cand) === cleanNo) return cand;
+    }
+    const suffix = 'L' + cleanNo;
+    if (!orig) return suffix;
+    const base = orig.length + 1 + suffix.length <= 120 ? orig : orig.slice(0, 120 - 1 - suffix.length).trimEnd();
+    return base + ' ' + suffix;
+  };
   const normSpan = v => { const m = /^(\d{1,2}):(\d{2})\s*[-–—~～至]\s*(\d{1,2}):(\d{2})/.exec(String(v || '').trim()); return m ? m[1].padStart(2, '0') + ':' + m[2] + '-' + m[3].padStart(2, '0') + ':' + m[4] : ''; };
   const INTERVALS = [1, 3, 7, 14, 30];
   // Part-of-speech choices for the word editor; teachers' shorthand (j = adj, ad = adv) is shown as the full form.
@@ -2490,6 +2539,268 @@
     bodies.set(id, body); customWords.set(id, row.words); Object.assign(old, {title, subject, lesson_date}); if (learner) dropVocabCache(learner);
     return {total: words.length, added};
   }
+  async function updateLessonMeta(lessonOrList, patch = {}) {
+    const targets = (Array.isArray(lessonOrList) ? lessonOrList : [lessonOrList]).filter(Boolean);
+    if (!targets.length) return {changed: false};
+    const hasNo = Object.hasOwn(patch, 'lesson_no');
+    const hasDate = Object.hasOwn(patch, 'lesson_date');
+    const nextDate = hasDate ? (patch.lesson_date || null) : undefined;
+    let changed = false;
+    const touchedLearners = new Set();
+    const seenIds = new Set();
+    for (const l of targets) {
+      if (!l?.id || seenIds.has(l.id)) continue;
+      seenIds.add(l.id);
+      const ref = (index || []).find(x => x.id === l.id) || l;
+      const nextTitle = hasNo ? setTitleLessonNo(ref.title || ref.subject || '', patch.lesson_no, ref.subject || '') : ref.title;
+      const titleChanged = hasNo && nextTitle !== ref.title;
+      const dateChanged = hasDate && nextDate !== (ref.lesson_date || null);
+      if (!titleChanged && !dateChanged) continue;
+      const dbPatch = {notion_synced_at: null};
+      if (titleChanged) dbPatch.title = nextTitle;
+      if (dateChanged) dbPatch.lesson_date = nextDate;
+      if (mode === 'preview') {
+        const pTarget = preview.lessons.find(x => x.id === l.id);
+        if (pTarget) Object.assign(pTarget, dbPatch);
+        if (dateChanged) preview.words.filter(w => w.lesson_id === l.id).forEach(w => { w.lesson_date = nextDate; });
+      } else {
+        const {error} = await client().from('wayon_lessons').update(dbPatch).eq('id', l.id);
+        if (error) throw error;
+        if (dateChanged) {
+          const {error: wErr} = await client().from('wayon_vocab').update({lesson_date: nextDate}).eq('lesson_id', l.id);
+          if (wErr) throw wErr;
+        }
+      }
+      if (titleChanged) { ref.title = nextTitle; l.title = nextTitle; }
+      if (dateChanged) {
+        ref.lesson_date = nextDate; l.lesson_date = nextDate;
+        if (Array.isArray(allVocabCache)) allVocabCache.filter(w => w.lesson_id === l.id).forEach(w => { w.lesson_date = nextDate; });
+        for (const arr of vocabCache.values()) {
+          if (Array.isArray(arr)) arr.filter(w => w.lesson_id === l.id).forEach(w => { w.lesson_date = nextDate; });
+        }
+      }
+      if (ref.learner) touchedLearners.add(ref.learner);
+      changed = true;
+    }
+    if (changed && hasDate) {
+      touchedLearners.forEach(lr => dropVocabCache(lr));
+    }
+    return {changed};
+  }
+  async function updateOrphanVocabDate(rows, nextDate) {
+    const dateVal = nextDate || null;
+    const ids = new Set();
+    const touched = [];
+    const learners = new Set();
+    for (const r of (rows || [])) {
+      const list = Array.isArray(r?._aliases) && r._aliases.length ? r._aliases : [r];
+      for (const item of list) {
+        if (!item?.id || ids.has(item.id)) continue;
+        if ((item.lesson_date || null) === dateVal) continue;
+        ids.add(item.id);
+        touched.push(item);
+        if (item.learner) learners.add(item.learner);
+      }
+    }
+    if (!touched.length) return {changed: false};
+    const idList = [...ids];
+    if (mode === 'preview') {
+      preview.words.filter(w => ids.has(w.id)).forEach(w => { w.lesson_date = dateVal; });
+    } else {
+      const {error} = await client().from('wayon_vocab').update({lesson_date: dateVal}).in('id', idList);
+      if (error) throw error;
+    }
+    touched.forEach(item => { item.lesson_date = dateVal; });
+    for (const r of (rows || [])) { if (r) r.lesson_date = dateVal; }
+    learners.forEach(lr => dropVocabCache(lr));
+    return {changed: true};
+  }
+  function bindLessonMetaEditors({summary, badge, when, getNo, getDate, onSaveNo, onSaveDate, canEditNo = true, canEditDate = true}) {
+    if (summary && !summary.dataset.vxMetaGuard) {
+      summary.dataset.vxMetaGuard = '1';
+      summary.addEventListener('click', e => {
+        if (e.target?.closest?.('.vx-inline-edit')) {
+          e.stopPropagation();
+          if (e.target.tagName !== 'INPUT' || e.target.type !== 'date') e.preventDefault();
+        }
+      });
+    }
+    const guardInput = inp => {
+      inp.addEventListener('click', e => {
+        e.stopPropagation();
+        e.preventDefault();
+        if (inp.type === 'date') { try { inp.showPicker?.(); } catch {} }
+      });
+      inp.addEventListener('mousedown', e => e.stopPropagation());
+      inp.addEventListener('pointerdown', e => e.stopPropagation());
+      inp.addEventListener('dblclick', e => e.stopPropagation());
+      inp.addEventListener('keyup', e => {
+        if (e.key === ' ') { e.preventDefault(); e.stopPropagation(); }
+      });
+    };
+    const getDetails = () => (summary?.tagName === 'SUMMARY' && summary.parentElement?.tagName === 'DETAILS') ? summary.parentElement : null;
+    const guardEditableTarget = el => {
+      let clickTimer = 0;
+      const clearClickTimer = () => { if (clickTimer) { clearTimeout(clickTimer); clickTimer = 0; } };
+      el.addEventListener('click', e => {
+        if (el.classList.contains('vx-inline-edit')) return;
+        const detailsEl = getDetails();
+        if (!detailsEl) {
+          if (summary?.tagName === 'LABEL') { e.preventDefault(); e.stopPropagation(); }
+          return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.detail >= 2) { clearClickTimer(); return; }
+        clearClickTimer();
+        clickTimer = setTimeout(() => {
+          clickTimer = 0;
+          if (!el.classList.contains('vx-inline-edit')) detailsEl.open = !detailsEl.open;
+        }, 220);
+      });
+      return clearClickTimer;
+    };
+    if (badge && canEditNo && typeof onSaveNo === 'function') {
+      badge.classList.add('vx-editable');
+      badge.title = '双击修改课次';
+      badge.dataset.tip = '双击修改课次';
+      const clearBadgeClick = guardEditableTarget(badge);
+      badge.addEventListener('dblclick', e => {
+        clearBadgeClick();
+        e.preventDefault();
+        e.stopPropagation();
+        try { getSelection()?.removeAllRanges?.(); } catch {}
+        if (badge.classList.contains('vx-inline-edit')) return;
+        const origNo = getNo();
+        const origText = badge.textContent;
+        const origHadNone = badge.classList.contains('none');
+        badge.classList.add('vx-inline-edit');
+        badge.classList.remove('none');
+        badge.textContent = '';
+        const inp = make('input', 'vx-inline-no');
+        inp.type = 'text';
+        inp.inputMode = 'numeric';
+        inp.maxLength = 8;
+        inp.value = origNo ? String(origNo) : '';
+        inp.placeholder = 'L?';
+        inp.setAttribute('aria-label', '修改课次编号');
+        guardInput(inp);
+        badge.append(inp);
+        let finished = false;
+        const restore = () => {
+          badge.classList.remove('vx-inline-edit');
+          badge.classList.toggle('none', origHadNone);
+          badge.textContent = origText;
+        };
+        const cancel = () => {
+          if (finished) return;
+          finished = true;
+          restore();
+        };
+        const commit = async () => {
+          if (finished) return;
+          const parsed = parseLessonNoInput(inp.value);
+          if (!parsed.ok) {
+            finished = true;
+            restore();
+            flash(parsed.error, true);
+            return;
+          }
+          if (parsed.value === (origNo || null)) {
+            cancel();
+            return;
+          }
+          finished = true;
+          inp.disabled = true;
+          try {
+            await onSaveNo(parsed.value);
+            if (badge.contains(inp)) restore();
+          } catch (err) {
+            restore();
+            flash('修改课次失败：' + (err?.message || err), true);
+          }
+        };
+        inp.addEventListener('keydown', ev => {
+          ev.stopPropagation();
+          if (ev.key === 'Enter') { ev.preventDefault(); void commit(); }
+          else if (ev.key === 'Escape') { ev.preventDefault(); cancel(); }
+        });
+        inp.addEventListener('blur', () => { void commit(); });
+        inp.focus();
+        try { inp.select?.(); } catch {}
+      });
+    }
+    if (when && canEditDate && typeof onSaveDate === 'function') {
+      when.classList.add('vx-editable');
+      when.title = '双击修改日期';
+      when.dataset.tip = '双击修改日期';
+      const clearWhenClick = guardEditableTarget(when);
+      when.addEventListener('dblclick', e => {
+        clearWhenClick();
+        e.preventDefault();
+        e.stopPropagation();
+        try { getSelection()?.removeAllRanges?.(); } catch {}
+        if (when.classList.contains('vx-inline-edit')) return;
+        const origDate = getDate() || '';
+        const origNodes = [...when.childNodes];
+        when.classList.add('vx-inline-edit');
+        when.textContent = '';
+        const inp = make('input', 'vx-inline-date');
+        inp.type = 'date';
+        inp.value = /^\d{4}-\d{2}-\d{2}$/.test(origDate) ? origDate : '';
+        inp.setAttribute('aria-label', '修改课程日期');
+        guardInput(inp);
+        when.append(inp);
+        let finished = false, lastKeyAt = 0;
+        const restore = () => {
+          when.classList.remove('vx-inline-edit');
+          when.textContent = '';
+          origNodes.forEach(n => when.append(n));
+        };
+        const cancel = () => {
+          if (finished) return;
+          finished = true;
+          restore();
+        };
+        const commit = async () => {
+          if (finished) return;
+          const nextVal = inp.value ? inp.value.trim() : '';
+          if (nextVal && !/^\d{4}-\d{2}-\d{2}$/.test(nextVal)) {
+            finished = true;
+            restore();
+            flash('日期格式无效', true);
+            return;
+          }
+          if (nextVal === origDate) {
+            cancel();
+            return;
+          }
+          finished = true;
+          inp.disabled = true;
+          try {
+            await onSaveDate(nextVal || null);
+            if (when.contains(inp)) restore();
+          } catch (err) {
+            restore();
+            flash('修改日期失败：' + (err?.message || err), true);
+          }
+        };
+        inp.addEventListener('keydown', ev => {
+          ev.stopPropagation();
+          if (/^[0-9]$/.test(ev.key) || ev.key === 'ArrowUp' || ev.key === 'ArrowDown' || ev.key === 'Backspace') lastKeyAt = Date.now();
+          if (ev.key === 'Enter') { ev.preventDefault(); void commit(); }
+          else if (ev.key === 'Escape') { ev.preventDefault(); cancel(); }
+        });
+        inp.addEventListener('change', () => {
+          if (Date.now() - lastKeyAt < 120) return;
+          if (inp.value && /^\d{4}-\d{2}-\d{2}$/.test(inp.value) && inp.value !== origDate) void commit();
+        });
+        inp.addEventListener('blur', () => { void commit(); });
+        inp.focus();
+        try { inp.showPicker?.(); } catch {}
+      });
+    }
+  }
   // 「不算缺课」：老师可能本来就跳过了某些课次编号；用户确认后记下，不再显示虚线缺课行。
   let ignored = null;
   const gapKey = (learner, subject, no) => learner + '|' + subject + '|' + no;
@@ -3844,7 +4155,15 @@
     .fb-bulk-date{font:inherit;font-size:14px;font-weight:600;border:0;background:transparent;color:var(--fg);padding:0}
     :is(.fb-lesson>summary,.fb-bulk-sum) .vx-no{flex:none;min-width:52px;height:38px;padding:0 8px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;letter-spacing:-.01em;background:var(--code-bg);color:var(--fg)}
     :is(.fb-lesson>summary,.fb-bulk-sum) .vx-no.vx-quiz{font-size:13px;background:var(--warning-bg,#fff8e8);color:var(--warning-fg,#805300)}:is(.fb-lesson>summary,.fb-bulk-sum) .vx-no.none{color:var(--muted)}
-    .vx-info{display:flex;flex-direction:column;gap:1px;min-width:0}:is(.fb-lesson>summary,.fb-bulk-sum) .vx-when{font-size:15px;font-weight:600;color:var(--fg)}:is(.fb-lesson>summary,.fb-bulk-sum) .vx-when small{font-weight:400;color:var(--muted);font-size:12px}
+    .vx-info{display:flex;flex-direction:column;gap:1px;min-width:0}:is(.fb-lesson>summary,.fb-bulk-sum) .vx-when{font-size:15px;font-weight:600;color:var(--fg);align-self:flex-start}:is(.fb-lesson>summary,.fb-bulk-sum) .vx-when small{font-weight:400;color:var(--muted);font-size:12px}
+    :is(.fb-lesson>summary,.fb-bulk-sum) .vx-no.vx-editable{cursor:text;transition:background .14s ease,box-shadow .14s ease}
+    :is(.fb-lesson>summary,.fb-bulk-sum) .vx-no.vx-editable:hover{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--fg) 22%,transparent)}
+    :is(.fb-lesson>summary,.fb-bulk-sum) .vx-no.vx-inline-edit{padding:0;background:transparent;box-shadow:none}
+    :is(.fb-lesson>summary,.fb-bulk-sum) .vx-when.vx-editable{cursor:text;border-radius:6px;padding:1px 5px;margin:-1px -5px;transition:background .14s ease}
+    :is(.fb-lesson>summary,.fb-bulk-sum) .vx-when.vx-editable:hover{background:var(--code-bg)}
+    :is(.fb-lesson>summary,.fb-bulk-sum) .vx-when.vx-inline-edit{padding:0;margin:0;background:transparent}
+    .vx-inline-no{width:52px;height:36px;box-sizing:border-box;padding:0 4px;border:1.5px solid var(--wayon-ink,#18181b);border-radius:9px;background:var(--card);color:var(--fg);font:700 15px/1 var(--sans,inherit);text-align:center;outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--wayon-ink,#18181b) 14%,transparent)}
+    .vx-inline-date{height:28px;box-sizing:border-box;padding:0 6px;border:1.5px solid var(--wayon-ink,#18181b);border-radius:7px;background:var(--card);color:var(--fg);font:600 13.5px/1.2 var(--sans,inherit);outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--wayon-ink,#18181b) 14%,transparent)}
     :is(.fb-lesson>summary,.fb-bulk-sum) .vx-sub{font-size:12px}.vx-tags{margin-left:auto;display:flex;align-items:center;gap:6px}.vx-tags:empty{display:none}
     .fb-lesson>summary .vx-copy.fb-icon-btn,.vx-copy{margin-left:auto}.vx-tags:not(:empty)+.vx-copy{margin-left:8px}
     @media (hover:hover) and (pointer:fine){.fb-swipe:hover summary .vx-tags,.fb-swipe:focus-within summary .vx-tags{position:absolute}}
@@ -4524,13 +4843,30 @@
         const date = make('input'); date.type = 'date'; date.value = b.date || ''; date.className = 'fb-bulk-date'; date.onclick = e => e.preventDefault(); date.onchange = () => { b.date = date.value || null; };
         date.addEventListener('click', e => { e.stopPropagation(); date.showPicker?.(); });
         when.append(date, make('small', '', ' ' + b.subject));
-        info.append(when, make('small', 'vx-sub', (b.title || '无标题').slice(0, 60) + ' · ' + b.words.length + ' 词'));
+        const subEl = make('small', 'vx-sub', (b.title || '无标题').slice(0, 60) + ' · ' + b.words.length + ' 词');
+        info.append(when, subEl);
         const tags = make('span', 'vx-tags');
         if (b.kind === 'quiz') tags.append(make('span', 'fb-pill todo', '抽背'));
         else if (b.same) tags.append(make('span', 'fb-pill', '已有'));
         else if (b.twin) tags.append(make('span', 'fb-pill', '重复'));
         if (b.kind === 'lesson' && !b.date) tags.append(make('span', 'fb-pill bad', '缺日期'));
         sum.append(cb, badge, info, tags); card.append(sum); list.append(card);
+        if (b.kind !== 'quiz') {
+          bindLessonMetaEditors({
+            summary: card, badge, when: null,
+            canEditNo: true, canEditDate: false,
+            getNo: () => lessonNo(b.title),
+            getDate: () => b.date || '',
+            onSaveNo: async nextNo => {
+              b.title = setTitleLessonNo(b.title || b.subject || '', nextNo, b.subject || '');
+              badge.classList.remove('vx-inline-edit');
+              badge.classList.toggle('none', !nextNo);
+              badge.textContent = nextNo ? 'L' + nextNo : '—';
+              subEl.textContent = (b.title || '无标题').slice(0, 60) + ' · ' + b.words.length + ' 词';
+              flash(nextNo ? '已修改课次为 L' + nextNo : '已清除课次编号');
+            },
+          });
+        }
       });
       recount();
     };
@@ -7030,6 +7366,27 @@
         } catch (err) { flash('读取本节生词失败：' + (err.message || err), true); }
       }, '复制本节生词', '复制本节生词');
       s.append(badge, info, copy, tags);
+      bindLessonMetaEditors({
+        summary: s, badge, when,
+        getNo: () => lessonNo(l.title),
+        getDate: () => l.lesson_date || '',
+        onSaveNo: async nextNo => {
+          const r = await busy('正在保存课次…', () => updateLessonMeta(l, {lesson_no: nextNo}));
+          if (r.changed) {
+            flash(nextNo ? '已修改课次为 L' + nextNo : '已清除课次编号');
+            drawHead();
+            refresh && refresh();
+          }
+        },
+        onSaveDate: async nextDate => {
+          const r = await busy('正在保存日期…', () => updateLessonMeta(l, {lesson_date: nextDate}));
+          if (r.changed) {
+            flash(nextDate ? '已修改日期为 ' + md(nextDate) : '已清除课程日期');
+            drawHead();
+            refresh && refresh();
+          }
+        },
+      });
     };
     drawHead();
     const body = make('div', 'fb-entry-body'), text = make('pre', 'fb-body', '读取中…'), words = make('div', 'fb-words');
@@ -7224,7 +7581,7 @@
         const n = lessonNo(l.title);
         if (n && prev && prev - n > 1 && prev - n <= 20) for (let m = prev - 1; m > n; m--) if (gaps.includes(m)) list.append(missingRow(m));
         if (n) prev = n;
-        const d = lessonDetails(l, () => {}), label = [subjectOf(l.subject), lessonNo(l.title) ? 'L' + lessonNo(l.title) : '', md(l.lesson_date)].filter(Boolean).join(' · ');
+        const d = lessonDetails(l, () => paint()), label = [subjectOf(l.subject), lessonNo(l.title) ? 'L' + lessonNo(l.title) : '', md(l.lesson_date)].filter(Boolean).join(' · ');
         const wrapped = swipeable(d, [
           {icon: 'quizAdd', cls: 'blue fb-act-dispatch', label: '派发单词给学生', run: () => dispatchLesson(l, label)},
           {icon: 'move', cls: 'blue', label: '移到其他类别', run: () => moveOne(l, label)},
@@ -8847,8 +9204,10 @@
           }
           let bucket = buckets.get(slotKey);
           if (!bucket) {
-            bucket = {slotKey, subj, lessonDate, title, lNo, pseudo, lessonObj: lObj, rows: []};
+            bucket = {slotKey, subj, lessonDate, title, lNo, pseudo, lessonObj: lObj, lessons: lObj ? [lObj] : [], rows: []};
             buckets.set(slotKey, bucket);
+          } else if (lObj && !bucket.lessons.some(x => x.id === lObj.id)) {
+            bucket.lessons.push(lObj);
           }
           bucket.rows.push(r);
         }
@@ -8933,6 +9292,48 @@
             }, '派发本节单词给任意同学', '派发给学生');
             tags.append(copyLessonBtn, dispatchBtn);
             sum.append(cb, badge, info, tags);
+            bindLessonMetaEditors({
+              summary: sum, badge, when,
+              canEditNo: !b.pseudo && b.lessons.length > 0,
+              canEditDate: true,
+              getNo: () => b.lNo,
+              getDate: () => b.lessonDate || '',
+              onSaveNo: async nextNo => {
+                const wasOpen = openLessonSlots.has(b.slotKey);
+                const r = await busy('正在保存课次…', () => updateLessonMeta(b.lessons, {lesson_no: nextNo}));
+                if (r.changed) {
+                  if (wasOpen && b.lessonObj) {
+                    const nextSlot = (b.lessonDate && nextNo) ? (canonicalGroupSig(b.lessonObj.learner) + '|' + b.lessonDate + '|' + b.subj + '|' + nextNo) : ('lesson|' + b.lessonObj.id);
+                    openLessonSlots.delete(b.slotKey);
+                    openLessonSlots.add(nextSlot);
+                  }
+                  flash(nextNo ? '已修改课次为 L' + nextNo : '已清除课次编号');
+                  paint();
+                }
+              },
+              onSaveDate: async nextDate => {
+                const wasOpen = openLessonSlots.has(b.slotKey);
+                const r = await busy('正在保存日期…', () => b.pseudo ? updateOrphanVocabDate(b.rows, nextDate) : updateLessonMeta(b.lessons, {lesson_date: nextDate}));
+                if (r.changed) {
+                  if (!b.pseudo) {
+                    b.rows.forEach(w => {
+                      w.lesson_date = nextDate;
+                      if (Array.isArray(w._aliases)) w._aliases.forEach(a => { a.lesson_date = nextDate; });
+                    });
+                    if (wasOpen && b.lessonObj) {
+                      const nextSlot = (nextDate && b.lNo) ? (canonicalGroupSig(b.lessonObj.learner) + '|' + nextDate + '|' + b.subj + '|' + b.lNo) : ('lesson|' + b.lessonObj.id);
+                      openLessonSlots.delete(b.slotKey);
+                      openLessonSlots.add(nextSlot);
+                    }
+                  } else if (wasOpen) {
+                    openLessonSlots.delete(b.slotKey);
+                    openLessonSlots.add('orphan|' + b.subj + '|' + (nextDate || ''));
+                  }
+                  flash(nextDate ? '已修改日期为 ' + md(nextDate) : '已清除日期');
+                  paint();
+                }
+              },
+            });
             const bodyEl = make('div', 'fb-vlesson-body');
             d.append(sum, bodyEl);
 
@@ -11952,6 +12353,7 @@
       const activeLib = allLoadedRows.filter(r => activeLearners.includes(r.learner));
       return {activeLearners, activeLib, sGroups};
     };
+    let pickerSlotLessons = new WeakMap();
     const buildScopedLessons = (activeLearners, activeLib, rawQ = '') => {
       const orphans = new Map();
       activeLib.filter(r => !r.lesson_id).forEach(r => {
@@ -11963,14 +12365,16 @@
       // Deduplicate cross-alias identical lessons in UI (prefer canonical primary bucket / quizzed lesson)
       const bySlot = new Map();
       const deduped = [];
+      const slotMembers = [];
       for (const l of rawLessons) {
-        if (l.pseudo) { deduped.push(l); continue; }
+        if (l.pseudo) { deduped.push(l); slotMembers.push([l]); continue; }
         const no = lessonNo(l.title), subj = subjectOf(l.subject);
         const grpSig = canonicalGroupSig(l.learner);
         const slotKey = (l.lesson_date && no) ? (grpSig + '|' + l.lesson_date + '|' + subj + '|' + no) : (l.body_sha256 ? (grpSig + '|sha|' + l.body_sha256) : l.id);
         const prevIdx = bySlot.get(slotKey);
-        if (prevIdx === undefined) { bySlot.set(slotKey, deduped.length); deduped.push(l); }
+        if (prevIdx === undefined) { bySlot.set(slotKey, deduped.length); deduped.push(l); slotMembers.push([l]); }
         else {
+          slotMembers[prevIdx].push(l);
           const prev = deduped[prevIdx];
           const prevQ = activeLib.filter(r => r.lesson_id === prev.id && ((r.right_count || 0) + (r.wrong_count || 0) > 0)).length;
           const curQ = activeLib.filter(r => r.lesson_id === l.id && ((r.right_count || 0) + (r.wrong_count || 0) > 0)).length;
@@ -11978,6 +12382,8 @@
           if (curQ > prevQ || (curQ === prevQ && l.learner === canon && prev.learner !== canon)) deduped[prevIdx] = l;
         }
       }
+      pickerSlotLessons = new WeakMap();
+      deduped.forEach((l, i) => { if (!l.pseudo) pickerSlotLessons.set(l, slotMembers[i]); });
       return deduped
         .filter(l => matchLessonQuery(l, rawQ))
         .sort((a, b) => String(b.lesson_date || '').localeCompare(String(a.lesson_date || '')) || (lessonNo(b.title) || 0) - (lessonNo(a.title) || 0));
@@ -12080,6 +12486,34 @@
       }
       if (l.pseudo) tags.append(make('span', 'fb-pill todo', '反馈缺失'));
       sum.append(cb, badge, info, tags); d.append(sum);
+      const slotTargets = () => (!l.pseudo && pickerSlotLessons.get(l)) || [l];
+      bindLessonMetaEditors({
+        summary: sum, badge, when,
+        canEditNo: !l.pseudo,
+        canEditDate: true,
+        getNo: () => lessonNo(l.title),
+        getDate: () => l.lesson_date || '',
+        onSaveNo: async nextNo => {
+          const r = await busy('正在保存课次…', () => updateLessonMeta(slotTargets(), {lesson_no: nextNo}));
+          if (r.changed) {
+            flash(nextNo ? '已修改课次为 L' + nextNo : '已清除课次编号');
+            paint();
+          }
+        },
+        onSaveDate: async nextDate => {
+          const targets = slotTargets();
+          const r = await busy('正在保存日期…', () => l.pseudo ? updateOrphanVocabDate(l.rows, nextDate) : updateLessonMeta(targets, {lesson_date: nextDate}));
+          if (r.changed) {
+            if (!l.pseudo) {
+              const targetIds = new Set(targets.map(x => x.id));
+              allLoadedRows.filter(w => targetIds.has(w.lesson_id)).forEach(w => { w.lesson_date = nextDate; });
+              targets.forEach(x => { lessonWordCache.get(x.id)?.forEach(w => { w.lesson_date = nextDate; }); });
+            }
+            flash(nextDate ? '已修改日期为 ' + md(nextDate) : '已清除课程日期');
+            paint();
+          }
+        },
+      });
       const body = make('div'); body.style.padding = '0 12px 10px'; d.append(body);
       if (l.pseudo) d.classList.add('fb-orphan');
       const syncWrongBtn = ws => {
