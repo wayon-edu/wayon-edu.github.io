@@ -291,6 +291,19 @@ export function validateDraft(payload, base = {}) {
         rule.skip_extra_tasks_min_lessons > 10)
     )
       errors.push(label + "：多节课免附加任务阈值配置无效");
+    if (
+      rule.task_list_weekdays !== undefined &&
+      rule.task_list_weekdays !== null
+    ) {
+      const tw = rule.task_list_weekdays;
+      if (
+        !Array.isArray(tw) ||
+        !tw.length ||
+        tw.some((x) => !Number.isInteger(x) || x < 0 || x > 6) ||
+        new Set(tw).size !== tw.length
+      )
+        errors.push(label + "：随课任务清单星期配置无效");
+    }
     check(rule, base.attendance_rules?.[key], "attendance", label);
   }
   for (const row of payload.frequency_rows || []) {
@@ -472,9 +485,12 @@ export function previewRules(
     Number.isInteger(profile.skip_extra_tasks_min_lessons) &&
     profile.skip_extra_tasks_min_lessons >= 2 &&
     effectiveLessonCount >= profile.skip_extra_tasks_min_lessons;
+  const inTaskListDay =
+    !Array.isArray(profile.task_list_weekdays) ||
+    profile.task_list_weekdays.includes(dayWeekday);
   if (hasClass) {
     if (profile.vocab_task) add(profile.vocab_task, profile, "有课日基础任务");
-    if (!skipExtra) {
+    if (!skipExtra && inTaskListDay) {
       for (const text of profile.attendance_tasks || [])
         add(text, profile, "有课日基础任务");
       for (const subject of subjects)
