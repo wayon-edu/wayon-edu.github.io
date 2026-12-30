@@ -228,9 +228,9 @@
         return {existing: shaHits[0], matchType: 'sha', crossBucket: shaHits[0].learner !== candLearner};
       }
     }
-    // 2. Active (lesson_date, normalized_subject, lesson_no) match across same/related buckets
+    // 2. Active (lesson_date, normalized_subject, lesson_no) match across same/related buckets (skip origin='mount' placeholders)
     if (candDate && candSubj && candNo) {
-      const slotHits = list.filter(l => l && !l.archived_at && l.id !== candidate?.id && related(l)
+      const slotHits = list.filter(l => l && !l.archived_at && l.origin !== 'mount' && l.id !== candidate?.id && related(l)
         && l.lesson_date === candDate && subjectOf(l.subject) === candSubj && lessonNo(l.title) === candNo);
       if (slotHits.length) {
         slotHits.sort((a, b) => (sameBucket(a) ? 0 : 1) - (sameBucket(b) ? 0 : 1));
@@ -265,8 +265,8 @@
   const parseLessonNoInput = raw => {
     const trimmed = String(raw ?? '').trim();
     if (!trimmed || /^[-—–无]+$/.test(trimmed)) return {ok: true, value: null};
-    const stripped = trimmed.replace(/^(?:Lesson|L|反馈|第)\s*/i, '').replace(/\s*[节课讲]$/, '').trim();
-    if (!/^\d{1,3}$/.test(stripped)) return {ok: false, error: '请输入 1–150 的课次数字（如 5 或 L5），留空可清除'};
+    const stripped = trimmed.replace(/^(?:Lesson|L|#|反馈|第)\s*/i, '').replace(/\s*[节课讲]$/, '').trim();
+    if (!/^\d{1,3}$/.test(stripped)) return {ok: false, error: '请输入 1–150 的课次数字（如 5 或 #5），留空可清除'};
     const n = Number(stripped);
     if (n < 1 || n > 150) return {ok: false, error: '课次需在 1–150 之间'};
     return {ok: true, value: n};
@@ -311,6 +311,125 @@
     const base = orig.length + 1 + suffix.length <= 120 ? orig : orig.slice(0, 120 - 1 - suffix.length).trimEnd();
     return base + ' ' + suffix;
   };
+  // Fixed lesson code helpers: delegate to window.wayonLessonMounts when loaded, with identical pure fallback
+  // so standalone VM tests and pre-script renders keep the exact same contract.
+  const validFixedNo = v => {
+    const n = Number(v);
+    return Number.isInteger(n) && n >= 1 && n <= 9999 ? n : null;
+  };
+  const fallbackFormatLessonCode = ({learner, lesson_date, subject, fixed_no} = {}) => {
+    const n = validFixedNo(fixed_no);
+    if (!n) return '';
+    const cleanLearner = String(learner ?? '').trim().replace(/\s*[\/\\]+\s*/g, '、').replace(/\s+/g, '-') || '未知';
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(lesson_date ?? '').trim());
+    const yymmdd = m ? (m[1].slice(2) + m[2] + m[3]) : '000000';
+    const cleanSubject = (String(subject ?? '').trim() || '其他').replace(/\s*[\/\\]+\s*/g, '-').replace(/\s+/g, '-').slice(0, 40) || '其他';
+    return `${cleanLearner}-${yymmdd}-${cleanSubject}-${String(n).padStart(2, '0')}`;
+  };
+  const formatLessonCode = args => {
+    if (typeof globalThis.wayonLessonMounts?.formatLessonCode === 'function') {
+      return globalThis.wayonLessonMounts.formatLessonCode(args);
+    }
+    return fallbackFormatLessonCode(args);
+  };
+  const fallbackDisplayLessonBadge = l => {
+    const fixedNo = validFixedNo(l?.fixed_no);
+    const titleNo = l ? lessonNo(l.title) : null;
+    const code = String(l?.lesson_code || '').trim() || (fixedNo ? fallbackFormatLessonCode({learner: l.learner, lesson_date: l.lesson_date, subject: l.subject, fixed_no: fixedNo}) : '');
+    const saasTag = String(l?.saas_course_tag || '').trim();
+    if (fixedNo) return {short: '#' + fixedNo, fixedNo, code, saasTag, hasFixed: true};
+    if (titleNo) return {short: 'L' + titleNo, fixedNo: null, code, saasTag, hasFixed: false};
+    return {short: '—', fixedNo: null, code, saasTag, hasFixed: false};
+  };
+  const displayLessonBadge = l => {
+    if (typeof globalThis.wayonLessonMounts?.displayLessonBadge === 'function') {
+      const res = globalThis.wayonLessonMounts.displayLessonBadge(l);
+      if (res && typeof res === 'object') return res;
+    }
+    return fallbackDisplayLessonBadge(l);
+  };
+  const cmpStrDesc = (a, b) => {
+    const sa = String(a ?? '').trim(), sb = String(b ?? '').trim();
+    if (sa === sb) return 0;
+    if (!sa) return 1;
+    if (!sb) return -1;
+    return sb > sa ? 1 : -1;
+  };
+  const fallbackCompareLessonsByFixedCode = (a, b) => {
+    const dm = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(a?.lesson_date ?? '').trim());
+    const em = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(b?.lesson_date ?? '').trim());
+    const da = dm ? `${dm[1]}-${dm[2]}-${dm[3]}` : '', db = em ? `${em[1]}-${em[2]}-${em[3]}` : '';
+    if (da !== db) {
+      if (!da) return 1;
+      if (!db) return -1;
+      return db > da ? 1 : -1;
+    }
+    const fa = validFixedNo(a?.fixed_no), fb = validFixedNo(b?.fixed_no);
+    if (fa !== fb) {
+      if (fa === null) return 1;
+      if (fb === null) return -1;
+      return fb - fa;
+    }
+    return cmpStrDesc(a?.lesson_code, b?.lesson_code)
+      || cmpStrDesc(a?.created_at, b?.created_at)
+      || cmpStrDesc(a?.id, b?.id);
+  };
+  const compareLessonsByFixedCode = (a, b) => {
+    if (typeof globalThis.wayonLessonMounts?.compareLessonsByFixedCode === 'function') {
+      return globalThis.wayonLessonMounts.compareLessonsByFixedCode(a, b);
+    }
+    return fallbackCompareLessonsByFixedCode(a, b);
+  };
+  const lessonBadgeTip = (l, info = displayLessonBadge(l)) => {
+    const parts = [];
+    if (info.code) parts.push('固定课号：' + info.code);
+    else if (info.hasFixed) parts.push('固定课号：#' + info.fixedNo);
+    else if (info.short && info.short !== '—') parts.push('标题课次：' + info.short + '（暂无固定课号）');
+    if (info.saasTag) parts.push('SaaS：' + info.saasTag);
+    return parts.join(' · ');
+  };
+  const parseSaasCourseIndex = course => {
+    const m = /[（(]\s*(\d{1,3})\s*[)）]/.exec(String(course || ''));
+    return m ? validFixedNo(m[1]) : null;
+  };
+  const computeNextFixedLessonMeta = (pool, learner, subject, lesson_date, saasCourseTag = '', preferredFixedNo = null) => {
+    const subj = subjectOf(subject || '其他');
+    let maxNo = 0;
+    const usedCodes = new Set();
+    for (const x of (pool || [])) {
+      if (!x || x.archived_at) continue;
+      if (x.lesson_code) usedCodes.add(String(x.lesson_code));
+      if (x.learner !== learner && !isSameCanonicalBucket(learner, x.learner)) continue;
+      if (subjectOf(x.subject || '其他') !== subj) continue;
+      const fn = validFixedNo(x.fixed_no);
+      if (fn && fn > maxNo) maxNo = fn;
+    }
+    const prefNo = validFixedNo(preferredFixedNo);
+    const saasNo = parseSaasCourseIndex(saasCourseTag);
+    let fixed_no = prefNo || (saasNo && saasNo > maxNo ? saasNo : (maxNo + 1));
+    let lesson_code = formatLessonCode({learner, lesson_date, subject, fixed_no});
+    while (lesson_code && usedCodes.has(lesson_code) && fixed_no < 9999) {
+      fixed_no++;
+      lesson_code = formatLessonCode({learner, lesson_date, subject, fixed_no});
+    }
+    return {fixed_no, lesson_code};
+  };
+  const findMountPlaceholder = (pool, learner, lesson_date, subject, saasScheduleId = null) => {
+    const targetSubj = subjectOf(subject || '其他');
+    const cands = (pool || []).filter(l => l && !l.archived_at && l.origin === 'mount'
+      && (l.learner === learner || isSameCanonicalBucket(learner, l.learner)));
+    if (!cands.length) return null;
+    if (saasScheduleId != null && String(saasScheduleId) !== '') {
+      const bySid = cands.find(l => l.saas_schedule_id != null && String(l.saas_schedule_id) === String(saasScheduleId));
+      if (bySid) return bySid;
+    }
+    if (!lesson_date) return null;
+    const bySlot = cands.filter(l => l.lesson_date === lesson_date && subjectOf(l.subject || '其他') === targetSubj);
+    if (!bySlot.length) return null;
+    bySlot.sort((a, b) => (a.learner === learner ? 0 : 1) - (b.learner === learner ? 0 : 1));
+    return bySlot[0];
+  };
+  const byCourseOrder = (a, b) => compareLessonsByFixedCode(a, b);
   const normSpan = v => { const m = /^(\d{1,2}):(\d{2})\s*[-–—~～至]\s*(\d{1,2}):(\d{2})/.exec(String(v || '').trim()); return m ? m[1].padStart(2, '0') + ':' + m[2] + '-' + m[3].padStart(2, '0') + ':' + m[4] : ''; };
   const INTERVALS = [1, 3, 7, 14, 30];
   // Part-of-speech choices for the word editor; teachers' shorthand (j = adj, ad = adv) is shown as the full form.
@@ -2189,7 +2308,7 @@
     const p = (async () => {
       try {
         await Promise.all([loadIgnored(!!force), loadKinds(!!force)]);
-        const rows = await pageAll(() => client().from('wayon_lessons').select('id,learner,subject,lesson_date,title,origin,created_at', {count: 'exact'}).is('archived_at', null).order('lesson_date', {ascending: false, nullsFirst: false}).order('id', {ascending: true}), {parallel: true});
+        const rows = await pageAll(() => client().from('wayon_lessons').select('id,learner,subject,lesson_date,title,origin,created_at,lesson_code,fixed_no,saas_schedule_id,saas_course_tag', {count: 'exact'}).is('archived_at', null).order('lesson_date', {ascending: false, nullsFirst: false}).order('id', {ascending: true}), {parallel: true});
         if (mode === 'cloud') index = rows;
         return rows;
       } finally {
@@ -2511,33 +2630,112 @@
     const body = lesson.body, sha = await sha256(body);
     const existingLearners = allLearners();
     const targetLearner = canonicalLearner(lesson.learner, existingLearners) || lesson.learner;
-    const row = {id: uuid(), learner: targetLearner, subject: lesson.subject, lesson_date: lesson.lesson_date, title: lesson.title, body, body_sha256: sha, origin: 'paste', words: custom ? slimWords(words) : null};
     const pool = mode === 'preview' ? (preview.lessons || []) : (index || []);
+    const saasCourseTag = lesson.saas_course_tag ? String(lesson.saas_course_tag).trim() : null;
+    const saasScheduleId = lesson.saas_schedule_id != null && String(lesson.saas_schedule_id).trim() !== '' ? lesson.saas_schedule_id : null;
+    const row = {id: uuid(), learner: targetLearner, subject: lesson.subject, lesson_date: lesson.lesson_date, title: lesson.title, body, body_sha256: sha, origin: 'paste', words: custom ? slimWords(words) : null};
     const localDup = findCrossBucketDuplicate(row, pool, {sha});
     if (localDup) return {duplicate: true, added: 0, existing: localDup.existing, matchType: localDup.matchType, crossBucket: localDup.crossBucket};
-    if (mode === 'preview') {
-      preview.lessons.push(row);
+    let placeholder = findMountPlaceholder(pool, targetLearner, lesson.lesson_date, lesson.subject, saasScheduleId);
+    const relatedNames = [...new Set([targetLearner, lesson.learner, ...existingLearners.filter(l => isRelatedBucket(targetLearner, l))])].filter(Boolean);
+    if (mode !== 'cloud') {
+      // Preview mode merges directly into preview.lessons below.
     } else {
-      const relatedNames = [...new Set([targetLearner, lesson.learner, ...existingLearners.filter(l => isRelatedBucket(targetLearner, l))])].filter(Boolean);
       if (relatedNames.length) {
         try {
-          const {data: shaRows} = await client().from('wayon_lessons').select('id,learner,subject,lesson_date,title,archived_at,body_sha256').in('learner', relatedNames).eq('body_sha256', sha).limit(5);
+          const {data: shaRows} = await client().from('wayon_lessons').select('id,learner,subject,lesson_date,title,archived_at,body_sha256,origin,lesson_code,fixed_no,saas_schedule_id,saas_course_tag').in('learner', relatedNames).eq('body_sha256', sha).limit(5);
           if (shaRows && shaRows.length) {
             const hit = findCrossBucketDuplicate(row, shaRows, {sha});
             if (hit) return {duplicate: true, added: 0, existing: hit.existing, matchType: hit.matchType, crossBucket: hit.crossBucket};
           }
         } catch {}
+        if (!placeholder) {
+          try {
+            let q = client().from('wayon_lessons').select('id,learner,subject,lesson_date,title,origin,archived_at,lesson_code,fixed_no,saas_schedule_id,saas_course_tag').in('learner', relatedNames).eq('origin', 'mount').is('archived_at', null);
+            if (lesson.lesson_date && saasScheduleId == null) q = q.eq('lesson_date', lesson.lesson_date);
+            const {data: mountRows} = await q.limit(20);
+            if (Array.isArray(mountRows) && mountRows.length) {
+              placeholder = findMountPlaceholder(mountRows, targetLearner, lesson.lesson_date, lesson.subject, saasScheduleId);
+            }
+          } catch {}
+        }
       }
-      const {error} = await client().from('wayon_lessons').insert(row);
-      if (error) {
+    }
+    if (placeholder) {
+      const mergePatch = {
+        title: lesson.title || placeholder.title,
+        body,
+        body_sha256: sha,
+        origin: 'paste',
+        words: custom ? slimWords(words) : null,
+        notion_synced_at: null,
+      };
+      const effLearner = placeholder.learner || targetLearner;
+      const effSubj = placeholder.subject || lesson.subject;
+      const effDate = placeholder.lesson_date || lesson.lesson_date;
+      if (!validFixedNo(placeholder.fixed_no) || !placeholder.lesson_code) {
+        const meta = computeNextFixedLessonMeta(pool.filter(x => x?.id !== placeholder.id), effLearner, effSubj, effDate, saasCourseTag || placeholder.saas_course_tag || '');
+        if (!validFixedNo(placeholder.fixed_no)) mergePatch.fixed_no = meta.fixed_no;
+        if (!placeholder.lesson_code) {
+          const effFixed = validFixedNo(placeholder.fixed_no) || meta.fixed_no;
+          mergePatch.lesson_code = formatLessonCode({learner: effLearner, lesson_date: effDate, subject: effSubj, fixed_no: effFixed}) || meta.lesson_code;
+        }
+      }
+      if (placeholder.saas_schedule_id == null && saasScheduleId != null) mergePatch.saas_schedule_id = saasScheduleId;
+      if (!placeholder.saas_course_tag && saasCourseTag) mergePatch.saas_course_tag = saasCourseTag;
+      if (mode === 'preview') {
+        const pTarget = preview.lessons.find(x => x.id === placeholder.id);
+        if (pTarget) Object.assign(pTarget, mergePatch);
+      } else {
+        const {error} = await client().from('wayon_lessons').update(mergePatch).eq('id', placeholder.id);
+        if (error) {
+          if (!/duplicate|unique/i.test(error.message)) throw error;
+          const {data} = await client().from('wayon_lessons').select('id,learner,subject,lesson_date,title,archived_at,origin,lesson_code,fixed_no,saas_schedule_id,saas_course_tag').eq('learner', effLearner).eq('body_sha256', sha).limit(1);
+          return {duplicate: true, added: 0, existing: data && data[0]};
+        }
+      }
+      const added = await insertNewWords(effLearner, words, {subject: effSubj, lesson_date: effDate, lesson_id: placeholder.id});
+      index = null; bodies.delete(placeholder.id); customWords.delete(placeholder.id); dropVocabCache(effLearner);
+      return {
+        added,
+        total: words.length,
+        learner: effLearner,
+        id: placeholder.id,
+        mergedMount: true,
+        fixed_no: mergePatch.fixed_no ?? placeholder.fixed_no ?? null,
+        lesson_code: mergePatch.lesson_code ?? placeholder.lesson_code ?? null,
+      };
+    }
+    const preferredFixedNo = validFixedNo(lesson.fixed_no);
+    const fixedMeta = computeNextFixedLessonMeta(pool, targetLearner, lesson.subject, lesson.lesson_date, saasCourseTag || '', preferredFixedNo);
+    row.fixed_no = fixedMeta.fixed_no;
+    row.lesson_code = fixedMeta.lesson_code;
+    if (saasScheduleId != null) row.saas_schedule_id = saasScheduleId;
+    if (saasCourseTag) row.saas_course_tag = saasCourseTag;
+    if (mode === 'preview') {
+      preview.lessons.push(row);
+    } else {
+      let inserted = false;
+      let usedPool = pool.slice();
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const {error} = await client().from('wayon_lessons').insert(row);
+        if (!error) { inserted = true; break; }
         if (!/duplicate|unique/i.test(error.message)) throw error;
-        const {data} = await client().from('wayon_lessons').select('id,learner,subject,lesson_date,title,archived_at').eq('learner', row.learner).eq('body_sha256', sha).limit(1);
+        if (/lesson_code/i.test(error.message) && !/body_sha256/i.test(error.message) && attempt < 2) {
+          usedPool.push({learner: targetLearner, subject: lesson.subject, lesson_date: lesson.lesson_date, fixed_no: row.fixed_no, lesson_code: row.lesson_code});
+          const nextMeta = computeNextFixedLessonMeta(usedPool, targetLearner, lesson.subject, lesson.lesson_date, saasCourseTag || '', preferredFixedNo);
+          row.fixed_no = nextMeta.fixed_no;
+          row.lesson_code = nextMeta.lesson_code;
+          continue;
+        }
+        const {data} = await client().from('wayon_lessons').select('id,learner,subject,lesson_date,title,archived_at,origin,lesson_code,fixed_no,saas_schedule_id,saas_course_tag').eq('learner', row.learner).eq('body_sha256', sha).limit(1);
         return {duplicate: true, added: 0, existing: data && data[0]};
       }
+      if (!inserted) throw new Error('固定课号生成冲突，请重试');
     }
     const added = await insertNewWords(targetLearner, words, {subject: lesson.subject, lesson_date: lesson.lesson_date, lesson_id: row.id}, {reviveArchived: true});
     index = null; dropVocabCache(targetLearner);
-    return {added, total: words.length, learner: targetLearner, id: row.id};
+    return {added, total: words.length, learner: targetLearner, id: row.id, fixed_no: row.fixed_no, lesson_code: row.lesson_code};
   }
   // Edit a saved lesson: sync new text/date/subject and reconcile this lesson's wayon_vocab rows
   // (update kept words, soft-archive words removed from this lesson, insert or revive new words).
@@ -2550,6 +2748,10 @@
     const oldNo = lessonNo(old.title); if (oldNo && !lessonNo(title)) title += ' L' + oldNo;   // the first line may not carry the lesson number; keep it
     const oldSpan = normSpan(old.title); if (oldSpan && !normSpan(title)) title = oldSpan + ' ' + title;
     const row = {body, body_sha256: sha, title, subject, lesson_date, notion_synced_at: null, words: patch.custom ? slimWords(words) : null};
+    if (validFixedNo(old.fixed_no) && (subject !== old.subject || lesson_date !== old.lesson_date)) {
+      const nextCode = formatLessonCode({learner, lesson_date, subject, fixed_no: old.fixed_no});
+      if (nextCode) row.lesson_code = nextCode;
+    }
     if (mode === 'preview') {
       if (preview.lessons.some(l => l.id !== id && l.learner === learner && l.body_sha256 === sha)) throw new Error('这段内容和另一节完全相同');
       const target = preview.lessons.find(l => l.id === id);
@@ -2599,28 +2801,38 @@
       }
     }
     const added = learner ? await insertNewWords(learner, words, {subject, lesson_date, lesson_id: id}, {reviveArchived: true}) : 0;
-    bodies.set(id, body); customWords.set(id, row.words); Object.assign(old, {title, subject, lesson_date}); if (learner) dropVocabCache(learner);
+    const oldPatch = {title, subject, lesson_date};
+    if (Object.hasOwn(row, 'lesson_code')) oldPatch.lesson_code = row.lesson_code;
+    bodies.set(id, body); customWords.set(id, row.words); Object.assign(old, oldPatch); if (learner) dropVocabCache(learner);
     return {total: words.length, added, removed: removedCount};
   }
   async function updateLessonMeta(lessonOrList, patch = {}) {
     const targets = (Array.isArray(lessonOrList) ? lessonOrList : [lessonOrList]).filter(Boolean);
-    if (!targets.length) return {changed: false};
-    const hasNo = Object.hasOwn(patch, 'lesson_no');
+    if (!targets.length) return {changed: false, fixedUpdated: false, lesson_code: null};
+    const hasNo = Object.hasOwn(patch, 'fixed_no') || Object.hasOwn(patch, 'lesson_no');
+    const rawNo = Object.hasOwn(patch, 'fixed_no') ? patch.fixed_no : patch.lesson_no;
+    const nextNo = hasNo ? validFixedNo(rawNo) : undefined;
     const hasDate = Object.hasOwn(patch, 'lesson_date');
     const nextDate = hasDate ? (patch.lesson_date || null) : undefined;
-    let changed = false;
+    let changed = false, fixedUpdated = false, lastCode = null;
     const touchedLearners = new Set();
     const seenIds = new Set();
     for (const l of targets) {
       if (!l?.id || seenIds.has(l.id)) continue;
       seenIds.add(l.id);
       const ref = (index || []).find(x => x.id === l.id) || l;
-      const nextTitle = hasNo ? setTitleLessonNo(ref.title || ref.subject || '', patch.lesson_no, ref.subject || '') : ref.title;
-      const titleChanged = hasNo && nextTitle !== ref.title;
+      const curFixed = validFixedNo(ref.fixed_no);
+      const effectiveDate = hasDate ? nextDate : (ref.lesson_date || null);
+      const effectiveFixed = hasNo ? nextNo : curFixed;
       const dateChanged = hasDate && nextDate !== (ref.lesson_date || null);
-      if (!titleChanged && !dateChanged) continue;
+      const nextCode = effectiveFixed ? formatLessonCode({learner: ref.learner, lesson_date: effectiveDate, subject: ref.subject, fixed_no: effectiveFixed}) : null;
+      const fixedChanged = hasNo && nextNo !== curFixed;
+      const codeChanged = (hasNo || (dateChanged && effectiveFixed != null)) && nextCode !== (ref.lesson_code || null);
+      if (!fixedChanged && !codeChanged && !dateChanged) continue;
+      // Preserve the teacher's raw title verbatim; fixed sequence lives in fixed_no + lesson_code.
       const dbPatch = {notion_synced_at: null};
-      if (titleChanged) dbPatch.title = nextTitle;
+      if (fixedChanged) dbPatch.fixed_no = nextNo;
+      if (codeChanged) dbPatch.lesson_code = nextCode;
       if (dateChanged) dbPatch.lesson_date = nextDate;
       if (mode === 'preview') {
         const pTarget = preview.lessons.find(x => x.id === l.id);
@@ -2634,7 +2846,8 @@
           if (wErr) throw wErr;
         }
       }
-      if (titleChanged) { ref.title = nextTitle; l.title = nextTitle; }
+      if (fixedChanged) { ref.fixed_no = nextNo; l.fixed_no = nextNo; fixedUpdated = true; }
+      if (codeChanged) { ref.lesson_code = nextCode; l.lesson_code = nextCode; lastCode = nextCode; }
       if (dateChanged) {
         ref.lesson_date = nextDate; l.lesson_date = nextDate;
         if (Array.isArray(allVocabCache)) allVocabCache.filter(w => w.lesson_id === l.id).forEach(w => { w.lesson_date = nextDate; });
@@ -2648,7 +2861,7 @@
     if (changed && hasDate) {
       touchedLearners.forEach(lr => dropVocabCache(lr));
     }
-    return {changed};
+    return {changed, fixedUpdated, lesson_code: lastCode};
   }
   async function updateOrphanVocabDate(rows, nextDate) {
     const dateVal = nextDate || null;
@@ -2678,7 +2891,7 @@
     learners.forEach(lr => dropVocabCache(lr));
     return {changed: true};
   }
-  function bindLessonMetaEditors({summary, badge, when, getNo, getDate, onSaveNo, onSaveDate, canEditNo = true, canEditDate = true}) {
+  function bindLessonMetaEditors({summary, badge, when, getNo, getDate, onSaveNo, onSaveDate, canEditNo = true, canEditDate = true, badgeTip = ''}) {
     if (summary && !summary.dataset.vxMetaGuard) {
       summary.dataset.vxMetaGuard = '1';
       summary.addEventListener('click', e => {
@@ -2725,8 +2938,10 @@
     };
     if (badge && canEditNo && typeof onSaveNo === 'function') {
       badge.classList.add('vx-editable');
-      badge.title = '双击修改课次';
-      badge.dataset.tip = '双击修改课次';
+      const editHint = badge.dataset?.fixedCode ? '双击修改固定课号' : '双击修改课号';
+      const fullBadgeTip = [badgeTip, editHint].filter(Boolean).join(' · ');
+      badge.title = fullBadgeTip;
+      badge.dataset.tip = fullBadgeTip;
       const clearBadgeClick = guardEditableTarget(badge);
       badge.addEventListener('dblclick', e => {
         clearBadgeClick();
@@ -3340,8 +3555,8 @@
         }
       }
     } else {
-      const dstLessons = await pageAll(() => client().from('wayon_lessons').select('id,learner,subject,lesson_date,title,body_sha256,archived_at').eq('learner', dst).is('archived_at', null));
-      const srcLessons = await pageAll(() => client().from('wayon_lessons').select('id,learner,subject,lesson_date,title,body_sha256,archived_at').eq('learner', src).is('archived_at', null));
+      const dstLessons = await pageAll(() => client().from('wayon_lessons').select('id,learner,subject,lesson_date,title,body_sha256,archived_at,origin,lesson_code,fixed_no,saas_schedule_id,saas_course_tag').eq('learner', dst).is('archived_at', null));
+      const srcLessons = await pageAll(() => client().from('wayon_lessons').select('id,learner,subject,lesson_date,title,body_sha256,archived_at,origin,lesson_code,fixed_no,saas_schedule_id,saas_course_tag').eq('learner', src).is('archived_at', null));
       for (const sl of srcLessons) {
         const slNo = lessonNo(sl.title), slSubj = subjectOf(sl.subject);
         const dup = dstLessons.find(dl => (sl.body_sha256 && dl.body_sha256 && sl.body_sha256 === dl.body_sha256)
@@ -3457,7 +3672,7 @@
       if (fetchErr || !sl) throw fetchErr || new Error('未找到该节课');
       srcLearner = sl.learner;
       if (srcLearner === dst) return {archivedDuplicate: false, movedWords: 0, mergedWords: 0, target: dst};
-      const dstLessons = await pageAll(() => client().from('wayon_lessons').select('id,learner,subject,lesson_date,title,body_sha256').eq('learner', dst).is('archived_at', null));
+      const dstLessons = await pageAll(() => client().from('wayon_lessons').select('id,learner,subject,lesson_date,title,body_sha256,origin,lesson_code,fixed_no,saas_schedule_id,saas_course_tag').eq('learner', dst).is('archived_at', null));
       const slNo = lessonNo(sl.title), slSubj = subjectOf(sl.subject);
       const dup = dstLessons.find(dl => (sl.body_sha256 && dl.body_sha256 && sl.body_sha256 === dl.body_sha256)
         || (sl.lesson_date && sl.lesson_date === dl.lesson_date && slSubj === subjectOf(dl.subject) && slNo && slNo === lessonNo(dl.title)));
@@ -3901,11 +4116,12 @@
     const q = normSearch(rawQuery);
     if (!q) return true;
     const no = lessonNo(l.title);
+    const fixedNo = validFixedNo(l.fixed_no);
     const d = String(l.lesson_date || ''), mdSlash = md(d);
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
     const dateVariants = m ? [d, mdSlash, `${+m[2]}-${+m[3]}`, `${+m[2]}.${+m[3]}`, `${m[2]}${m[3]}`, `${+m[2]}月${+m[3]}日`] : [mdSlash];
     const subj = String(l.subject || ''), subjNorm = subjectOf(subj);
-    const hay = normSearch([l.title || '', subj, subjNorm, l.learner || '', no ? `l${no}` : '', ...dateVariants].join('\n'))
+    const hay = normSearch([l.title || '', subj, subjNorm, l.learner || '', l.lesson_code || '', l.saas_course_tag || '', fixedNo ? `#${fixedNo}` : '', no ? `l${no}` : '', ...dateVariants].join('\n'))
       + '\n' + pinyinInitials([l.title || '', subj, subjNorm, l.learner || ''].join(' '));
     if (hay.includes(q)) return true;
     const tokens = q.split(/\s+/).filter(Boolean);
@@ -4227,7 +4443,7 @@
     :is(.fb-lesson>summary,.fb-bulk-sum) .vx-when.vx-inline-edit{padding:0;margin:0;background:transparent}
     .vx-inline-no{width:52px;height:36px;box-sizing:border-box;padding:0 4px;border:1.5px solid var(--wayon-ink,#18181b);border-radius:9px;background:var(--card);color:var(--fg);font:700 15px/1 var(--sans,inherit);text-align:center;outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--wayon-ink,#18181b) 14%,transparent)}
     .vx-inline-date{height:28px;box-sizing:border-box;padding:0 6px;border:1.5px solid var(--wayon-ink,#18181b);border-radius:7px;background:var(--card);color:var(--fg);font:600 13.5px/1.2 var(--sans,inherit);outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--wayon-ink,#18181b) 14%,transparent)}
-    :is(.fb-lesson>summary,.fb-bulk-sum) .vx-sub{font-size:12px}.vx-tags{margin-left:auto;display:flex;align-items:center;gap:6px}.vx-tags:empty{display:none}
+    :is(.fb-lesson>summary,.fb-bulk-sum) .vx-sub{font-size:12px}.vx-code-tag{display:inline-flex;align-items:center;padding:1px 6px;margin-right:6px;border-radius:6px;background:var(--code-bg);color:var(--muted);font:500 11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.01em;vertical-align:middle}.fb-mounts-slot{padding:0 14px 12px}.fb-mounts-slot:empty{display:none;padding:0}.vx-tags{margin-left:auto;display:flex;align-items:center;gap:6px}.vx-tags:empty{display:none}
     .fb-lesson>summary .vx-copy.fb-icon-btn,.vx-copy{margin-left:auto}.vx-tags:not(:empty)+.vx-copy{margin-left:8px}
     @media (hover:hover) and (pointer:fine){.fb-swipe:hover summary .vx-tags,.fb-swipe:focus-within summary .vx-tags{position:absolute}}
     .vq{margin:6px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--wayon-r-inner,12px);background:var(--code-bg)}
@@ -5677,6 +5893,9 @@
         if (matchedRec) {
           item.scheduledWho = plainName(matchedRec.scheduled_student || matchedRec.student || item.who);
           item.scheduledCount = sessionScheduledCount({who: item.scheduledWho, scheduled_count: matchedRec.scheduled_count, count: matchedRec.count});
+          if (matchedRec.saas_schedule_id != null || matchedRec.schedule_id != null) {
+            item.saas_schedule_id = matchedRec.saas_schedule_id ?? matchedRec.schedule_id;
+          }
         } else {
           item.scheduledWho = item.who;
           item.scheduledCount = sessionScheduledCount({who: item.who, count: s[5]});
@@ -5690,7 +5909,9 @@
       const teacher = plainName(r.teacher || '');
       const way = /线上/.test(String(r.location || '')) ? '线上' : '线下';
       const scheduledCount = sessionScheduledCount({who: scheduledWho, scheduled_count: r.scheduled_count, count: r.count});
-      return {who: scheduledWho, scheduledWho, scheduledCount, time: String(r.time || '').trim(), course, teacher, way, slotKey: makeScheduleSlotKey(r)};
+      const out = {who: scheduledWho, scheduledWho, scheduledCount, time: String(r.time || '').trim(), course, teacher, way, slotKey: makeScheduleSlotKey(r)};
+      if (r.saas_schedule_id != null || r.schedule_id != null) out.saas_schedule_id = r.saas_schedule_id ?? r.schedule_id;
+      return out;
     }));
   }
   async function renderPanel() {
@@ -6451,7 +6672,8 @@
       const isGroup = isGroupSession(s);
       const attCheck = isGroup ? getAttendanceCheck(viewedYm, s.slotKey) : null;
       const allAbsent = Boolean(isGroup && attCheck && Number(attCheck.actual_count) <= 0);
-      const needsFb = !done.length && !exempt && !allAbsent;
+      const hasRealFeedback = done.some(l => l.origin !== 'mount');
+      const needsFb = !hasRealFeedback && !exempt && !allAbsent;
       const needsAtt = isGroup && isAuditEffectiveDay(collectDay) && !attCheck;
       if (needsFb) missingFb++;
       if (needsAtt) missingAtt++;
@@ -6459,7 +6681,7 @@
       root.append(collectCard({
         learner, subject, who: s.who, scheduledWho: s.scheduledWho || s.who, scheduledCount: s.scheduledCount,
         time: s.time, course: s.course, teacher: s.teacher, done, exempt, slotKey: s.slotKey,
-        lessonDate: collectDay, isGroup, attCheck
+        lessonDate: collectDay, isGroup, attCheck, saas_schedule_id: s.saas_schedule_id
       }));
     });
     if (head) {
@@ -6537,10 +6759,13 @@
       });
     };
     if (s.done.length) {
-      const card = make('details', 'fb-collect done'), sum = make('summary');
+      const mountOnly = s.done.every(l => l.origin === 'mount');
+      const card = make('details', 'fb-collect ' + (mountOnly ? 'has-mount' : 'done')), sum = make('summary');
       const words = make('span', 'fb-done-note');
-      const no = s.done.map(l => lessonNo(l.title)).find(Boolean);
-      words.append(make('span', '', '✓'), document.createTextNode(' ' + (no ? 'L' + no + ' · ' : '') + '已收集'));
+      const badgeInfo = s.done.map(l => displayLessonBadge(l)).find(x => x.hasFixed || x.short !== '—') || {short: ''};
+      const noLabel = badgeInfo.short && badgeInfo.short !== '—' ? badgeInfo.short + ' · ' : '';
+      words.append(make('span', '', mountOnly ? '◎' : '✓'), document.createTextNode(' ' + noLabel + (mountOnly ? '已挂载 · 待补反馈' : '已收集')));
+      if (badgeInfo.code) { words.title = '固定课号：' + badgeInfo.code; words.dataset.tip = words.title; }
       const attSlot = make('div', 'fb-att-slot');
       attSlot.hidden = true;
       let openedByAtt = false;
@@ -6554,14 +6779,16 @@
       const body = make('div', 'fb-collect-body');
       body.append(attSlot);
       const syncWordsSummary = () => {
-        const curNo = s.done.map(l => lessonNo(l.title)).find(Boolean);
+        const curBadge = s.done.map(l => displayLessonBadge(l)).find(x => x.hasFixed || x.short !== '—') || {short: ''};
+        const curNoLabel = curBadge.short && curBadge.short !== '—' ? curBadge.short + ' · ' : '';
         Promise.all(s.done.map(l => lessonWords(l.id))).then(ls => {
           const n = ls.reduce((k, w) => k + w.length, 0);
-          words.lastChild.textContent = ' ' + (curNo ? 'L' + curNo + ' · ' : '') + n + ' 词';
+          words.lastChild.textContent = ' ' + curNoLabel + (mountOnly ? ('已挂载' + (n ? ' · ' + n + ' 词' : ' · 待补反馈')) : (n + ' 词'));
         }).catch(() => {});
       };
       s.done.forEach(l => body.append(lessonDetails(l, syncWordsSummary)));
-      const more = iconBtn('fb-more-btn', SVG_ICON.plus, () => { more.remove(); body.append(pasteForm(s, () => {}, null, true)); }, '再补一段', '再补一段');
+      const moreLabel = mountOnly ? '粘贴反馈' : '再补一段';
+      const more = iconBtn('fb-more-btn', mountOnly ? SVG_ICON.paste : SVG_ICON.plus, () => { more.remove(); body.append(pasteForm(s, () => {}, null, true)); }, moreLabel, moreLabel);
       body.append(more);
       card.append(body);
       // fill in the word count once (cheap: parse the saved text)
@@ -6680,9 +6907,21 @@
         // The teacher's own first line (e.g. "26-11-01 雅思听力 L3") is the title, so the lesson number is the teacher's.
         const rawTitle = firstLine || (s.course || subj);
         const spanPrefix = !s.manual && normSpan(s.time) && !normSpan(rawTitle) ? normSpan(s.time) + ' ' : '';
-        const r = await busy('正在保存…', () => saveLesson({learner: who, subject: subj, lesson_date: d, title: spanPrefix + rawTitle, body}, ws, ed.edited));
+        const r = await busy('正在保存…', () => saveLesson({
+          learner: who,
+          subject: subj,
+          lesson_date: d,
+          title: spanPrefix + rawTitle,
+          body,
+          saas_course_tag: !s.manual && s.course ? String(s.course).trim() : null,
+          saas_schedule_id: !s.manual && s.saas_schedule_id != null ? s.saas_schedule_id : null,
+        }, ws, ed.edited));
         if (r.duplicate) { renderDupNotice(status, r.existing, {learner: who, targetSubject: subj, onResolved: () => { renderPanel(); }}); save.disabled = false; ta.focus(); return; }   // keep the box open to paste the right text
-        flash('已保存，新增 ' + r.added + ' 个生词'); renderPanel();
+        const codeText = r.lesson_code || (r.fixed_no ? '#' + r.fixed_no : '');
+        flash(r.mergedMount
+          ? ('已合并至固定课号 ' + (codeText || '原挂载课') + '（保留挂载），新增 ' + r.added + ' 个生词')
+          : ('已保存' + (codeText ? ' · ' + codeText : '') + '，新增 ' + r.added + ' 个生词'));
+        renderPanel();
       } catch (e) { status.textContent = '保存失败：' + (e.message || e); save.disabled = false; }
     });
     if (s.manual) bar.append(learner, subject);
@@ -7432,12 +7671,18 @@
     const d = make('details', 'fb-lesson fb-entry'), s = make('summary');
     const drawHead = () => {
       s.textContent = '';
-      const no = lessonNo(l.title);
-      const badge = make('span', 'vx-no' + (no ? '' : ' none'), no ? 'L' + no : '—');
+      const badgeInfo = displayLessonBadge(l);
+      const badge = make('span', 'vx-no' + (badgeInfo.short === '—' ? ' none' : ''), badgeInfo.short);
+      badge.dataset.fixedCode = badgeInfo.hasFixed ? '1' : '';
+      if (badgeInfo.code) badge.dataset.lessonCode = badgeInfo.code;
       const info = make('span', 'vx-info'), when = make('span', 'vx-when', md(l.lesson_date));
       if (l.lesson_date) when.append(make('small', '', weekday(l.lesson_date)));
-      info.append(when, make('small', 'vx-sub', l.title || ''));
+      const subEl = make('small', 'vx-sub');
+      if (badgeInfo.code) subEl.append(make('span', 'vx-code-tag', badgeInfo.code));
+      if (l.title) subEl.append(document.createTextNode(l.title));
+      info.append(when, subEl);
       const tags = make('span', 'vx-tags');
+      if (l.origin === 'mount') tags.append(make('span', 'fb-pill todo', '挂载待补'));
       const copy = iconBtn('vx-copy', SVG_ICON.copy, async e => {
         e.preventDefault(); e.stopPropagation();   // inside <summary>: do not open or close the lesson
         const cached = bodies.has(l.id);
@@ -7452,12 +7697,13 @@
       s.append(badge, info, copy, tags);
       bindLessonMetaEditors({
         summary: s, badge, when,
-        getNo: () => lessonNo(l.title),
+        badgeTip: lessonBadgeTip(l, badgeInfo),
+        getNo: () => badgeInfo.hasFixed ? badgeInfo.fixedNo : lessonNo(l.title),
         getDate: () => l.lesson_date || '',
         onSaveNo: async nextNo => {
-          const r = await busy('正在保存课次…', () => updateLessonMeta(l, {lesson_no: nextNo}));
+          const r = await busy('正在保存固定课号…', () => updateLessonMeta(l, {lesson_no: nextNo}));
           if (r.changed) {
-            flash(nextNo ? '已修改课次为 L' + nextNo : '已清除课次编号');
+            flash(nextNo ? ('已修改固定课号为 #' + nextNo + (r.lesson_code ? '（' + r.lesson_code + '）' : '')) : '已清除固定课号');
             drawHead();
             refresh && refresh();
           }
@@ -7465,7 +7711,7 @@
         onSaveDate: async nextDate => {
           const r = await busy('正在保存日期…', () => updateLessonMeta(l, {lesson_date: nextDate}));
           if (r.changed) {
-            flash(nextDate ? '已修改日期为 ' + md(nextDate) : '已清除课程日期');
+            flash(nextDate ? ('已修改日期为 ' + md(nextDate) + (r.lesson_code ? '（' + r.lesson_code + '）' : '')) : '已清除课程日期');
             drawHead();
             refresh && refresh();
           }
@@ -7475,15 +7721,34 @@
     drawHead();
     const body = make('div', 'fb-entry-body'), text = make('pre', 'fb-body', '读取中…'), words = make('div', 'fb-words');
     const tools = make('div', 'fb-row fb-edit-bar');
-    body.append(text, words); d.append(s, body, tools);
+    const mountsSlot = make('div', 'fb-mounts-slot');
+    body.append(text, words); d.append(s, body, tools, mountsSlot);
+    const mountLessonTasks = () => {
+      ensureLessonMountsInit();
+      mountsSlot.hidden = false;
+      if (typeof globalThis.wayonLessonMounts?.mountIntoLesson === 'function') {
+        mountsSlot.textContent = '';
+        globalThis.wayonLessonMounts.mountIntoLesson(mountsSlot, l, {
+          client: client(),
+          mode,
+          getOwnerId: () => activeOwner,
+          flash,
+          onLessonChanged: () => refresh && refresh(),
+        });
+      }
+    };
     const view = raw => {
       body.textContent = ''; tools.textContent = '';
-      text.textContent = raw; body.append(text, words); paintWords(words, mergeCustomWords(customWords.get(l.id), parseFeedback(raw)), customWords.get(l.id) ? '生词（已改）' : '生词', subjectOf(l.subject) + (lessonNo(l.title) ? 'L' + lessonNo(l.title) : ''),
-        async (i, patch) => { await editLessonWord(l, i, patch); flash('已保存'); view(raw); });
-      tools.append(iconBtn('fb-lesson-edit', SVG_ICON.edit, () => edit(raw), '编辑', '编辑'));
+      const safeRaw = raw || '';
+      text.textContent = safeRaw || (l.origin === 'mount' ? '（本节课为挂载占位课，老师粘贴课堂反馈后将自动合并至此固定课号并保留下方全部挂载任务）' : '');
+      body.append(text, words);
+      paintWords(words, mergeCustomWords(customWords.get(l.id), parseFeedback(safeRaw)), customWords.get(l.id) ? '生词（已改）' : '生词', subjectOf(l.subject) + (lessonNo(l.title) ? 'L' + lessonNo(l.title) : ''),
+        async (i, patch) => { await editLessonWord(l, i, patch); flash('已保存'); view(safeRaw); });
+      tools.append(iconBtn('fb-lesson-edit', SVG_ICON.edit, () => edit(safeRaw), '编辑', '编辑'));
+      mountLessonTasks();
     };
     const edit = (raw, fresh) => {
-      body.textContent = ''; tools.textContent = '';
+      body.textContent = ''; tools.textContent = ''; mountsSlot.hidden = true;
       const hadCustom = Boolean(!fresh && customWords.get(l.id));
       const ta = make('textarea', 'fb-edit-text'); ta.value = fresh ? '' : raw; if (fresh) ta.placeholder = '粘贴新反馈'; growArea(ta);
       body.append(ta, words); const ed = wordEditor(words, () => ta.value, fresh ? null : customWords.get(l.id));
@@ -7509,7 +7774,7 @@
       if (fresh) fillFromClipboard(ta, status); else ta.focus();
     };
     let raw0 = null;
-    const load = async () => { if (raw0 === null) { raw0 = await lessonBody(l.id); d.dataset.loaded = '1'; } return raw0; };
+    const load = async () => { if (raw0 === null) { raw0 = (await lessonBody(l.id)) || ''; d.dataset.loaded = '1'; } return raw0; };
     d.addEventListener('toggle', async () => {
       if (!d.open || d.dataset.loaded === '1') return;
       try { view(await load()); } catch (e) { text.textContent = '读取失败：' + (e.message || e); }
@@ -7576,8 +7841,6 @@
     el.style.transition = 'height .28s cubic-bezier(.4,0,.2,1), opacity .2s ease, margin .28s ease'; el.style.height = '0px'; el.style.opacity = '0'; el.style.marginBottom = '0px';
     setTimeout(res, 290);
   });
-  // Course order: numbered lessons by their number, newest first; lessons without a number by date.
-  const byCourseOrder = (a, b) => { const na = lessonNo(a.title), nb = lessonNo(b.title); return (na && nb ? nb - na : 0) || String(b.lesson_date || '').localeCompare(String(a.lesson_date || '')) || (nb || 0) - (na || 0); };
   function renderLearner(k, headEl) {
     const ls = index.filter(l => l.learner === k);
     const bySubject = new Map(); ls.forEach(l => { const s = subjectOf(l.subject); if (!bySubject.has(s)) bySubject.set(s, []); bySubject.get(s).push(l); });
@@ -7664,10 +7927,12 @@
         } catch (e) { flash('读取本节生词失败：' + (e.message || e), true); }
       };
       items.slice().sort(byCourseOrder).forEach(l => {
-        const n = lessonNo(l.title);
+        const bInfo = displayLessonBadge(l);
+        const n = bInfo.hasFixed ? null : lessonNo(l.title);
         if (n && prev && prev - n > 1 && prev - n <= 20) for (let m = prev - 1; m > n; m--) if (gaps.includes(m)) list.append(missingRow(m));
         if (n) prev = n;
-        const d = lessonDetails(l, () => paint()), label = [subjectOf(l.subject), lessonNo(l.title) ? 'L' + lessonNo(l.title) : '', md(l.lesson_date)].filter(Boolean).join(' · ');
+        const d = lessonDetails(l, () => paint());
+        const label = [subjectOf(l.subject), bInfo.short !== '—' ? bInfo.short : '', bInfo.code || md(l.lesson_date)].filter(Boolean).join(' · ');
         const wrapped = swipeable(d, [
           {icon: 'quizAdd', cls: 'blue fb-act-dispatch', label: '派发单词给学生', run: () => dispatchLesson(l, label)},
           {icon: 'move', cls: 'blue', label: '移到其他类别', run: () => moveOne(l, label)},
@@ -9005,7 +9270,7 @@
         try {
           const title = lDate + ' ' + subj + (lNoVal ? ' L' + lNoVal : '') + ' 课堂生词';
           const body = [title, '', ...words.map((w, i) => (i + 1) + '. ' + w.word + (w.pos ? ' ' + w.pos + '.' : '') + (w.meaning ? ' ' + w.meaning : ''))].join('\n');
-          const res = await saveLesson({learner: targetBucket, subject: subj, lesson_date: lDate, title, body}, words, true);
+          const res = await saveLesson({learner: targetBucket, subject: subj, lesson_date: lDate, title, body, fixed_no: lNoVal}, words, true);
           if (res?.duplicate) { flash('该课次内容已存在，未重复挂载'); mountBtn.disabled = false; return; }
           addBarOpen = false;
           vocabDetailSubject = subjectOf(subj);
@@ -9199,8 +9464,9 @@
           const lessonObj = r.lesson_id ? lessonById.get(r.lesson_id) : null;
           let srcEl = make('span', '');
           if (lessonObj) {
-            const lNo = lessonNo(lessonObj.title);
-            const srcLabel = subjectOf(lessonObj.subject) + (lNo ? ' L' + lNo : (lessonObj.lesson_date ? ' ' + md(lessonObj.lesson_date) : ''));
+            const bInfo = displayLessonBadge(lessonObj);
+            const srcLabel = subjectOf(lessonObj.subject) + (bInfo.hasFixed ? ' #' + bInfo.fixedNo : (bInfo.short !== '—' ? ' ' + bInfo.short : (lessonObj.lesson_date ? ' ' + md(lessonObj.lesson_date) : '')));
+            const srcTip = lessonBadgeTip(lessonObj, bInfo);
             srcEl = btnSpan('fb-vrow-src', srcLabel, () => {
               closeLibrary();
               open = true;
@@ -9215,7 +9481,8 @@
               vocabGroupOpen = null;
               highlightLessonId = lessonObj.id;
               renderPanel();
-            }, '查看来源课 ' + srcLabel, '跳转查看来源课堂反馈（' + srcLabel + '）');
+            }, '查看来源课 ' + (bInfo.code || srcLabel), '跳转查看来源课堂反馈（' + (srcTip || srcLabel) + '）');
+            if (bInfo.code) srcEl.dataset.lessonCode = bInfo.code;
           } else if (r.subject || r.lesson_date) {
             srcEl = make('span', 'fb-meta', [subjectOf(r.subject), r.lesson_date ? md(r.lesson_date) : ''].filter(Boolean).join(' '));
           }
@@ -9271,17 +9538,21 @@
         const buckets = new Map();
         for (const r of filtered) {
           const lObj = r.lesson_id ? lessonById.get(r.lesson_id) : null;
-          let slotKey, subj, lessonDate, title, lNo, pseudo;
+          let slotKey, subj, lessonDate, title, lNo, badgeInfo, pseudo;
           if (lObj) {
             subj = subjectOf(lObj.subject || r.subject || '其他');
-            lNo = lessonNo(lObj.title);
+            badgeInfo = displayLessonBadge(lObj);
+            lNo = badgeInfo.hasFixed ? badgeInfo.fixedNo : lessonNo(lObj.title);
             lessonDate = lObj.lesson_date || r.lesson_date || '';
             title = lObj.title || '';
             const grpSig = canonicalGroupSig(lObj.learner);
-            slotKey = (lessonDate && lNo) ? (grpSig + '|' + lessonDate + '|' + subj + '|' + lNo) : ('lesson|' + lObj.id);
+            slotKey = (lessonDate && badgeInfo.hasFixed) ? (grpSig + '|' + lessonDate + '|' + subj + '|F' + badgeInfo.fixedNo)
+              : (lessonDate && lNo) ? (grpSig + '|' + lessonDate + '|' + subj + '|' + lNo)
+              : ('lesson|' + lObj.id);
             pseudo = false;
           } else {
             subj = subjectOf(r.subject || '其他');
+            badgeInfo = {short: '生词', fixedNo: null, code: '', saasTag: '', hasFixed: false};
             lNo = null;
             lessonDate = r.lesson_date || '';
             title = lessonDate ? '散落生词' : '手动添加 / 其他';
@@ -9290,7 +9561,7 @@
           }
           let bucket = buckets.get(slotKey);
           if (!bucket) {
-            bucket = {slotKey, subj, lessonDate, title, lNo, pseudo, lessonObj: lObj, lessons: lObj ? [lObj] : [], rows: []};
+            bucket = {slotKey, subj, lessonDate, title, lNo, badgeInfo, pseudo, lessonObj: lObj, lessons: lObj ? [lObj] : [], rows: []};
             buckets.set(slotKey, bucket);
           } else if (lObj && !bucket.lessons.some(x => x.id === lObj.id)) {
             bucket.lessons.push(lObj);
@@ -9311,7 +9582,10 @@
         subjEntries.forEach(([subjName, lessonBuckets], subjIdx) => {
           lessonBuckets.sort((a, b) => {
             if (a.pseudo !== b.pseudo) return a.pseudo ? 1 : -1;
-            return (a.lNo && b.lNo ? b.lNo - a.lNo : 0) || String(b.lessonDate || '').localeCompare(String(a.lessonDate || ''));
+            return compareLessonsByFixedCode(
+              a.lessonObj || {lesson_date: a.lessonDate, id: a.slotKey},
+              b.lessonObj || {lesson_date: b.lessonDate, id: b.slotKey}
+            );
           });
           const subjWrap = make('details', 'fb-subject');
           subjWrap.open = true;
@@ -9327,7 +9601,12 @@
             const sum = make('summary');
             const cb = make('input'); cb.type = 'checkbox'; cb.setAttribute('aria-label', '全选本节生词');
             cb.addEventListener('click', e => e.stopPropagation());
-            const badge = make('span', 'vx-no' + (b.pseudo ? ' vx-quiz' : b.lNo ? '' : ' none'), b.pseudo ? '生词' : b.lNo ? 'L' + b.lNo : '—');
+            const bInfo = b.lessonObj ? displayLessonBadge(b.lessonObj) : b.badgeInfo;
+            const badge = make('span', 'vx-no' + (b.pseudo ? ' vx-quiz' : bInfo.short === '—' ? ' none' : ''), b.pseudo ? '生词' : bInfo.short);
+            if (!b.pseudo) {
+              badge.dataset.fixedCode = bInfo.hasFixed ? '1' : '';
+              if (bInfo.code) badge.dataset.lessonCode = bInfo.code;
+            }
             const info = make('span', 'vx-info');
             const when = make('span', 'vx-when', b.lessonDate ? md(b.lessonDate) : b.title);
             if (b.lessonDate) when.append(make('small', '', weekday(b.lessonDate)));
@@ -9348,7 +9627,7 @@
             } else {
               tags.append(make('span', 'fb-pill vx-qstat', '未抽'));
             }
-            const lessonLabel = [b.subj, b.lNo ? 'L' + b.lNo : '', b.lessonDate ? md(b.lessonDate) : ''].filter(Boolean).join(' ');
+            const lessonLabel = [b.subj, (!b.pseudo && bInfo.short !== '—') ? bInfo.short : '', bInfo.code || (b.lessonDate ? md(b.lessonDate) : '')].filter(Boolean).join(' ');
             const copyLessonBtn = iconBtn('fb-vlesson-copy', SVG_ICON.copy, async e => {
               e?.preventDefault?.(); e?.stopPropagation?.();
               const pickedInLesson = lRows.filter(r => selectedIds.has(r.id));
@@ -9380,20 +9659,21 @@
             sum.append(cb, badge, info, tags);
             bindLessonMetaEditors({
               summary: sum, badge, when,
+              badgeTip: !b.pseudo && b.lessonObj ? lessonBadgeTip(b.lessonObj, bInfo) : '',
               canEditNo: !b.pseudo && b.lessons.length > 0,
               canEditDate: true,
-              getNo: () => b.lNo,
+              getNo: () => bInfo.hasFixed ? bInfo.fixedNo : b.lNo,
               getDate: () => b.lessonDate || '',
               onSaveNo: async nextNo => {
                 const wasOpen = openLessonSlots.has(b.slotKey);
-                const r = await busy('正在保存课次…', () => updateLessonMeta(b.lessons, {lesson_no: nextNo}));
+                const r = await busy('正在保存固定课号…', () => updateLessonMeta(b.lessons, {lesson_no: nextNo}));
                 if (r.changed) {
                   if (wasOpen && b.lessonObj) {
-                    const nextSlot = (b.lessonDate && nextNo) ? (canonicalGroupSig(b.lessonObj.learner) + '|' + b.lessonDate + '|' + b.subj + '|' + nextNo) : ('lesson|' + b.lessonObj.id);
+                    const nextSlot = (b.lessonDate && nextNo) ? (canonicalGroupSig(b.lessonObj.learner) + '|' + b.lessonDate + '|' + b.subj + '|F' + nextNo) : ('lesson|' + b.lessonObj.id);
                     openLessonSlots.delete(b.slotKey);
                     openLessonSlots.add(nextSlot);
                   }
-                  flash(nextNo ? '已修改课次为 L' + nextNo : '已清除课次编号');
+                  flash(nextNo ? ('已修改固定课号为 #' + nextNo + (r.lesson_code ? '（' + r.lesson_code + '）' : '')) : '已清除固定课号');
                   paint();
                 }
               },
@@ -9407,7 +9687,9 @@
                       if (Array.isArray(w._aliases)) w._aliases.forEach(a => { a.lesson_date = nextDate; });
                     });
                     if (wasOpen && b.lessonObj) {
-                      const nextSlot = (nextDate && b.lNo) ? (canonicalGroupSig(b.lessonObj.learner) + '|' + nextDate + '|' + b.subj + '|' + b.lNo) : ('lesson|' + b.lessonObj.id);
+                      const nextSlot = (nextDate && bInfo.hasFixed) ? (canonicalGroupSig(b.lessonObj.learner) + '|' + nextDate + '|' + b.subj + '|F' + bInfo.fixedNo)
+                        : (nextDate && b.lNo) ? (canonicalGroupSig(b.lessonObj.learner) + '|' + nextDate + '|' + b.subj + '|' + b.lNo)
+                        : ('lesson|' + b.lessonObj.id);
                       openLessonSlots.delete(b.slotKey);
                       openLessonSlots.add(nextSlot);
                     }
@@ -9415,7 +9697,7 @@
                     openLessonSlots.delete(b.slotKey);
                     openLessonSlots.add('orphan|' + b.subj + '|' + (nextDate || ''));
                   }
-                  flash(nextDate ? '已修改日期为 ' + md(nextDate) : '已清除日期');
+                  flash(nextDate ? ('已修改日期为 ' + md(nextDate) + (r.lesson_code ? '（' + r.lesson_code + '）' : '')) : '已清除日期');
                   paint();
                 }
               },
@@ -9429,9 +9711,14 @@
               cb.indeterminate = pickedN > 0 && pickedN < lRows.length;
               const satHeadCbs = bodyEl.querySelectorAll?.('.fb-sat-head-cb') || [];
               satHeadCbs.forEach(hcb => { hcb.checked = cb.checked; hcb.indeterminate = cb.indeterminate; });
-              const subParts = [lRows.length + ' 词' + (pickedN ? ' · 已选 ' + pickedN : '')];
-              if (!b.pseudo && b.title) subParts.push(b.title);
-              sub.textContent = subParts.join(' · ');
+              sub.textContent = '';
+              sub.append(document.createTextNode(lRows.length + ' 词' + (pickedN ? ' · 已选 ' + pickedN : '')));
+              if (!b.pseudo && bInfo.code) {
+                sub.append(document.createTextNode(' · '), make('span', 'vx-code-tag', bInfo.code));
+              }
+              if (!b.pseudo && b.title) {
+                sub.append(document.createTextNode((bInfo.code ? '' : ' · ') + b.title));
+              }
               if (wrongBtn) {
                 const wrongIds = new Set(wrongRows.map(r => r.id));
                 const allWrongOn = wrongRows.length > 0 && wrongRows.every(r => selectedIds.has(r.id));
@@ -12454,9 +12741,11 @@
       const slotMembers = [];
       for (const l of rawLessons) {
         if (l.pseudo) { deduped.push(l); slotMembers.push([l]); continue; }
-        const no = lessonNo(l.title), subj = subjectOf(l.subject);
+        const bInfo = displayLessonBadge(l), no = bInfo.hasFixed ? bInfo.fixedNo : lessonNo(l.title), subj = subjectOf(l.subject);
         const grpSig = canonicalGroupSig(l.learner);
-        const slotKey = (l.lesson_date && no) ? (grpSig + '|' + l.lesson_date + '|' + subj + '|' + no) : (l.body_sha256 ? (grpSig + '|sha|' + l.body_sha256) : l.id);
+        const slotKey = (l.lesson_date && bInfo.hasFixed) ? (grpSig + '|' + l.lesson_date + '|' + subj + '|F' + bInfo.fixedNo)
+          : (l.lesson_date && no) ? (grpSig + '|' + l.lesson_date + '|' + subj + '|' + no)
+          : (l.body_sha256 ? (grpSig + '|sha|' + l.body_sha256) : l.id);
         const prevIdx = bySlot.get(slotKey);
         if (prevIdx === undefined) { bySlot.set(slotKey, deduped.length); deduped.push(l); slotMembers.push([l]); }
         else {
@@ -12472,7 +12761,10 @@
       deduped.forEach((l, i) => { if (!l.pseudo) pickerSlotLessons.set(l, slotMembers[i]); });
       return deduped
         .filter(l => matchLessonQuery(l, rawQ))
-        .sort((a, b) => String(b.lesson_date || '').localeCompare(String(a.lesson_date || '')) || (lessonNo(b.title) || 0) - (lessonNo(a.title) || 0));
+        .sort((a, b) => {
+          if (Boolean(a.pseudo) !== Boolean(b.pseudo)) return a.pseudo ? 1 : -1;
+          return compareLessonsByFixedCode(a, b);
+        });
     };
     const wordRow = (r, from) => {
       const row = make('label', 'vx-row'), cb = make('input'); cb.type = 'checkbox'; cb.checked = chosen.has(r.id); cb.dataset.id = r.id;
@@ -12525,8 +12817,12 @@
     function lessonBlock(l) {
       const d = make('details', 'fb-lesson vx-pick-lesson'), sum = make('summary'), cb = make('input'); cb.type = 'checkbox';
       cb.setAttribute('aria-label', '整节全选');
-      const no = lessonNo(l.title);
-      const badge = make('span', 'vx-no' + (l.pseudo ? ' vx-quiz' : no ? '' : ' none'), l.pseudo ? '抽背' : no ? 'L' + no : '—');
+      const bInfo = l.pseudo ? {short: '抽背', fixedNo: null, code: '', saasTag: '', hasFixed: false} : displayLessonBadge(l);
+      const badge = make('span', 'vx-no' + (l.pseudo ? ' vx-quiz' : bInfo.short === '—' ? ' none' : ''), l.pseudo ? '抽背' : bInfo.short);
+      if (!l.pseudo) {
+        badge.dataset.fixedCode = bInfo.hasFixed ? '1' : '';
+        if (bInfo.code) badge.dataset.lessonCode = bInfo.code;
+      }
       const info = make('span', 'vx-info'), when = make('span', 'vx-when', md(l.lesson_date));
       if (l.lesson_date) when.append(make('small', '', ' 周' + '日一二三四五六'[new Date(l.lesson_date + 'T12:00:00').getDay()]));
       const n = make('small', 'vx-sub', '');
@@ -12575,14 +12871,15 @@
       const slotTargets = () => (!l.pseudo && pickerSlotLessons.get(l)) || [l];
       bindLessonMetaEditors({
         summary: sum, badge, when,
+        badgeTip: !l.pseudo ? lessonBadgeTip(l, bInfo) : '',
         canEditNo: !l.pseudo,
         canEditDate: true,
-        getNo: () => lessonNo(l.title),
+        getNo: () => bInfo.hasFixed ? bInfo.fixedNo : lessonNo(l.title),
         getDate: () => l.lesson_date || '',
         onSaveNo: async nextNo => {
-          const r = await busy('正在保存课次…', () => updateLessonMeta(slotTargets(), {lesson_no: nextNo}));
+          const r = await busy('正在保存固定课号…', () => updateLessonMeta(slotTargets(), {lesson_no: nextNo}));
           if (r.changed) {
-            flash(nextNo ? '已修改课次为 L' + nextNo : '已清除课次编号');
+            flash(nextNo ? ('已修改固定课号为 #' + nextNo + (r.lesson_code ? '（' + r.lesson_code + '）' : '')) : '已清除固定课号');
             paint();
           }
         },
@@ -12595,13 +12892,18 @@
               allLoadedRows.filter(w => targetIds.has(w.lesson_id)).forEach(w => { w.lesson_date = nextDate; });
               targets.forEach(x => { lessonWordCache.get(x.id)?.forEach(w => { w.lesson_date = nextDate; }); });
             }
-            flash(nextDate ? '已修改日期为 ' + md(nextDate) : '已清除课程日期');
+            flash(nextDate ? ('已修改日期为 ' + md(nextDate) + (r.lesson_code ? '（' + r.lesson_code + '）' : '')) : '已清除课程日期');
             paint();
           }
         },
       });
       const body = make('div'); body.style.padding = '0 12px 10px'; d.append(body);
       if (l.pseudo) d.classList.add('fb-orphan');
+      const setPickerSub = text => {
+        n.textContent = '';
+        if (!l.pseudo && bInfo.code) n.append(make('span', 'vx-code-tag', bInfo.code));
+        n.append(document.createTextNode(text));
+      };
       const syncWrongBtn = ws => {
         if (!wrongBtn) return;
         const wRows = lessonWrongRows(ws);
@@ -12619,7 +12921,7 @@
         const totalN = Math.max(ws.length, pickedSet.size), k = pickedSet.size;
         cb.checked = ws.length > 0 && ws.every(r => chosen.has(r.id)) && k === totalN;
         cb.indeterminate = k > 0 && !cb.checked;
-        n.textContent = ws.length + ' 项' + (k ? ' · 已选 ' + k : '');
+        setPickerSub(ws.length + ' 项' + (k ? ' · 已选 ' + k : ''));
         syncWrongBtn(ws);
       };
       const known = l.pseudo ? l.rows : lessonWordCache.get(l.id);
@@ -12628,7 +12930,7 @@
         const first = allLoadedRows.filter(r => r.lesson_id === l.id).length;
         const prePicked = items.filter(x => x.lesson_id === l.id && x.vocab_id && chosen.has(pickIdOf(x))).length;
         if (prePicked > 0) { cb.checked = first > 0 && prePicked >= first; cb.indeterminate = !cb.checked; }
-        n.textContent = (first ? first + ' 词' : '展开') + (prePicked ? ' · 已选 ' + prePicked : '');
+        setPickerSub((first ? first + ' 词' : '展开') + (prePicked ? ' · 已选 ' + prePicked : ''));
         syncWrongBtn([]);
       }
       if (wrongBtn) {
@@ -13394,6 +13696,21 @@
       mounting = false;
     }
   }
+  let lessonMountsInited = false;
+  function ensureLessonMountsInit() {
+    if (lessonMountsInited || typeof globalThis.wayonLessonMounts?.init !== 'function') return;
+    lessonMountsInited = true;
+    try {
+      globalThis.wayonLessonMounts.init({
+        client: () => client(),
+        mode: () => mode,
+        getOwnerId: () => activeOwner,
+        flash,
+        formatDate: md,
+        onLessonChanged: () => { index = null; if (open) void renderPanel(); },
+      });
+    } catch { lessonMountsInited = false; }
+  }
   function start() {
     if (typeof globalThis.render === 'function' && !globalThis._wayonOrigRender) {
       globalThis._wayonOrigRender = globalThis.render;
@@ -13402,6 +13719,7 @@
         return globalThis._wayonOrigRender.apply(this, args);
       };
     }
+    ensureLessonMountsInit();
     mount();
     const checkLibraryHash = () => {
       const h = String(globalThis.location?.hash || '').toLowerCase();
@@ -13581,7 +13899,7 @@
     }
   }
   globalThis.wayonVocab = {parseFeedback, lessonNo, subjectOf, learnersFor};
-  Object.assign(globalThis.wayonVocab, {parsePastedVocab, extractPastedLineMark, baseSubjectOf, close, openLibrary, closeLibrary, renderLibraryPanel, shareDailyBundleForStudent, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, resolveBillingTeacherName, normalizeSlotKey, sessionRoster, sessionScheduledCount, isGroupSession, getAttendanceCheck, saveAttendanceCheck, formatAttendanceNote, applyAttendanceToRecord, recomputeBillingMetaFromRecords, isMonthEndWindow, speakableQuizText, splitQuizSpeakSegments, youdaoDictVoiceUrl, getVocabAccent, setVocabAccent, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncPlanQuiz, syncPlanQuizHost, openNoticePreQuiz, copyNoticePreQuiz, shouldHoldNoticeOpen, ensureNoticePreQuizCounts, syncNoticePreQuizChips, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab, openAddToTodayQuizModal, collectTodayDispatchCandidates, displayStudent, addPronunciationWords, copyPlain, flash, syncExtraQuizCards, isSatSubject, isAllSatRows, formatSatPos, satTableTsv, satTableHtml, copySatTable, renderSatTableCanvas, copySatTableImage, downloadSatTableImage});
+  Object.assign(globalThis.wayonVocab, {formatLessonCode, displayLessonBadge, compareLessonsByFixedCode, byCourseOrder, parsePastedVocab, extractPastedLineMark, baseSubjectOf, close, openLibrary, closeLibrary, renderLibraryPanel, shareDailyBundleForStudent, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, resolveBillingTeacherName, normalizeSlotKey, sessionRoster, sessionScheduledCount, isGroupSession, getAttendanceCheck, saveAttendanceCheck, formatAttendanceNote, applyAttendanceToRecord, recomputeBillingMetaFromRecords, isMonthEndWindow, speakableQuizText, splitQuizSpeakSegments, youdaoDictVoiceUrl, getVocabAccent, setVocabAccent, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncPlanQuiz, syncPlanQuizHost, openNoticePreQuiz, copyNoticePreQuiz, shouldHoldNoticeOpen, ensureNoticePreQuizCounts, syncNoticePreQuizChips, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab, openAddToTodayQuizModal, collectTodayDispatchCandidates, displayStudent, addPronunciationWords, copyPlain, flash, syncExtraQuizCards, isSatSubject, isAllSatRows, formatSatPos, satTableTsv, satTableHtml, copySatTable, renderSatTableCanvas, copySatTableImage, downloadSatTableImage});
   globalThis.wayonLibrary = {open: openLibrary, close: closeLibrary, isOpen: () => libraryOpen, getView: () => libraryView};
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true}); else start();
 })();

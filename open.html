@@ -15,7 +15,7 @@
       const response=await fetch('./workspace-source.html?release='+Date.now(),{cache:'no-store'});
       if(!response.ok)throw Error('PAGE_UNAVAILABLE');
       const source=await response.text();
-      const stamp='20261230-01';
+      const stamp='20261230-02';
       const pattern=/import\(\s*(['"])\.\/checks-sync(?:-\d{8}-\d{2})?\.mjs(?:\?[^'"]*)?\1\s*\)/g;
       let replacements=0;
       let next=source.replace(pattern,()=>{replacements++;return "import('./checks-sync-20261024-02.mjs?v="+stamp+"')";});
@@ -26,11 +26,18 @@
       const colorMeta=!/<meta\b[^>]*name=['"]color-scheme['"]/i.test(next)?'<meta name="color-scheme" content="light dark">':'';
       // Critical spacing and subtitle styles apply even when the cloud SDK is unavailable.
       const polish='<style id="wayon-entry-polish">.wayon-workbench .brand-meta{display:none!important}.wayon-workbench .brand-title{padding-bottom:.13em!important}.wayon-workbench #schedule-health:empty{display:none!important}.wayon-workbench:has(#classroom-frame) .workspace-top-bar,.wayon-workbench:has(#classroom-frame) .workspace-sub-bar{display:none!important}</style>';
+      const lessonMountsCss=!/href=['"]\.\/lesson-mounts\.css\b/.test(next)?'<link rel="stylesheet" href="./lesson-mounts.css?v='+stamp+'">':'';
+      const lessonMountsUi=!/src=['"]\.\/lesson-mounts-ui\.js\b/.test(next)?'<script defer src="./lesson-mounts-ui.js?v='+stamp+'"><'+'/script>':'';
       const roomLayout=!/src=['"]\.\/room-layout\.js\b/.test(next)?'<script defer src="./room-layout.js?v='+stamp+'"><'+'/script>':'';
       const ieltsSpeaking=!/src=['"]\.\/ielts-speaking\.js\b/.test(next)?'<script defer src="./ielts-speaking.js?v='+stamp+'"><'+'/script>':'';
       const planView=!/src=['"]\.\/plan-presentation\.mjs\b/.test(next)?'<script type="module" src="./plan-presentation.mjs?v='+stamp+'"><'+'/script>':'';
       const rulesEntry=!(/src=['"]\.\/rules-entry\.js\b/.test(next)||next.includes('wayonRulesEntryMounted'))?'<script src="./rules-entry.js?v='+stamp+'"><'+'/script>':'';
-      next=next.replace('</head>',colorMeta+polish+roomLayout+ieltsSpeaking+rulesEntry+planView+'</head>');
+      if(lessonMountsUi&&/<script\b[^>]*\bsrc=['"]\.\/vocab\.js\b/.test(next)){
+        next=next.replace(/(<script\b[^>]*\bsrc=['"]\.\/vocab\.js\b)/,lessonMountsUi+'$1');
+        next=next.replace('</head>',colorMeta+polish+lessonMountsCss+roomLayout+ieltsSpeaking+rulesEntry+planView+'</head>');
+      }else{
+        next=next.replace('</head>',colorMeta+polish+lessonMountsCss+lessonMountsUi+roomLayout+ieltsSpeaking+rulesEntry+planView+'</head>');
+      }
       document.open();document.write(next);document.close();
     } catch {
       document.getElementById('loading').textContent='Could not load the workspace. Your saved records are unchanged.';
