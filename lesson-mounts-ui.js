@@ -4,7 +4,7 @@
 (() => {
   if (globalThis.wayonLessonMounts) return;
 
-  const ASSET_VER = '20261230-03';
+  const ASSET_VER = '20261230-04';
   const DEFAULT_PUBLIC_BASE = 'https://wayon-edu.github.io';
   const CLOUD_TIMEOUT_MS = 20000;
   const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
@@ -2344,13 +2344,33 @@
 
   function openAddMountModal(lesson, opts = {}) {
     ensureStyles();
-    const meta = lessonMetaOf(lesson);
+    const lessonOptions = Array.isArray(opts.lessons)
+      ? opts.lessons.filter((l) => l && !l.archived_at)
+      : [];
+    let selectedLesson = lesson;
+    if (lessonOptions.length && selectedLesson?.id && !lessonOptions.some((l) => l.id === selectedLesson.id)) {
+      lessonOptions.unshift(selectedLesson);
+    }
+    const formatLessonOptLabel = (l) => {
+      const b = displayLessonBadge(l);
+      const shortNo = b.hasFixed ? `#${String(b.fixedNo).padStart(2, '0')}` : (b.short !== '—' ? b.short : '');
+      const dStr = normalizeDateIso(l?.lesson_date);
+      const mdStr = dStr ? `${Number(dStr.slice(5, 7))}/${Number(dStr.slice(8, 10))}` : '';
+      const subj = String(l?.subject || '').trim();
+      const parts = [shortNo, [mdStr, subj].filter(Boolean).join(' ')].filter(Boolean);
+      return parts.join(' · ') || b.code || String(l?.title || '未命名课次');
+    };
+    const meta = lessonMetaOf(selectedLesson);
+    const subWho = make('span', '', `${meta.learner} · ${meta.subject}`);
+    const subCode = make('span', 'lm-pill code', meta.lessonCode);
+    const syncSubMeta = () => {
+      const nextMeta = lessonMetaOf(selectedLesson);
+      subWho.textContent = `${nextMeta.learner} · ${nextMeta.subject}`;
+      subCode.textContent = nextMeta.lessonCode;
+    };
     const { dlg, body, foot } = createModal(
       '新增挂载背诵 / 完成句子',
-      [
-        make('span', '', `${meta.learner} · ${meta.subject}`),
-        make('span', 'lm-pill code', meta.lessonCode),
-      ],
+      [subWho, subCode],
       'lm-add-dlg'
     );
 
@@ -2381,6 +2401,30 @@
         tabs.appendChild(b);
       });
       body.appendChild(tabs);
+
+      if (lessonOptions.length > 1) {
+        const lessonField = make('div', 'lm-field');
+        lessonField.appendChild(make('label', '', '挂载到课次'));
+        const lessonSel = make('select', 'lm-input lm-lesson-select');
+        lessonSel.setAttribute('aria-label', '挂载到课次');
+        lessonOptions.forEach((l) => {
+          const opt = make('option', '', formatLessonOptLabel(l));
+          opt.value = String(l.id || '');
+          const b = displayLessonBadge(l);
+          if (b.code) opt.title = b.code;
+          lessonSel.appendChild(opt);
+        });
+        lessonSel.value = String(selectedLesson?.id || lessonOptions[0]?.id || '');
+        lessonSel.addEventListener('change', () => {
+          const picked = lessonOptions.find((l) => String(l.id || '') === String(lessonSel.value));
+          if (picked) {
+            selectedLesson = picked;
+            syncSubMeta();
+          }
+        });
+        lessonField.appendChild(lessonSel);
+        body.appendChild(lessonField);
+      }
 
       const titleField = make('div', 'lm-field');
       titleField.appendChild(make('label', '', '挂载标题（可选）'));
@@ -2523,9 +2567,9 @@
           }
           const finalTitle = draftTitle.trim() || (TYPE_LABELS[mountType] || '课堂挂载');
           saveBtn.disabled = true;
-          const targetLesson = (lesson && lesson._virtualMountLesson && typeof opts.ensureLesson === 'function')
-            ? await opts.ensureLesson(lesson)
-            : lesson;
+          const targetLesson = (selectedLesson && selectedLesson._virtualMountLesson && typeof opts.ensureLesson === 'function')
+            ? await opts.ensureLesson(selectedLesson)
+            : selectedLesson;
           await createMount(targetLesson, { mount_type: mountType, title: finalTitle, items }, opts);
           if (typeof opts.onUpdated === 'function') opts.onUpdated();
           notify('已添加挂载任务');

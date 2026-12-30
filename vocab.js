@@ -43,6 +43,7 @@
     dropDraft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/></svg>',
     speaker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6.5 9H3.5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3L11 19V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.8a9 9 0 0 1 0 12.4"/></svg>',
     shareLink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+    portalLink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14.5 14.5 0 0 1 0 18"/><path d="M12 3a14.5 14.5 0 0 0 0 18"/></svg>',
     library: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v15a2.5 2.5 0 0 0-2.5-2.5H2z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v15a2.5 2.5 0 0 1 2.5-2.5H22z"/></svg>',
     chevronDown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
     copyEn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7.5h5.2M4.5 12h4.2M4.5 16.5h5.2M4.5 7.5v9M13.3 16.5v-9l6.2 9v-9"/></svg>',
@@ -4579,7 +4580,8 @@
     .vq{margin:0;padding:0;border:0;background:transparent}
     .vq-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .vq-bar .vq-tabs{margin:0;display:inline-flex;gap:3px;padding:2px;border-radius:999px;background:var(--code-bg);border:1px solid var(--line)}
-    .vq-bar .vq-tabs button{min-height:30px;border:0;border-radius:999px;background:transparent;color:var(--muted);padding:0 12px;font-size:13px;transition:background-color .16s ease,color .16s ease,box-shadow .16s ease}
+    .vq-bar .vq-tabs button{min-height:30px;border:0;border-radius:999px;background:transparent;color:var(--muted);padding:0 12px;font-size:13px;transition:background-color .16s cubic-bezier(.23,1,.32,1),color .16s cubic-bezier(.23,1,.32,1),box-shadow .16s cubic-bezier(.23,1,.32,1)}
+    .vq-bar .vq-tabs button .vq-tab-cnt{font-size:10.5px;font-weight:600;opacity:.78;font-variant-numeric:tabular-nums}
     .vq-bar .vq-tabs button[data-quiz-state="pending"]{background:var(--vq-pending-bg,rgba(255,59,48,.11));color:var(--vq-pending-fg,#D70015);font-weight:550}
     .vq-bar .vq-tabs button[data-quiz-state="done"]{background:var(--done-bg,rgba(52,199,89,.13));color:var(--done-dark,#1B7F37);font-weight:550}
     .vq-bar .vq-tabs button.on{background:var(--card);color:var(--fg);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -4889,117 +4891,137 @@
     .fb-student-menu-empty{padding:16px 10px;text-align:center;font-size:12.5px;color:var(--muted)}
     /* Sources pill track embedded inside detail topbar */
     .fb-vocab-sources{gap:2px;flex:none;margin:0}
-    /* Single-row compact horizontal primary toolbar */
-    .fb-recite-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:nowrap;margin:0 0 10px;padding:7px 12px;border-radius:var(--wayon-r-card,18px);border:1px solid var(--line);background:linear-gradient(180deg,var(--apple-glass-bar-top,var(--card)) 0%,var(--apple-glass-bar-bot,var(--card)) 100%);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);box-shadow:0 1px 3px rgba(15,23,42,.04);min-width:0}
+    /* Single-row compact flat primary toolbar */
+    .fb-recite-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:nowrap;margin:0 0 12px;padding:0 2px 8px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;min-width:0}
     .fb-recite-toolbar-left{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
     .fb-recite-toolbar-left::-webkit-scrollbar{display:none}
     .fb-recite-toolbar-right{display:flex;align-items:center;gap:8px;flex:none;margin-left:auto;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
     .fb-recite-toolbar-right::-webkit-scrollbar{display:none}
-    .fb-vocab-subjects,.fb-vocab-filters{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0;padding-bottom:0;min-width:0}
+    .fb-vocab-subjects,.fb-vocab-filters{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0;padding-bottom:0;min-width:0}
     .fb-vocab-subjects::-webkit-scrollbar,.fb-vocab-filters::-webkit-scrollbar{display:none}
     .fb-vocab-subjects[hidden],.fb-vocab-filters[hidden],.fb-stage-scope-toggle[hidden]{display:none!important}
     .fb-vocab-subjects button,.fb-vocab-filters button{flex:none;white-space:nowrap}
-    .fb-vocab-subjects .fb-btn,.fb-vocab-filters .fb-btn{min-height:28px;height:28px;padding:0 10px;font-size:12px;display:inline-flex;align-items:center;gap:4px;border-radius:999px;font-weight:550}
-    .fb-vocab-subjects .fb-btn .fb-subj-cnt{font-size:11px;opacity:.7;font-variant-numeric:tabular-nums}
-    .fb-vocab-subjects .fb-btn.on .fb-subj-cnt{opacity:.88}
-    .fb-vocab-filters .fb-btn.on,.fb-vocab-subjects .fb-btn.on{background:var(--wayon-ink,#18181b);border-color:var(--wayon-ink,#18181b);color:var(--wayon-ink-fg,#fff)}
+    .fb-vocab-subjects .fb-btn{min-height:28px;height:28px;padding:0 11px;font-size:12.5px;display:inline-flex;align-items:center;border-radius:999px;font-weight:550;border:1px solid transparent;background:transparent;color:var(--muted);transition:background-color .16s cubic-bezier(.23,1,.32,1),color .16s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}
+    .fb-vocab-subjects .fb-btn:active{transform:scale(.97)}
+    .fb-vocab-subjects .fb-btn.on{background:var(--wayon-ink,#18181b);border-color:var(--wayon-ink,#18181b);color:var(--wayon-ink-fg,#fff);font-weight:600}
+    .fb-subj-sep{flex:none;width:1px;height:14px;margin:0 4px;background:var(--line-strong,rgba(24,24,27,.14))}
+    .fb-vocab-filters{gap:14px}
+    .fb-vocab-filters .fb-btn{position:relative;min-height:30px;height:30px;padding:0 2px;font-size:12.5px;display:inline-flex;align-items:center;gap:4px;border:0!important;border-radius:0!important;background:transparent!important;color:var(--muted);font-weight:550;box-shadow:none!important;font-variant-numeric:tabular-nums;transition:color .16s cubic-bezier(.23,1,.32,1)}
+    .fb-vocab-filters .fb-btn.on{background:transparent!important;border-color:transparent!important;color:var(--fg)!important;font-weight:650;box-shadow:none!important}
+    .fb-vocab-filters .fb-btn.on::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--wayon-ink,#18181b)}
     /* Master-Detail Split Workspace */
-    .fb-recite-split{display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;align-items:start;min-width:0}
+    .fb-recite-split{display:grid;grid-template-columns:268px minmax(0,1fr);gap:14px;align-items:start;min-width:0}
     .fb-recite-split.is-flat{grid-template-columns:minmax(0,1fr)}
     .fb-recite-split.is-flat .fb-recite-rail{display:none!important}
-    .fb-recite-rail{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:var(--wayon-r-card,18px);border:1px solid var(--line);background:color-mix(in srgb,var(--card) 72%,var(--bg,#f5f5f7));max-height:calc(100dvh - 178px);overflow-y:auto;position:sticky;top:12px;box-sizing:border-box;min-width:0;scrollbar-width:thin}
-    .fb-rail-item{position:relative;display:flex;flex-direction:column;gap:5px;padding:9px 10px;border-radius:13px;border:1px solid transparent;background:transparent;cursor:pointer;text-align:left;min-width:0;transition:background-color .14s ease,border-color .14s ease,box-shadow .14s ease;outline:none}
-    .fb-rail-item:hover{background:color-mix(in srgb,var(--card) 86%,transparent);border-color:var(--line)}
+    .fb-recite-rail{display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 70%,var(--bg,#f5f5f7));max-height:calc(100dvh - 178px);overflow-y:auto;position:sticky;top:12px;box-sizing:border-box;min-width:0;scrollbar-width:thin}
+    .fb-rail-item{position:relative;display:flex;flex-direction:column;gap:6px;padding:9px 10px;border-radius:11px;border:1px solid transparent;background:transparent;cursor:pointer;text-align:left;min-width:0;transition:background-color .14s cubic-bezier(.23,1,.32,1),border-color .14s cubic-bezier(.23,1,.32,1);outline:none}
     .fb-rail-item:focus-visible{box-shadow:0 0 0 2px var(--wayon-ink,#18181b)}
-    .fb-rail-item.is-active{background:var(--card);border-color:color-mix(in srgb,var(--wayon-ink,#18181b) 34%,var(--line));box-shadow:0 4px 14px rgba(15,23,42,.08),0 1px 2px rgba(15,23,42,.04)}
-    .fb-rail-item.fb-rail-all-mounts{flex-direction:row;align-items:center;justify-content:space-between;padding:9px 11px;margin-bottom:2px;border:1px dashed var(--line-strong,rgba(24,24,27,.16));background:color-mix(in srgb,var(--card) 60%,transparent)}
-    .fb-rail-item.fb-rail-all-mounts.is-active{border-style:solid;border-color:color-mix(in srgb,var(--wayon-ink,#18181b) 36%,var(--line));background:color-mix(in srgb,var(--wayon-ink,#18181b) 6%,var(--card))}
+    .fb-rail-item.is-active{background:var(--card);border-color:var(--line-strong,rgba(24,24,27,.14));box-shadow:0 1px 4px rgba(15,23,42,.06)}
+    .fb-rail-item.fb-rail-all-mounts{flex-direction:row;align-items:center;justify-content:space-between;padding:9px 11px;margin-bottom:2px;border:1px dashed var(--line-strong,rgba(24,24,27,.16));background:transparent}
+    .fb-rail-item.fb-rail-all-mounts.is-active{border-style:solid;border-color:var(--line-strong,rgba(24,24,27,.22));background:var(--card)}
     .fb-rail-all-label{font-size:12.5px;font-weight:650;color:var(--fg)}
     .fb-rail-row1{display:flex;align-items:center;gap:6px;min-width:0}
-    .fb-rail-row1 input[type=checkbox]{width:15px;height:15px;margin:0;accent-color:var(--wayon-ink,#18181b);cursor:pointer;flex:none}
-    .fb-rail-row1 .vx-no{min-width:28px;height:22px;padding:0 6px;font-size:11.5px;border-radius:7px;flex:none;display:inline-flex;align-items:center;justify-content:center}
-    .fb-rail-row1 .fb-chip{font-size:10.5px;padding:1px 6px;line-height:1.4;flex:none}
+    .fb-rail-row1 input[type=checkbox]{width:14.5px;height:14.5px;margin:0;accent-color:var(--wayon-ink,#18181b);cursor:pointer;flex:none}
+    .fb-rail-row1 .vx-no{min-width:26px;height:20px;padding:0 5px;font-size:11px;font-weight:650;border-radius:6px;flex:none;display:inline-flex;align-items:center;justify-content:center}
+    .fb-rail-row1 .fb-chip{font-size:10.5px;padding:1px 6px;line-height:1.35;flex:none}
     .fb-rail-row1 .vx-when{margin-left:auto;font-size:11.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
-    .fb-rail-row1 .vx-when small{font-size:10.5px;margin-left:3px;opacity:.85}
-    .fb-rail-title{font-size:12.5px;font-weight:580;color:var(--fg);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .fb-rail-row3{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;flex-wrap:wrap}
-    .fb-rail-counts{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:0}
+    .fb-rail-row1 .vx-when small{font-size:10.5px;margin-left:3px;opacity:.82}
+    .fb-rail-row2{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;min-height:22px}
+    .fb-rail-counts{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:0;white-space:nowrap}
     .fb-rail-tags{display:inline-flex;align-items:center;gap:4px;margin-left:auto;flex:none}
-    .fb-rail-tags .fb-pill{font-size:10.5px;padding:1px 6px;line-height:1.45}
+    .fb-rail-counts .fb-pill,.fb-rail-tags .fb-pill{font-size:10.5px;padding:1px 6px;line-height:1.4}
     .fb-rail-tags .vx-pick-wrong-btn{height:22px;padding:0 7px;font-size:10.5px;border-radius:6px}
-    .fb-rail-tags .fb-vlesson-copy.fb-icon-btn,.fb-rail-tags .fb-vlesson-dispatch.fb-icon-btn{width:26px;min-width:26px;height:26px;min-height:26px}
-    .fb-rail-tags .fb-vlesson-copy.fb-icon-btn svg,.fb-rail-tags .fb-vlesson-dispatch.fb-icon-btn svg{width:13.5px;height:13.5px}
+    .fb-rail-tags .fb-vlesson-copy.fb-icon-btn,.fb-rail-tags .fb-vlesson-dispatch.fb-icon-btn{width:24px;min-width:24px;height:24px;min-height:24px;border-radius:7px;background:transparent;box-shadow:none}
+    .fb-rail-tags .fb-vlesson-copy.fb-icon-btn svg,.fb-rail-tags .fb-vlesson-dispatch.fb-icon-btn svg{width:13px;height:13px}
     @media (hover:hover) and (pointer:fine){
+      .fb-vocab-subjects .fb-btn:not(.on):hover{background:color-mix(in srgb,var(--fg,#18181b) 6%,transparent);color:var(--fg)}
+      .fb-vocab-filters .fb-btn:not(.on):hover{color:var(--fg)}
+      .fb-rail-item:not(.is-active):hover{background:color-mix(in srgb,var(--card) 82%,transparent)}
       .fb-rail-item:not(.is-active) .fb-rail-tags :is(.fb-vlesson-copy,.fb-vlesson-dispatch){opacity:0;transition:opacity .14s ease}
       .fb-rail-item:hover .fb-rail-tags :is(.fb-vlesson-copy,.fb-vlesson-dispatch),.fb-rail-item:focus-within .fb-rail-tags :is(.fb-vlesson-copy,.fb-vlesson-dispatch),.fb-rail-item .fb-vlesson-copy[data-copied="1"]{opacity:1}
-      .fb-rail-item.is-active .fb-rail-tags :is(.fb-vlesson-copy,.fb-vlesson-dispatch){opacity:.9}
+      .fb-rail-item.is-active .fb-rail-tags :is(.fb-vlesson-copy,.fb-vlesson-dispatch){opacity:.86}
+      .fb-rail-tags :is(.fb-vlesson-copy,.fb-vlesson-dispatch):hover{background:color-mix(in srgb,var(--fg,#18181b) 7%,transparent);color:var(--fg)}
+      .fb-stage-mount-link:hover{background:color-mix(in srgb,var(--fg,#18181b) 9%,transparent);color:var(--fg)}
     }
     /* Right stage canvas */
-    .fb-recite-stage{display:flex;flex-direction:column;border-radius:var(--wayon-r-card,18px);border:1px solid var(--line);background:var(--card);box-shadow:0 2px 10px rgba(15,23,42,.04);min-width:0;overflow:hidden;container-type:inline-size}
-    .fb-stage-head{display:flex;flex-direction:column;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--apple-glass-bar-top,var(--card)) 0%,var(--apple-glass-bar-bot,color-mix(in srgb,var(--code-bg) 42%,var(--card))) 100%);min-width:0}
+    .fb-recite-stage{display:flex;flex-direction:column;border-radius:16px;border:1px solid var(--line);background:var(--card);box-shadow:none;min-width:0;overflow:hidden;container-type:inline-size}
+    .fb-stage-head{display:flex;flex-direction:column;gap:8px;padding:12px 16px 0;border-bottom:1px solid var(--line);background:var(--card);min-width:0}
+    .fb-stage-head:not(:has(.fb-stage-head-sub:not([hidden]))){padding-bottom:12px}
     .fb-stage-head-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-width:0}
-    .fb-stage-title-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;flex:1 1 240px}
-    .fb-stage-title{margin:0;font-size:15.5px;font-weight:700;color:var(--fg);letter-spacing:-.01em;line-height:1.3;overflow-wrap:anywhere}
+    .fb-stage-title-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;flex:1 1 220px}
+    .fb-stage-title{margin:0;font-size:15.5px;font-weight:680;color:var(--fg);letter-spacing:-.015em;line-height:1.3;overflow-wrap:anywhere}
     .fb-stage-meta{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+    .fb-stage-mount-link{appearance:none;display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 8px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--code-bg) 70%,transparent);color:var(--fg-secondary,var(--muted));font:550 11px/1 var(--sans);cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums;transition:background-color .14s cubic-bezier(.23,1,.32,1),color .14s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}
+    .fb-stage-mount-link:active{transform:scale(.97)}
     .fb-stage-acts{display:inline-flex;align-items:center;gap:6px;flex:none;flex-wrap:wrap}
-    .fb-stage-acts .fb-btn{min-height:30px;height:30px;padding:0 11px;font-size:12px;font-weight:600;border-radius:999px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+    .fb-stage-acts .fb-btn{min-height:30px;height:30px;padding:0 11px;font-size:12px;font-weight:600;border-radius:999px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:background-color .15s cubic-bezier(.23,1,.32,1),color .15s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}
+    .fb-stage-acts .fb-btn:active{transform:scale(.97)}
     .fb-stage-acts .fb-btn svg{width:14px;height:14px;flex:none}
     .fb-stage-acts .fb-btn.pri{background:var(--wayon-ink,#18181b);border-color:var(--wayon-ink,#18181b);color:var(--wayon-ink-fg,#fff)}
-    .fb-stage-acts .fb-icon-btn{width:30px;min-width:30px;height:30px;min-height:30px}
+    .fb-stage-acts .fb-icon-btn{width:30px;min-width:30px;height:30px;min-height:30px;background:transparent;box-shadow:none;color:var(--muted)}
     .fb-stage-acts .fb-icon-btn svg{width:15px;height:15px}
-    .fb-stage-head-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0}
+    .fb-stage-head-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0;padding-top:2px}
     .fb-stage-head-sub[hidden]{display:none!important}
-    .fb-stage-scope-toggle{margin-left:auto;flex:none}
+    .fb-stage-scope-toggle{margin-left:auto;margin-bottom:6px;flex:none}
     .fb-stage-body{display:flex;flex-direction:column;min-width:0;background:var(--card)}
     .fb-stage-body.has-dock{padding-bottom:76px}
     .fb-stage-body .fb-sat-card{margin:12px 14px 14px}
     .fb-stage-body .fb-vocab-list{border:0;border-radius:0;background:transparent}
-    .fb-stage-empty{padding:36px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--muted);font-size:13px}
-    .fb-stage-empty .fb-btn{min-height:32px;height:32px;padding:0 14px;font-size:12.5px;border-radius:999px}
-    .fb-pill.lm-count-pill{background:rgba(0,113,227,.1);color:#0058b3;border:1px solid rgba(0,113,227,.16);font-size:11px;padding:2px 7px;white-space:nowrap}
+    .fb-stage-empty{padding:38px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+    .fb-stage-empty-sub{font-size:12px;color:var(--muted);opacity:.78;line-height:1.45}
+    .fb-stage-empty .fb-btn{min-height:32px;height:32px;padding:0 14px;font-size:12.5px;border-radius:999px;margin-top:4px}
+    .fb-pill.lm-count-pill{background:var(--code-bg);color:var(--fg-secondary,var(--muted));border:1px solid var(--line);font-size:11px;padding:2px 7px;white-space:nowrap}
     .fb-vlesson-mounts{padding:12px 14px 14px}
     .fb-vlesson-mounts>.lm-section{margin-top:0;padding-top:0;border-top:0}
-    .fb-stage-body:has(.fb-vlesson-mounts) .fb-stage-words{border-top:1px dashed var(--line-strong,rgba(30,30,40,.14))}
-    .fb-vocab-mounts-flat{display:flex;flex-direction:column;gap:10px;padding:12px 14px 14px}
+    .fb-vocab-mounts-flat{display:flex;flex-direction:column;gap:10px;padding:14px}
     .fb-vocab-mounts-flat-head{display:flex;align-items:center;gap:6px;padding:0 2px;font-size:12.5px;font-weight:650;color:var(--fg-secondary,var(--muted))}
     .fb-vocab-mounts-flat>.lm-section,.fb-vocab-mount-flat-item>.lm-section{margin-top:0;padding-top:0;border-top:0}
-    /* Quiz panel 挂载 tab */
+    /* Quiz panel 挂载 tab (compact 3-row cards) */
     .vq-mount-pane{display:flex;flex-direction:column;gap:8px;min-width:0}
-    .vq-mount-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:2px 2px 0}
-    .vq-mount-meta{font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
-    .vq-mount-head-acts{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
-    .vq-mount-select{max-width:210px;min-height:28px;height:28px;padding:0 8px;border:1px solid var(--line-strong,rgba(24,24,27,.14));border-radius:999px;background:var(--card);color:var(--fg);font:12px var(--sans)}
-    .vq-mount-add-btn{min-height:28px;height:28px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+    .vq-mount-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 2px 0}
+    .vq-mount-meta{font-size:12px;font-weight:580;color:var(--muted);font-variant-numeric:tabular-nums}
+    .vq-mount-head-acts{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+    .vq-mount-add-btn{min-height:28px;height:28px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;transition:background-color .15s cubic-bezier(.23,1,.32,1),color .15s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}
+    .vq-mount-add-btn:active{transform:scale(.97)}
     .vq-mount-add-btn svg{width:13px;height:13px;flex:none}
     .vq-mount-list{display:flex;flex-direction:column;gap:8px}
-    .vq-mount-card{padding:10px 12px;gap:6px}
-    .vq-mount-card-acts{display:inline-flex;align-items:center;gap:6px;flex:none;flex-wrap:wrap}
-    .vq-mount-card-acts .fb-btn{min-height:28px;height:28px;padding:0 10px;font-size:12px;font-weight:600;border-radius:999px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+    .vq-mount-card{padding:11px 12px;gap:7px;box-shadow:none}
+    .vq-mount-card .lm-card-row{flex-direction:column;align-items:stretch;gap:7px}
+    .vq-mount-card .lm-card-main{flex:none;gap:5px}
+    .vq-mount-card-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:2px}
+    .vq-mount-card-acts .fb-btn{min-height:28px;height:28px;padding:0 11px;font-size:12px;font-weight:600;border-radius:999px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;transition:background-color .15s cubic-bezier(.23,1,.32,1),color .15s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}
+    .vq-mount-card-acts .fb-btn:active{transform:scale(.97)}
     .vq-mount-card-acts .fb-btn svg{width:13px;height:13px;flex:none}
     .vq-mount-card-acts .fb-btn.pri{background:var(--wayon-ink,#18181b);border-color:var(--wayon-ink,#18181b);color:var(--wayon-ink-fg,#fff)}
-    .vq-mount-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 14px;border:1px dashed var(--line-strong,rgba(24,24,27,.16));border-radius:14px;color:var(--muted);font-size:12.5px;text-align:center}
+    .vq-mount-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 14px;border:1px dashed var(--line-strong,rgba(24,24,27,.16));border-radius:12px;color:var(--muted);font-size:12.5px;text-align:center}
     @media(prefers-color-scheme:dark){
-      :root:not([data-theme="light"]) .fb-pill.lm-count-pill{background:rgba(100,176,255,.18);color:#93c5fd;border-color:rgba(100,176,255,.28)}
+      :root:not([data-theme="light"]) .fb-pill.lm-count-pill{background:rgba(255,255,255,.08);color:rgba(255,255,255,.78);border-color:rgba(255,255,255,.12)}
       :root:not([data-theme="light"]) .fb-recite-rail{background:color-mix(in srgb,var(--card) 58%,var(--bg,#000))}
       :root:not([data-theme="light"]) .fb-student-menu{background:rgba(36,36,38,.94);border-color:rgba(255,255,255,.16)}
+      :root:not([data-theme="light"]) .fb-stage-mount-link{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:rgba(255,255,255,.78)}
     }
-    :root[data-theme="dark"] .fb-pill.lm-count-pill{background:rgba(100,176,255,.18);color:#93c5fd;border-color:rgba(100,176,255,.28)}
+    :root[data-theme="dark"] .fb-pill.lm-count-pill{background:rgba(255,255,255,.08);color:rgba(255,255,255,.78);border-color:rgba(255,255,255,.12)}
     :root[data-theme="dark"] .fb-recite-rail{background:color-mix(in srgb,var(--card) 58%,var(--bg,#000))}
     :root[data-theme="dark"] .fb-student-menu{background:rgba(36,36,38,.94);border-color:rgba(255,255,255,.16)}
+    :root[data-theme="dark"] .fb-stage-mount-link{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:rgba(255,255,255,.78)}
+    @media(prefers-reduced-motion:reduce){
+      .fb-vocab-subjects .fb-btn,.fb-vocab-filters .fb-btn,.fb-rail-item,.fb-stage-mount-link,.fb-stage-acts .fb-btn,.vq-mount-add-btn,.vq-mount-card-acts .fb-btn{transition:none!important}
+    }
     @media(max-width:899px){
       .fb-head.fb-topbar:has(.fb-student-switcher){flex-wrap:wrap;row-gap:8px;padding:8px 10px;border-radius:18px}
       .fb-head.fb-topbar:has(.fb-student-switcher) .fb-topbar-right{width:100%;margin-left:0}
       .fb-head.fb-topbar:has(.fb-student-switcher) .fb-top-search{flex:1 1 auto;min-width:0;width:auto!important;max-width:none!important}
-      .fb-recite-toolbar{flex-wrap:wrap;padding:7px 10px;border-radius:16px;gap:6px}
+      .fb-recite-toolbar{flex-wrap:wrap;padding:0 2px 8px;gap:8px}
       .fb-recite-toolbar-left{width:100%}
-      .fb-recite-toolbar-right{width:100%;margin-left:0;justify-content:space-between}
+      .fb-recite-toolbar-right{width:100%;margin-left:0;justify-content:flex-end}
       .fb-recite-split{display:flex;flex-direction:column;align-items:stretch;gap:10px}
       .fb-recite-rail{position:static;max-height:none;width:100%;flex:none;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:6px;gap:7px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
       .fb-recite-rail::-webkit-scrollbar{display:none}
       .fb-recite-stage{width:100%;flex:none}
-      .fb-rail-item{flex:0 0 218px;min-width:206px;padding:8px 10px;background:var(--card);border-color:var(--line)}
-      .fb-rail-item.fb-rail-all-mounts{flex:0 0 auto;min-width:142px;margin-bottom:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}
-      .fb-stage-head{padding:10px 12px}
+      .fb-rail-item{flex:0 0 198px;min-width:186px;padding:8px 10px;background:var(--card);border-color:var(--line)}
+      .fb-rail-item.fb-rail-all-mounts{flex:0 0 auto;min-width:124px;margin-bottom:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}
+      .fb-stage-head{padding:10px 12px 0}
+      .fb-stage-head:not(:has(.fb-stage-head-sub:not([hidden]))){padding-bottom:10px}
       .fb-stage-scope-toggle{margin-left:0}
     }
     .fb-vocab-addbar{margin-bottom:10px;padding:12px 14px;border:1px dashed var(--line-strong);border-radius:var(--wayon-r-card,18px);background:var(--card);display:flex;flex-direction:column;gap:10px}
@@ -5044,6 +5066,14 @@
     .fb-vrow-pos-cell{display:flex;align-items:center;min-width:0}
     .fb-vrow-pos-empty{font-size:12px;color:var(--muted);opacity:.45}
     .fb-vrow-mean-cell{min-width:0;display:flex;flex-direction:column;gap:2px}
+    .fb-vrow.fb-vrow-table.is-sentence{align-items:center}
+    .fb-vrow.fb-vrow-table.is-sentence>.fb-vrow-prof{justify-content:flex-end}
+    .fb-vrow.fb-vrow-table.is-sentence>.fb-vrow-acts{justify-content:flex-end}
+    .fb-vrow-sentence-cell{grid-column:3 / 6;min-width:0;display:flex;flex-direction:column;gap:4px;padding:1px 0 1px 10px;border-left:2px solid var(--line-strong,rgba(24,24,27,.14))}
+    .fb-vrow-sentence-main{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;min-width:0}
+    .fb-vrow-sentence-tag{flex:none;display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:5px;background:var(--code-bg);color:var(--muted);font-size:10.5px;font-weight:600;line-height:1;letter-spacing:.01em}
+    .fb-vrow-sentence-text{font-size:13.5px;font-weight:560;line-height:1.55;color:var(--fg);overflow-wrap:anywhere;min-width:0;flex:1 1 200px}
+    .fb-vrow-sentence-sub{display:flex;flex-direction:column;gap:2px}
     .fb-vrow.fb-vrow-table .fb-vrow-prof{justify-content:flex-end}
     .fb-vrow.fb-vrow-table .fb-vrow-acts{justify-content:flex-end}
     .vx-dispatch-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
@@ -5160,6 +5190,9 @@
       .fb-vrow.fb-vrow-table .fb-vrow-mean-cell{grid-column:2/4;grid-row:3}
       .fb-vrow.fb-vrow-table .fb-vrow-prof{grid-column:2/4;grid-row:4;justify-content:flex-start}
       .fb-vrow.fb-vrow-table .fb-vrow-acts{grid-column:4;grid-row:1/3;opacity:1}
+      .fb-vrow.fb-vrow-table.is-sentence .fb-vrow-sentence-cell{grid-column:2/5;grid-row:2;margin-top:2px}
+      .fb-vrow.fb-vrow-table.is-sentence .fb-vrow-prof{grid-column:2/5;grid-row:3;justify-content:flex-start;margin-top:2px}
+      .fb-vrow.fb-vrow-table.is-sentence .fb-vrow-acts{grid-column:4;grid-row:1;opacity:1}
       .fb-vrow-prof{grid-column:2;justify-self:start}.fb-vrow-src{grid-column:2;justify-self:start}
       .fb-vrow-acts{grid-column:3;grid-row:1/3;opacity:1}
     }
@@ -5377,7 +5410,7 @@
   // ---------- 课堂反馈 & 资料（词库 / 美文）panel ----------
   let open = false, root = null, view = 'today', learnerOpen = null, collectDay = '', learnerSubject = '', learnerQuery = '', panelRenderSeq = 0;
   let libraryOpen = false, libraryRoot = null, libraryView = 'vocab', libraryRenderSeq = 0;
-  let vocabGroupOpen = null, vocabScope = 'active', vocabScopeTouched = false, vocabQuery = '', vocabDetailQuery = '', vocabDetailSource = '__ALL__', vocabDetailMode = 'lesson', vocabDetailFilter = 'all', vocabDetailContentType = 'all', vocabDetailActiveSlot = '', vocabDetailStatusScope = 'all', vocabDetailSubject = '', vocabDetailLimit = 150, highlightLessonId = '';
+  let vocabGroupOpen = null, vocabScope = 'active', vocabScopeTouched = false, vocabQuery = '', vocabDetailQuery = '', vocabDetailSource = '__ALL__', vocabDetailMode = 'lesson', vocabDetailFilter = 'all', vocabDetailContentType = 'word', vocabDetailActiveSlot = '', vocabDetailStatusScope = 'lesson', vocabDetailSubject = '', vocabDetailLimit = 150, highlightLessonId = '';
   let calOpen = false, calMonth = '', auditChecklistOpen = null, auditTargetYm = '';
   const FEEDBACK_AUDIT_EFFECTIVE_YM = '2026-12';
   const FEEDBACK_AUDIT_EFFECTIVE_DAY = '2026-12-01';
@@ -7308,7 +7341,7 @@
         triggerBtn.dataset.copied = '1';
         clearTimeout(triggerBtn._bundleShareTimer);
         triggerBtn._bundleShareTimer = setTimeout(() => {
-          if (triggerBtn.isConnected) triggerBtn.innerHTML = SVG_ICON.shareLink;
+          if (triggerBtn.isConnected) triggerBtn.innerHTML = SVG_ICON.portalLink;
           delete triggerBtn.dataset.copied;
         }, 1200);
       }
@@ -8963,9 +8996,9 @@
           vocabGroupOpen = g.sig;
           vocabDetailQuery = '';
           vocabDetailSource = '__ALL__';
-          vocabDetailContentType = 'all';
+          vocabDetailContentType = (g.words.length === 0 && (g.sentenceCount || 0) > 0) ? 'sentence_build' : 'word';
           vocabDetailActiveSlot = '';
-          vocabDetailStatusScope = 'all';
+          vocabDetailStatusScope = 'lesson';
           vocabDetailMode = (g.lessons.length || g.mountCount) ? 'lesson' : 'flat';
           vocabDetailFilter = 'all';
           vocabDetailSubject = '';
@@ -9188,6 +9221,16 @@
       }
     }, true);
   }
+  const isSentenceVocabRow = r => {
+    if (!r) return false;
+    const meta = entryMeta(r);
+    if (meta?.section === '句子' || /句子/.test(String(meta?.section || '')) || /句子/.test(String(meta?.heading || ''))) return true;
+    if (normPos(r.pos)) return false;
+    const txt = String(r.word || '').trim();
+    if (txt.length >= 34) return true;
+    const enWords = txt.split(/\s+/).filter(tok => /[A-Za-z]/.test(tok));
+    return enWords.length >= 6;
+  };
   function renderVocabDetail(group, allGroups, headEl, allWords, restoreFocus, hostEl = null, redrawHost = renderLibraryPanel, allMounts = []) {
     const host = hostEl || libraryRoot || root;
     // Find related group classes if this is a single-student view (e.g. Tiger personal + Tiger&王明泽)
@@ -9286,9 +9329,9 @@
           vocabGroupOpen = g.sig;
           vocabDetailQuery = '';
           vocabDetailSource = '__ALL__';
-          vocabDetailContentType = 'all';
+          vocabDetailContentType = (g.words.length === 0 && (g.sentenceCount || 0) > 0) ? 'sentence_build' : 'word';
           vocabDetailActiveSlot = '';
-          vocabDetailStatusScope = 'all';
+          vocabDetailStatusScope = 'lesson';
           vocabDetailFilter = 'all';
           vocabDetailSubject = '';
           vocabDetailLimit = 150;
@@ -9312,6 +9355,7 @@
     };
     swSearch.oninput = swSearch.onsearch = paintSwitcherList;
 
+    // Detached reference kept so SAT inline add-row updates stay safe without cluttering topbar
     const totalPill = make('span', 'fb-pill', '');
     const sourceBar = make('div', 'fb-seg-sm fb-vocab-sources');
     sourceBar.setAttribute('role', 'group');
@@ -9319,28 +9363,25 @@
     const right = make('div', 'fb-topbar-right fb-search-group');
     right.setAttribute('role', 'search');
     const selActs = make('span', 'fb-row'); selActs.style.gap = '6px'; selActs.style.flexWrap = 'nowrap';
-    const search = prepSearchInput(make('input'), '搜单词 / 释义 / 造句题', '搜单词 / 释义 / 造句题');
+    const search = prepSearchInput(make('input'), '搜单词 / 释义', '搜单词 / 释义');
     search.className = 'fb-search fb-top-search';
     search.value = vocabDetailQuery;
     const addBtn = iconBtn('fb-vocab-add-btn', SVG_ICON.plus, () => { addBarOpen = !addBarOpen; paintAddBar(); }, '新增生词 / 挂载课次', '新增生词 / 挂载课次');
     const orgBtn = iconBtn('fb-organize-btn', SVG_ICON.organize, () => openOrganizeVocab(group.primary), '整理词库', '整理词库');
     right.append(selActs, search, addBtn, orgBtn);
-    head.append(backBtn, switcher, totalPill);
+    head.append(backBtn, switcher);
     if (multiSource) head.append(sourceBar);
     head.append(right);
 
-    // Single-row compact horizontal primary toolbar
+    // Single-row compact horizontal primary toolbar (disciplines + 写作造句 / 阅读完型 + view switch)
     const toolbar = make('div', 'fb-recite-toolbar');
     const toolbarLeft = make('div', 'fb-recite-toolbar-left');
     const toolbarRight = make('div', 'fb-recite-toolbar-right');
     const subjectBar = make('div', 'fb-vocab-subjects');
-    const kindsSeg = make('div', 'fb-seg-sm fb-vocab-kinds');
-    kindsSeg.setAttribute('role', 'group');
-    kindsSeg.setAttribute('aria-label', '内容类型筛选');
     const viewSlot = make('div');
     viewSlot.style.display = 'contents';
     toolbarLeft.append(subjectBar);
-    toolbarRight.append(kindsSeg, viewSlot);
+    toolbarRight.append(viewSlot);
     toolbar.append(toolbarLeft, toolbarRight);
 
     // Master-Detail Split Workspace
@@ -9391,7 +9432,7 @@
       ];
       return parts.some(p => String(p || '').toLowerCase().includes(q));
     };
-    const currentSentenceMounts = () => {
+    const currentMountsByType = mountTypeKey => {
       const pickedSources = vocabDetailSource === '__ALL__' ? sources : sources.filter(s => s.key === vocabDetailSource);
       const lessonIdSet = new Set();
       const bucketSet = new Set();
@@ -9402,7 +9443,7 @@
       const seen = new Set();
       const out = [];
       for (const m of (allMounts || [])) {
-        if (!m || m.archived_at || String(m.mount_type || '') !== 'sentence_build' || seen.has(m.id)) continue;
+        if (!m || m.archived_at || String(m.mount_type || '') !== mountTypeKey || seen.has(m.id)) continue;
         const hit = (m.lesson_id && lessonIdSet.has(m.lesson_id)) || (m.learner && bucketSet.has(m.learner));
         if (!hit) continue;
         seen.add(m.id);
@@ -9413,6 +9454,7 @@
         lessonById.get(b.lesson_id) || {lesson_date: b.lesson_date, lesson_code: b.lesson_code, id: b.id}
       ));
     };
+    const currentSentenceMounts = () => currentMountsByType('sentence_build');
     const mountStatusBadge = mountsList => {
       if (!mountsList.length) return {cls: '', text: '待考察'};
       if (mountsList.some(m => m.status === 'needs_review')) return {cls: 'bad', text: '待复查'};
@@ -9485,13 +9527,14 @@
         title: mountsList[0].title || '',
       };
       const scopedIds = Array.isArray(filterMountIds) ? filterMountIds : mountsList.map(m => m.id).filter(Boolean);
+      const mountTypes = [...new Set(mountsList.map(m => String(m?.mount_type || '')).filter(Boolean))];
       if (typeof globalThis.wayonLessonMounts?.mountIntoLesson === 'function') {
         void globalThis.wayonLessonMounts.mountIntoLesson(containerEl, targetLesson, {
           client: client(),
           mode,
           getOwnerId: () => activeOwner,
           flash,
-          filterTypes: ['sentence_build'],
+          filterTypes: mountTypes.length ? mountTypes : ['sentence_build'],
           filterMountIds: scopedIds.length ? scopedIds : undefined,
           hideTrigger: true,
           hideWhenEmpty: true,
@@ -9780,19 +9823,19 @@
 
     const paint = () => {
       vocabDetailQuery = search.value;
+      const isSentenceView = vocabDetailContentType === 'sentence_build';
+      const isClozeView = vocabDetailContentType === 'reading_cloze';
+      const isSpecialMountView = isSentenceView || isClozeView;
       const baseRows = currentRows();
-      const baseSentenceMounts = currentSentenceMounts();
-      const baseSentenceCount = baseSentenceMounts.reduce((s, m) => s + mountQuestionCount(m), 0);
-      totalPill.textContent = baseRows.length && baseSentenceCount
-        ? (baseRows.length + ' 词 · ' + baseSentenceCount + ' 造句题')
-        : baseSentenceCount
-          ? (baseSentenceCount + ' 造句题')
-          : (baseRows.length + ' 词');
-      const nextPlaceholder = vocabDetailContentType === 'sentence_build'
+      const baseSentenceMounts = currentMountsByType('sentence_build');
+      const baseClozeMounts = currentMountsByType('reading_cloze');
+      const baseActiveMounts = isClozeView ? baseClozeMounts : baseSentenceMounts;
+      totalPill.textContent = baseRows.length + ' 词';
+      const nextPlaceholder = isSentenceView
         ? '搜题目 / 句型 / 课号'
-        : vocabDetailContentType === 'word'
-          ? '搜单词 / 释义'
-          : '搜单词 / 释义 / 造句题';
+        : isClozeView
+          ? '搜完型题目 / 课号'
+          : '搜单词 / 释义';
       search.placeholder = nextPlaceholder;
       search.setAttribute('aria-label', nextPlaceholder);
 
@@ -9804,28 +9847,6 @@
         });
       }
 
-      kindsSeg.textContent = '';
-      [
-        ['all', '全部', null, '同时查看单词与写作造句题'],
-        ['word', '单词', baseRows.length, '仅看单词（隐藏写作造句题与纯造句题课次）'],
-        ['sentence_build', '写作造句题', baseSentenceCount, '仅看写作造句题（直达全部造句卡片与解析）'],
-      ].forEach(([k, label, cnt, tip]) => {
-        const active = vocabDetailContentType === k;
-        const b = btn(active ? 'on' : '', '', () => {
-          if (vocabDetailContentType === k) return;
-          vocabDetailContentType = k;
-          vocabDetailActiveSlot = '';
-          if (k === 'sentence_build') vocabDetailFilter = 'all';
-          vocabDetailLimit = 150;
-          paint();
-        }, undefined, tip);
-        b.dataset.kind = k;
-        b.setAttribute('aria-pressed', active ? 'true' : 'false');
-        b.append(document.createTextNode(label));
-        if (cnt !== null) b.append(make('span', 'fb-seg-cnt', String(cnt)));
-        kindsSeg.append(b);
-      });
-
       const dayStr = today();
       const subjStats = new Map();
       for (const r of baseRows) {
@@ -9833,72 +9854,74 @@
         const sName = subjectOf(lObj?.subject || r.subject || '其他');
         const lDay = String(lObj?.lesson_date || r.lesson_date || '');
         let st = subjStats.get(sName);
-        if (!st) { st = {name: sName, count: 0, sCount: 0, latest: ''}; subjStats.set(sName, st); }
+        if (!st) { st = {name: sName, count: 0, latest: ''}; subjStats.set(sName, st); }
         st.count++;
         if (lDay > st.latest) st.latest = lDay;
       }
-      for (const m of baseSentenceMounts) {
-        const lObj = m.lesson_id ? lessonById.get(m.lesson_id) : null;
-        const sName = mountSubjectOf(m);
-        const lDay = String(lObj?.lesson_date || m.lesson_date || '');
-        let st = subjStats.get(sName);
-        if (!st) { st = {name: sName, count: 0, sCount: 0, latest: ''}; subjStats.set(sName, st); }
-        st.sCount += mountQuestionCount(m);
-        if (lDay > st.latest) st.latest = lDay;
-      }
-      const visibleSubjStats = [...subjStats.values()].filter(st => {
-        if (vocabDetailContentType === 'word') return st.count > 0;
-        if (vocabDetailContentType === 'sentence_build') return st.sCount > 0;
-        return st.count > 0 || st.sCount > 0;
-      });
-      const sortedSubjects = visibleSubjStats.sort((a, b) => {
-        if (vocabDetailContentType === 'sentence_build') return b.latest.localeCompare(a.latest) || b.sCount - a.sCount || a.name.localeCompare(b.name, 'zh');
-        return b.latest.localeCompare(a.latest) || b.count - a.count || a.name.localeCompare(b.name, 'zh');
-      });
+      const sortedSubjects = [...subjStats.values()]
+        .filter(st => st.count > 0)
+        .sort((a, b) => b.latest.localeCompare(a.latest) || b.count - a.count || a.name.localeCompare(b.name, 'zh'));
       const subjects = sortedSubjects.map(s => s.name);
-      if (vocabDetailSubject && !subjects.includes(vocabDetailSubject)) vocabDetailSubject = '';
+      if (!isSpecialMountView && vocabDetailSubject && !subjects.includes(vocabDetailSubject)) vocabDetailSubject = '';
 
       subjectBar.textContent = '';
+      subjectBar.hidden = false;
+      const mkWordSubjBtn = (val, label, tip) => {
+        const active = !isSpecialMountView && vocabDetailSubject === val;
+        const b = btn('fb-btn' + (active ? ' on' : ''), label, () => {
+          vocabDetailContentType = 'word';
+          vocabDetailSubject = val;
+          vocabDetailActiveSlot = '';
+          vocabDetailLimit = 150;
+          paint();
+        }, undefined, tip);
+        b.dataset.subject = val;
+        b.dataset.kind = 'word';
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        return b;
+      };
       if (sortedSubjects.length >= 1) {
-        subjectBar.hidden = false;
-        const mkSubjBtn = (val, label, countText, tip) => {
-          const b = btn('fb-btn' + (vocabDetailSubject === val ? ' on' : ''), '', () => {
-            vocabDetailSubject = val;
-            vocabDetailActiveSlot = '';
-            vocabDetailLimit = 150;
-            paint();
-          }, undefined, tip);
-          b.dataset.subject = val;
-          b.append(document.createTextNode(label), make('span', 'fb-subj-cnt', String(countText)));
-          return b;
-        };
-        const allSubjCount = vocabDetailContentType === 'sentence_build' ? baseSentenceCount : baseRows.length;
-        subjectBar.append(mkSubjBtn('', '全部学科', allSubjCount, '查看该学生全部学科内容'));
+        subjectBar.append(mkWordSubjBtn('', '全部学科', '查看该学生全部学科单词'));
         sortedSubjects.forEach(s => {
-          const cntText = vocabDetailContentType === 'sentence_build'
-            ? s.sCount
-            : (s.count > 0 ? s.count : (s.sCount + '题'));
-          const tipText = vocabDetailContentType === 'sentence_build'
-            ? ('仅看「' + s.name + '」写作造句题（共 ' + s.sCount + ' 题）')
-            : (s.count > 0 ? ('仅看「' + s.name + '」内容（共 ' + s.count + ' 词' + (vocabDetailContentType === 'all' && s.sCount ? ' · ' + s.sCount + ' 造句题' : '') + '）') : ('仅看「' + s.name + '」写作造句题（共 ' + s.sCount + ' 题）'));
-          subjectBar.append(mkSubjBtn(s.name, s.name, cntText, tipText));
+          subjectBar.append(mkWordSubjBtn(s.name, s.name, '仅看「' + s.name + '」单词'));
         });
-      } else {
-        subjectBar.hidden = true;
+        const sep = make('span', 'fb-subj-sep');
+        sep.setAttribute('aria-hidden', 'true');
+        subjectBar.append(sep);
       }
+      const mkMountTabBtn = (subjKey, kindKey, label, tip) => {
+        const active = vocabDetailContentType === kindKey;
+        const b = btn('fb-btn' + (active ? ' on' : ''), label, () => {
+          if (vocabDetailContentType === kindKey) return;
+          vocabDetailContentType = kindKey;
+          vocabDetailSubject = '';
+          vocabDetailActiveSlot = '';
+          vocabDetailFilter = 'all';
+          vocabDetailLimit = 150;
+          paint();
+        }, undefined, tip);
+        b.dataset.subject = subjKey;
+        b.dataset.kind = kindKey;
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        return b;
+      };
+      subjectBar.append(
+        mkMountTabBtn('__SENTENCE__', 'sentence_build', '写作造句', '查看写作造句题与解析'),
+        mkMountTabBtn('__CLOZE__', 'reading_cloze', '阅读完型', '查看阅读完型题目')
+      );
 
-      const subjectRows = vocabDetailSubject
+      const subjectRows = (!isSpecialMountView && vocabDetailSubject)
         ? baseRows.filter(r => {
             const lObj = r.lesson_id ? lessonById.get(r.lesson_id) : null;
             return subjectOf(lObj?.subject || r.subject || '其他') === vocabDetailSubject;
           })
         : baseRows;
-      const subjectMounts = vocabDetailSubject
-        ? baseSentenceMounts.filter(m => mountSubjectOf(m) === vocabDetailSubject)
-        : baseSentenceMounts;
 
-      const hasAnyLesson = baseRows.some(r => r.lesson_id && lessonById.has(r.lesson_id))
-        || baseSentenceMounts.some(m => m.lesson_id && lessonById.has(m.lesson_id));
+      const hasAnyLesson = isSentenceView
+        ? baseSentenceMounts.some(m => m.lesson_id && lessonById.has(m.lesson_id))
+        : isClozeView
+          ? baseClozeMounts.some(m => m.lesson_id && lessonById.has(m.lesson_id))
+          : baseRows.some(r => r.lesson_id && lessonById.has(r.lesson_id));
       const activeMode = (vocabDetailMode === 'lesson' && hasAnyLesson) ? 'lesson' : 'flat';
 
       viewSlot.textContent = '';
@@ -9919,21 +9942,34 @@
         return true;
       };
       const rawQ = search.value.trim();
-      const searchMatchedWords = vocabDetailContentType === 'sentence_build'
+      const searchMatchedWords = isSpecialMountView
         ? []
         : subjectRows.filter(r => matchWordQuery(r, rawQ));
       const filtered = searchMatchedWords.filter(matchStatus);
-      const includeMounts = vocabDetailContentType === 'sentence_build'
-        || (vocabDetailContentType === 'all' && vocabDetailFilter === 'all');
-      const filteredMounts = includeMounts
-        ? subjectMounts.filter(m => matchMountQuery(m, rawQ))
+      const filteredMounts = isSpecialMountView
+        ? baseActiveMounts.filter(m => matchMountQuery(m, rawQ))
         : [];
-      const railIncludeMounts = vocabDetailContentType === 'sentence_build' || vocabDetailContentType === 'all';
-      const railMounts = railIncludeMounts ? subjectMounts.filter(m => matchMountQuery(m, rawQ)) : [];
+      const railMounts = isSpecialMountView ? filteredMounts : [];
+
+      const linkedMountsForBucket = b => {
+        if (!b || !baseSentenceMounts.length) return [];
+        const lIds = new Set((b.lessons || []).map(l => l?.id).filter(Boolean));
+        if (b.lessonObj?.id) lIds.add(b.lessonObj.id);
+        const code = b.lessonObj ? displayLessonBadge(b.lessonObj).code : (b.badgeInfo?.code || '');
+        const seen = new Set();
+        return baseSentenceMounts.filter(m => {
+          if (!m || seen.has(m.id)) return false;
+          const hit = (m.lesson_id && lIds.has(m.lesson_id)) || (code && m.lesson_code === code);
+          if (!hit) return false;
+          seen.add(m.id);
+          return true;
+        });
+      };
 
       const buildVocabRow = (r, onSelectionChange, opts = {}) => {
         const isTable = Boolean(opts.tableMode);
-        const row = make('div', 'fb-vrow' + (isTable ? ' fb-vrow-table' : '') + (selectedIds.has(r.id) ? ' is-picked' : ''));
+        const isSentRow = isTable && isSentenceVocabRow(r);
+        const row = make('div', 'fb-vrow' + (isTable ? ' fb-vrow-table' : '') + (isSentRow ? ' is-sentence' : '') + (selectedIds.has(r.id) ? ' is-picked' : ''));
         row.dataset.wordId = r.id;
         row._vocabRow = r;
         const cb = make('input'); cb.type = 'checkbox'; cb.checked = selectedIds.has(r.id); cb.setAttribute('aria-label', '选择 ' + r.word);
@@ -9992,7 +10028,20 @@
           }, '归档生词', '归档隐藏此词')
         );
 
-        if (isTable) {
+        if (isSentRow) {
+          const noCell = make('span', 'fb-vrow-no', String(opts.index || ''));
+          const sentCell = make('div', 'fb-vrow-sentence-cell');
+          const sentMain = make('div', 'fb-vrow-sentence-main');
+          sentMain.append(make('span', 'fb-vrow-sentence-tag', '例句'), make('span', 'fb-vrow-sentence-text', r.word));
+          sentCell.append(sentMain);
+          if (r.meaning || notes.length) {
+            const sub = make('div', 'fb-vrow-sentence-sub');
+            if (r.meaning) sub.append(make('div', 'fb-vrow-mean', r.meaning));
+            if (notes.length) sub.append(make('div', 'fb-vrow-notes', notes.join('\n')));
+            sentCell.append(sub);
+          }
+          row.append(cb, noCell, sentCell, prof, acts);
+        } else if (isTable) {
           const noCell = make('span', 'fb-vrow-no', String(opts.index || ''));
           const wHead = make('div', 'fb-vrow-head');
           wHead.append(make('b', '', r.word));
@@ -10176,18 +10225,26 @@
 
       const renderStageStatusControls = (activeBucketRows = []) => {
         const subRow = make('div', 'fb-stage-head-sub');
-        const showStatusPills = vocabDetailContentType !== 'sentence_build';
+        const showStatusPills = !isSpecialMountView;
         filterBar.textContent = '';
         filterBar.hidden = !showStatusPills;
         scopeToggle.textContent = '';
         scopeToggle.hidden = true;
         if (showStatusPills) {
+          const isLessonScoped = isLessonSplit && vocabDetailStatusScope === 'lesson';
+          const countBase = isLessonScoped ? activeBucketRows : searchMatchedWords;
+          const cAll = countBase.length;
+          const cWrong = countBase.filter(r => (r.wrong_count || 0) > 0).length;
+          const cDue = countBase.filter(r => r.due_date && r.due_date <= dayStr).length;
+          const cUnq = countBase.filter(isUnquizzed).length;
+          const cMast = countBase.filter(isMastered).length;
+          const fmtTab = (base, n, alwaysCount = false) => (alwaysCount || n > 0) ? (base + ' ' + n) : base;
           [
-            ['all', '全部 ' + searchMatchedWords.length, '显示全部生词'],
-            ['wrong', '错词 ' + cntWrong, '查看历史答错过的生词（自动跨课次聚合）'],
-            ['due', '到期 ' + cntDue, '查看到期需复习的生词（自动跨课次聚合）'],
-            ['unquizzed', '未抽 ' + cntUnq, '查看尚未抽背过的新词（自动跨课次聚合）'],
-            ['mastered', '已掌握 ' + cntMast, '查看熟练度 ≥ 3 且最近未错的生词'],
+            ['all', fmtTab('全部', cAll, cAll > 0), isLessonScoped ? '显示本节全部生词' : '显示全部生词'],
+            ['wrong', fmtTab('错词', cWrong), '查看历史答错过的生词（自动跨课次聚合）'],
+            ['due', fmtTab('到期', cDue), '查看到期需复习的生词（自动跨课次聚合）'],
+            ['unquizzed', fmtTab('未抽', cUnq), '查看尚未抽背过的新词（自动跨课次聚合）'],
+            ['mastered', fmtTab('已掌握', cMast), '查看熟练度 ≥ 3 且最近未错的生词'],
           ].forEach(([k, label, tip]) => {
             filterBar.append(btnSpan('fb-btn' + (vocabDetailFilter === k ? ' on' : ''), label, () => {
               vocabDetailFilter = k;
@@ -10214,12 +10271,6 @@
       const buildFlatMountsSection = () => {
         if (!filteredMounts.length) return null;
         const wrap = make('div', 'fb-vocab-mounts-flat');
-        if (vocabDetailContentType === 'all') {
-          const headRow = make('div', 'fb-vocab-mounts-flat-head');
-          const totalQ = filteredMounts.reduce((s, m) => s + mountQuestionCount(m), 0);
-          headRow.append(make('span', '', '写作造句题'), make('span', 'fb-pill lm-count-pill', totalQ + ' 题'));
-          wrap.append(headRow);
-        }
         for (const m of filteredMounts) {
           const slot = make('div', 'fb-vocab-mount-flat-item');
           const targetLesson = m.lesson_id ? lessonById.get(m.lesson_id) : null;
@@ -10229,25 +10280,40 @@
         return wrap;
       };
 
-      const renderStageEmpty = (msg, {showMountCta = false, lessonObj = null, showAllScopeBtn = false} = {}) => {
+      const renderStageEmpty = (msg, {subMsg = '', showMountCta = false, lessonObj = null, showAllScopeBtn = false} = {}) => {
         listWrap.className = 'fb-vocab-groups';
         const empty = make('div', 'fb-stage-empty fb-vocab-empty');
         empty.append(make('div', '', msg));
+        if (subMsg) empty.append(make('div', 'fb-stage-empty-sub', subMsg));
         if (showAllScopeBtn) {
           empty.append(btnSpan('fb-btn', '查看跨课次全部（' + filtered.length + '）', () => { vocabDetailStatusScope = 'all'; paint(); }));
         }
         if (showMountCta) {
-          empty.append(btnSpan('fb-btn', '+ 挂载写作造句题', () => openMountModalFor(lessonObj)));
+          empty.append(btnSpan('fb-btn pri', '+ 挂载造句题', () => openMountModalFor(lessonObj)));
         }
         listWrap.append(empty);
       };
 
-      const renderStageTopbar = ({title, code = '', metaText = '', words = [], lessonLabel = '', lessonObj = null, isSatLesson = false, showWordActs = true, showMountBtn = true}) => {
+      const renderStageTopbar = ({title, code = '', metaText = '', words = [], lessonLabel = '', lessonObj = null, isSatLesson = false, showWordActs = true, showMountBtn = true, linkedMountCount = 0, onOpenLinkedMounts = null}) => {
         const top = make('div', 'fb-stage-head-top');
         const tGrp = make('div', 'fb-stage-title-group');
-        tGrp.append(make('h4', 'fb-stage-title', title));
-        if (code) tGrp.append(make('span', 'vx-code-tag', code));
+        const titleEl = make('h4', 'fb-stage-title', title);
+        if (code) {
+          titleEl.title = code;
+          titleEl.dataset.lessonCode = code;
+        }
+        tGrp.append(titleEl);
         if (metaText) tGrp.append(make('span', 'fb-stage-meta', metaText));
+        if (linkedMountCount > 0 && typeof onOpenLinkedMounts === 'function') {
+          const linkBtn = make('button', 'fb-stage-mount-link', '含 ' + linkedMountCount + ' 造句题 →');
+          linkBtn.type = 'button';
+          linkBtn.title = '切换至写作造句栏目并定位该课次';
+          linkBtn.onclick = e => {
+            e?.preventDefault?.(); e?.stopPropagation?.();
+            onOpenLinkedMounts();
+          };
+          tGrp.append(linkBtn);
+        }
         const acts = make('div', 'fb-stage-acts');
         const getTargets = () => {
           const picked = words.filter(r => selectedIds.has(r.id));
@@ -10288,46 +10354,60 @@
           }
         }
         if (showMountBtn) {
-          const addMountBtn = make('button', 'fb-btn fb-stage-add-mount');
+          const isPrimaryMountCta = !showWordActs;
+          const addMountBtn = make('button', 'fb-btn' + (isPrimaryMountCta ? ' pri' : '') + ' fb-stage-add-mount');
           addMountBtn.type = 'button';
           addMountBtn.innerHTML = SVG_ICON.plus;
-          addMountBtn.append(make('span', '', '挂载造句题'));
+          addMountBtn.append(make('span', '', isPrimaryMountCta ? '挂载造句题' : '造句题'));
+          addMountBtn.title = isPrimaryMountCta ? '新增写作造句题' : '为本节挂载造句题';
           addMountBtn.onclick = e => {
             e?.preventDefault?.(); e?.stopPropagation?.();
             openMountModalFor(lessonObj);
           };
           acts.append(addMountBtn);
         }
-        top.append(tGrp, acts);
+        if (acts.children.length) top.append(tGrp, acts);
+        else top.append(tGrp);
         stageHead.append(top);
       };
 
       const renderFlatStage = () => {
-        const isSent = vocabDetailContentType === 'sentence_build';
-        const hasAny = isSent ? filteredMounts.length > 0 : (filtered.length > 0 || (vocabDetailContentType === 'all' && filteredMounts.length > 0));
+        const hasAny = isSpecialMountView ? filteredMounts.length > 0 : filtered.length > 0;
         const totalQ = filteredMounts.reduce((s, m) => s + mountQuestionCount(m), 0);
-        const title = isSent ? '全部写作造句题' : (vocabDetailSubject ? (vocabDetailSubject + ' · 列表') : '全部生词');
-        const metaText = isSent ? (totalQ + ' 题') : (filtered.length + ' 词' + (vocabDetailContentType === 'all' && totalQ ? ' · ' + totalQ + ' 造句题' : ''));
+        const title = isClozeView
+          ? '阅读完型'
+          : isSentenceView
+            ? '全部造句题'
+            : (vocabDetailSubject ? (vocabDetailSubject + ' · 列表') : '全部生词');
+        const metaText = isClozeView
+          ? (totalQ ? totalQ + ' 题' : '')
+          : isSentenceView
+            ? (totalQ + ' 题')
+            : (filtered.length + ' 词');
         renderStageTopbar({
           title,
           metaText,
           words: filtered,
           lessonLabel: vocabDetailSubject || '列表',
           lessonObj: latestStudentLessonObj(),
-          showWordActs: !isSent && filtered.length > 0,
-          showMountBtn: true,
+          showWordActs: !isSpecialMountView && filtered.length > 0,
+          showMountBtn: !isClozeView,
         });
         renderStageStatusControls(searchMatchedWords);
         if (!hasAny) {
           lastVisibleRows = [];
-          const emptyMsg = isSent
-            ? (rawQ ? '未找到匹配的写作造句题' : '当前筛选条件下暂无写作造句题')
-            : '暂无生词';
-          renderStageEmpty(emptyMsg, {showMountCta: isSent && !rawQ});
+          if (isClozeView) {
+            renderStageEmpty('暂无阅读完型题目', {subMsg: '后续添加阅读完型题后将自动展示在这里'});
+          } else {
+            const emptyMsg = isSentenceView
+              ? (rawQ ? '未找到匹配的写作造句题' : '暂无写作造句题')
+              : '暂无生词';
+            renderStageEmpty(emptyMsg, {showMountCta: isSentenceView && !rawQ});
+          }
           paintSelectionBar();
           return;
         }
-        if (isSent) {
+        if (isSpecialMountView) {
           lastVisibleRows = [];
           listWrap.className = 'fb-vocab-groups';
           const fm = buildFlatMountsSection();
@@ -10337,20 +10417,21 @@
         }
         const visible = filtered.slice(0, vocabDetailLimit);
         lastVisibleRows = visible;
-        if (visible.length) {
-          listWrap.className = 'fb-vocab-list';
-          visible.forEach(r => listWrap.append(buildVocabRow(r, null)));
-        } else {
-          listWrap.className = 'fb-vocab-groups';
-        }
+        listWrap.className = 'fb-vocab-list';
+        visible.forEach(r => listWrap.append(buildVocabRow(r, null)));
         if (filtered.length > visible.length) {
           const rem = filtered.length - visible.length;
           moreWrap.append(btnSpan('fb-btn fb-load-more', '加载更多（剩余 ' + rem + ' 词）', () => { vocabDetailLimit += 150; paint(); }));
         }
-        const fm = buildFlatMountsSection();
-        if (fm) (visible.length ? moreWrap : listWrap).append(fm);
         paintSelectionBar();
       };
+
+      if (isClozeView && !filteredMounts.length) {
+        splitWrap.classList.add('is-flat');
+        viewSlot.textContent = '';
+        renderFlatStage();
+        return;
+      }
 
       if (!isLessonSplit) {
         renderFlatStage();
@@ -10359,18 +10440,19 @@
 
       // Master-Detail left rail buckets (flat, no nested <details class="fb-subject">!)
       const railBuckets = buildLessonBuckets(searchMatchedWords, railMounts);
-      const isGlobalAggregate = vocabDetailContentType !== 'sentence_build' && vocabDetailFilter !== 'all' && vocabDetailStatusScope === 'all';
-      if (vocabDetailContentType === 'sentence_build' && !railBuckets.length) {
+      const isGlobalAggregate = !isSpecialMountView && vocabDetailFilter !== 'all' && vocabDetailStatusScope === 'all';
+      if (isSentenceView && !railBuckets.length) {
         vocabDetailActiveSlot = '';
+        splitWrap.classList.add('is-flat');
         renderStageTopbar({
-          title: '写作造句题',
-          metaText: '0 题',
+          title: '写作造句',
+          metaText: '',
           lessonObj: latestStudentLessonObj(),
           showWordActs: false,
           showMountBtn: true,
         });
         renderStageStatusControls([]);
-        renderStageEmpty(rawQ ? '未找到匹配的写作造句题' : '当前筛选条件下暂无写作造句题', {showMountCta: !rawQ});
+        renderStageEmpty(rawQ ? '未找到匹配的写作造句题' : '暂无写作造句题', {showMountCta: !rawQ});
         paintSelectionBar();
         return;
       }
@@ -10380,7 +10462,7 @@
           title: vocabDetailSubject || group.display,
           metaText: '0 词',
           showWordActs: false,
-          showMountBtn: true,
+          showMountBtn: !isClozeView,
         });
         renderStageStatusControls([]);
         renderStageEmpty('暂无生词', {showMountCta: false});
@@ -10389,7 +10471,7 @@
       }
 
       // Ensure valid active slot selection (default to first/newest lesson!)
-      const allowAllMountsSlot = vocabDetailContentType === 'sentence_build' && railMounts.length > 0;
+      const allowAllMountsSlot = isSentenceView && railMounts.length > 0;
       const validSlots = new Set(railBuckets.map(b => b.slotKey));
       if (allowAllMountsSlot) validSlots.add('__ALL_MOUNTS__');
       if (!vocabDetailActiveSlot || !validSlots.has(vocabDetailActiveSlot)) {
@@ -10400,7 +10482,7 @@
       const selectSlot = nextKey => {
         if (!validSlots.has(nextKey)) return;
         vocabDetailActiveSlot = nextKey;
-        if (vocabDetailContentType !== 'sentence_build' && vocabDetailFilter !== 'all' && vocabDetailStatusScope === 'all') {
+        if (!isSpecialMountView && vocabDetailFilter !== 'all' && vocabDetailStatusScope === 'all') {
           vocabDetailStatusScope = 'lesson';
         }
         railCardNodes.forEach(({key, el}) => {
@@ -10411,7 +10493,7 @@
         renderActiveStage();
       };
 
-      // Optional pinned "全部写作造句题" entry at top of rail in sentence_build mode
+      // Optional pinned "全部造句题" entry at top of rail in sentence_build mode
       if (allowAllMountsSlot) {
         const allQ = railMounts.reduce((s, m) => s + mountQuestionCount(m), 0);
         const allItem = make('div', 'fb-rail-item fb-rail-all-mounts' + (vocabDetailActiveSlot === '__ALL_MOUNTS__' ? ' is-active' : ''));
@@ -10419,7 +10501,7 @@
         allItem.setAttribute('role', 'option');
         allItem.setAttribute('aria-selected', vocabDetailActiveSlot === '__ALL_MOUNTS__' ? 'true' : 'false');
         allItem.dataset.slotKey = '__ALL_MOUNTS__';
-        allItem.append(make('span', 'fb-rail-all-label', '全部写作造句题'), make('span', 'fb-pill lm-count-pill', allQ + ' 题'));
+        allItem.append(make('span', 'fb-rail-all-label', '全部造句题'), make('span', 'fb-pill lm-count-pill', allQ + ' 题'));
         allItem.onclick = () => selectSlot('__ALL_MOUNTS__');
         rail.append(allItem);
         railCardNodes.push({key: '__ALL_MOUNTS__', el: allItem});
@@ -10441,14 +10523,15 @@
         });
       };
 
-      // Build left rail cards
+      // Build restrained 2-row left rail cards
+      const showSubjChipInRail = !isSpecialMountView && !vocabDetailSubject;
       railBuckets.forEach(b => {
         const isSatLesson = isSatSubject(b.subj);
         const lRows = [...b.rows].sort((a, c) => (isSatLesson ? 0 : ((c.wrong_count || 0) - (a.wrong_count || 0))) || String(a.id || '').localeCompare(String(c.id || '')));
         const lMounts = b.mounts || [];
         const lMountQCount = lMounts.reduce((s, m) => s + mountQuestionCount(m), 0);
-        const hasWords = lRows.length > 0 && vocabDetailContentType !== 'sentence_build';
-        const hasMounts = lMounts.length > 0 && vocabDetailContentType !== 'word';
+        const hasWords = lRows.length > 0 && !isSpecialMountView;
+        const hasMounts = lMounts.length > 0 && isSpecialMountView;
         const wrongRows = lRows.filter(r => (r.wrong_count || 0) > 0);
         const quizzedN = lRows.filter(r => (r.right_count || 0) > 0 || (r.wrong_count || 0) > 0 || r.last_quizzed_at).length;
         const bInfo = b.lessonObj ? displayLessonBadge(b.lessonObj) : b.badgeInfo;
@@ -10459,6 +10542,8 @@
         card.setAttribute('role', 'option');
         card.setAttribute('aria-selected', (b.slotKey === vocabDetailActiveSlot && !isGlobalAggregate) ? 'true' : 'false');
         card.dataset.slotKey = b.slotKey;
+        const fullTip = [bInfo.code || '', b.title && b.title !== b.subj ? b.title : ''].filter(Boolean).join(' · ');
+        if (fullTip) card.title = fullTip;
 
         const row1 = make('div', 'fb-rail-row1');
         const cb = make('input');
@@ -10472,33 +10557,34 @@
           badge.dataset.fixedCode = bInfo.hasFixed ? '1' : '';
           if (bInfo.code) badge.dataset.lessonCode = bInfo.code;
         }
-        const subjTone = 'tone-' + (['blue', 'green', 'amber', 'purple', 'teal', 'pink', 'coral', 'gray'][Math.abs([...String(b.subj)].reduce((h, c) => h + c.charCodeAt(0), 0)) % 8]);
-        const subjChip = make('span', 'fb-chip ' + subjTone, b.subj);
-        const when = make('span', 'vx-when', b.lessonDate ? md(b.lessonDate) : b.title);
+        row1.append(cb, badge);
+        if (showSubjChipInRail) {
+          const subjTone = 'tone-' + (['blue', 'green', 'amber', 'purple', 'teal', 'pink', 'coral', 'gray'][Math.abs([...String(b.subj)].reduce((h, c) => h + c.charCodeAt(0), 0)) % 8]);
+          row1.append(make('span', 'fb-chip ' + subjTone, b.subj));
+        }
+        const when = make('span', 'vx-when', b.lessonDate ? md(b.lessonDate) : b.subj);
         if (b.lessonDate) when.append(make('small', '', weekday(b.lessonDate)));
-        row1.append(cb, badge, subjChip, when);
+        row1.append(when);
 
-        const titleLine = make('div', 'fb-rail-title', b.title || bInfo.code || (b.subj + ' 课次'));
-        if (bInfo.code) titleLine.title = bInfo.code + (b.title ? ' · ' + b.title : '');
-
-        const row3 = make('div', 'fb-rail-row3');
+        const row2 = make('div', 'fb-rail-row2');
         const counts = make('span', 'fb-rail-counts');
+        const countsText = make('span', 'fb-rail-count-txt');
         const tags = make('span', 'fb-rail-tags');
+        counts.append(countsText);
         let wrongBtn = null;
-        if (hasMounts) tags.append(make('span', 'fb-pill lm-count-pill', '造句 ' + lMountQCount));
         if (hasWords) {
           if (wrongRows.length > 0) {
+            counts.append(make('span', 'fb-pill bad vx-qstat', '错 ' + wrongRows.length));
             wrongBtn = make('button', 'vx-pick-wrong-btn', '选错词');
             wrongBtn.type = 'button';
             wrongBtn.dataset.tip = '仅选本节错词';
             wrongBtn.title = '仅选本节错词';
             wrongBtn.setAttribute('aria-label', '选择本节 ' + wrongRows.length + ' 个错词');
             tags.append(wrongBtn);
-            tags.append(make('span', 'fb-pill bad vx-qstat', '错 ' + wrongRows.length));
           } else if (quizzedN > 0) {
-            tags.append(make('span', 'fb-pill ok vx-qstat', '已抽 ✓'));
+            counts.append(make('span', 'fb-pill ok vx-qstat', '已抽 ✓'));
           } else {
-            tags.append(make('span', 'fb-pill vx-qstat', '未抽'));
+            counts.append(make('span', 'fb-pill vx-qstat', '未抽'));
           }
           const copyLessonBtn = iconBtn('fb-vlesson-copy', SVG_ICON.copy, async e => {
             e?.preventDefault?.(); e?.stopPropagation?.();
@@ -10524,10 +10610,10 @@
           tags.append(copyLessonBtn, dispatchBtn);
         } else if (hasMounts) {
           const mSt = mountStatusBadge(lMounts);
-          tags.append(make('span', ('fb-pill ' + mSt.cls + ' vx-qstat').trim(), mSt.text));
+          counts.append(make('span', ('fb-pill ' + mSt.cls + ' vx-qstat').trim(), mSt.text));
         }
-        row3.append(counts, tags);
-        card.append(row1, titleLine, row3);
+        row2.append(counts, tags);
+        card.append(row1, row2);
 
         bindLessonMetaEditors({
           summary: row1, badge, when,
@@ -10578,10 +10664,9 @@
             const satHeadCbs = stageBody.querySelectorAll?.('.fb-sat-head-cb') || [];
             satHeadCbs.forEach(hcb => { hcb.checked = cb.checked; hcb.indeterminate = cb.indeterminate; });
           }
-          const metaParts = [];
-          if (hasWords) metaParts.push(lRows.length + ' 词' + (pickedN ? ' · 已选 ' + pickedN : ''));
-          if (hasMounts && !hasWords) metaParts.push(lMountQCount + ' 造句题');
-          counts.textContent = metaParts.join(' · ');
+          if (hasWords) countsText.textContent = lRows.length + ' 词' + (pickedN ? ' · 选 ' + pickedN : '');
+          else if (hasMounts) countsText.textContent = lMountQCount + ' 造句题';
+          else countsText.textContent = '';
           if (wrongBtn) {
             const wrongIds = new Set(wrongRows.map(r => r.id));
             const allWrongOn = wrongRows.length > 0 && wrongRows.every(r => selectedIds.has(r.id));
@@ -10623,7 +10708,8 @@
           };
         }
 
-        b._ctx = {isSatLesson, lRows, lMounts, lMountQCount, hasWords, hasMounts, bInfo, lessonLabel, syncHead};
+        const linkedMounts = hasWords ? linkedMountsForBucket(b) : [];
+        b._ctx = {isSatLesson, lRows, lMounts, lMountQCount, hasWords, hasMounts, bInfo, lessonLabel, syncHead, linkedMounts};
         card.onclick = e => {
           if (e?.target?.closest?.('input,button')) return;
           selectSlot(b.slotKey);
@@ -10984,10 +11070,10 @@
         const populateBody = () => {
           bodyEl.textContent = '';
           const visibleWords = vocabDetailFilter === 'all' ? lRows : lRows.filter(matchStatus);
-          if (hasMounts && vocabDetailFilter === 'all') {
+          if (hasMounts && isSpecialMountView) {
             const mountsHost = make('div', 'fb-vlesson-mounts');
             bodyEl.append(mountsHost);
-            renderLessonSentenceMounts(mountsHost, b.lessonObj, lMounts, {showItemPreview: true, sectionTitle: hasWords ? '写作造句题' : ''});
+            renderLessonSentenceMounts(mountsHost, b.lessonObj, lMounts, {showItemPreview: true, sectionTitle: ''});
           }
           if (hasWords) {
             if (!visibleWords.length) {
@@ -11030,11 +11116,11 @@
         stageBody.classList.toggle('has-dock', selectedIds.size > 0);
         const activeBucket = railBuckets.find(b => b.slotKey === vocabDetailActiveSlot) || railBuckets[0];
 
-        if (vocabDetailContentType === 'sentence_build' && vocabDetailActiveSlot === '__ALL_MOUNTS__') {
+        if (isSentenceView && vocabDetailActiveSlot === '__ALL_MOUNTS__') {
           lastVisibleRows = [];
           const totalQ = railMounts.reduce((s, m) => s + mountQuestionCount(m), 0);
           renderStageTopbar({
-            title: '全部写作造句题',
+            title: '全部造句题',
             metaText: totalQ + ' 题 · ' + railBuckets.length + ' 节课',
             lessonObj: latestStudentLessonObj(),
             showWordActs: false,
@@ -11048,7 +11134,7 @@
           return;
         }
 
-        if (vocabDetailContentType !== 'sentence_build' && vocabDetailFilter !== 'all' && vocabDetailStatusScope === 'all') {
+        if (!isSpecialMountView && vocabDetailFilter !== 'all' && vocabDetailStatusScope === 'all') {
           const filterLabelMap = {wrong: '错词聚合', due: '到期复习', unquizzed: '未抽新词', mastered: '已掌握'};
           const title = (filterLabelMap[vocabDetailFilter] || '筛选结果') + (vocabDetailSubject ? (' · ' + vocabDetailSubject) : '');
           renderStageTopbar({
@@ -11079,18 +11165,20 @@
           return;
         }
 
-        const {isSatLesson, lRows, lMountQCount, hasWords, hasMounts, bInfo, lessonLabel} = activeBucket._ctx;
+        const {isSatLesson, lRows, lMountQCount, hasWords, hasMounts, bInfo, lessonLabel, linkedMounts} = activeBucket._ctx;
         const visibleWords = vocabDetailFilter === 'all' ? lRows : lRows.filter(matchStatus);
         lastVisibleRows = hasWords ? visibleWords : [];
         const stageMeta = [];
         if (hasWords) stageMeta.push(visibleWords.length + ' 词');
-        if (hasMounts && vocabDetailFilter === 'all') stageMeta.push(lMountQCount + ' 造句题');
-        const headingTitle = [
-          !activeBucket.pseudo && bInfo.short !== '—' ? bInfo.short : (activeBucket.pseudo ? (hasWords ? '生词' : '造句') : ''),
-          activeBucket.lessonDate ? md(activeBucket.lessonDate) : '',
-          activeBucket.subj,
-          activeBucket.title && activeBucket.title !== activeBucket.subj ? activeBucket.title : '',
-        ].filter(Boolean).join(' · ') || activeBucket.subj;
+        if (hasMounts) stageMeta.push(lMountQCount + (isClozeView ? ' 完型题' : ' 造句题'));
+        const shortPrefix = !activeBucket.pseudo && bInfo.short !== '—' ? bInfo.short : (activeBucket.pseudo ? (hasWords ? '生词' : (isClozeView ? '完型' : '造句')) : '');
+        const dateSubj = [activeBucket.lessonDate ? md(activeBucket.lessonDate) : '', activeBucket.subj].filter(Boolean).join(' ');
+        const headingTitle = activeBucket.pseudo && !activeBucket.lessonDate && activeBucket.title
+          ? activeBucket.title
+          : ([shortPrefix, dateSubj].filter(Boolean).join(' · ') || activeBucket.subj);
+        const linkedMountCount = (!isSpecialMountView && linkedMounts?.length)
+          ? linkedMounts.reduce((s, m) => s + mountQuestionCount(m), 0)
+          : 0;
         renderStageTopbar({
           title: headingTitle,
           code: !activeBucket.pseudo ? (bInfo.code || '') : '',
@@ -11100,7 +11188,16 @@
           lessonObj: activeBucket.lessonObj,
           isSatLesson,
           showWordActs: hasWords && visibleWords.length > 0,
-          showMountBtn: true,
+          showMountBtn: !isClozeView,
+          linkedMountCount,
+          onOpenLinkedMounts: linkedMountCount > 0 ? () => {
+            vocabDetailContentType = 'sentence_build';
+            vocabDetailSubject = '';
+            vocabDetailFilter = 'all';
+            vocabDetailActiveSlot = activeBucket.slotKey;
+            vocabDetailLimit = 150;
+            paint();
+          } : null,
         });
         renderStageStatusControls(lRows);
         listWrap.className = 'fb-vocab-groups';
@@ -11762,8 +11859,6 @@
     const head = make('div', 'ux-plan-quiz-head');
     const titleWrap = make('div', 'ux-plan-quiz-title');
     titleWrap.append(make('b', '', '抽背'));
-    const dayLabel = planQuizDayLabel(day);
-    if (dayLabel) titleWrap.append(make('span', 'ux-plan-quiz-day', dayLabel));
     if (students.length > 1) {
       const members = make('div', 'ux-plan-quiz-members');
       members.setAttribute('role', 'group');
@@ -11779,7 +11874,8 @@
       });
       titleWrap.append(members);
     }
-    head.append(titleWrap);
+    const headActs = make('div', 'ux-plan-quiz-head-acts');
+    head.append(titleWrap, headActs);
     const vq = make('div', 'vq');
     vq.dataset.student = activeStudent;
     vq.dataset.planEmbed = '1';
@@ -12359,21 +12455,42 @@
     }
     if (staleDay()) return;
     vq.textContent = '';
+    const isPlanEmbed = vq.dataset?.planEmbed === '1';
+    const embedHeadActs = isPlanEmbed
+      ? (vq.parentElement?.querySelector?.('.ux-plan-quiz-head-acts') || null)
+      : null;
+    const setTabContent = (el, baseLabel, badgeText) => {
+      if (badgeText !== '' && badgeText !== null && badgeText !== undefined && String(badgeText) !== '0') {
+        el.textContent = '';
+        const lblNode = typeof document.createTextNode === 'function'
+          ? document.createTextNode(baseLabel + ' ')
+          : make('span', '', baseLabel + ' ');
+        el.append(lblNode, make('span', 'vq-tab-cnt', String(badgeText)));
+      } else {
+        el.textContent = baseLabel;
+      }
+    };
+    const splitTabLabel = raw => {
+      const s = String(raw || '').trim();
+      const sp = s.indexOf(' ');
+      if (sp < 0) return [s, ''];
+      return [s.slice(0, sp), s.slice(sp + 1).trim()];
+    };
     const bar = make('div', 'vq-bar'), tabs = make('div', 'vq-tabs');
     tabs.title = learners.length ? '词库：' + learners.map(l => l.replace(/\//g, '、')).join('，') : '暂无词库';
     ['课前', '课后', '补充', '错词'].forEach(p => {
-      let label = p + ' ' + lists[p].length;
+      let badgeVal = lists[p].length > 0 ? lists[p].length : null;
       let doneBatches = 0;
       if (p === '补充' && suppCompleted.length) {
         doneBatches = suppCompleted.length;
         const pendingCnt = legacyDoneSupp ? 0 : lists[p].length;
         const doneWords = suppCompleted.reduce((n, r) => n + (Array.isArray(r?.payload?.items) ? r.payload.items.length : 0), 0);
-        label = pendingCnt ? '补充 ' + pendingCnt : (doneWords ? '补充 ' + doneWords : '补充');
+        badgeVal = pendingCnt > 0 ? pendingCnt : (doneWords > 0 ? doneWords : null);
       } else if (p === '错词' && wrongCompleted.length) {
         doneBatches = wrongCompleted.length;
         const pendingCnt = legacyDoneWrong ? 0 : lists[p].length;
         const doneWords = wrongCompleted.reduce((n, r) => n + (Array.isArray(r?.payload?.items) ? r.payload.items.length : 0), 0);
-        label = pendingCnt ? '错词 ' + pendingCnt : (doneWords ? '错词 ' + doneWords : '错词');
+        badgeVal = pendingCnt > 0 ? pendingCnt : (doneWords > 0 ? doneWords : null);
       }
       const qState = phaseQuizState(p);
       const batchNote = doneBatches > 0 ? ' · 今日已抽 ' + doneBatches + ' 份' : '';
@@ -12382,25 +12499,28 @@
         : qState === 'pending'
           ? '（待抽背' + batchNote + '）'
           : '（暂无词条）';
-      const tabBtn = btn(p === phase ? 'on' : '', label, () => {
+      const tabBtn = btn(p === phase ? 'on' : '', '', () => {
         if (p === phase) return;
         for (const sib of tabs.children || []) sib.classList?.toggle('on', sib === tabBtn);
         vqTab.set(student, p);
         fillLists(vq, student, listsLoadFailed ? null : lists);
       }, undefined, '切换至' + p + '抽背清单' + stateSuffix);
+      setTabContent(tabBtn, p, badgeVal);
       tabBtn.dataset.phase = p;
       tabBtn.dataset.quizState = qState;
       tabs.append(tabBtn);
     });
     if (typeof mrApi?.renderPane === 'function') {
       const mrLabel = typeof mrApi.tabLabel === 'function' ? mrApi.tabLabel(day, student) : '晨读';
+      const [mrBase, mrBadge] = splitTabLabel(mrLabel);
       const mrState = typeof mrApi.tabState === 'function' ? mrApi.tabState(day, student) : 'empty';
-      const mrTabBtn = btn(phase === '晨读' ? 'on' : '', mrLabel, () => {
+      const mrTabBtn = btn(phase === '晨读' ? 'on' : '', '', () => {
         if (phase === '晨读') return;
         for (const sib of tabs.children || []) sib.classList?.toggle('on', sib === mrTabBtn);
         vqTab.set(student, '晨读');
         fillLists(vq, student, listsLoadFailed ? null : lists);
       }, undefined, '切换至晨读抽查' + (mrState === 'done' ? '（今日已完成）' : mrState === 'pending' ? '（待抽查）' : ''));
+      setTabContent(mrTabBtn, mrBase || '晨读', mrBadge);
       mrTabBtn.dataset.phase = '晨读';
       mrTabBtn.dataset.quizState = mrState;
       tabs.append(mrTabBtn);
@@ -12423,7 +12543,7 @@
       const lIds = new Set(lessonsList.map(l => l.id).filter(Boolean));
       const seen = new Set();
       return (allMs || []).filter(m => {
-        if (!m || m.archived_at || seen.has(m.id)) return false;
+        if (!m || m.archived_at || m.mount_type === 'vocab_batch' || seen.has(m.id)) return false;
         const hit = (m.lesson_id && lIds.has(m.lesson_id)) || (m.learner && (targetNames.has(m.learner) || sameSinglePerson(m.learner, student)));
         if (!hit) return false;
         seen.add(m.id);
@@ -12434,16 +12554,16 @@
       ));
     };
     const mountTabMeta = ms => {
-      if (!ms || !ms.length) return {label: '挂载', state: 'empty', pendingCount: 0};
+      if (!ms || !ms.length) return {label: '挂载', badge: '', state: 'empty', pendingCount: 0};
       const pendingCount = ms.filter(m => m.status !== 'passed').length;
-      if (pendingCount > 0) return {label: '挂载 ' + pendingCount, state: 'pending', pendingCount};
-      return {label: '挂载 ✓', state: 'done', pendingCount: 0};
+      if (pendingCount > 0) return {label: '挂载 ' + pendingCount, badge: String(pendingCount), state: 'pending', pendingCount};
+      return {label: '挂载 ✓', badge: '✓', state: 'done', pendingCount: 0};
     };
     let mountTabBtn = null;
     const syncMountTabBtn = ms => {
       if (!mountTabBtn) return;
       const info = mountTabMeta(ms);
-      mountTabBtn.textContent = info.label;
+      setTabContent(mountTabBtn, '挂载', info.badge);
       mountTabBtn.dataset.quizState = info.state;
       mountTabBtn.dataset.tip = '切换至课次挂载任务' + (info.state === 'done' ? '（已全部通过）' : info.state === 'pending' ? '（' + info.pendingCount + ' 项待抽背/需复盘）' : '（暂无挂载）');
       mountTabBtn.title = mountTabBtn.dataset.tip;
@@ -12454,12 +12574,13 @@
         ? matchStudentMounts(allMountsCache, initLessons)
         : (mode === 'preview' ? matchStudentMounts(preview?.mounts || [], initLessons) : []);
       const info = mountTabMeta(initMounts);
-      mountTabBtn = btn(phase === '挂载' ? 'on' : '', info.label, () => {
+      mountTabBtn = btn(phase === '挂载' ? 'on' : '', '', () => {
         if (phase === '挂载') return;
         for (const sib of tabs.children || []) sib.classList?.toggle('on', sib === mountTabBtn);
         vqTab.set(student, '挂载');
         fillLists(vq, student, listsLoadFailed ? null : lists);
       }, undefined, '切换至课次挂载任务' + (info.state === 'done' ? '（已全部通过）' : info.state === 'pending' ? '（' + info.pendingCount + ' 项待抽背/需复盘）' : '（暂无挂载）'));
+      setTabContent(mountTabBtn, '挂载', info.badge);
       mountTabBtn.dataset.phase = '挂载';
       mountTabBtn.dataset.quizState = info.state;
       tabs.append(mountTabBtn);
@@ -12504,11 +12625,23 @@
         card: extraCard,
         onShareDailyBundle: btnEl => shareDailyBundleForStudent(student, day, listsLoadFailed ? null : lists, btnEl),
       });
+      if (embedHeadActs) {
+        embedHeadActs.textContent = '';
+        if (typeof mrActions.remove === 'function') mrActions.remove();
+        const mrBundle = mrActions.querySelector?.('.vq-bundle-share');
+        if (mrBundle) mrBundle.innerHTML = SVG_ICON.portalLink;
+        embedHeadActs.append(mrActions);
+      }
       return;
     }
     if (isMountPhase && hasMountSurface) {
       const mountActions = make('div', 'vq-actions');
-      bar.append(tabs, mountActions);
+      if (embedHeadActs) {
+        embedHeadActs.textContent = '';
+        bar.append(tabs);
+      } else {
+        bar.append(tabs, mountActions);
+      }
       const pane = make('div', 'vq-mount-pane');
       vq.append(bar, pane);
       const refreshMountsPane = async (force = false) => {
@@ -12533,9 +12666,7 @@
         syncMountTabBtn(studentMounts);
         pane.textContent = '';
 
-        let selectedLessonId = lessonsList[0]?.id || '';
         const getTargetLesson = (fallback = null) => fallback
-          || lessonsList.find(l => l.id === selectedLessonId)
           || lessonsList[0]
           || {
             id: 'mount-new-' + student,
@@ -12556,35 +12687,21 @@
             mode,
             getOwnerId: () => activeOwner,
             flash,
+            lessons: lessonsList,
             ensureLesson: ensureMountPlaceholderLesson,
             onUpdated: () => { void refreshMountsPane(true); },
           });
         };
 
         const headRow = make('div', 'vq-mount-head');
-        const info = mountTabMeta(studentMounts);
-        const metaText = studentMounts.length
-          ? ('共 ' + studentMounts.length + ' 项挂载' + (info.pendingCount ? ' · ' + info.pendingCount + ' 项待抽背/需复盘' : ' · 已全部通过'))
-          : '暂无挂载任务';
+        const metaText = studentMounts.length ? (studentMounts.length + ' 项挂载') : '暂无挂载';
         headRow.append(make('span', 'vq-mount-meta', metaText));
         const headActs = make('div', 'vq-mount-head-acts');
-        if (lessonsList.length > 1) {
-          const sel = make('select', 'vq-mount-select');
-          sel.setAttribute('aria-label', '选择挂载目标课次');
-          lessonsList.slice(0, 20).forEach(l => {
-            const b = displayLessonBadge(l);
-            const opt = make('option', '', [b.short !== '—' ? b.short : '', l.lesson_date ? md(l.lesson_date) : '', l.subject || '', b.code || ''].filter(Boolean).join(' · '));
-            opt.value = l.id;
-            sel.append(opt);
-          });
-          sel.value = selectedLessonId;
-          sel.onchange = () => { selectedLessonId = sel.value; };
-          headActs.append(sel);
-        }
         const addMountBtn = make('button', 'fb-btn vq-mount-add-btn');
         addMountBtn.type = 'button';
         addMountBtn.innerHTML = SVG_ICON.plus;
-        addMountBtn.append(make('span', '', '新增挂载'));
+        addMountBtn.append(make('span', '', '挂载'));
+        addMountBtn.title = '新增课次挂载（可在弹窗内选择课次）';
         addMountBtn.onclick = openAdd;
         headActs.append(addMountBtn);
         headRow.append(headActs);
@@ -12592,18 +12709,18 @@
 
         if (!studentMounts.length) {
           const empty = make('div', 'vq-mount-empty');
-          empty.append(make('span', '', '该生暂无课次挂载任务，点击下方按钮可快速挂到最新课次。'));
+          empty.append(make('span', '', '暂无非单词挂载任务，可点击下方按钮添加。'));
           const emptyBtn = make('button', 'fb-btn pri vq-mount-add-btn');
           emptyBtn.type = 'button';
           emptyBtn.innerHTML = SVG_ICON.plus;
-          emptyBtn.append(make('span', '', '新增挂载'));
+          emptyBtn.append(make('span', '', '挂载'));
           emptyBtn.onclick = openAdd;
           empty.append(emptyBtn);
           pane.append(empty);
           return;
         }
 
-        const typeLabelMap = {sentence_build: '写作造句题', recitation: '随课背诵', vocab_batch: '词汇批次', note: '课堂备注'};
+        const typeLabelMap = {sentence_build: '完成句子', recitation: '随课背诵', note: '课堂备注'};
         const statusLabelMap = {pending: ['status-pending', '待抽背'], needs_review: ['status-needs_review', '需复盘'], passed: ['status-passed', '已通过']};
         const listEl = make('div', 'vq-mount-list');
         for (const m of studentMounts) {
@@ -12622,8 +12739,16 @@
           const chips = make('div', 'lm-chips');
           const tCls = m.mount_type === 'sentence_build' ? 'type' : ('type-' + (m.mount_type || 'note'));
           chips.append(make('span', 'lm-pill ' + tCls, typeLabelMap[m.mount_type] || '挂载任务'));
-          const codeTxt = [b.hasFixed ? ('#' + b.fixedNo) : '', m.lesson_code || b.code || ''].filter(Boolean).join(' · ');
-          if (codeTxt) chips.append(make('span', 'lm-pill code', codeTxt));
+          const fullCode = m.lesson_code || b.code || '';
+          const shortCode = b.hasFixed ? ('#' + String(b.fixedNo).padStart(2, '0')) : (b.short && b.short !== '—' ? b.short : fullCode);
+          if (shortCode) {
+            const codeChip = make('span', 'lm-pill code', shortCode);
+            if (fullCode) {
+              codeChip.title = fullCode;
+              codeChip.dataset.lessonCode = fullCode;
+            }
+            chips.append(codeChip);
+          }
           const [stCls, stText] = statusLabelMap[m.status] || statusLabelMap.pending;
           chips.append(make('span', 'lm-pill ' + stCls, stText));
           const tRow = make('div', 'lm-card-title-row');
@@ -12750,7 +12875,7 @@
     const actions = make('div', 'vq-actions');
     const bundleShareBtn = iconBtn(
       'vq-bundle-share',
-      SVG_ICON.shareLink,
+      SVG_ICON.portalLink,
       () => shareDailyBundleForStudent(student, day, listsLoadFailed ? null : lists, bundleShareBtn),
       '复制学生常驻链接',
       '复制学生常驻链接（收藏后每天刷新自动更新）'
@@ -12851,7 +12976,14 @@
       phase === '错词' ? '挑选错词' : '选词'
     );
     actions.append(primaryPickBtn);
-    bar.append(tabs, actions); vq.append(bar);
+    if (embedHeadActs) {
+      embedHeadActs.textContent = '';
+      embedHeadActs.append(actions);
+      bar.append(tabs);
+    } else {
+      bar.append(tabs, actions);
+    }
+    vq.append(bar);
     const parseLinesIntoItems = async (rawText, seedItems = [], {replaceAll = false, preParsed = null} = {}) => {
       const parsed = Array.isArray(preParsed) ? preParsed : parsePastedVocab(rawText).items.map(x => x.item);
       if (!parsed.length) return {parsedCount: 0, next: [], capped: false};
@@ -12910,7 +13042,7 @@
     const buildPasteBox = (placeholderText, tipText, isLegacyDone, freshSet) => {
       const wrap = make('div', 'vq-paste-wrap');
       wrap.dataset.hasText = '0';
-      const add = make('div', 'vq-paste'), ta = make('textarea'); ta.rows = 2;
+      const add = make('div', 'vq-paste'), ta = make('textarea'); ta.rows = 1;
       ta.placeholder = placeholderText;
       const filterBox = make('div', 'vq-paste-filter'); filterBox.hidden = true;
       const pillsRow = make('div', 'vq-paste-pills');

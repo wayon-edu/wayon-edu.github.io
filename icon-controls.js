@@ -9,12 +9,12 @@
     edit:'M4 20l4-1L20 7l-3-3L5 16z M14 7l3 3',
     trash:'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 10v7 M14 10v7',
     plus:'M12 5v14 M5 12h14',
-    down:'M5 9l7 7 7-7',up:'M5 15l7-7 7 7',
+    down:'M5 9l7 7 7-7',up:'M5 15l7-7 7 7',chevronRight:'M9 6l6 6-6 6',
     note:'M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3z M8 8h8 M8 12h5',
     settings:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M10 3h4l1 3 3 1 3-1 2 4-2 2v3l2 2-2 4-3-1-3 1-1 3h-4l-1-3-3-1-3 1-2-4 2-2v-3l-2-2 2-4 3 1 3-1z',
     undo:'M9 5L4 10l5 5 M4 10h9a7 7 0 0 1 7 7',
     check:'M5 12l4 4L20 5',close:'M6 6l12 12 M18 6L6 18',refresh:'M20 7v5h-5 M20 12a8 8 0 1 0-2 6',login:'M14 3h6v18h-6 M3 12h13 M11 7l5 5-5 5',download:'M12 3v12 M7 10l5 5 5-5 M4 17v4h16v-4',calendar:'M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18',room:'M3 3h18v18H3z M3 9h18 M9 9v12',bell:'M6 9a6 6 0 0 1 12 0c0 6 3 8 3 8H3s3-2 3-8 M10 21h4',list:'M9 6h12 M9 12h12 M9 18h12 M3 6h1 M3 12h1 M3 18h1',
-    before:'M4 17h16 M12 3v3 M5 7l2 2 M19 7l-2 2 M5 14a7 7 0 0 1 14 0 M9 11l3-3 3 3 M12 8v6',after:'M4 17h16 M12 3v3 M5 7l2 2 M19 7l-2 2 M5 14a7 7 0 0 1 14 0 M9 11l3 3 3-3 M12 8v6',
+    before:'M4 17h16 M12 3v3 M5 7l2 2 M19 7l-2 2 M5 14a7 7 0 0 1 14 0 M9 11l3-3 3 3 M12 8v6',after:'M4 17h16 M12 3v3 M5 7l2 2 M19 7l-2 2 M5 14a7 7 0 0 1 14 0 M9 11l3-3 3-3 M12 8v6',
     play:'M8 4l12 8-12 8z',
     globe:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M2 12h20 M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10'
   };
@@ -32,8 +32,8 @@
     ['+ Add Task',['plus','Add Task']],['+ 添加一项任务',['plus','Add Task']],
     ['+ Self-study Task',['plus','Add Self-study Task']],['＋ 新增自习任务',['plus','Add Self-study Task']],
     ['Collapse',['up','Collapse']],['收起',['up','Collapse']],['收起 ▴',['up','Collapse']],
-    ['Add Note',['note','Add Note']],['添加备注',['note','Add Note']],
-    ['Edit Note',['note','Edit Note']],['查看 / 编辑备注',['note','Edit Note']],
+    ['Add Note',['chevronRight','Add Note']],['添加备注',['chevronRight','Add Note']],
+    ['Edit Note',['chevronRight','Edit Note']],['查看 / 编辑备注',['chevronRight','Edit Note']],
     ['Settings & Account',['settings','Settings & Account']],['设置与账户',['settings','Settings & Account']],
     ['Reset Copy',['undo','Reset Copy']],['重置复制标记',['undo','Reset Copy']],['Undo',['undo','Undo']],['撤销',['undo','Undo']]
   ]);
@@ -58,8 +58,12 @@
     .wayon-icon-control .wayon-status-text{font-size:12px;font-weight:600;white-space:nowrap}
     #tabs button.wayon-icon-control:before{display:none}.wayon-icon-control:focus-visible{outline:2px solid var(--wayon-ink,#18181b);outline-offset:3px}
     .wayon-icon-control svg{width:19px;height:19px;flex:none;pointer-events:none}.wayon-icon-control .wayon-emoji{font-size:19px;line-height:1;pointer-events:none}
-    summary.wayon-icon-control::-webkit-details-marker{display:none}.note-disclosure[open]>summary.wayon-icon-control{background:var(--wayon-brand-soft,rgba(24,24,27,.08));color:var(--wayon-ink,#18181b)}
+    summary.wayon-icon-control::-webkit-details-marker{display:none}
+    .note-disclosure>summary.wayon-icon-control svg{transition:transform .18s cubic-bezier(.23,1,.32,1);transform:rotate(0deg);stroke-width:2}
+    .note-disclosure[open]>summary.wayon-icon-control{background:transparent;color:var(--wayon-ink,#18181b)}
+    .note-disclosure[open]>summary.wayon-icon-control svg{transform:rotate(90deg)}
     .wayon-icon-control.has-note:after{content:'';position:absolute;right:5px;top:5px;width:5px;height:5px;border-radius:50%;background:var(--wayon-ink,#18181b)}
+    @media(prefers-reduced-motion:reduce){.note-disclosure>summary.wayon-icon-control svg{transition:none}}
     @media(max-width:599px){.wayon-icon-control.wayon-icon-control{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}.wayon-icon-control[data-icon-action="Retry Copy"]{width:auto!important;min-width:54px!important;padding:0 8px!important}.wayon-workbench .head>.study-actions{gap:5px}}
   `;document.head.append(style);
   const refresh=()=>{
@@ -69,8 +73,15 @@
       const raw=e.textContent.trim();
       const quiz=/^(?:Before Class|After Class)(?: ✓)?$/.test(raw)?[raw.startsWith('Before')?'before':'after',raw]:null;
       const action=byId[e.id]||actions.get(raw)||quiz;if(!action){if(e.getAttribute('aria-label')&&!e.title&&!e.dataset?.wayonSavedTitle)e.title=e.getAttribute('aria-label');continue;}
-      if(e.dataset.iconAction===action[1]&&e.querySelector(':scope > span[aria-hidden]'))continue;
+      const hasIcon=e.querySelector(':scope > span[aria-hidden]');
+      if(e.dataset.iconAction===action[1]&&hasIcon)continue;
       const [kind,label]=action;e.title=label;e.setAttribute('aria-label',label);
+      const input=e.closest('.note-disclosure')?.querySelector('input');
+      if(kind==='chevronRight'&&e.dataset.iconKind==='chevronRight'&&hasIcon){
+        e.dataset.iconAction=label;
+        e.classList.toggle('has-note',Boolean(input?.value));
+        continue;
+      }
       const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');
       if(paths[kind]){
         const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.75');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');
@@ -82,8 +93,8 @@
       }else{
         e.replaceChildren(icon);
       }
-      e.classList.add('wayon-icon-control');e.dataset.iconAction=label;
-      const input=e.closest('.note-disclosure')?.querySelector('input');e.classList.toggle('has-note',Boolean(input?.value));
+      e.classList.add('wayon-icon-control');e.dataset.iconAction=label;e.dataset.iconKind=kind;
+      e.classList.toggle('has-note',Boolean(input?.value));
     }
   };
   const ICON_IGNORE_SEL='#wayon-hover-tip, #wayon-rules-dialog, #feedback-panel, #library-panel, .mr-dialog, .sp-dialog, .is-dialog, .vx-overlay, #tlsh, #tlhall, #memo-panel, #mocks-panel, #ledger-panel, .ldg-dialog, .cloud-panel, .cloud-auth, .wayon-sync-notice, #wayon-cloud-dialog, .vq-card, .vq, .ux-plan-quiz, .ux-notice-prequiz, .ux-past, #workflow-guide, #wayon-targeted-dialog, #ux-student, .wayon-vshare-toast';
