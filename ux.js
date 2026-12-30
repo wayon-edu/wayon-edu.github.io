@@ -29,7 +29,7 @@
   const md = d => { const p = String(d).split('-'); return Number(p[1]) + '月' + Number(p[2]) + '日'; };
 
   const NAV = {'nav-today': ['今天', '今天的任务'], 'nav-notice': ['通知', '课程通知与空调加时'], 'nav-rooms': ['教室', '教室使用'],
-    'nav-feedback': ['考勤', '考勤与课堂反馈'], 'nav-library': ['资料', '词库、美文与题库'], 'nav-memo': ['备忘', '备忘录'], 'nav-mocks': ['模考', '模考链接'], 'nav-ledger': ['教务', '教务管理'], 'wayon-rules-btn': ['规则', '任务规则']};
+    'nav-feedback': ['考勤', '考勤与课堂反馈'], 'nav-library': ['资料', '随课背诵、美文与题库'], 'nav-memo': ['备忘', '备忘录'], 'nav-mocks': ['模考', '模考链接'], 'nav-ledger': ['教务', '教务管理'], 'wayon-rules-btn': ['规则', '任务规则']};
   const TAB = {'tab-plan': ['安排', '任务安排：复制发群'], 'tab-done': ['完成', '完成记录：勾选完成情况'],
     'tab-quiz': ['抽背', '课前 / 课后抽背'], 'tab-chasing': ['待催', '待催作业']};
   const STATE = {sent: ['已布置', 'ok'], waiting: ['上批未完成', 'wait'], not_sent: ['未布置', 'todo'], decision: ['待老师安排', 'wait'], check: ['需核对', 'bad']};
@@ -3594,6 +3594,89 @@
       border-top:1px solid var(--wayon-divider);
       background:transparent;
       box-sizing:border-box;
+    }
+    /* Desktop >=1120px Done mode dual-column card: full-width header, left task checklist + foot, right embedded quiz/mounts panel */
+    @media(min-width:1120px){
+      body.wayon-workbench[data-mode=done] #list.ux-focus-layout>.ux-focus-stage:has(>.item:not(.folded):not([data-ux-stage-hidden="1"])):has(>.ux-plan-quiz){
+        display:grid!important;
+        grid-template-columns:minmax(250px,0.92fr) minmax(300px,1.08fr)!important;
+        grid-template-rows:auto auto auto 1fr auto auto!important;
+        align-items:stretch!important;
+        column-gap:0!important;
+        row-gap:0!important;
+      }
+      body.wayon-workbench[data-mode=done] #list.ux-focus-layout>.ux-focus-stage:has(>.item:not(.folded):not([data-ux-stage-hidden="1"])):has(>.ux-plan-quiz)>.item:not(.folded):not([data-ux-stage-hidden="1"]){
+        display:contents!important;
+      }
+      body.wayon-workbench[data-mode=done] #list.ux-focus-layout>.ux-focus-stage:has(>.item:not(.folded):not([data-ux-stage-hidden="1"])):has(>.ux-plan-quiz)>.item:not(.folded):not([data-ux-stage-hidden="1"])>*{
+        grid-column:1!important;
+        margin-left:0!important;
+        margin-right:0!important;
+        padding-left:24px!important;
+        padding-right:20px!important;
+        box-sizing:border-box!important;
+        min-width:0!important;
+      }
+      body.wayon-workbench[data-mode=done] #list.ux-focus-layout>.ux-focus-stage:has(>.item:not(.folded):not([data-ux-stage-hidden="1"])):has(>.ux-plan-quiz)>.item:not(.folded):not([data-ux-stage-hidden="1"])>.head{
+        grid-column:1 / -1!important;
+        grid-row:1!important;
+        margin:0!important;
+        padding:20px 26px 14px!important;
+        border-radius:0!important;
+        background:transparent!important;
+        border-bottom:1px solid var(--wayon-divider)!important;
+      }
+      body.wayon-workbench[data-mode=done] #list.ux-focus-layout>.ux-focus-stage:has(>.item:not(.folded):not([data-ux-stage-hidden="1"])):has(>.ux-plan-quiz)>.item:not(.folded):not([data-ux-stage-hidden="1"])>.ux-assign{
+        grid-row:2!important;
+        margin:0!important;
+        padding-top:16px!important;
+        padding-bottom:6px!important;
+      }
+      body.wayon-workbench[data-mode=done] #list.ux-focus-layout>.ux-focus-stage:has(>.item:not(.folded):not([data-ux-stage-hidden="1"])):has(>.ux-plan-quiz)>.item:not(.folded):not([data-ux-stage-hidden="1"])>.task-editor{
+        grid-row:3!important;
+        margin:0!important;
+        padding-top:6px!important;
+        padding-bottom:8px!important;
+      }
+      body.wayon-workbench[data-mode=done] #list.ux-focus-layout>.ux-focus-stage:has(>.item:not(.folded):not([data-ux-stage-hidden="1"])):has(>.ux-plan-quiz)>.item:not(.folded):not([data-ux-stage-hidden="1"])>.tasks{
+        grid-row:4!important;
+        padding-top:10px!important;
+        padding-bottom:12px!important;
+      }
+      body.wayon-workbench[data-mode=done] #list.ux-focus-layout>.ux-focus-stage:has(>.item:not(.folded):not([data-ux-stage-hidden="1"])):has(>.ux-plan-quiz)>.item:not(.folded):not([data-ux-stage-hidden="1"])>.ux-card-foot{
+        grid-row:5!important;
+        margin:0!important;
+        padding:12px 20px 18px 24px!important;
+        border-top:1px solid var(--wayon-card-head-line)!important;
+        align-self:end!important;
+      }
+      body.wayon-workbench[data-mode=done] #list.ux-focus-layout>.ux-focus-stage:has(>.item:not(.folded):not([data-ux-stage-hidden="1"])):has(>.ux-plan-quiz)>.ux-plan-quiz{
+        grid-column:2!important;
+        grid-row:2 / 7!important;
+        border-top:0!important;
+        border-left:1px solid var(--wayon-divider)!important;
+        padding:16px 22px 20px!important;
+        min-width:0!important;
+        align-self:stretch!important;
+      }
+      body.wayon-workbench[data-mode=done] #list.ux-focus-layout>.ux-focus-stage>.ux-plan-quiz .vq-bar{
+        flex-wrap:wrap;
+        gap:8px;
+      }
+      body.wayon-workbench[data-mode=done] #list.ux-focus-layout>.ux-focus-stage>.ux-plan-quiz .vq-bar .vq-tabs{
+        max-width:100%;
+        overflow-x:auto;
+        scrollbar-width:none;
+        -webkit-overflow-scrolling:touch;
+        flex:0 1 auto;
+      }
+      body.wayon-workbench[data-mode=done] #list.ux-focus-layout>.ux-focus-stage>.ux-plan-quiz .vq-bar .vq-tabs::-webkit-scrollbar{display:none}
+      body.wayon-workbench[data-mode=done] #list.ux-focus-layout>.ux-focus-stage>.ux-plan-quiz .vq-bar .vq-tabs button{
+        padding:0 9px;
+        font-size:12px;
+        white-space:nowrap;
+        flex:none;
+      }
     }
     @media(min-width:1024px) and (max-width:1199px){
       body.wayon-workbench[data-mode=plan] #list.ux-focus-layout>.ux-focus-stage>.item:not(.folded),

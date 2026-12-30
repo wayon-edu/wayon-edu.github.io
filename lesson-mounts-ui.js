@@ -4,7 +4,7 @@
 (() => {
   if (globalThis.wayonLessonMounts) return;
 
-  const ASSET_VER = '20261230-02';
+  const ASSET_VER = '20261230-03';
   const DEFAULT_PUBLIC_BASE = 'https://wayon-edu.github.io';
   const CLOUD_TIMEOUT_MS = 20000;
   const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
@@ -2523,7 +2523,10 @@
           }
           const finalTitle = draftTitle.trim() || (TYPE_LABELS[mountType] || '课堂挂载');
           saveBtn.disabled = true;
-          await createMount(lesson, { mount_type: mountType, title: finalTitle, items }, opts);
+          const targetLesson = (lesson && lesson._virtualMountLesson && typeof opts.ensureLesson === 'function')
+            ? await opts.ensureLesson(lesson)
+            : lesson;
+          await createMount(targetLesson, { mount_type: mountType, title: finalTitle, items }, opts);
           if (typeof opts.onUpdated === 'function') opts.onUpdated();
           notify('已添加挂载任务');
           dlg.close();
@@ -2554,32 +2557,100 @@
     return { cls: 'status-pending', text: '待考察' };
   }
 
-  function renderSection(containerEl, lesson, payload, opts) {
+  function buildSentenceItemsPreview(mount) {
+    const items = Array.isArray(mount?.items) ? mount.items : [];
+    if (!items.length) return null;
+    const wrap = make('div', 'lm-items-preview');
+    items.forEach((item, idx) => {
+      const row = make('div', 'lm-item-preview-row');
+      row.appendChild(make('span', 'lm-item-qno', `Q${idx + 1}`));
+      const body = make('div', 'lm-item-preview-body');
+      if (item?.prompt) body.appendChild(make('div', 'lm-item-prompt', String(item.prompt)));
+
+      const parsed = parseTemplateSlots(item?.template, item?.blanks, item?.punctuation);
+      if (parsed.template.length) {
+        const blankSet = new Set(parsed.blanks);
+        const tplEl = make('div', 'lm-item-template');
+        parsed.template.forEach((tok, ti) => {
+          if (blankSet.has(ti)) {
+            const b = make('span', 'lm-item-blank');
+            b.setAttribute('aria-label', '填空');
+            tplEl.appendChild(b);
+          } else if (tok) {
+            tplEl.appendChild(make('span', '', String(tok)));
+          }
+        });
+        const punct = effectiveTrailingPunctuation(parsed.template, item?.punctuation);
+        if (punct) tplEl.appendChild(make('span', 'lm-item-punct', punct));
+        body.appendChild(tplEl);
+      }
+
+      const fullText = String(item?.full_sentence || '').trim()
+        || (parsed.template.length && Array.isArray(item?.answer_tokens) ? assembleSentence(parsed.template, parsed.blanks, item.answer_tokens, item?.punctuation) : '');
+      const hasAnsDetail = Boolean(fullText || item?.zh_hint || item?.grammar_note);
+      if (hasAnsDetail) {
+        const ans = make('details', 'lm-item-ans');
+        ans.appendChild(make('summary', '', '参考答案与解析'));
+        const ansBody = make('div', 'lm-item-ans-body');
+        if (fullText) ansBody.appendChild(make('div', 'lm-item-full', fullText));
+        if (item?.zh_hint) ansBody.appendChild(make('div', 'lm-item-hint', `释义：${item.zh_hint}`));
+        if (item?.grammar_note) ansBody.appendChild(make('div', 'lm-item-note', `要点：${item.grammar_note}`));
+        ans.appendChild(ansBody);
+        body.appendChild(ans);
+      }
+      row.appendChild(body);
+      wrap.appendChild(row);
+    });
+    return wrap;
+  }
+
+  function renderSection(containerEl, lesson, payload, opts = {}) {
     containerEl.textContent = '';
-    const mounts = Array.isArray(payload?.mounts) ? payload.mounts : [];
+    const rawMounts = Array.isArray(payload?.mounts) ? payload.mounts : [];
+    const filterTypes = Array.isArray(opts.filterTypes) && opts.filterTypes.length ? new Set(opts.filterTypes) : null;
+    const filterMountIds = Array.isArray(opts.filterMountIds) ? new Set(opts.filterMountIds.map((id) => String(id))) : null;
+    const mounts = rawMounts.filter((m) => {
+      if (!m) return false;
+      if (filterTypes && !filterTypes.has(m.mount_type)) return false;
+      if (filterMountIds && !filterMountIds.has(String(m.id || ''))) return false;
+      return true;
+    });
+    if (!mounts.length && opts.hideWhenEmpty) return;
+
     const attemptsByMount = payload?.attemptsByMount instanceof Map ? payload.attemptsByMount : new Map();
     const badge = displayLessonBadge(lesson);
     const meta = lessonMetaOf(lesson);
+    const hideTrigger = Boolean(opts.hideTrigger);
+    const showItemPreview = Boolean(opts.showItemPreview);
 
     const section = make('div', `lm-section${mounts.length ? '' : ' is-empty'}`);
-    const rerender = () => mountIntoLesson(containerEl, lesson, { ...opts, force: true });
+    const rerender = () => mountIntoLesson(containerEl, lesson, { ...opts, preloadedMounts: undefined, force: true });
 
-    const head = make('div', 'lm-head');
-    const headLeft = make('div', 'lm-head-left');
-    if (mounts.length) {
-      headLeft.append(make('span', 'lm-title', '挂载背诵与考察'), make('span', 'lm-count', String(mounts.length)));
+    const headTitle = opts.sectionTitle !== undefined
+      ? String(opts.sectionTitle || '')
+      : (filterTypes && filterTypes.size === 1 && filterTypes.has('sentence_build') ? '写作造句题' : '挂载背诵与考察');
+    const shouldRenderHead = !hideTrigger || (mounts.length && headTitle);
+    if (shouldRenderHead) {
+      const head = make('div', 'lm-head');
+      const headLeft = make('div', 'lm-head-left');
+      if (mounts.length && headTitle) {
+        headLeft.append(make('span', 'lm-title', headTitle), make('span', 'lm-count', String(mounts.length)));
+      }
+      head.appendChild(headLeft);
+      if (!hideTrigger) {
+        const addTrigger = make('button', 'lm-trigger');
+        addTrigger.type = 'button';
+        addTrigger.innerHTML = SVG.plus;
+        addTrigger.appendChild(make('span', '', mounts.length ? '新增挂载' : '挂载背诵/连词成句'));
+        addTrigger.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openAddMountModal(lesson, { ...opts, onUpdated: rerender });
+        });
+        head.appendChild(addTrigger);
+      }
+      section.appendChild(head);
     }
-    const addTrigger = make('button', 'lm-trigger');
-    addTrigger.type = 'button';
-    addTrigger.innerHTML = SVG.plus;
-    addTrigger.appendChild(make('span', '', mounts.length ? '新增挂载' : '挂载背诵/连词成句'));
-    addTrigger.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      openAddMountModal(lesson, { ...opts, onUpdated: rerender });
-    });
-    head.append(headLeft, addTrigger);
-    section.appendChild(head);
 
     if (mounts.length) {
       const list = make('div', 'lm-list');
@@ -2642,6 +2713,11 @@
         row.append(main, acts);
         card.appendChild(row);
 
+        if (showItemPreview && mount.mount_type === 'sentence_build') {
+          const previewEl = buildSentenceItemsPreview(mount);
+          if (previewEl) card.appendChild(previewEl);
+        }
+
         // Collapsible History Drawer (<details>)
         if (attempts.length) {
           const hist = make('details', 'lm-history');
@@ -2681,28 +2757,59 @@
 
     const mode = resolveMode(opts.mode);
     const lessonId = String(lesson.id || '');
+    const hasPreloaded = Array.isArray(opts.preloadedMounts);
+
     if (mode !== 'preview' && !opts.force && state.cache.has(lessonId)) {
       renderSection(containerEl, lesson, state.cache.get(lessonId), opts);
       return Promise.resolve();
     }
 
     if (mode === 'preview') {
+      if (hasPreloaded) {
+        const attemptsByMount = opts.preloadedAttemptsByMount instanceof Map ? opts.preloadedAttemptsByMount : new Map();
+        if (!state.previewStore.has(lessonId)) {
+          state.previewStore.set(lessonId, { mounts: opts.preloadedMounts.map((m) => ({ ...m })), attemptsByMount: new Map(attemptsByMount), links: new Map() });
+        } else {
+          const existing = state.previewStore.get(lessonId);
+          const seenIds = new Set(existing.mounts.map((x) => String(x?.id || '')));
+          for (const m of opts.preloadedMounts) {
+            if (!m) continue;
+            const mid = String(m.id || '');
+            if (!seenIds.has(mid)) {
+              existing.mounts.push({ ...m });
+              seenIds.add(mid);
+            }
+          }
+          if (!(existing.attemptsByMount instanceof Map)) existing.attemptsByMount = new Map();
+          for (const [k, v] of attemptsByMount.entries()) {
+            if (!existing.attemptsByMount.has(k)) existing.attemptsByMount.set(k, v);
+          }
+        }
+        const p = state.previewStore.get(lessonId);
+        renderSection(containerEl, lesson, { mounts: p.mounts, attemptsByMount: p.attemptsByMount }, opts);
+        return Promise.resolve();
+      }
       const p = ensurePreviewEntry(lesson);
       renderSection(containerEl, lesson, { mounts: p.mounts, attemptsByMount: p.attemptsByMount }, opts);
       return Promise.resolve();
+    }
+
+    if (hasPreloaded) {
+      renderSection(containerEl, lesson, { mounts: opts.preloadedMounts, attemptsByMount: new Map() }, opts);
     }
 
     return loadLessonMounts(lesson, opts)
       .then((payload) => {
         if (containerEl.dataset && containerEl.dataset.lmRenderSeq !== token) return;
         if (payload?.unauthenticated) {
-          containerEl.textContent = '';
+          if (!hasPreloaded) containerEl.textContent = '';
           return;
         }
         renderSection(containerEl, lesson, payload, opts);
       })
       .catch((err) => {
         if (containerEl.dataset && containerEl.dataset.lmRenderSeq !== token) return;
+        if (hasPreloaded) return;
         containerEl.textContent = '';
         const errDiv = make('div', 'lm-section is-empty');
         errDiv.appendChild(make('div', 'lm-error', `挂载加载失败：${err?.message || err}`));
@@ -2719,6 +2826,7 @@
   globalThis.wayonLessonMounts = {
     // Lifecycle & UI
     init,
+    loadLessonMounts,
     mountIntoLesson,
     openAddMountModal,
     openAssessmentModal,
