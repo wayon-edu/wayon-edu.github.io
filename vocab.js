@@ -2438,20 +2438,67 @@
   }
   const dropVocabCache = learner => { allVocabCache = null; allVocabLoading = null; for (const k of [...vocabCache.keys()]) if (!learner || k.split('|').includes(learner)) vocabCache.delete(k); };
   // New words for a learner's library: one row per word (the database key is lower(trim(word)) per learner, archived
-  // rows included). Duplicates inside the list or against existing rows are skipped, never a reason to fail the save.
-  async function insertNewWords(learner, words, base) {
-    const existing = await vocabFor([learner]), have = new Set(existing.map(w => wordKey(w.word)));
-    if (mode === 'cloud') { try { const all = await pageAll(() => client().from('wayon_vocab').select('id,word').eq('learner', learner).order('id', {ascending: true})); all.forEach(w => have.add(wordKey(w.word))); } catch {} }
+  // rows included). Duplicates inside the list or against active rows are skipped; when reviveArchived is set,
+  // previously archived rows re-introduced by a saved/edited lesson are restored cleanly with updated metadata.
+  async function insertNewWords(learner, words, base, opts = {}) {
+    const reviveArchived = Boolean(opts?.reviveArchived);
+    const activeKeys = new Set();
+    const archivedByKey = new Map();
+    if (mode === 'preview') {
+      for (const w of preview.words) {
+        if (w.learner !== learner) continue;
+        const k = wordKey(w.word);
+        if (!k) continue;
+        if (w.archived) { if (!archivedByKey.has(k)) archivedByKey.set(k, w); }
+        else activeKeys.add(k);
+      }
+    } else {
+      const existing = await vocabFor([learner]);
+      existing.forEach(w => activeKeys.add(wordKey(w.word)));
+      if (mode === 'cloud') {
+        try {
+          const all = await pageAll(() => client().from('wayon_vocab').select('id,word,archived').eq('learner', learner).order('id', {ascending: true}));
+          for (const w of all) {
+            const k = wordKey(w.word);
+            if (!k) continue;
+            if (w.archived) { if (!archivedByKey.has(k)) archivedByKey.set(k, w); }
+            else activeKeys.add(k);
+          }
+        } catch {}
+      }
+    }
     const fresh = [];
+    const toRevive = [];
     const batchTs = Date.now();
     let seq = 0;
     for (const w of words) {
-      const capped = capWord(w.word), k = wordKey(capped); if (!k || have.has(k)) continue; have.add(k);
+      const capped = capWord(w.word), k = wordKey(capped);
+      if (!k || activeKeys.has(k)) continue;
+      if (archivedByKey.has(k)) {
+        if (reviveArchived) {
+          activeKeys.add(k);
+          toRevive.push({
+            row: archivedByKey.get(k),
+            patch: {archived: false, word: capped, pos: w.pos || null, meaning: w.meaning || '', extra: w.extra || null, ...base},
+          });
+        }
+        continue;
+      }
+      activeKeys.add(k);
       fresh.push({id: orderedUuid(seq++, batchTs), learner, word: capped, pos: w.pos || null, meaning: w.meaning || '', extra: w.extra || null, ...base,
         wrong_count: w.wrong ? 1 : 0, last_result: w.wrong ? 'wrong' : null, box: 0, due_date: null, right_count: 0, archived: false});
     }
-    if (mode === 'preview') { preview.words.push(...fresh); return fresh.length; }
     let added = 0;
+    if (mode === 'preview') {
+      for (const {row, patch} of toRevive) { Object.assign(row, patch); added++; }
+      preview.words.push(...fresh);
+      return added + fresh.length;
+    }
+    for (const {row, patch} of toRevive) {
+      const {error} = await client().from('wayon_vocab').update(patch).eq('id', row.id);
+      if (error) throw error;
+      added++;
+    }
     for (let i = 0; i < fresh.length; i += 500) {
       const chunk = fresh.slice(i, i + 500), {error} = await client().from('wayon_vocab').insert(chunk);
       if (!error) { added += chunk.length; continue; }
@@ -2488,12 +2535,13 @@
         return {duplicate: true, added: 0, existing: data && data[0]};
       }
     }
-    const added = await insertNewWords(targetLearner, words, {subject: lesson.subject, lesson_date: lesson.lesson_date, lesson_id: row.id});
+    const added = await insertNewWords(targetLearner, words, {subject: lesson.subject, lesson_date: lesson.lesson_date, lesson_id: row.id}, {reviveArchived: true});
     index = null; dropVocabCache(targetLearner);
     return {added, total: words.length, learner: targetLearner, id: row.id};
   }
-  // Edit a saved lesson: new text (and date/subject); words new to this student's library are added, nothing is removed.
-  // notion_synced_at is cleared so the evening backup replaces the Notion copy.
+  // Edit a saved lesson: sync new text/date/subject and reconcile this lesson's wayon_vocab rows
+  // (update kept words, soft-archive words removed from this lesson, insert or revive new words).
+  // notion_synced_at is cleared so the evening backup replaces the archived copy.
   async function editLesson(id, patch) {
     const body = patch.body, sha = await sha256(body), words = patch.words || parseFeedback(body);
     const old = (index || []).find(l => l.id === id) || {};
@@ -2518,7 +2566,8 @@
       if (mode === 'preview') preview.words.filter(w => w.lesson_id === id).forEach(w => { w.lesson_date = lesson_date; });
       else if (learner) { const {error} = await client().from('wayon_vocab').update({lesson_date}).eq('lesson_id', id).eq('learner', learner); if (error) throw error; }
     }
-    if (learner && words.length) {
+    let removedCount = 0;
+    if (learner) {
       const byEntry = new Map(), byWordFirst = new Map();
       for (const w of words) {
         const ek = entryKey(w), wk = wordKey(w.word);
@@ -2526,18 +2575,32 @@
         if (wk && !byWordFirst.has(wk)) byWordFirst.set(wk, w);
       }
       const existing = (await vocabFor([learner])).filter(r => r.lesson_id === id);
+      const removed = [];
       for (const r of existing) {
         const w = byEntry.get(entryKey(r)) || byWordFirst.get(wordKey(r.word));
-        if (!w) continue;
+        if (!w) { removed.push(r); continue; }
         const nextPos = w.pos || null, nextMeaning = w.meaning || '', nextExtra = w.extra || null;
         if ((r.pos || null) !== nextPos || (r.meaning || '') !== nextMeaning || (r.extra || null) !== nextExtra) {
           await updateVocab(r.id, {pos: nextPos, meaning: nextMeaning, extra: nextExtra});
         }
       }
+      if (removed.length) {
+        if (mode === 'preview') {
+          removed.forEach(r => { r.archived = true; });
+        } else {
+          const ids = removed.map(r => r.id).filter(Boolean);
+          for (let i = 0; i < ids.length; i += 500) {
+            const {error} = await client().from('wayon_vocab').update({archived: true}).in('id', ids.slice(i, i + 500));
+            if (error) throw error;
+          }
+        }
+        removedCount = removed.length;
+        dropVocabCache(learner);
+      }
     }
-    const added = learner ? await insertNewWords(learner, words, {subject, lesson_date, lesson_id: id}) : 0;
+    const added = learner ? await insertNewWords(learner, words, {subject, lesson_date, lesson_id: id}, {reviveArchived: true}) : 0;
     bodies.set(id, body); customWords.set(id, row.words); Object.assign(old, {title, subject, lesson_date}); if (learner) dropVocabCache(learner);
-    return {total: words.length, added};
+    return {total: words.length, added, removed: removedCount};
   }
   async function updateLessonMeta(lessonOrList, patch = {}) {
     const targets = (Array.isArray(lessonOrList) ? lessonOrList : [lessonOrList]).filter(Boolean);
@@ -6490,12 +6553,19 @@
       card.append(sum);
       const body = make('div', 'fb-collect-body');
       body.append(attSlot);
-      s.done.forEach(l => body.append(lessonDetails(l)));
+      const syncWordsSummary = () => {
+        const curNo = s.done.map(l => lessonNo(l.title)).find(Boolean);
+        Promise.all(s.done.map(l => lessonWords(l.id))).then(ls => {
+          const n = ls.reduce((k, w) => k + w.length, 0);
+          words.lastChild.textContent = ' ' + (curNo ? 'L' + curNo + ' · ' : '') + n + ' 词';
+        }).catch(() => {});
+      };
+      s.done.forEach(l => body.append(lessonDetails(l, syncWordsSummary)));
       const more = iconBtn('fb-more-btn', SVG_ICON.plus, () => { more.remove(); body.append(pasteForm(s, () => {}, null, true)); }, '再补一段', '再补一段');
       body.append(more);
       card.append(body);
       // fill in the word count once (cheap: parse the saved text)
-      Promise.all(s.done.map(l => lessonWords(l.id))).then(ls => { const n = ls.reduce((k, w) => k + w.length, 0); words.lastChild.textContent = ' ' + (no ? 'L' + no + ' · ' : '') + n + ' 词'; }).catch(() => {});
+      syncWordsSummary();
       return card;
     }
     if (isGroup && attCheck && Number(attCheck.actual_count) <= 0 && isAuditEffectiveDay(dayIso)) {
@@ -6602,6 +6672,7 @@
       const body = ta.value.trim(), who = canonicalLearner(learner.value, allLearners());
       if (!body) { status.textContent = '先粘贴反馈'; ta.focus(); return; }
       if (!who) { status.textContent = '填写学生或班级'; learner.focus(); return; }
+      clearTimeout(timer); ed.refresh();
       const ws = ed.words(), firstLine = (body.split('\n').find(x => x.trim()) || '').trim().slice(0, 120), d = targetDay();
       const subj = resolvePasteSubject(subject.value || s.course, firstLine, s.manual);
       save.disabled = true; status.textContent = ''; delete status.dataset.dup;
@@ -6946,8 +7017,10 @@
       ...g,
       items: g.items.map(w => ({...w, _draftNotes: [...(w._draftNotes || [])]})),
     }));
+    const initialParsed = initial ? slimWords(parseFeedback(getText())) : null;
+    let baseParsedSig = initial ? JSON.stringify(initialParsed) : '';
     let groups = toGroups(initial ? slimWords(initial) : slimWords(parseFeedback(getText())));
-    let edited = !!initial, batch = false;
+    let edited = !!initial, touchedHere = false, batch = false;
     let sourceTag = initial ? 'manual' : 'auto', aiBusy = false, aiSeq = 0;
     let picked = new Set(), undo = null;   // marquee selection (flat row indices) and the last undoable snapshot
     const totalCount = () => groups.reduce((n, g) => n + g.items.length, 0);
@@ -6997,7 +7070,7 @@
     const isBatchHeading = s => /^\s*[【\[][^】\]]{1,24}[】\]]\s*[:：]?\s*$/.test(s)
       || (Boolean(feedbackSection(s)) && !WORD_LINE.test(stripIpa(s)));
     const notifyChange = () => { try { box.dispatchEvent(new Event('input', {bubbles: true})); } catch {} };
-    const touch = () => { aiSeq++; edited = true; sourceTag = 'manual'; };
+    const touch = () => { aiSeq++; edited = true; touchedHere = true; sourceTag = 'manual'; };
     const updateHeadLabel = () => {
       const h = box.querySelector('.fb-words-head')?.querySelector('b');
       if (h) h.textContent = '生词（已改）';
@@ -7037,7 +7110,7 @@
         if (reqSeq !== aiSeq || !box.isConnected) return;
         undo = snapshot();
         groups = toGroups(slimWords(res.items));
-        edited = true; sourceTag = 'ai'; batch = false; picked.clear();
+        edited = true; touchedHere = true; sourceTag = 'ai'; batch = false; picked.clear();
         aiBusy = false; draw(); notifyChange();
         const cnt = totalCount();
         const modelLabel = ({'gemini-4-hydrogen': '4 Hydrogen', 'gemini-3.8-flash': '3.8 Flash', 'gemini-3.6-flash': '3.6 Flash'})[res.model] || (res.model || '');
@@ -7057,7 +7130,7 @@
       head.append(make('b', '', headLabel), make('span', 'fb-pill', picked.size ? '已选 ' + picked.size : cnt + ' 项'), make('span', 'fb-grow'));
       if (picked.size && !batch) head.append(iconBtn('danger fb-del-picked', SVG_ICON.trash, removePicked, '删除所选', '删除所选 (' + picked.size + ')'));
       else if (undo && !batch) head.append(iconBtn('fb-undo-btn', SVG_ICON.undo, () => { aiSeq++; groups = undo; undo = null; picked.clear(); draw(); notifyChange(); }, '撤销', '撤销'));
-      if (edited && !batch) head.append(iconBtn('fb-reparse-btn', SVG_ICON.reparse, () => { aiSeq++; groups = toGroups(slimWords(parseFeedback(getText()))); edited = false; sourceTag = 'auto'; batch = false; picked.clear(); draw(); notifyChange(); }, '按原文重新识别', '按原文重新识别'));
+      if (edited && !batch) head.append(iconBtn('fb-reparse-btn', SVG_ICON.reparse, () => { aiSeq++; groups = toGroups(slimWords(parseFeedback(getText()))); edited = false; touchedHere = false; baseParsedSig = ''; sourceTag = 'auto'; batch = false; picked.clear(); draw(); notifyChange(); }, '按原文重新识别', '按原文重新识别'));
       if (!batch) {
         const aiBtn = iconBtn('fb-ai-btn' + (aiBusy ? ' is-busy' : ''), SVG_ICON.sparkle, () => void runAiParse(), 'AI 识别', aiBusy ? 'AI 识别中…' : 'AI 识别');
         aiBtn.disabled = aiBusy;
@@ -7201,7 +7274,7 @@
           [['', '词性'], ...POS_OPTIONS.map(x => [x, x + '.'])].concat(cur && !POS_OPTIONS.includes(cur) ? [[cur, cur + '.']] : []).forEach(([v, t]) => { const o = make('option', '', t); o.value = v; pos.append(o); });
           pos.value = cur; pos.classList.toggle('empty', !cur);
           const mean = make('input', 'm'); mean.value = w.meaning; mean.placeholder = '释义'; mean.spellcheck = false;
-          const fitPos = () => { const ctx = (fitCanvas.c ||= document.createElement('canvas').getContext('2d')); ctx.font = getComputedStyle(pos).font; pos.style.width = Math.ceil(ctx.measureText(pos.options[pos.selectedIndex]?.text || '').width + 27) + 'px'; };
+          const fitPos = () => { const ctx = (fitCanvas.c ||= document.createElement('canvas')?.getContext?.('2d')); if (!ctx) return; ctx.font = getComputedStyle(pos).font; pos.style.width = Math.ceil(ctx.measureText(pos.options[pos.selectedIndex]?.text || '').width + 27) + 'px'; };
           requestAnimationFrame(fitPos);
           const sync = () => {
             w.word = word.value.trim(); w.pos = pos.value; w.meaning = mean.value.trim();
@@ -7251,7 +7324,7 @@
           });
           row.classList.toggle('picked', picked.has(idx)); box.append(row);
           row.addEventListener('mousedown', e => { if ((e.metaKey || e.ctrlKey) && !e.target.closest('input,textarea,select,button')) { e.preventDefault(); picked.has(idx) ? picked.delete(idx) : picked.add(idx); box.focus({preventScroll: true}); draw(); } });
-          const fit = () => { const ctx = (fitCanvas.c ||= document.createElement('canvas').getContext('2d')); ctx.font = getComputedStyle(word).font; word.style.width = Math.ceil(Math.max(ctx.measureText(word.value || word.placeholder).width + 8, 40)) + 'px'; word.style.height = 'auto'; word.style.height = word.scrollHeight + 'px'; };
+          const fit = () => { const ctx = (fitCanvas.c ||= document.createElement('canvas')?.getContext?.('2d')); if (!ctx) return; ctx.font = getComputedStyle(word).font; word.style.width = Math.ceil(Math.max(ctx.measureText(word.value || word.placeholder).width + 8, 40)) + 'px'; word.style.height = 'auto'; word.style.height = word.scrollHeight + 'px'; };
           requestAnimationFrame(fit); word.addEventListener('input', fit);
         });
       });
@@ -7303,7 +7376,17 @@
     });
     draw();
     return {
-      refresh() { if (!edited) { groups = toGroups(slimWords(parseFeedback(getText()))); picked.clear(); undo = null; draw(); } },   // the text changed
+      refresh() {
+        if (touchedHere) return;
+        const nextParsed = slimWords(parseFeedback(getText()));
+        if (edited) {
+          if (JSON.stringify(nextParsed) === baseParsedSig) return;
+          edited = false;
+          sourceTag = 'auto';
+          baseParsedSig = '';
+        }
+        groups = toGroups(nextParsed); picked.clear(); undo = null; draw();
+      },   // the text changed
       words: () => dedupeEditedWords(materializeList().filter(w => w.word)),
       get edited() { return edited; },
     };
@@ -7328,6 +7411,7 @@
     date.onchange = () => { date.dataset.touched = '1'; }; num.oninput = () => { num.dataset.touched = '1'; };
     const save = btn('fb-btn pri', '保存', async () => {
       const body = ta.value.trim(); if (!body) { status.textContent = '先粘贴反馈'; ta.focus(); return; }
+      clearTimeout(timer); ed.refresh();
       const n = Number(num.value) || null, ws = ed.words();
       save.disabled = true; status.textContent = '保存中…'; delete status.dataset.dup;
       try {
@@ -7400,6 +7484,7 @@
     };
     const edit = (raw, fresh) => {
       body.textContent = ''; tools.textContent = '';
+      const hadCustom = Boolean(!fresh && customWords.get(l.id));
       const ta = make('textarea', 'fb-edit-text'); ta.value = fresh ? '' : raw; if (fresh) ta.placeholder = '粘贴新反馈'; growArea(ta);
       body.append(ta, words); const ed = wordEditor(words, () => ta.value, fresh ? null : customWords.get(l.id));
       let timer; ta.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => ed.refresh(), 200); });
@@ -7412,11 +7497,12 @@
       const status = make('span', 'fb-meta');
       const save = btn('fb-btn pri', '保存', async () => {
         const next = ta.value.trim(); if (!next) { status.textContent = '内容不能为空'; return; }
+        clearTimeout(timer); ed.refresh();
         const subject = cleanKind(kind.value) || l.subject, moved = subject !== l.subject;
-        if (next === raw.trim() && (date.value || null) === (l.lesson_date || null) && !ed.edited && !moved) { view(raw); return; }
+        if (next === raw.trim() && (date.value || null) === (l.lesson_date || null) && !ed.edited && !hadCustom && !moved) { view(raw); return; }
         const ws = ed.words();
         save.disabled = true; status.textContent = '保存中…';
-        try { if (moved) await keepKind(l.learner, subject); const r = await busy('正在保存…', () => editLesson(l.id, {body: next, lesson_date: date.value || null, words: ws, custom: ed.edited, subject})); flash('已保存，共 ' + r.total + ' 词' + (r.added ? '（新增 ' + r.added + '）' : '') + (moved ? ' · 已移到「' + subjectOf(subject) + '」' : '')); drawHead(); view(next); refresh && refresh(); if (moved && open) renderPanel(); }
+        try { if (moved) await keepKind(l.learner, subject); const r = await busy('正在保存…', () => editLesson(l.id, {body: next, lesson_date: date.value || null, words: ws, custom: ed.edited, subject})); raw0 = next; const delta = [r.added ? '新增 ' + r.added : '', r.removed ? '移除 ' + r.removed : ''].filter(Boolean).join(' · '); flash('已保存，共 ' + r.total + ' 词' + (delta ? '（' + delta + '）' : '') + (moved ? ' · 已移到「' + subjectOf(subject) + '」' : '')); drawHead(); view(next); refresh && refresh(); if (moved && open) renderPanel(); }
         catch (e) { status.textContent = '保存失败：' + (e.message || e); save.disabled = false; }
       });
       tools.append(make('span', 'fb-meta', '类别'), kind, kinds, make('span', 'fb-meta', '日期'), date, save, btn('fb-btn', '取消', () => view(raw)), status);
