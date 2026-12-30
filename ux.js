@@ -7050,6 +7050,14 @@
   const FOCUS_MODES = new Set(['plan', 'done', 'chasing']);
   const focusSelected = new Map();
   const mobileQuizOpen = new Set();
+  let cachedPlanQuizHost = null;
+  const cachedMobileDrawers = new Map();
+  const isQuizHostLoadingOnly = host => {
+    const vq = host?.querySelector?.(':scope > .vq');
+    if (!vq) return true;
+    const kids = [...(vq.children || [])];
+    return !kids.length || (kids.length === 1 && kids[0].classList?.contains('vq-empty') && /读取中/.test(kids[0].textContent || ''));
+  };
   const focusLastAnimated = new Map();
   let focusNavIntent = null;
   let pendingCopyFly = null;
@@ -7282,6 +7290,7 @@
       const desktopFocus = isDesktopFocus();
       const day = page.cur || page.today || '';
       if (embedQuizMode && desktopFocus) {
+        cachedMobileDrawers.clear();
         for (const c of activeCards) {
           c.querySelector?.(':scope > .ux-plan-quiz.is-mobile')?.remove();
         }
@@ -7290,12 +7299,17 @@
           const cardKey = visibleCard.dataset?.uxKey || '';
           const sig = day + '|' + cardKey + '|' + students.join('\u0000');
           if (!planQuizHost) {
-            planQuizHost = make('section', 'ux-plan-quiz');
-            planQuizHost.setAttribute?.('aria-label', '抽背准备');
+            if (cachedPlanQuizHost && cachedPlanQuizHost.dataset?.uxPlanQuizSig === sig && cachedPlanQuizHost.children?.length && !isQuizHostLoadingOnly(cachedPlanQuizHost)) {
+              planQuizHost = cachedPlanQuizHost;
+            } else {
+              planQuizHost = make('section', 'ux-plan-quiz');
+              planQuizHost.setAttribute?.('aria-label', '抽背准备');
+            }
             stage.append(planQuizHost);
           } else if (stage.lastElementChild !== planQuizHost && typeof stage.append === 'function') {
             stage.append(planQuizHost);
           }
+          cachedPlanQuizHost = planQuizHost;
           if (planQuizHost.dataset) {
             planQuizHost.dataset.uxActive = '1';
             planQuizHost.dataset.uxDay = day;
@@ -7313,8 +7327,10 @@
           planQuizHost.remove();
         }
       } else if (embedQuizMode && !desktopFocus) {
+        cachedPlanQuizHost = null;
         planQuizHost?.remove();
         const CHEV_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>';
+        const activeSigs = new Set();
         for (const card of activeCards) {
           const students = planQuizStudentsFromCard(card);
           let drawer = [...(card.children || [])].find(c => c.classList?.contains('ux-plan-quiz') && c.classList?.contains('is-mobile'));
@@ -7322,7 +7338,18 @@
           const cardKey = card.dataset?.uxKey || '';
           const openKey = day + '|' + cardKey;
           const sig = day + '|' + cardKey + '|' + students.join('\u0000');
+          activeSigs.add(sig);
           const isOpen = mobileQuizOpen.has(openKey);
+          if (!drawer) {
+            const rescued = cachedMobileDrawers.get(sig);
+            if (rescued && rescued.dataset?.uxSig === sig) {
+              const rBody = [...(rescued.children || [])].find(c => c.classList?.contains('ux-plan-quiz-body'));
+              if (!isOpen || (rBody && !isQuizHostLoadingOnly(rBody))) {
+                drawer = rescued;
+                card.append(drawer);
+              }
+            }
+          }
           if (!drawer || drawer.dataset?.uxSig !== sig) {
             drawer?.remove();
             drawer = make('section', 'ux-plan-quiz is-mobile' + (isOpen ? ' is-open' : ''));
@@ -7373,6 +7400,7 @@
             toggle?.setAttribute?.('aria-expanded', isOpen ? 'true' : 'false');
             if (drawer.parentElement !== card || card.lastElementChild !== drawer) card.append(drawer);
           }
+          cachedMobileDrawers.set(sig, drawer);
           const body = [...(drawer.children || [])].find(c => c.classList?.contains('ux-plan-quiz-body'));
           if (body) {
             body.hidden = !isOpen;
@@ -7390,7 +7418,12 @@
             }
           }
         }
+        for (const k of [...cachedMobileDrawers.keys()]) {
+          if (!activeSigs.has(k)) cachedMobileDrawers.delete(k);
+        }
       } else {
+        cachedPlanQuizHost = null;
+        cachedMobileDrawers.clear();
         planQuizHost?.remove();
         for (const c of activeCards) {
           c.querySelector?.(':scope > .ux-plan-quiz.is-mobile')?.remove();
@@ -8636,7 +8669,7 @@
   // ---- Global 150ms Apple hover tooltip pill (#wayon-hover-tip) ----------------------
   const TIP_ZH = {
     'Copy': '复制', 'Copy Again': '再次复制', 'Copy Reminder': '复制催交', 'Copy Manually': '手动复制',
-    'Retry Copy': '重试复制', 'All Done': '全部完成', 'All Not Done': '全部未完成',
+    'Retry Copy': '重试复制', 'All Done': '全部完成（不覆盖已标）', 'All Not Done': '全部未完成（不覆盖已标）',
     'Add Task': '添加任务', 'Add Self-study Task': '新增自习任务', 'Add Note': '添加备注', 'Edit Note': '编辑备注',
     'Edit Tasks': '编辑任务', 'Delete Task': '删除此任务', 'Collapse': '收起', 'Remove': '移除', 'Stop Reminders': '停止催缴',
     'Resume Reminders': '恢复催缴', 'Undo': '撤销', 'Reset Copy': '撤销复制', 'Save': '保存',
