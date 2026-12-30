@@ -532,7 +532,8 @@
   const WRONG_REASON_PAT = '(?:\\s*(?:[（(]\\s*(?:拼写?|意思|发音|音)(?:\\s*[、,，+/＋]\\s*(?:拼写?|意思|发音|音))*\\s*[）)]|(?:拼写?|意思|发音|音))(?:\\s*[+＋/、]?\\s*(?:[（(]\\s*(?:拼写?|意思|发音|音)\\s*[）)]|(?:拼写?|意思|发音|音)))*)?';
   const WRONG = new RegExp('❌' + WRONG_REASON_PAT, 'g');
   const SECTION_END = /^\s*(?:📌|📚|🙋|👨|🌟|⚠|💡|【用法】|【纠错】|【发音】|【句子|课后作业|\d️⃣|作业[:：]|📝课后)/u;
-  const SECTION_HEADER = /^(?:【|\[)?(词汇句子补充|词汇补充|核心词汇|重点词汇|核心生词|重点生词|重要词汇|课堂核心生词|课堂重点生词|课堂生词|其他重点词|其它重点词|重点单词|高频词汇|高频词|单词积累|词汇积累|单词短语背诵|词汇与表达|词汇|生词|单词|用法|固定搭配|同义替换|同意替换|同义词|近义词|一词多义|熟词生义|多义词|发音|纠音|句子背诵|背诵句子|句型背诵|高分句型|方位词|Vocabulary\s*(?:&|and)\s*Expressions?|Key\s*Words?|Vocabulary|Words)(?:】|\])?\s*[:：]?$/i;
+  const SENTENCE_SECTION_LABEL = /^(?:(?:(?:生词|词汇|单词)\s*[+＋/、&和与]\s*)?(?:句子|句型|例句)背诵|(?:句子|句型|例句)\s*[+＋/、&和与]\s*(?:生词|词汇|单词)背诵|(?:词汇|生词|单词)(?:句子|句型)背诵|背诵(?:以下|如下|下列)?(?:句子|句型|例句)|(?:重点|核心|高频|必背)(?:句子|例句)(?:背诵|补充)?|(?:句子|例句)补充)$/;
+  const SECTION_HEADER = /^(?:【|\[)?(词汇句子补充|词汇补充|核心词汇|重点词汇|核心生词|重点生词|重要词汇|课堂核心生词|课堂重点生词|课堂生词|其他重点词|其它重点词|重点单词|高频词汇|高频词|单词积累|词汇积累|单词短语背诵|词汇与表达|词汇|生词|单词|用法|固定搭配|同义替换|同意替换|同义词|近义词|一词多义|熟词生义|多义词|发音|纠音|(?:(?:生词|词汇|单词)\s*[+＋/、&和与]\s*)?(?:句子|句型|例句)背诵|(?:句子|句型|例句)\s*[+＋/、&和与]\s*(?:生词|词汇|单词)背诵|(?:词汇|生词|单词)(?:句子|句型)背诵|背诵(?:以下|如下|下列)?(?:句子|句型|例句)|(?:重点|核心|高频|必背)(?:句子|例句)(?:背诵|补充)?|(?:句子|例句)补充|高分句型|方位词|Vocabulary\s*(?:&|and)\s*Expressions?|Key\s*Words?|Vocabulary|Words)(?:】|\])?\s*[:：]?$/i;
   const STRICT_META_SECTION = /^(?:课后(?:作业|练习|任务)|今日作业|今天作业|本次(?:课后)?作业|作业与要求|作业和要求|作业|课堂内容|教学内容|课程内容|授课内容|结课报告.*|结课反馈|写作结课反馈|阅读结课反馈|听力结课反馈|口语结课反馈|考试复盘|高频语法避坑|语法重点|语法难点|语法知识|语法总结|句型语法知识点|语法|避免错误|常见错误|易错点|核心审题.*|审题|两段分工|段落训练|段落结构|考场时间.*|课堂要点|练习建议|写作技巧|写作原则|Academic\s*Discussion.*|听写|纠错)\s*[:：]?$/;
   const SOFT_META_SECTION = /^(?:课堂反馈|课堂状态|课堂表现|课堂评价|课堂建议|提升建议|学习建议|问题总结|目前问题|当前问题|描写技巧)\s*[:：]?$/;
   const ENTRY_QUIZ_HEAD = /^(?:入门考|课前测|词汇检测)(?:[+＋、，,\s].*)?[:：]?$/;
@@ -543,6 +544,7 @@
   const LABELLED_HYPHEN = /^(?<zh>[\u4e00-\u9fff]{1,8})\s*[-–—]\s*(?<en>[A-Za-z].*)$/u;
   const NON_WORD_ZH_LABEL = /^(?:不要只?写|比如|例如|注意|首|尾|题目|篇目|链接|开头|结尾|结尾定调|结构|要求|提交物?|主题|练习|作业|建议|写作建议|提升建议|学习建议|练习建议|目标|正确率|估分|分词作状语|分词结果状语|独立主格|强调句|倒装|虚拟语气|让步与转折|平行结构|悬垂分词|第.+[步阶段篇])(?:$|[:：\s])|专项练习|真题练习|文章精读|解题训练|做题/;
   const PROSE_EVAL_HINT = /^(?:同学|在发言|表现不?俗|词汇量(?:较|不足|不够|不错|好)|优势没|容易没|写作框架|核心解题|不是并列|无被动|部分我们|非学术背景|学术背景|专项训练)|课堂状态|模仿能力|注意力没集中|短板|评分标准|解题思路|框架回顾|写作练习|过去进行时|现在完成时|一般过去时|背景\s*[（(]\d+\s*sec|这种题型|重点考察|要与题目|对原题|车轱辘话|是错误的|逻辑主语|置句首|部分倒装|主句倒装|后只接|后面跟|不能接|情态动词|动词原形|大概率用于|在英文中理解为|而不是[“"「]/;
+  const HOMEWORK_TASK_HINT = /(?:\d+\s*套|真题练习|专项练习|计时答题|错题更正|录音打卡|精听|精读|写作\s*[x×]\s*\d)/i;
   const cleanPos = p => String(p || '').replace(/[\s.()（）]+/g, '');
   const TRAILING_POS = /^(.*?[A-Za-z].*?)\s+([\(（]?(?:n|v|vt|vi|adj|adv|j|prep|pp|conj|pron|phr|ad)\.?[\)）]?)(?:\s+(.*))?$/;
   const POS_TOKEN = '[\\(（]?(?:n|v|vt|vi|adj|adv|j|prep|pp|conj|pron|phr|ad)\\.?(?:\\s*\\/\\s*(?:n|v|vt|vi|adj|adv|j|prep|pp|conj|pron))*\\.?[\\)）]?';
@@ -630,7 +632,7 @@
       if (!((bracketHeading || (plainHeading && !inGrammar)) && PHRASE_SECTION.test(label))) return '';
       if (inGrammar && NUMBERED.test(line) && !bracketHeading) return '';
     }
-    if (/^(?:句子背诵|背诵句子|句型背诵)$/.test(label)) return '句子背诵';
+    if (SENTENCE_SECTION_LABEL.test(label)) return '句子背诵';
     if (PHRASE_SECTION.test(label) && !/词汇|生词|单词|Vocabulary|Words/i.test(label)) return '搭配';   // every English line is an item, with or without a Chinese meaning
     if (/词汇|生词|单词|重点词|Vocabulary|Words/i.test(label)) return '词汇';
     if (/同[义意]|近义/.test(label)) return '同义替换';
@@ -2037,7 +2039,7 @@
             let word = cut >= 0 ? clean.slice(0, cut).trim() : clean, meaning = cut >= 0 ? clean.slice(cut) : '', pos = '', extra = '';
             if ((section === '搭配' || section === '用法') && /^(?:或者?|和|及|\+)\s*[A-Za-z+]/.test(meaning)) { word = clean; meaning = ''; }   // "inform sb. of sth.或者that + 句子" is one pattern
             if (section !== '句子背诵') { word = word.replace(/[\s.…:：]+$/, ''); const sp = splitPos(word, '', meaning); word = sp.word; pos = sp.pos || ''; meaning = sp.meaning; extra = sp.extra || ''; }   // whole sentences keep their full stop
-            if (word && !PROSE_EVAL_HINT.test(meaning)) parent = add({word, pos, meaning, extra, wrong: /❌/.test(piece)}, pieceRaw);
+            if (word && !PROSE_EVAL_HINT.test(meaning) && !(section === '句子背诵' && HOMEWORK_TASK_HINT.test(meaning))) parent = add({word, pos, meaning, extra, wrong: /❌/.test(piece)}, pieceRaw);
             continue;
           }
         }
