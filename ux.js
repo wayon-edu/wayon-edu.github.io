@@ -155,10 +155,8 @@
     body.wayon-workbench[data-mode=done] #list .study-mark:before{content:'✓';color:var(--muted,#aeaeb2)}
     body.wayon-workbench[data-mode=done] #list .study-mark[aria-label$="未完成"]:before{content:'✕';font-size:13px}
     body.wayon-workbench[data-mode=done] #list .study-mark.on:before{color:#fff}
-    body.wayon-workbench[data-mode=done] #list .task .del-btn{font-size:17px;color:var(--muted,#aeaeb2);background:transparent;border:0}
+    body.wayon-workbench[data-mode=done] #list .task .del-btn{display:none!important;font-size:17px;color:var(--muted,#aeaeb2);background:transparent;border:0}
     @media(hover:hover) and (pointer:fine){
-      body.wayon-workbench[data-mode=done] #list .task .del-btn{opacity:0;pointer-events:none;transition:opacity .15s cubic-bezier(.23,1,.32,1),background-color .15s cubic-bezier(.23,1,.32,1),color .15s cubic-bezier(.23,1,.32,1)}
-      body.wayon-workbench[data-mode=done] #list .task:hover .del-btn,body.wayon-workbench[data-mode=done] #list .task .del-btn:focus-visible{opacity:.85;pointer-events:auto}
       body.wayon-workbench[data-mode=done] #list .task:hover>.note-disclosure:not([open])>summary,body.wayon-workbench[data-mode=done] #list .task:focus-within>.note-disclosure:not([open])>summary,body.wayon-workbench[data-mode=done] #list .task>.note-disclosure>summary:focus-visible{opacity:.92;color:var(--fg,#1d1d1f);background:var(--wayon-btn-surface,rgba(0,0,0,.045))!important}
       body.wayon-workbench[data-mode=done] #list .task:hover{background:var(--code-bg,rgba(0,0,0,.025))!important}
     }
@@ -3639,9 +3637,8 @@
       }
       body.wayon-workbench[data-mode=done] #list.ux-focus-layout>.ux-focus-stage:has(>.item:not(.folded):not([data-ux-stage-hidden="1"])):has(>.ux-plan-quiz)>.item:not(.folded):not([data-ux-stage-hidden="1"])>.task-editor{
         grid-row:3!important;
-        margin:0!important;
-        padding-top:6px!important;
-        padding-bottom:8px!important;
+        margin:8px 20px 6px 24px!important;
+        padding:12px 14px!important;
       }
       body.wayon-workbench[data-mode=done] #list.ux-focus-layout>.ux-focus-stage:has(>.item:not(.folded):not([data-ux-stage-hidden="1"])):has(>.ux-plan-quiz)>.item:not(.folded):not([data-ux-stage-hidden="1"])>.tasks{
         grid-row:4!important;
@@ -4569,53 +4566,67 @@
         color:var(--fg)!important;
         background:var(--wayon-btn-surface)!important;
       }
-      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task:not(.study-task)>.txt{
-        padding-right:32px!important;
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded):is(:has(>.task-editor),[data-ux-editing="1"]) .task>.del-btn:hover,
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded):is(:has(>.task-editor),[data-ux-editing="1"]) .task>.del-btn:focus-visible{
+        background:var(--bad-bg,rgba(217,48,37,.1))!important;
+        color:var(--bad,#d93025)!important;
+        opacity:1!important;
       }
-      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task.study-task>.study-task-main{
-        padding-right:32px!important;
+    }
+    /* Edit-mode-only task delete button: completely hidden during normal check-in; revealed cleanly in column 4 vertically aligned with check circle */
+    body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task>.del-btn{
+      display:none!important;
+    }
+    body.wayon-workbench[data-mode=done] #list .item:not(.folded):is(:has(>.task-editor),[data-ux-editing="1"]) .task{
+      grid-template-columns:24px minmax(0,1fr) auto 28px!important;
+      column-gap:6px!important;
+    }
+    body.wayon-workbench[data-mode=done] #list .item:not(.folded):is(:has(>.task-editor),[data-ux-editing="1"]) .task:not(.study-task)>.mark,
+    body.wayon-workbench[data-mode=done] #list .item:not(.folded):is(:has(>.task-editor),[data-ux-editing="1"]) .task.study-task>.study-marks{
+      margin:0!important;
+    }
+    body.wayon-workbench[data-mode=done] #list .item:not(.folded):is(:has(>.task-editor),[data-ux-editing="1"]) .task>.del-btn{
+      display:inline-flex!important;
+      position:relative!important;
+      grid-area:auto!important;
+      grid-column:4!important;
+      grid-row:1!important;
+      align-self:center!important;
+      justify-self:center!important;
+      width:26px!important;
+      min-width:26px!important;
+      height:26px!important;
+      min-height:26px!important;
+      margin:0!important;
+      padding:0!important;
+      border:0!important;
+      border-radius:8px!important;
+      background:transparent!important;
+      color:var(--muted,#8e8e93)!important;
+      opacity:.72!important;
+      pointer-events:auto!important;
+      box-shadow:none!important;
+      align-items:center!important;
+      justify-content:center!important;
+      line-height:1!important;
+      transition:background-color .15s var(--ux-ease-out,cubic-bezier(.23,1,.32,1)),color .15s var(--ux-ease-out,cubic-bezier(.23,1,.32,1)),opacity .15s var(--ux-ease-out,cubic-bezier(.23,1,.32,1)),transform .12s var(--ux-ease-out,cubic-bezier(.23,1,.32,1))!important;
+    }
+    body.wayon-workbench[data-mode=done] #list .item:not(.folded):is(:has(>.task-editor),[data-ux-editing="1"]) .task>.del-btn::after{
+      content:'';
+      position:absolute;
+      inset:-6px;
+      border-radius:10px;
+    }
+    @media(prefers-reduced-motion:no-preference){
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded):is(:has(>.task-editor),[data-ux-editing="1"]) .task>.del-btn:active{
+        transform:scale(.92)!important;
       }
-      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task:not(.study-task)>.del-btn{
-        position:absolute!important;
-        grid-area:auto!important;
-        grid-row:auto!important;
-        grid-column:auto!important;
-        right:38px!important;
-        top:8px!important;
-        bottom:auto!important;
-        height:26px!important;
-        margin:0!important;
-        transform:none!important;
-        display:inline-flex!important;
-        align-items:center!important;
-        justify-content:center!important;
-        line-height:1!important;
-        z-index:2;
-      }
-      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task:not(.study-task):hover>.del-btn,
-      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task:not(.study-task)>.del-btn:focus-visible,
-      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task.study-task:hover>.del-btn,
-      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task.study-task>.del-btn:focus-visible{
-        background:var(--card,#fff)!important;
-        box-shadow:0 1px 6px rgba(0,0,0,.10),0 0 0 .5px var(--apple-hairline)!important;
-      }
-      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task.study-task>.del-btn{
-        position:absolute!important;
-        grid-area:auto!important;
-        grid-row:auto!important;
-        grid-column:auto!important;
-        right:70px!important;
-        top:8px!important;
-        bottom:auto!important;
-        height:26px!important;
-        margin:0!important;
-        transform:none!important;
-        display:inline-flex!important;
-        align-items:center!important;
-        justify-content:center!important;
-        line-height:1!important;
-        z-index:2;
-      }
+    }
+    body.wayon-workbench[data-mode=done] #list .item:not(.folded):is(:has(>.task-editor),[data-ux-editing="1"]) .ux-card-foot button.edit-btn,
+    body.wayon-workbench[data-mode=done] #list .item:not(.folded)[data-ux-editing="1"] .ux-card-foot button.ux-study-edit-btn{
+      background:var(--wayon-ink,#18181b)!important;
+      color:var(--wayon-ink-fg,#fff)!important;
+      box-shadow:none!important;
     }
     body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task .txt{
       font-size:14px!important;
@@ -4734,29 +4745,17 @@
     body.wayon-workbench[data-mode=done] #list .study-mark{color:var(--muted)}
     body.wayon-workbench[data-mode=done] #list .study-mark.on{color:#fff}
     body.wayon-workbench[data-mode=done] #list .study-marks{gap:6px!important}
-    body.wayon-workbench[data-mode=done] #list .task .del-btn{
-      width:26px!important;
-      min-width:26px!important;
-      height:26px!important;
-      min-height:26px!important;
-      margin:0!important;
-      padding:0!important;
-      line-height:1!important;
-      border-radius:999px!important;
-      display:inline-flex!important;
-      align-items:center!important;
-      justify-content:center!important;
-    }
-    body.wayon-workbench[data-mode=done] #list .task .del-btn svg{width:14.5px!important;height:14.5px!important;display:block!important}
+    body.wayon-workbench[data-mode=done] #list .task .del-btn svg{width:15px!important;height:15px!important;stroke-width:1.75!important;display:block!important}
     @media(hover:none){
-      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task{
-        grid-template-columns:24px minmax(0,1fr) auto auto!important;
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded):is(:has(>.task-editor),[data-ux-editing="1"]) .task{
+        grid-template-columns:24px minmax(0,1fr) auto 32px!important;
       }
-      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task>.del-btn{
-        grid-column:4!important;
-        grid-row:1!important;
-        align-self:center!important;
-        opacity:.55!important;
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded):is(:has(>.task-editor),[data-ux-editing="1"]) .task>.del-btn{
+        width:30px!important;
+        min-width:30px!important;
+        height:30px!important;
+        min-height:30px!important;
+        opacity:.82!important;
       }
       body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task>.note-disclosure>summary.wayon-icon-control{
         opacity:.62!important;
@@ -4770,7 +4769,8 @@
     @media(prefers-reduced-motion:reduce){
       body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task>.note-disclosure>summary.wayon-icon-control,
       body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task>.note-disclosure>summary.wayon-icon-control svg,
-      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task>.note-disclosure[open] .note{
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task>.note-disclosure[open] .note,
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded):is(:has(>.task-editor),[data-ux-editing="1"]) .task>.del-btn{
         transition:none!important;
       }
     }
@@ -6961,6 +6961,20 @@
   }
 
   // ---- portrait cards: move card controls into a dedicated footer dock + thin progress bar ----
+  const studyEditing = new Set();
+  const STUDY_EDIT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L20 7l-3-3L5 16z M14 7l3 3"/></svg>';
+  const STUDY_DONE_EDIT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"/></svg>';
+  function paintStudyEditBtn(btn, active) {
+    const tip = active ? '完成编辑' : '编辑任务';
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    btn.setAttribute('aria-label', tip);
+    if (btn.dataset) btn.dataset.tip = tip;
+    const nextState = active ? '1' : '0';
+    if (!btn.dataset || btn.dataset.uxState !== nextState) {
+      if (btn.dataset) btn.dataset.uxState = nextState;
+      btn.innerHTML = active ? STUDY_DONE_EDIT_SVG : STUDY_EDIT_SVG;
+    }
+  }
   function decorateCardFooters() {
     const m = page.mode;
     if (!['plan', 'done', 'notice', 'chasing'].includes(m)) return;
@@ -6976,8 +6990,8 @@
         c.classList?.contains('study-actions')
         || (c.tagName === 'BUTTON' && (c.classList?.contains('small') || c.classList?.contains('copy')))
       );
+      let foot = kids.find(c => c.classList?.contains('ux-card-foot'));
       if (actions.length) {
-        let foot = kids.find(c => c.classList?.contains('ux-card-foot'));
         if (!foot) { foot = make('div', 'ux-card-foot'); card.append(foot); }
         const secondary = actions.filter(a => !a.classList?.contains('copy'));
         const primary = actions.filter(a => a.classList?.contains('copy'));
@@ -6986,6 +7000,28 @@
           if (existingCopy && existingCopy.before) existingCopy.before(el); else foot.append(el);
         }
         for (const el of primary) foot.append(el);
+      }
+      if (m === 'done' && card.classList.contains('study-card') && foot && card.dataset?.studyId) {
+        const skey = (page.cur || page.today || '') + '|' + card.dataset.studyId;
+        const active = studyEditing.has(skey);
+        if (active) card.dataset.uxEditing = '1'; else delete card.dataset.uxEditing;
+        let editBtn = [...(foot.children || [])].find(c => c.classList?.contains('ux-study-edit-btn'));
+        if (!editBtn) {
+          editBtn = make('button', 'small ux-study-edit-btn wayon-icon-btn');
+          editBtn.type = 'button';
+          const existingCopy = [...(foot.children || [])].find(c => c.classList?.contains('copy'));
+          if (existingCopy && existingCopy.before) existingCopy.before(editBtn); else foot.append(editBtn);
+        }
+        paintStudyEditBtn(editBtn, active);
+        editBtn.onclick = () => {
+          if (studyEditing.has(skey)) studyEditing.delete(skey); else studyEditing.add(skey);
+          const now = studyEditing.has(skey);
+          if (now) card.dataset.uxEditing = '1'; else delete card.dataset.uxEditing;
+          paintStudyEditBtn(editBtn, now);
+          resizeVisibleTextareas(card, true);
+        };
+      } else if (card.dataset?.uxEditing) {
+        delete card.dataset.uxEditing;
       }
       if (m === 'done') {
         const tasksWrap = kids.find(c => c.classList?.contains('tasks'));
@@ -8602,7 +8638,7 @@
     'Copy': '复制', 'Copy Again': '再次复制', 'Copy Reminder': '复制催交', 'Copy Manually': '手动复制',
     'Retry Copy': '重试复制', 'All Done': '全部完成', 'All Not Done': '全部未完成',
     'Add Task': '添加任务', 'Add Self-study Task': '新增自习任务', 'Add Note': '添加备注', 'Edit Note': '编辑备注',
-    'Edit Tasks': '编辑任务', 'Collapse': '收起', 'Remove': '移除', 'Stop Reminders': '停止催缴',
+    'Edit Tasks': '编辑任务', 'Delete Task': '删除此任务', 'Collapse': '收起', 'Remove': '移除', 'Stop Reminders': '停止催缴',
     'Resume Reminders': '恢复催缴', 'Undo': '撤销', 'Reset Copy': '撤销复制', 'Save': '保存',
     'Cancel': '取消', 'Clear': '清空', 'Restore Default': '恢复默认', 'Unmarked': '标为完成',
     'Done': '已完成', 'Not Done': '未完成', 'Settings & Account': '设置与账户'

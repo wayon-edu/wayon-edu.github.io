@@ -842,6 +842,8 @@ export async function boot({config,capture,apply,status:report,currentDay,refres
   const byId={'nav-today':['calendar','Today'],'nav-notice':['bell','Class Notices'],'nav-rooms':['room','Rooms'],'tab-plan':['list','Tasks'],'tab-done':['check','Progress'],'tab-quiz':['books','Vocabulary Check'],'tab-assigned':['assigned','今日已布置'],'tab-chasing':['clock','Reminders']};
   const style=document.createElement('style');style.textContent=`
     .wayon-icon-control.wayon-icon-control{display:inline-flex;align-items:center;justify-content:center;position:relative;width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;line-height:1!important;flex-shrink:0;vertical-align:middle;border-radius:10px;list-style:none}
+    .del-btn.wayon-icon-control.wayon-icon-control{width:28px!important;min-width:28px!important;height:28px!important;min-height:28px!important;border-radius:8px}
+    .del-btn.wayon-icon-control svg{width:15px;height:15px;stroke-width:1.75}
     .wayon-icon-control[data-icon-action="Retry Copy"]{width:auto!important;min-width:54px!important;padding:0 8px!important;gap:4px;background:var(--bad-bg,#fff1f0)!important;color:var(--bad,#d93025)!important;border:1px solid var(--bad-border,#f1c8c5)!important}
     .wayon-icon-control .wayon-status-text{font-size:12px;font-weight:600;white-space:nowrap}
     #tabs button.wayon-icon-control:before{display:none}.wayon-icon-control:focus-visible{outline:2px solid var(--wayon-ink,#18181b);outline-offset:3px}
@@ -852,18 +854,19 @@ export async function boot({config,capture,apply,status:report,currentDay,refres
     .note-disclosure[open]>summary.wayon-icon-control svg{transform:rotate(90deg)}
     .wayon-icon-control.has-note:after{content:'';position:absolute;right:5px;top:5px;width:5px;height:5px;border-radius:50%;background:var(--wayon-ink,#18181b)}
     @media(prefers-reduced-motion:reduce){.note-disclosure>summary.wayon-icon-control svg{transition:none}}
-    @media(max-width:599px){.wayon-icon-control.wayon-icon-control{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}.wayon-icon-control[data-icon-action="Retry Copy"]{width:auto!important;min-width:54px!important;padding:0 8px!important}.wayon-workbench .head>.study-actions{gap:5px}}
+    @media(max-width:599px){.wayon-icon-control.wayon-icon-control{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}.del-btn.wayon-icon-control.wayon-icon-control{width:28px!important;min-width:28px!important;height:28px!important;min-height:28px!important}.wayon-icon-control[data-icon-action="Retry Copy"]{width:auto!important;min-width:54px!important;padding:0 8px!important}.wayon-workbench .head>.study-actions{gap:5px}}
   `;document.head.append(style);
   const refresh=()=>{
     for(const e of document.querySelectorAll('button,summary')){
-      if(e.closest?.('#wayon-rules-dialog, #feedback-panel, #library-panel, .mr-dialog, .sp-dialog, .is-dialog, .vx-overlay, #tlsh, #tlhall, #memo-panel, #mocks-panel, #ledger-panel, .ldg-dialog, .cloud-panel, .cloud-auth, .wayon-sync-notice, #wayon-cloud-dialog, .vq-card, .vq, .ux-plan-quiz, .ux-notice-prequiz, .ux-past, #workflow-guide, #wayon-targeted-dialog, #ux-student, #ux-cmdk') || e.id==='reset')continue;
+      if(e.closest?.('#wayon-rules-dialog, #feedback-panel, #library-panel, .mr-dialog, .sp-dialog, .is-dialog, .vx-overlay, #tlsh, #tlhall, #memo-panel, #mocks-panel, #ledger-panel, .ldg-dialog, .cloud-panel, .cloud-auth, .wayon-sync-notice, #wayon-cloud-dialog, .vq-card, .vq, .ux-plan-quiz, .ux-notice-prequiz, .ux-past, #workflow-guide, #wayon-targeted-dialog, #ux-student, #ux-cmdk') || e.classList?.contains?.('wayon-icon-btn') || e.id==='reset')continue;
       // Source renderers replace text when an action changes; reapply only to known action labels.
       const raw=e.textContent.trim();
       const quiz=/^(?:Before Class|After Class)(?: ✓)?$/.test(raw)?[raw.startsWith('Before')?'before':'after',raw]:null;
-      const action=byId[e.id]||actions.get(raw)||quiz;if(!action){if(e.getAttribute('aria-label')&&!e.title&&!e.dataset?.wayonSavedTitle)e.title=e.getAttribute('aria-label');continue;}
+      const delAct=e.classList?.contains?.('del-btn')&&(raw==='×'||e.dataset?.iconKind==='trash')?['trash','Delete Task']:null;
+      const action=byId[e.id]||delAct||actions.get(raw)||quiz;if(!action){if(e.getAttribute('aria-label')&&!e.title&&!e.dataset?.wayonSavedTitle)e.title=e.getAttribute('aria-label');continue;}
       const hasIcon=e.querySelector(':scope > span[aria-hidden]');
       if(e.dataset.iconAction===action[1]&&hasIcon)continue;
-      const [kind,label]=action;e.title=label;e.setAttribute('aria-label',label);
+      const [kind,label]=action;e.title=label==='Delete Task'?'删除此任务':label;if(!(label==='Delete Task'&&e.getAttribute('aria-label')))e.setAttribute('aria-label',label);
       const input=e.closest('.note-disclosure')?.querySelector('input');
       if(kind==='chevronRight'&&e.dataset.iconKind==='chevronRight'&&hasIcon){
         e.dataset.iconAction=label;
