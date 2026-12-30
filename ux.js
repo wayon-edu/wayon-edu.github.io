@@ -157,13 +157,13 @@
     body.wayon-workbench[data-mode=done] #list .study-mark.on:before{color:#fff}
     body.wayon-workbench[data-mode=done] #list .task .del-btn{font-size:17px;color:var(--muted,#aeaeb2);background:transparent;border:0}
     @media(hover:hover) and (pointer:fine){
-      body.wayon-workbench[data-mode=done] #list .task .del-btn{opacity:0;transition:opacity .15s}
-      body.wayon-workbench[data-mode=done] #list .task:hover .del-btn,body.wayon-workbench[data-mode=done] #list .task:focus-within .del-btn{opacity:.7}
+      body.wayon-workbench[data-mode=done] #list .task .del-btn{opacity:0;pointer-events:none;transition:opacity .15s cubic-bezier(.23,1,.32,1),background-color .15s cubic-bezier(.23,1,.32,1),color .15s cubic-bezier(.23,1,.32,1)}
+      body.wayon-workbench[data-mode=done] #list .task:hover .del-btn,body.wayon-workbench[data-mode=done] #list .task .del-btn:focus-visible{opacity:.85;pointer-events:auto}
       body.wayon-workbench[data-mode=done] #list .task:hover>.note-disclosure:not([open])>summary,body.wayon-workbench[data-mode=done] #list .task:focus-within>.note-disclosure:not([open])>summary,body.wayon-workbench[data-mode=done] #list .task>.note-disclosure>summary:focus-visible{opacity:.92;color:var(--fg,#1d1d1f);background:var(--wayon-btn-surface,rgba(0,0,0,.045))!important}
       body.wayon-workbench[data-mode=done] #list .task:hover{background:var(--code-bg,rgba(0,0,0,.025))!important}
     }
     body.wayon-workbench[data-mode=done] #list .item .tasks~button,body.wayon-workbench[data-mode=done] #list .item .add-task-btn,body.wayon-workbench[data-mode=done] #list .item .add-btn{border:0!important;background:transparent!important;box-shadow:none!important;min-height:32px!important;height:32px!important;margin-top:4px!important;opacity:.75}
-    body.wayon-workbench[data-mode=done] #list .item .tasks~button:hover{opacity:1;background:var(--code-bg,rgba(0,0,0,.04))!important}
+    @media(hover:hover) and (pointer:fine){body.wayon-workbench[data-mode=done] #list .item .tasks~button:hover{opacity:1;background:var(--code-bg,rgba(0,0,0,.04))!important}}
     /* ---- 抽背: one card per student instead of a card inside a card ---- */
     body.wayon-workbench[data-mode=quiz] #list .quiz{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
     body.wayon-workbench[data-mode=quiz] #list .quiz>.head{padding:2px 4px 10px;margin:0;border:0;align-items:baseline}
@@ -2728,6 +2728,10 @@
       transform:translate3d(0,0,0) scale(1);
       transition:opacity .12s var(--apple-ease,ease-out),transform .14s var(--apple-ease-out,ease-out),visibility 0s;
     }
+    #wayon-hover-tip[data-show="1"][data-instant="1"]{
+      transition:none!important;
+      transform:translate3d(0,0,0) scale(1);
+    }
     @media(prefers-color-scheme:dark){
       :root:not([data-theme="light"]) #wayon-hover-tip{
         background:rgba(44,44,48,.94);
@@ -4565,6 +4569,12 @@
         color:var(--fg)!important;
         background:var(--wayon-btn-surface)!important;
       }
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task:not(.study-task)>.txt{
+        padding-right:32px!important;
+      }
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task.study-task>.study-task-main{
+        padding-right:32px!important;
+      }
       body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task:not(.study-task)>.del-btn{
         position:absolute!important;
         grid-area:auto!important;
@@ -4583,11 +4593,11 @@
         z-index:2;
       }
       body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task:not(.study-task):hover>.del-btn,
-      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task:not(.study-task):focus-within>.del-btn,
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task:not(.study-task)>.del-btn:focus-visible,
       body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task.study-task:hover>.del-btn,
-      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task.study-task:focus-within>.del-btn{
-        background:var(--apple-surface)!important;
-        box-shadow:0 1px 6px rgba(0,0,0,.08),0 0 0 .5px var(--apple-hairline)!important;
+      body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task.study-task>.del-btn:focus-visible{
+        background:var(--card,#fff)!important;
+        box-shadow:0 1px 6px rgba(0,0,0,.10),0 0 0 .5px var(--apple-hairline)!important;
       }
       body.wayon-workbench[data-mode=done] #list .item:not(.folded) .task.study-task>.del-btn{
         position:absolute!important;
@@ -6384,6 +6394,223 @@
     body.wayon-workbench[data-aircon-open] .main-content .ux-topbar-panel{
       display:none!important;
     }
+
+    /* ---- 2026-12-30 Native Motion, Dialog @starting-style, Touch Stability & ⌘K Command Palette ---- */
+    :root{
+      --ux-ease-out:cubic-bezier(0.23,1,0.32,1);
+      --ux-ease-drawer:cubic-bezier(0.32,0.72,0,1);
+    }
+    body.wayon-workbench :is(button,summary,a,[role="button"]){
+      touch-action:manipulation;
+    }
+    body.wayon-workbench .ux-focus-rail,
+    body.wayon-workbench .ux-focus-stage,
+    body.wayon-workbench .ux-plan-quiz-body,
+    body.wayon-workbench .ux-st-body,
+    body.wayon-workbench #ux-cmdk .ux-cmdk-list{
+      overscroll-behavior:contain;
+    }
+    @media(prefers-reduced-motion:no-preference){
+      body.wayon-workbench :is(#tabs button,#subtabs button,#days button,#wayon-rules-btn,#nav-ledger,.ux-quiz-add,.ux-aircon button,.ux-chip,.ux-plan-quiz-toggle,#ux-student button){
+        transition:background-color .16s var(--ux-ease-out),color .16s var(--ux-ease-out),border-color .16s var(--ux-ease-out),transform .12s var(--ux-ease-out),opacity .16s var(--ux-ease-out);
+      }
+      body.wayon-workbench :is(#tabs button,#subtabs button,#days button,#wayon-rules-btn,#nav-ledger,.ux-quiz-add,.ux-aircon button,.ux-chip,.ux-plan-quiz-toggle,#ux-student button):active:not(:disabled){
+        transform:scale(.96);
+      }
+      body.wayon-workbench #list .ux-roster-btn:active{
+        transform:scale(.985);
+      }
+    }
+    /* Native <dialog> #ux-student smooth entrance + ::backdrop sync via @starting-style */
+    body.wayon-workbench #ux-student[open]{
+      opacity:1;
+      transform:scale(1);
+      transition:opacity .18s var(--ux-ease-out),transform .2s var(--ux-ease-out),overlay .2s allow-discrete,display .2s allow-discrete;
+    }
+    @starting-style{
+      body.wayon-workbench #ux-student[open]{
+        opacity:0;
+        transform:scale(.96);
+      }
+    }
+    body.wayon-workbench #ux-student::backdrop{
+      opacity:0;
+      transition:opacity .18s var(--ux-ease-out),overlay .2s allow-discrete,display .2s allow-discrete;
+    }
+    body.wayon-workbench #ux-student[open]::backdrop{
+      opacity:1;
+    }
+    @starting-style{
+      body.wayon-workbench #ux-student[open]::backdrop{
+        opacity:0;
+      }
+    }
+    body.wayon-workbench .ux-undo-toast{
+      transition:opacity .18s var(--ux-ease-out),transform .2s var(--ux-ease-out);
+    }
+    @media(prefers-reduced-motion:reduce){
+      body.wayon-workbench #ux-student[open],
+      body.wayon-workbench #ux-student::backdrop,
+      body.wayon-workbench .ux-undo-toast{
+        transition:none!important;
+        transform:none!important;
+      }
+      body.wayon-workbench .ux-undo-toast.show{
+        transform:translate(-50%,0)!important;
+      }
+      @starting-style{
+        body.wayon-workbench #ux-student[open]{transform:none}
+      }
+    }
+
+    /* Native zero-dependency ⌘K / Ctrl+K quick-jump palette (#ux-cmdk) — intentionally zero open/close transition */
+    dialog#ux-cmdk:not([open]){display:none!important}
+    dialog#ux-cmdk[open]{
+      position:fixed;
+      inset:min(14vh,120px) 0 auto 0;
+      margin:0 auto;
+      width:min(540px,calc(100vw - 24px));
+      max-height:min(70vh,520px);
+      padding:0;
+      border:0;
+      border-radius:var(--wayon-r-panel,22px);
+      background:var(--card,#fff);
+      color:var(--fg,#1d1d1f);
+      box-shadow:0 28px 80px -16px rgba(0,0,0,.34),0 0 0 .5px var(--line-strong,rgba(15,23,42,.14));
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+      overscroll-behavior:contain;
+      font-family:var(--sans,-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif);
+    }
+    dialog#ux-cmdk::backdrop{
+      background:rgba(15,23,42,.34);
+      backdrop-filter:blur(6px);
+      -webkit-backdrop-filter:blur(6px);
+      overscroll-behavior:contain;
+    }
+    dialog#ux-cmdk .ux-cmdk-head{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:12px 16px;
+      border-bottom:1px solid var(--line,rgba(15,23,42,.08));
+    }
+    dialog#ux-cmdk .ux-cmdk-ico{
+      width:17px;
+      height:17px;
+      flex:none;
+      color:var(--muted,#6e6e73);
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+    }
+    dialog#ux-cmdk .ux-cmdk-input{
+      flex:1 1 auto;
+      min-width:0;
+      border:0;
+      background:transparent;
+      color:var(--fg,#1d1d1f);
+      font:500 15px/1.4 inherit;
+      padding:4px 0;
+      outline:none;
+    }
+    dialog#ux-cmdk .ux-cmdk-input::placeholder{
+      color:var(--muted,#6e6e73);
+      font-weight:400;
+    }
+    dialog#ux-cmdk .ux-cmdk-kbd{
+      flex:none;
+      font:500 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+      color:var(--muted,#6e6e73);
+      padding:4px 7px;
+      border-radius:6px;
+      background:var(--wayon-btn-surface,#f3f4f6);
+      border:1px solid var(--line,rgba(15,23,42,.08));
+    }
+    dialog#ux-cmdk .ux-cmdk-list{
+      flex:1 1 auto;
+      overflow-y:auto;
+      padding:6px;
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+    }
+    dialog#ux-cmdk .ux-cmdk-group{
+      font-size:11px;
+      font-weight:600;
+      color:var(--muted,#6e6e73);
+      padding:8px 10px 4px;
+      letter-spacing:.01em;
+      user-select:none;
+    }
+    dialog#ux-cmdk .ux-cmdk-item{
+      width:100%;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      min-height:38px;
+      padding:7px 12px;
+      border:0;
+      border-radius:11px;
+      background:transparent;
+      color:var(--fg,#1d1d1f);
+      font:500 14px/1.35 inherit;
+      text-align:left;
+      cursor:pointer;
+      transition:background-color .1s var(--ux-ease-out),color .1s var(--ux-ease-out);
+    }
+    dialog#ux-cmdk .ux-cmdk-item[aria-selected="true"]{
+      background:var(--wayon-ink,#18181b);
+      color:var(--wayon-ink-fg,#fff);
+    }
+    @media(hover:hover) and (pointer:fine){
+      dialog#ux-cmdk .ux-cmdk-item:not([aria-selected="true"]):hover{
+        background:var(--wayon-btn-surface,#f3f4f6);
+      }
+    }
+    dialog#ux-cmdk .ux-cmdk-meta{
+      flex:none;
+      font-size:12px;
+      font-weight:450;
+      color:var(--muted,#6e6e73);
+      white-space:nowrap;
+    }
+    dialog#ux-cmdk .ux-cmdk-item[aria-selected="true"] .ux-cmdk-meta{
+      color:inherit;
+      opacity:.76;
+    }
+    dialog#ux-cmdk .ux-cmdk-empty{
+      padding:24px 16px;
+      text-align:center;
+      font-size:13.5px;
+      color:var(--muted,#6e6e73);
+    }
+    dialog#ux-cmdk .ux-cmdk-foot{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:8px 14px;
+      border-top:1px solid var(--line,rgba(15,23,42,.08));
+      font-size:11.5px;
+      color:var(--muted,#6e6e73);
+    }
+    @media(max-width:599px){
+      dialog#ux-cmdk[open]{
+        inset:12px 0 auto 0;
+        width:calc(100vw - 20px);
+        max-height:76dvh;
+      }
+      dialog#ux-cmdk .ux-cmdk-input{font-size:16px}
+      dialog#ux-cmdk .ux-cmdk-item{min-height:44px}
+      dialog#ux-cmdk .ux-cmdk-foot{display:none}
+    }
+    @media(forced-colors:active){
+      dialog#ux-cmdk[open]{border:1px solid CanvasText;box-shadow:none}
+      dialog#ux-cmdk .ux-cmdk-item[aria-selected="true"]{outline:2px solid Highlight}
+    }
   `;
   document.head.append(appleStyle);
 
@@ -6934,8 +7161,9 @@
     const dirty = [];
     for (const ta of root.querySelectorAll('textarea.txt')) {
       if (!ta.style) continue;
-      const val = ta.value || '';
-      if (!force && sizedTextareaState?.get(ta) === val && ta.style.height && ta.style.height !== 'auto') continue;
+      const w = ta.clientWidth || 0;
+      const sig = (ta.value || '') + '\0' + w;
+      if (!force && sizedTextareaState?.get(ta) === sig && ta.style.height && ta.style.height !== 'auto') continue;
       dirty.push(ta);
     }
     if (!dirty.length) return;
@@ -6944,7 +7172,7 @@
     dirty.forEach((ta, idx) => {
       if (heights[idx] > 0) {
         ta.style.height = heights[idx] + 'px';
-        sizedTextareaState?.set(ta, ta.value || '');
+        sizedTextareaState?.set(ta, (ta.value || '') + '\0' + (ta.clientWidth || 0));
       }
     });
   }
@@ -7802,10 +8030,26 @@
     }
     return out;
   }
+  let studentTrigger = null;
   async function studentPage(raw) {
     const names = members(raw); if (!names.length) return;
     const data = page.data, mine = v => String(v || '').split(/[&＆/／、,，+＋·]|\s+and\s+/i).some(n => names.includes(shown(n)));
-    dialog ||= (() => { const d = make('dialog'); d.id = 'ux-student'; d.addEventListener('click', e => { if (e.target === d) d.close(); }); document.body.append(d); return d; })();
+    dialog ||= (() => {
+      const d = make('dialog');
+      d.id = 'ux-student';
+      d.setAttribute('closedby', 'any');
+      d.setAttribute('aria-label', '学员概览');
+      d.addEventListener('click', e => { if (e.target === d) d.close(); });
+      d.addEventListener('close', () => {
+        const target = studentTrigger;
+        studentTrigger = null;
+        if (target && target.isConnected !== false && typeof target.focus === 'function') {
+          try { target.focus({preventScroll: true}); } catch { try { target.focus(); } catch {} }
+        }
+      });
+      document.body.append(d);
+      return d;
+    })();
     const dayTaskVisible = (day, name, t, idx) => {
       if (day === page.cur && typeof taskVisible === 'function') return taskVisible(name, t, idx);
       const lbl = typeof t === 'string' ? t : t[0];
@@ -7880,7 +8124,11 @@
     section('欠交作业', owed, '暂无欠交');
     section('近期课程', lessons.reverse(), '暂无课程');
     dialog.append(head, body);
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      const ae = document.activeElement;
+      studentTrigger = ae && ae !== document.body && typeof ae.focus === 'function' ? ae : null;
+      dialog.showModal();
+    }
   }
   document.addEventListener('click', event => {
     const name = event.target.closest?.('#list .item .head .name');
@@ -8207,6 +8455,10 @@
     for (const el of $$('#list details')) if (!el.open && userOpened.has(detailKey(el))) el.open = true;
   }
   function decorateTaskNotes() {
+    for (const tx of $$('#list .task textarea.txt[title]')) {
+      tx.removeAttribute('title');
+      if (tx.title) tx.title = '';
+    }
     if (page.mode !== 'done') return;
     for (const input of $$('#list .task .note-disclosure input.note')) {
       if (input.placeholder !== TASK_NOTE_PLACEHOLDER) input.placeholder = TASK_NOTE_PLACEHOLDER;
@@ -8304,7 +8556,7 @@
       // The cloud copy has just been applied: count every view once on it, then let the numbers show.
       if (!cloudCounted && cloudReady()) { readyAt ||= Date.now(); if (cloudComplete()) { probe(); cloudCounted = probed > 0 && Date.now() - probed < 50; } }
       if (page.mode && !document.body.dataset.airconOpen && !document.body.dataset.memoOpen && !document.body.dataset.feedbackOpen && !document.body.dataset.libraryOpen && !document.body.dataset.mocksOpen && !document.body.dataset.ledgerOpen) readCount(page.mode);
-      try { decorateNav(); decorateTopBarPanel(); decorateSyncPopup(); decorateCards(); decorateTaskNotes(); decorateNotice(); decorateChasing(); decorateFoldedRail(); decorateQuizRail(); decorateCardFooters(); decorateNoticePreQuiz(); reopen(); brandMark(); } catch (e) { console.warn('ux:', e); }
+      try { decorateNav(); decorateTopBarPanel(); decorateSyncPopup(); decorateCards(); decorateTaskNotes(); decorateNotice(); decorateChasing(); decorateFoldedRail(); decorateQuizRail(); decorateCardFooters(); decorateNoticePreQuiz(); reopen(); resizeVisibleTextareas($('#list')); brandMark(); } catch (e) { console.warn('ux:', e); }
     } finally {
       isApplying = false;
       mainObserver?.takeRecords?.();
@@ -8377,7 +8629,7 @@
     if (typeof document === 'undefined' || typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
     const fineHover = () => Boolean(window.matchMedia('(hover: hover) and (pointer: fine)').matches);
     const TIP_SEL = '[data-tip], button, summary, [role="button"], a[aria-label], a[title]';
-    let tipEl = null, activeEl = null, showTimer = 0, lastPointerDownAt = 0;
+    let tipEl = null, activeEl = null, showTimer = 0, lastPointerDownAt = 0, lastTipClosedAt = 0;
 
     const ensureTip = () => {
       if (tipEl && tipEl.isConnected !== false) return tipEl;
@@ -8423,20 +8675,22 @@
       const mapped = (el.dataset?.iconAction && TIP_ZH[el.dataset.iconAction]) || rawLabel;
       return {el, text: mapped};
     };
-    const hideTip = () => {
+    const hideTip = (keepWarm = false) => {
+      const wasVisible = Boolean(tipEl?.dataset?.show === '1');
       if (showTimer) { clearTimeout(showTimer); showTimer = 0; }
       if (activeEl) { restoreTitle(activeEl); activeEl = null; }
       if (tipEl) {
-        if (tipEl.dataset) delete tipEl.dataset.show;
+        if (tipEl.dataset) { delete tipEl.dataset.show; delete tipEl.dataset.instant; }
         try {
           if (typeof tipEl.hidePopover === 'function' && tipEl.matches?.(':popover-open')) tipEl.hidePopover();
         } catch {}
       }
+      lastTipClosedAt = (keepWarm && wasVisible) ? Date.now() : 0;
     };
-    const positionAndShow = (el, text) => {
-      if (!fineHover() || el !== activeEl || el.isConnected === false) { hideTip(); return; }
+    const positionAndShow = (el, text, instant = false) => {
+      if (!fineHover() || el !== activeEl || el.isConnected === false) { hideTip(false); return; }
       const rect = el.getBoundingClientRect?.();
-      if (!rect || (!rect.width && !rect.height)) { hideTip(); return; }
+      if (!rect || (!rect.width && !rect.height)) { hideTip(false); return; }
       const tip = ensureTip();
       tip.textContent = text;
       stashTitle(el);
@@ -8457,7 +8711,10 @@
       top = Math.max(PAD, Math.min(vh - th - PAD, top));
       let left = rect.left + (rect.width - tw) / 2;
       left = Math.max(PAD, Math.min(vw - tw - PAD, left));
-      if (tip.dataset) tip.dataset.place = place;
+      if (tip.dataset) {
+        tip.dataset.place = place;
+        if (instant) tip.dataset.instant = '1'; else delete tip.dataset.instant;
+      }
       if (tip.style) {
         tip.style.left = Math.round(left) + 'px';
         tip.style.top = Math.round(top) + 'px';
@@ -8467,19 +8724,25 @@
     const enterTarget = raw => {
       if (!fineHover()) return;
       const resolved = resolveTip(raw);
-      if (!resolved) { if (activeEl) hideTip(); return; }
+      if (!resolved) { if (activeEl) hideTip(true); return; }
       const {el, text} = resolved;
       if (el === activeEl) {
-        if (tipEl?.dataset?.show === '1' && tipEl.textContent !== text) positionAndShow(el, text);
+        if (tipEl?.dataset?.show === '1' && tipEl.textContent !== text) positionAndShow(el, text, true);
         return;
       }
-      hideTip();
+      const wasOpen = Boolean(tipEl?.dataset?.show === '1');
+      const warm = wasOpen || (lastTipClosedAt > 0 && Date.now() - lastTipClosedAt < 260);
+      hideTip(wasOpen);
       activeEl = el;
       stashTitle(el);
+      if (warm) {
+        positionAndShow(el, text, true);
+        return;
+      }
       showTimer = setTimeout(() => {
         showTimer = 0;
         const latest = resolveTip(el);
-        positionAndShow(el, latest ? latest.text : text);
+        positionAndShow(el, latest ? latest.text : text, false);
       }, 150);
     };
     const onPointerEnter = e => {
@@ -8490,20 +8753,20 @@
     const onPointerLeave = e => {
       if (!activeEl) return;
       if (e.type === 'pointerleave') {
-        if (e.target === activeEl && !activeEl.contains?.(e.relatedTarget)) hideTip();
+        if (e.target === activeEl && !activeEl.contains?.(e.relatedTarget)) hideTip(true);
         return;
       }
       if (e.target && e.target !== activeEl && !activeEl.contains?.(e.target)) return;
       if (e.relatedTarget && activeEl.contains?.(e.relatedTarget)) return;
       const next = e.relatedTarget ? resolveTip(e.relatedTarget) : null;
       if (next && next.el === activeEl) return;
-      hideTip();
+      hideTip(true);
     };
     document.addEventListener('pointerover', onPointerEnter, true);
     document.addEventListener('pointerenter', onPointerEnter, true);
     document.addEventListener('pointerout', onPointerLeave, true);
     document.addEventListener('pointerleave', onPointerLeave, true);
-    document.documentElement?.addEventListener?.('pointerleave', hideTip);
+    document.documentElement?.addEventListener?.('pointerleave', () => hideTip(false));
     document.addEventListener('focusin', e => {
       if (!fineHover()) return;
       if (Date.now() - lastPointerDownAt < 250) return;
@@ -8514,22 +8777,230 @@
       enterTarget(target);
     }, true);
     document.addEventListener('focusout', e => {
-      if (activeEl && (e.target === activeEl || activeEl.contains?.(e.target)) && !activeEl.contains?.(e.relatedTarget)) hideTip();
+      if (activeEl && (e.target === activeEl || activeEl.contains?.(e.target)) && !activeEl.contains?.(e.relatedTarget)) hideTip(false);
     }, true);
     document.addEventListener('blur', e => {
-      if (activeEl && (e.target === activeEl || e.target === document)) hideTip();
+      if (activeEl && (e.target === activeEl || e.target === document)) hideTip(false);
     }, true);
-    document.addEventListener('pointerdown', () => { lastPointerDownAt = Date.now(); hideTip(); }, true);
-    document.addEventListener('scroll', hideTip, {capture: true, passive: true});
-    window.addEventListener('scroll', hideTip, {passive: true});
-    window.addEventListener('blur', hideTip);
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); }, true);
+    document.addEventListener('pointerdown', () => { lastPointerDownAt = Date.now(); hideTip(false); }, true);
+    document.addEventListener('scroll', () => hideTip(false), {capture: true, passive: true});
+    window.addEventListener('scroll', () => hideTip(false), {passive: true});
+    window.addEventListener('blur', () => hideTip(false));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(false); }, true);
+  }
+  // ---- Pure-native zero-dependency ⌘K / Ctrl+K quick-jump palette (#ux-cmdk) ---------
+  function initCommandPalette() {
+    if (typeof document === 'undefined') return;
+    let cmdk = null, input = null, listEl = null, items = [], activeIdx = 0, cmdkTrigger = null, cmdkNavigated = false;
+    const isOverlayOpen = () => Boolean(document.body?.dataset?.airconOpen || document.body?.dataset?.memoOpen
+      || document.body?.dataset?.feedbackOpen || document.body?.dataset?.libraryOpen
+      || document.body?.dataset?.mocksOpen || document.body?.dataset?.ledgerOpen);
+    const clickNav = (navId, subId) => {
+      if (navId) $('#' + navId)?.click?.();
+      if (subId) $('#' + subId)?.click?.();
+    };
+    const findFocusRosterForStudent = studentName => {
+      if (!FOCUS_MODES.has(page.mode) || isOverlayOpen()) return null;
+      const list = $('#list');
+      if (!list) return null;
+      const hitBtn = $$('.ux-roster-btn', list).find(b => matchDisplayName(b.textContent || b.getAttribute?.('aria-label') || '', studentName));
+      if (hitBtn?.dataset?.uxKey) return {key: hitBtn.dataset.uxKey, btn: hitBtn};
+      const hitCard = $$('.item', list).find(card => matchDisplayName($('.head .name', card)?.textContent || '', studentName));
+      if (hitCard) return {card: hitCard};
+      return null;
+    };
+    const collectEntries = () => {
+      const entries = [];
+      const addView = (label, meta, keywords, run, show = true) => {
+        if (show) entries.push({group: '页面与功能', label, meta, search: (label + ' ' + meta + ' ' + keywords).toLowerCase(), run});
+      };
+      addView('今日安排', '今天 › 安排', 'plan jinri anpai tasks', () => clickNav('nav-today', 'tab-plan'));
+      addView('完成记录', '今天 › 完成', 'done wancheng daka progress', () => clickNav('nav-today', 'tab-done'));
+      addView('待催作业', '今天 › 待催', 'chasing daicui followups', () => clickNav('nav-today', 'tab-chasing'));
+      addView('课程通知', '通知与空调', 'notice tongzhi aircon kongtiao', () => clickNav('nav-notice'));
+      addView('教室使用', '教室排表', 'rooms jiaoshi classroom', () => clickNav('nav-rooms'));
+      addView('考勤与课堂反馈', '考勤', 'feedback kaoqin ketang', () => clickNav('nav-feedback'));
+      addView('资料库', '随课背诵 / 写作 / 完型', 'library ziliao vocab writing reading', () => clickNav('nav-library'));
+      addView('备忘录', '备忘', 'memo beiwang', () => clickNav('nav-memo'));
+      addView('模考链接', '模考', 'mocks mokao exam', () => clickNav('nav-mocks'));
+      addView('教务管理', '教务台账', 'ledger jiaowu taizhang', () => clickNav('nav-ledger'));
+      addView('任务规则', '打开弹窗', 'rules guize', () => { if (typeof globalThis.wayonOpenRules === 'function') void globalThis.wayonOpenRules(); else $('#wayon-rules-btn')?.click?.(); });
+      addView('操作顺序', '打开引导', 'workflow guide caozuo', () => $('#workflow-guide-open')?.click?.(), Boolean($('#workflow-guide-open')));
+      const tdBtn = $('#targeted-deploy-open');
+      addView('定向补发', '打开补发弹窗', 'targeted deploy bufa', () => tdBtn?.click?.(), Boolean(tdBtn && !tdBtn.hidden));
+      const isDark = document.documentElement?.getAttribute?.('data-theme') === 'dark'
+        || (document.documentElement?.getAttribute?.('data-theme') !== 'light'
+          && typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+          && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      addView(isDark ? '切换为亮色外观' : '切换为暗色外观', '外观主题', 'theme dark light anse liangse', () => {
+        document.documentElement?.setAttribute?.('data-theme', isDark ? 'light' : 'dark');
+      });
+      const seen = new Set();
+      const pushStudent = raw => {
+        for (const n of members(raw)) {
+          const k = clean(n).toLowerCase();
+          if (!n || !k || seen.has(k)) continue;
+          seen.add(k);
+          const match = findFocusRosterForStudent(n);
+          entries.push({
+            group: '学员',
+            label: n,
+            meta: match ? '定位卡片' : '查看档案',
+            search: (n + ' student xueyuan').toLowerCase(),
+            run: () => {
+              const live = findFocusRosterForStudent(n);
+              if (live?.key) {
+                selectFocusCard(live.key, 'left');
+                live.btn?.scrollIntoView?.({block: 'nearest'});
+              } else if (live?.card) {
+                live.card.scrollIntoView?.({block: 'center'});
+              } else {
+                void studentPage(n).catch(e => console.warn('ux cmdk student:', e));
+              }
+            }
+          });
+        }
+      };
+      const data = page.data || {};
+      const curDay = page.cur || page.today;
+      for (const row of data[curDay] || []) if (Array.isArray(row)) pushStudent(row[0]);
+      for (const day of Object.keys(data).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort().reverse()) {
+        if (day === curDay) continue;
+        for (const row of data[day] || []) if (Array.isArray(row)) pushStudent(row[0]);
+      }
+      for (const row of page.chasing || []) if (row?.name) pushStudent(row.name);
+      return entries;
+    };
+    const renderItems = () => {
+      if (!listEl) return;
+      const q = String(input?.value || '').trim().toLowerCase();
+      const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+      const all = collectEntries();
+      items = tokens.length ? all.filter(it => tokens.every(t => it.search.includes(t))) : all;
+      if (activeIdx >= items.length) activeIdx = 0;
+      if (activeIdx < 0) activeIdx = Math.max(0, items.length - 1);
+      listEl.replaceChildren();
+      if (!items.length) {
+        listEl.append(make('div', 'ux-cmdk-empty', '未找到匹配的页面或学员'));
+        input?.removeAttribute?.('aria-activedescendant');
+        return;
+      }
+      let lastGroup = '';
+      items.forEach((it, idx) => {
+        if (it.group !== lastGroup) {
+          lastGroup = it.group;
+          listEl.append(make('div', 'ux-cmdk-group', it.group));
+        }
+        const btn = make('button', 'ux-cmdk-item');
+        btn.type = 'button';
+        btn.id = 'ux-cmdk-opt-' + idx;
+        btn.setAttribute('role', 'option');
+        btn.setAttribute('aria-selected', idx === activeIdx ? 'true' : 'false');
+        btn.append(make('span', '', it.label), make('span', 'ux-cmdk-meta', it.meta));
+        btn.onmouseenter = () => { if (activeIdx !== idx) { activeIdx = idx; syncActive(false); } };
+        btn.onclick = () => runEntry(idx);
+        listEl.append(btn);
+      });
+      syncActive(false);
+    };
+    const syncActive = (scroll = true) => {
+      if (!listEl) return;
+      const btns = $$('.ux-cmdk-item', listEl);
+      btns.forEach((b, i) => b.setAttribute('aria-selected', i === activeIdx ? 'true' : 'false'));
+      const activeBtn = btns[activeIdx];
+      if (activeBtn) {
+        input?.setAttribute?.('aria-activedescendant', activeBtn.id);
+        if (scroll) activeBtn.scrollIntoView?.({block: 'nearest'});
+      } else {
+        input?.removeAttribute?.('aria-activedescendant');
+      }
+    };
+    const runEntry = idx => {
+      const target = items[idx];
+      if (!target || !cmdk) return;
+      cmdkNavigated = true;
+      cmdk.close();
+      target.run();
+    };
+    const ensurePalette = () => {
+      if (cmdk && cmdk.isConnected !== false) return cmdk;
+      cmdk = make('dialog');
+      cmdk.id = 'ux-cmdk';
+      cmdk.setAttribute('closedby', 'any');
+      cmdk.setAttribute('aria-label', '快捷跳转');
+      const head = make('div', 'ux-cmdk-head');
+      const ico = make('span', 'ux-cmdk-ico');
+      ico.setAttribute('aria-hidden', 'true');
+      ico.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+      input = make('input', 'ux-cmdk-input');
+      input.type = 'text';
+      input.placeholder = '跳转页面、打开工具或搜索学员…';
+      input.setAttribute('autocomplete', 'off');
+      input.setAttribute('spellcheck', 'false');
+      input.setAttribute('role', 'combobox');
+      input.setAttribute('aria-expanded', 'true');
+      input.setAttribute('aria-controls', 'ux-cmdk-list');
+      const kbd = make('span', 'ux-cmdk-kbd', 'ESC');
+      head.append(ico, input, kbd);
+      listEl = make('div', 'ux-cmdk-list');
+      listEl.id = 'ux-cmdk-list';
+      listEl.setAttribute('role', 'listbox');
+      const foot = make('div', 'ux-cmdk-foot');
+      foot.append(make('span', '', '↑↓ 选择 · Enter 跳转'), make('span', '', '⌘K / Ctrl+K'));
+      cmdk.append(head, listEl, foot);
+      cmdk.addEventListener('click', e => { if (e.target === cmdk) cmdk.close(); });
+      cmdk.addEventListener('close', () => {
+        const target = cmdkNavigated ? null : cmdkTrigger;
+        cmdkTrigger = null;
+        cmdkNavigated = false;
+        if (target && target.isConnected !== false && typeof target.focus === 'function') {
+          try { target.focus({preventScroll: true}); } catch { try { target.focus(); } catch {} }
+        }
+      });
+      input.addEventListener('input', () => { activeIdx = 0; renderItems(); });
+      input.addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (items.length) { activeIdx = (activeIdx + 1) % items.length; syncActive(true); }
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (items.length) { activeIdx = (activeIdx - 1 + items.length) % items.length; syncActive(true); }
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          if (items.length) runEntry(activeIdx);
+        }
+      });
+      document.body?.append?.(cmdk);
+      return cmdk;
+    };
+    const togglePalette = () => {
+      const dlg = ensurePalette();
+      if (!dlg) return;
+      if (dlg.open) { dlg.close(); return; }
+      const otherOpen = $('dialog[open]');
+      if (otherOpen && otherOpen !== dlg) return;
+      const ae = document.activeElement;
+      cmdkTrigger = ae && ae !== document.body && typeof ae.focus === 'function' ? ae : null;
+      cmdkNavigated = false;
+      activeIdx = 0;
+      if (input) input.value = '';
+      renderItems();
+      if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute?.('open', '');
+      try { input?.focus?.({preventScroll: true}); } catch { try { input?.focus?.(); } catch {} }
+    };
+    document.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && String(e.key || '').toLowerCase() === 'k') {
+        e.preventDefault();
+        togglePalette();
+      }
+    });
   }
   const schedule = () => { if (!queued && !probing) { queued = true; requestAnimationFrame(apply); } };
   function start() {
     initScrollDock();
     initThemeSync();
     initHoverTooltip();
+    initCommandPalette();
     // A count read for a view you are not on goes stale when marks change underneath it — the cloud copy arriving
     // after the first count, or another device. When the list redraws on its own (not right after a tap or a key),
     // count every view again once it has settled.
@@ -8540,7 +9011,7 @@
     }, true));
     const inList = n => (n.nodeType === 1 ? n : n.parentElement)?.closest?.('#list');
     const inNav = n => (n.nodeType === 1 ? n : n.parentElement)?.closest?.('#tabs, #subtabs, .sidebar-footer');
-    const UX_IGNORE_SEL = '#wayon-hover-tip, #feedback-panel, #library-panel, #memo-panel, #mocks-panel, #ledger-panel, .vx-overlay, #wayon-rules-dialog, .ldg-dialog, .mr-dialog, .sp-dialog, .is-dialog, .ux-plan-quiz, .ux-notice-prequiz, .ux-past';
+    const UX_IGNORE_SEL = '#wayon-hover-tip, #ux-cmdk, #feedback-panel, #library-panel, #memo-panel, #mocks-panel, #ledger-panel, .vx-overlay, #wayon-rules-dialog, .ldg-dialog, .mr-dialog, .sp-dialog, .is-dialog, .ux-plan-quiz, .ux-notice-prequiz, .ux-past';
     const isIgnoredTarget = n => Boolean((n?.nodeType === 1 ? n : n?.parentElement)?.closest?.(UX_IGNORE_SEL));
     mainObserver = new MutationObserver(records => {
       if (isApplying) return;

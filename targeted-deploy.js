@@ -9,8 +9,7 @@
     style.id = STYLE_ID;
     style.textContent = `
       .wayon-workbench #targeted-deploy-open[hidden]{display:none!important}
-      .wayon-workbench .targeted-deploy-trigger{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border:1px solid var(--line,rgba(30,30,40,.09));border-radius:var(--wayon-r-pill,999px);background:var(--card,#fff);color:var(--muted,#6e6e73);cursor:pointer;transition:border-color .15s ease,color .15s ease,background .15s ease}
-      .wayon-workbench .targeted-deploy-trigger:hover:not(:disabled){color:var(--wayon-ink,#18181b);border-color:var(--wayon-ink,#18181b);background:var(--wayon-btn-hover,rgba(24,24,27,.06))}
+      .wayon-workbench .targeted-deploy-trigger{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border:1px solid var(--line,rgba(30,30,40,.09));border-radius:var(--wayon-r-pill,999px);background:var(--card,#fff);color:var(--muted,#6e6e73);cursor:pointer;touch-action:manipulation;transition:border-color .15s cubic-bezier(.23,1,.32,1),color .15s cubic-bezier(.23,1,.32,1),background-color .15s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}
       .wayon-workbench .targeted-deploy-trigger svg{width:18px;height:18px;flex:none;pointer-events:none}
       body.wayon-workbench:not([data-mode="plan"]):not([data-mode="done"]) #targeted-deploy-open,
       body.wayon-workbench[data-aircon-open] #targeted-deploy-open,
@@ -19,20 +18,22 @@
       body.wayon-workbench[data-mocks-open] #targeted-deploy-open,
       body.wayon-workbench[data-ledger-open] #targeted-deploy-open{display:none!important}
       dialog#wayon-targeted-dialog:not([open]){display:none}
-      dialog#wayon-targeted-dialog[open]{display:flex;flex-direction:column;gap:14px;box-sizing:border-box;width:min(540px,calc(100vw - 28px));max-height:86vh;margin:auto;padding:22px;border:1px solid var(--line-strong,rgba(30,30,40,.14));border-radius:var(--wayon-r-panel,24px);background:var(--card,#fff);color:var(--fg,#1d1d1f);box-shadow:0 24px 80px rgba(0,0,0,.28);font:inherit;overflow:auto}
+      dialog#wayon-targeted-dialog[open]{display:flex;flex-direction:column;gap:14px;box-sizing:border-box;width:min(540px,calc(100vw - 28px));max-height:86vh;margin:auto;padding:22px;border:1px solid var(--line-strong,rgba(30,30,40,.14));border-radius:var(--wayon-r-panel,24px);background:var(--card,#fff);color:var(--fg,#1d1d1f);box-shadow:0 24px 80px rgba(0,0,0,.28);font:inherit;overflow:auto;opacity:1;transform:scale(1);transition:opacity .18s cubic-bezier(.23,1,.32,1),transform .2s cubic-bezier(.23,1,.32,1),overlay .2s allow-discrete,display .2s allow-discrete}
+      @starting-style{dialog#wayon-targeted-dialog[open]{opacity:0;transform:scale(.96)}}
       dialog#wayon-targeted-dialog:modal{overscroll-behavior:contain}
-      dialog#wayon-targeted-dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden;overscroll-behavior:contain}
+      dialog#wayon-targeted-dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden;overscroll-behavior:contain;opacity:0;transition:opacity .18s cubic-bezier(.23,1,.32,1),overlay .2s allow-discrete,display .2s allow-discrete}
+      dialog#wayon-targeted-dialog[open]::backdrop{opacity:1}
+      @starting-style{dialog#wayon-targeted-dialog[open]::backdrop{opacity:0}}
       dialog#wayon-targeted-dialog .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
       dialog#wayon-targeted-dialog .td-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
       dialog#wayon-targeted-dialog h1{margin:0;font-size:20px;line-height:1.3;letter-spacing:-.02em;font-weight:650}
-      dialog#wayon-targeted-dialog .td-close{width:36px;height:36px;min-width:36px;min-height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:var(--code-bg,#f5f5f7);color:var(--muted,#6e6e73);cursor:pointer;flex:none;transition:background-color .15s ease,color .15s ease}
+      dialog#wayon-targeted-dialog .td-close{width:36px;height:36px;min-width:36px;min-height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:var(--code-bg,#f5f5f7);color:var(--muted,#6e6e73);cursor:pointer;flex:none;touch-action:manipulation;transition:background-color .15s cubic-bezier(.23,1,.32,1),color .15s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}
       dialog#wayon-targeted-dialog .td-close svg{width:17px;height:17px;stroke-width:1.75;pointer-events:none;flex:none}
-      dialog#wayon-targeted-dialog .td-close:hover{background:var(--wayon-btn-hover,rgba(24,24,27,.1));color:var(--fg,#1d1d1f)}
       dialog#wayon-targeted-dialog .td-close:focus-visible{outline:2px solid var(--wayon-ink,#18181b);outline-offset:2px}
       dialog#wayon-targeted-dialog form{display:flex;flex-direction:column;gap:14px}
       dialog#wayon-targeted-dialog fieldset{margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:var(--wayon-r-inner,12px);background:var(--bg,#f5f5f7)}
       dialog#wayon-targeted-dialog legend{padding:0 6px;font-size:12px;font-weight:600;color:var(--fg-secondary,#515156)}
-      dialog#wayon-targeted-dialog .td-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;max-height:200px;overflow:auto;padding-top:4px}
+      dialog#wayon-targeted-dialog .td-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;max-height:200px;overflow:auto;overscroll-behavior:contain;padding-top:4px}
       dialog#wayon-targeted-dialog .td-choice{display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--wayon-r-inner,12px);background:var(--card,#fff)}
       dialog#wayon-targeted-dialog .td-choice input[type="checkbox"]{width:18px;height:18px;min-width:18px;min-height:18px;margin:0;accent-color:var(--wayon-ink,#18181b);cursor:pointer}
       dialog#wayon-targeted-dialog .td-choice label{flex:1;min-width:0;font-size:14px;line-height:1.35;cursor:pointer;overflow-wrap:anywhere}
@@ -45,18 +46,32 @@
       dialog#wayon-targeted-dialog .td-error{min-height:20px;margin:0;font-size:12.5px;color:var(--bad,#d93025)}
       dialog#wayon-targeted-dialog .td-error.is-empty{visibility:hidden}
       dialog#wayon-targeted-dialog .td-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-      dialog#wayon-targeted-dialog .td-btn{min-height:40px;padding:0 18px;border-radius:var(--wayon-r-pill,999px);border:1px solid var(--line-strong,rgba(30,30,40,.16));background:var(--card,#fff);color:var(--fg,#1d1d1f);font:550 14px/1.2 var(--sans,inherit);cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
-      dialog#wayon-targeted-dialog .td-btn:hover:not(:disabled){background:var(--wayon-btn-hover,var(--code-bg,#f2f2f7))}
+      dialog#wayon-targeted-dialog .td-btn{min-height:40px;padding:0 18px;border-radius:var(--wayon-r-pill,999px);border:1px solid var(--line-strong,rgba(30,30,40,.16));background:var(--card,#fff);color:var(--fg,#1d1d1f);font:550 14px/1.2 var(--sans,inherit);cursor:pointer;touch-action:manipulation;transition:background-color .15s cubic-bezier(.23,1,.32,1),border-color .15s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}
       dialog#wayon-targeted-dialog .td-btn.primary{background:var(--wayon-ink,#18181b);border-color:var(--wayon-ink,#18181b);color:var(--wayon-ink-fg,#fff)}
-      dialog#wayon-targeted-dialog .td-btn.primary:hover:not(:disabled){background:var(--wayon-ink-hover,#27272a);border-color:var(--wayon-ink-hover,#27272a)}
       dialog#wayon-targeted-dialog .td-btn.danger{background:var(--bad,#d93025);border-color:var(--bad,#d93025);color:#fff}
+      @media(hover:hover) and (pointer:fine){
+        .wayon-workbench .targeted-deploy-trigger:hover:not(:disabled){color:var(--wayon-ink,#18181b);border-color:var(--wayon-ink,#18181b);background:var(--wayon-btn-hover,rgba(24,24,27,.06))}
+        dialog#wayon-targeted-dialog .td-close:hover{background:var(--wayon-btn-hover,rgba(24,24,27,.1));color:var(--fg,#1d1d1f)}
+        dialog#wayon-targeted-dialog .td-btn:hover:not(:disabled){background:var(--wayon-btn-hover,var(--code-bg,#f2f2f7))}
+        dialog#wayon-targeted-dialog .td-btn.primary:hover:not(:disabled){background:var(--wayon-ink-hover,#27272a);border-color:var(--wayon-ink-hover,#27272a)}
+      }
+      @media(prefers-reduced-motion:no-preference){
+        .wayon-workbench .targeted-deploy-trigger:active:not(:disabled),
+        dialog#wayon-targeted-dialog .td-close:active{transform:scale(.95)}
+        dialog#wayon-targeted-dialog .td-btn:active:not(:disabled){transform:scale(.97)}
+      }
+      @media(prefers-reduced-motion:reduce){
+        dialog#wayon-targeted-dialog[open],dialog#wayon-targeted-dialog::backdrop,
+        .wayon-workbench .targeted-deploy-trigger,dialog#wayon-targeted-dialog .td-close,dialog#wayon-targeted-dialog .td-btn{transition:none!important;transform:none!important}
+        @starting-style{dialog#wayon-targeted-dialog[open]{transform:none}}
+      }
       dialog#wayon-targeted-dialog .td-confirm{min-height:84px;padding:12px 14px;border:1px solid var(--warning-fg,#9a6700);border-radius:var(--wayon-r-inner,12px);background:var(--warning-bg,#fff8e8);color:var(--fg,#1d1d1f);display:flex;flex-direction:column;gap:10px}
       dialog#wayon-targeted-dialog .td-confirm[hidden]{display:flex;visibility:hidden;pointer-events:none;border-color:transparent;background:transparent}
       dialog#wayon-targeted-dialog .td-confirm-text{margin:0;font-size:13px;line-height:1.5;font-weight:500}
       dialog#wayon-targeted-dialog .td-confirm-row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
       dialog#wayon-targeted-dialog .td-status{margin:0;font-size:13px;line-height:1.55;color:var(--fg-secondary,#515156)}
       dialog#wayon-targeted-dialog progress{width:100%;height:8px}
-      dialog#wayon-targeted-dialog pre#wayon-targeted-result{margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:var(--wayon-r-inner,12px);background:var(--code-bg,#f5f5f7);color:var(--fg,#1d1d1f);font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}
+      dialog#wayon-targeted-dialog pre#wayon-targeted-result{margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:var(--wayon-r-inner,12px);background:var(--code-bg,#f5f5f7);color:var(--fg,#1d1d1f);font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;overscroll-behavior:contain}
       @media(pointer:coarse){dialog#wayon-targeted-dialog input[type="text"],dialog#wayon-targeted-dialog .td-btn{min-height:44px}dialog#wayon-targeted-dialog .td-close{width:40px;height:40px;min-width:40px;min-height:40px}}
       @media(max-width:599px){.wayon-workbench .targeted-deploy-trigger{width:40px;height:40px;min-width:40px;min-height:40px;padding:0}}
     `;
@@ -207,9 +222,15 @@
     dialog.addEventListener('pointerdown', event => { pressedOutside = outside(event); });
     dialog.addEventListener('pointerup', event => { if (pressedOutside && outside(event)) dialog.close(); });
   }
+  let lastTrigger = null;
   dialog.addEventListener('close', () => {
     dialog.returnValue = '';
     confirmBox.hidden = true;
+    const target = lastTrigger;
+    lastTrigger = null;
+    if (target && target.isConnected && typeof target.focus === 'function') {
+      try { target.focus({ preventScroll: true }); } catch { try { target.focus(); } catch {} }
+    }
   });
 
   const cleanStudentLabel = raw => {
@@ -450,6 +471,8 @@
     populateChoices();
     clearValidation();
     confirmBox.hidden = true;
+    const ae = document.activeElement;
+    lastTrigger = ae && ae !== document.body && typeof ae.focus === 'function' ? ae : openBtn;
     if (typeof dialog.showModal === 'function' && !dialog.open) dialog.showModal();
     const firstCb = checksBox.querySelector('input[type="checkbox"]');
     if (firstCb?.focus) firstCb.focus();

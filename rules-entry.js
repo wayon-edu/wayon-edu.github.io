@@ -24,14 +24,22 @@
       cursor: pointer !important;
       flex: none !important;
       box-sizing: border-box !important;
-      transition: all .15s ease !important;
+      touch-action: manipulation !important;
+      transition: color .15s cubic-bezier(.23,1,.32,1), border-color .15s cubic-bezier(.23,1,.32,1), background-color .15s cubic-bezier(.23,1,.32,1), transform .12s cubic-bezier(.23,1,.32,1) !important;
       text-decoration: none !important;
       line-height: 1 !important;
     }
-    .sidebar-rules-icon-btn:hover {
-      color: var(--wayon-ink, #18181B) !important;
-      border-color: var(--line-strong, rgba(24,24,27,.18)) !important;
-      background: var(--wayon-btn-hover, rgba(24,24,27,.06)) !important;
+    @media (hover: hover) and (pointer: fine) {
+      .sidebar-rules-icon-btn:hover {
+        color: var(--wayon-ink, #18181B) !important;
+        border-color: var(--line-strong, rgba(24,24,27,.18)) !important;
+        background: var(--wayon-btn-hover, rgba(24,24,27,.06)) !important;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .sidebar-rules-icon-btn:active {
+        transform: scale(.96) !important;
+      }
     }
     .sidebar-rules-icon-btn svg {
       width: 19px !important;
@@ -82,12 +90,46 @@
       color: var(--fg, #1d1d1f);
       box-shadow: 0 28px 90px rgba(0,0,0,0.35);
       overflow: hidden;
+      overscroll-behavior: contain;
       font-family: var(--sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang SC", sans-serif);
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity .18s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1), overlay .2s allow-discrete, display .2s allow-discrete;
+    }
+    @starting-style {
+      .wayon-rules-dialog[open] {
+        opacity: 0;
+        transform: scale(.97);
+      }
     }
     .wayon-rules-dialog::backdrop {
       background: rgba(0, 0, 0, 0.45);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
+      overscroll-behavior: contain;
+      opacity: 0;
+      transition: opacity .18s cubic-bezier(.23,1,.32,1), overlay .2s allow-discrete, display .2s allow-discrete;
+    }
+    .wayon-rules-dialog[open]::backdrop {
+      opacity: 1;
+    }
+    @starting-style {
+      .wayon-rules-dialog[open]::backdrop {
+        opacity: 0;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sidebar-rules-icon-btn,
+      .wayon-rules-dialog[open],
+      .wayon-rules-dialog::backdrop {
+        transition: none !important;
+        transform: none !important;
+      }
+      @starting-style {
+        .wayon-rules-dialog[open] {
+          transform: none;
+        }
+      }
     }
   `;
   (document.head || document.documentElement).append(entryStyle);
@@ -95,32 +137,47 @@
   let dialog = null;
   let isMounted = false;
   let controller = null;
+  let lastTrigger = null;
 
   async function openRulesModal() {
     if (!dialog) {
       dialog = document.createElement('dialog');
       dialog.id = 'wayon-rules-dialog';
       dialog.className = 'wayon-rules-dialog';
+      dialog.setAttribute('closedby', 'any');
       dialog.setAttribute('aria-label', '任务规则 · Task Rules');
       document.body.append(dialog);
 
-      // Close on backdrop click
-      dialog.addEventListener('click', event => {
-        if (event.target === dialog) {
+      // Fallback light-dismiss only for browsers lacking <dialog closedby>.
+      if (typeof HTMLDialogElement !== 'undefined' && !('closedBy' in HTMLDialogElement.prototype)) {
+        const outside = event => {
           const rect = dialog.getBoundingClientRect();
-          if (
+          return (
             event.clientX < rect.left ||
             event.clientX > rect.right ||
             event.clientY < rect.top ||
             event.clientY > rect.bottom
-          ) {
-            dialog.close();
-          }
+          );
+        };
+        let pressedOutside = false;
+        dialog.addEventListener('pointerdown', event => { pressedOutside = event.target === dialog && outside(event); });
+        dialog.addEventListener('pointerup', event => {
+          if (pressedOutside && event.target === dialog && outside(event)) dialog.close();
+          pressedOutside = false;
+        });
+      }
+      dialog.addEventListener('close', () => {
+        const target = lastTrigger;
+        lastTrigger = null;
+        if (target && target.isConnected && typeof target.focus === 'function') {
+          try { target.focus({ preventScroll: true }); } catch { try { target.focus(); } catch {} }
         }
       });
     }
 
     if (!dialog.open) {
+      const ae = document.activeElement;
+      lastTrigger = ae && ae !== document.body && typeof ae.focus === 'function' ? ae : null;
       dialog.showModal();
     }
 
