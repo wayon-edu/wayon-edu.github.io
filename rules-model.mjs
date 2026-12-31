@@ -490,13 +490,15 @@ export function previewRules(
     profile.task_list_weekdays.includes(dayWeekday);
   if (hasClass) {
     if (profile.vocab_task) add(profile.vocab_task, profile, "有课日基础任务");
-    if (!skipExtra && inTaskListDay) {
+    if (inTaskListDay) {
       for (const text of profile.attendance_tasks || [])
         add(text, profile, "有课日基础任务");
-      for (const subject of subjects)
-        for (const [key, tasks] of Object.entries(profile.subject_rules || {}))
-          if (subject.includes(key))
-            for (const text of tasks) add(text, profile, subject + "课附加");
+      if (!skipExtra) {
+        for (const subject of subjects)
+          for (const [key, tasks] of Object.entries(profile.subject_rules || {}))
+            if (subject.includes(key))
+              for (const text of tasks) add(text, profile, subject + "课附加");
+      }
     }
   }
   for (const row of payload.frequency_rows || []) {
