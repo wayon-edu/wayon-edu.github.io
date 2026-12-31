@@ -1492,6 +1492,7 @@
       box-shadow:var(--shadow-card)!important;
     }
     body.wayon-workbench #ledger-panel .ldg-card,
+    body.wayon-workbench #ledger-panel .ldg-stats,
     body.wayon-workbench #ledger-panel .ldg-lock{
       border:0!important;
       border-radius:var(--wayon-r-panel,24px)!important;
@@ -1504,7 +1505,6 @@
       background:var(--wayon-panel-bg)!important;
       box-shadow:var(--wayon-panel-shadow)!important;
     }
-    body.wayon-workbench #ledger-panel .ldg-stat,
     body.wayon-workbench #ledger-panel .ldg-table-wrap,
     body.wayon-workbench .ux-assign-detail{
       border-radius:var(--wayon-r-inner,12px)!important;
