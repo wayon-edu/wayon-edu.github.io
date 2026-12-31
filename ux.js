@@ -4430,6 +4430,9 @@
       border-radius:12px!important;
       box-sizing:border-box!important;
     }
+    body.wayon-workbench .ux-plan-quiz .vq-ready + .vq-ready{
+      margin-top:6px!important;
+    }
     body.wayon-workbench .ux-plan-quiz .vq-empty{
       margin:4px 0!important;
       font-size:13px!important;
