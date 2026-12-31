@@ -4146,48 +4146,34 @@
     body.wayon-workbench .ux-plan-quiz .vq-result-actions button.fb-icon-btn:active{
       transform:scale(.97)!important;
     }
-    /* Secondary lightweight pill for header word/wrong/reading picker — never a solid black circle */
+    /* Header add button matches adjacent 28px ghost icon buttons (icon-only + hover tooltip) */
     body.wayon-workbench .ux-plan-quiz-head-acts .vq-primary-add,
     body.wayon-workbench .ux-plan-quiz .ux-plan-quiz-head-acts button.fb-icon-btn.wayon-icon-btn.vq-primary-add,
     body.wayon-workbench .ux-plan-quiz .vq-bar .vq-actions .vq-primary-add{
-      width:auto!important;
-      min-width:0!important;
+      width:28px!important;
+      min-width:28px!important;
       height:28px!important;
       min-height:28px!important;
-      margin:0 0 0 2px!important;
-      padding:0 9px!important;
-      gap:4px!important;
-      border:1px solid var(--apple-hairline)!important;
+      margin:0!important;
+      padding:0!important;
+      gap:0!important;
+      border:0!important;
       border-radius:8px!important;
-      background:var(--wayon-btn-surface)!important;
-      color:var(--fg)!important;
+      background:transparent!important;
+      color:var(--fg-secondary)!important;
       box-shadow:none!important;
-      font-size:12px!important;
-      font-weight:560!important;
-      line-height:1!important;
-      white-space:nowrap!important;
       display:inline-flex!important;
       align-items:center!important;
       justify-content:center!important;
+      box-sizing:border-box!important;
+      transition:background-color .16s cubic-bezier(.23,1,.32,1),color .16s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)!important;
     }
     body.wayon-workbench .ux-plan-quiz-head-acts .vq-primary-add svg,
     body.wayon-workbench .ux-plan-quiz .ux-plan-quiz-head-acts button.fb-icon-btn.wayon-icon-btn.vq-primary-add svg,
     body.wayon-workbench .ux-plan-quiz .vq-bar .vq-actions .vq-primary-add svg{
-      width:13px!important;
-      height:13px!important;
+      width:15px!important;
+      height:15px!important;
       flex:none!important;
-    }
-    body.wayon-workbench .ux-plan-quiz-head-acts .vq-primary-add::after,
-    body.wayon-workbench .ux-plan-quiz .vq-bar .vq-actions .vq-primary-add::after{
-      content:attr(aria-label);
-      font-size:11.5px;
-      font-weight:560;
-      line-height:1;
-      white-space:nowrap;
-    }
-    body.wayon-workbench .ux-plan-quiz-head-acts .vq-primary-add[aria-label="选择晨读篇目"]::after,
-    body.wayon-workbench .ux-plan-quiz .vq-bar .vq-actions .vq-primary-add[aria-label="选择晨读篇目"]::after{
-      content:'选篇';
     }
     body.wayon-workbench .ux-plan-quiz .mr-bar-actions button.fb-icon-btn.wayon-icon-btn.pri:not(.vq-primary-add){
       background:var(--wayon-ink)!important;
@@ -6137,11 +6123,11 @@
       body.wayon-workbench .ux-plan-quiz-head-acts .vq-primary-add,
       body.wayon-workbench .ux-plan-quiz .ux-plan-quiz-head-acts button.fb-icon-btn.wayon-icon-btn.vq-primary-add,
       body.wayon-workbench .ux-plan-quiz .vq-bar .vq-actions .vq-primary-add{
-        width:auto!important;
-        min-width:0!important;
+        width:32px!important;
+        min-width:32px!important;
         height:32px!important;
         min-height:32px!important;
-        padding:0 10px!important;
+        padding:0!important;
       }
       body.wayon-workbench .ux-plan-quiz .vq-paste .vq-paste-add{
         width:auto!important;

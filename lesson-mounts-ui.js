@@ -4,7 +4,7 @@
 (() => {
   if (globalThis.wayonLessonMounts) return;
 
-  const ASSET_VER = '20261231-02';
+  const ASSET_VER = '20261231-03';
   const DEFAULT_PUBLIC_BASE = 'https://wayon-edu.github.io';
   const CLOUD_TIMEOUT_MS = 20000;
   const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
@@ -2749,6 +2749,21 @@
           }
           openBattleCardModal(mount, latest, lessonMetaOf(lesson, mount));
         }, latest ? '查看/导出 2x 战报图 PNG' : '暂无战报图（需先完成一次考察）', { disabled: !latest }));
+
+        if (typeof globalThis.wayonDailyMounts?.openQuickDispatch === 'function') {
+          const pinSvg = globalThis.wayonDailyMounts.SVG?.pin || SVG.plus;
+          acts.appendChild(makeIconBtn('', pinSvg, () => {
+            const draft = globalThis.wayonDailyMounts.buildDraftFromLessonMount?.(mount, lesson);
+            if (!draft) return;
+            globalThis.wayonDailyMounts.openQuickDispatch([draft], {
+              defaultStudents: [mount.learner || lesson?.learner || ''].filter(Boolean),
+              client: opts.client,
+              mode: opts.mode,
+              getOwnerId: opts.getOwnerId,
+              flash: opts.flash,
+            });
+          }, '挂到学生当天抽背'));
+        }
 
         acts.appendChild(makeIconBtn('danger', SVG.trash, () => {
           openConfirmArchiveModal(mount, lesson, { ...opts, onUpdated: rerender });

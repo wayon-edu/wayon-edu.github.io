@@ -4,7 +4,7 @@
 (() => {
   if (globalThis.wayonSupplements || typeof document === 'undefined') return;
 
-  const ASSET_VER = '20261231-02';
+  const ASSET_VER = '20261231-03';
   const STORAGE_BUCKET = 'wayon-supplements';
   const CLOUD_TIMEOUT_MS = 25000;
   const AUTO_SYNC_TAB_TTL_MS = 15000;
@@ -30,6 +30,7 @@
     clipboardCheck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v2H8V5a1 1 0 0 1 1-1z"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="M9 14l2 2 4-4"/></svg>',
     image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>',
     speaker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6z"/></svg>',
   };
 
   let corePromise = null;
@@ -1386,7 +1387,8 @@
       document.head.appendChild(style);
     }
 
-    async function openCheckDialog(sheet) {
+    async function openCheckDialog(sheet, checkOpts = {}) {
+      ensureStyles();
       const core = await loadCore();
       const isChoice = Boolean(sheet && core.isChoiceSheet(sheet));
       if (!sheet || (sheet.kind === 'file_sheet' && !isChoice)) {
@@ -1408,6 +1410,11 @@
         ? sheet.payload.default_students.map((n) => String(n || '').trim()).filter(Boolean)
         : [];
 
+      const prefillStudent = String(checkOpts?.studentName || '').trim();
+      const prefillDate = /^\d{4}-\d{2}-\d{2}$/.test(String(checkOpts?.dateStr || '').trim())
+        ? String(checkOpts.dateStr).trim()
+        : core.formatLocalDateISO();
+
       const state = {
         step: 'check', // 'check' | 'report'
         defaultStatus: isChoice ? 'pending' : 'correct', // 'correct' (全对起手) | 'pending' (逐题抽查/点选)
@@ -1417,8 +1424,8 @@
         wrongOnly: false,
         shuffled: false,
         displayOrder: baseItems.map((it) => it.num),
-        studentName: '',
-        dateStr: core.formatLocalDateISO(),
+        studentName: prefillStudent,
+        dateStr: prefillDate,
         checkMode: isChoice ? 'choice' : 'dictation',
         includeFullDetail: true,
       };
@@ -2030,11 +2037,19 @@
         const leftActs = make('div', 'sp-batch-acts');
         const rightActs = make('div', 'sp-batch-acts');
 
+        let notifiedComplete = false;
+        const notifyCompleteOnce = (model) => {
+          if (notifiedComplete || typeof checkOpts?.onCompleted !== 'function') return;
+          notifiedComplete = true;
+          try { void checkOpts.onCompleted(model); } catch {}
+        };
+
         const ensureNameNote = (model) => {
           if (model.studentName) {
             rememberRecentStudent(model.studentName);
             void persistCheckRecord(sheet, model);
           }
+          notifyCompleteOnce(model);
         };
 
         leftActs.append(
@@ -2051,6 +2066,7 @@
             }
             rememberRecentStudent(model.studentName);
             const saved = await persistCheckRecord(sheet, model);
+            if (saved) notifyCompleteOnce(model);
             showToast(saved ? `已记录「${model.studentName}」本次抽查结果` : '保存失败', !saved);
           }, { svg: SVG.clipboardCheck, tip: '保存本次抽查记录到「抽查汇总」（复制/下载/打印时也会自动保存）' }),
           makeBtn('sp-btn sm', '复制文字', async () => {
@@ -2952,8 +2968,30 @@
       const sepEl = make('span', 'sp-batch-sep');
       sepEl.setAttribute('aria-hidden', 'true');
       const bActs = make('div', 'sp-batch-acts');
+      const dispatchSelectedSheets = () => {
+        const dm = globalThis.wayonDailyMounts;
+        if (typeof dm?.openQuickDispatch !== 'function') {
+          showToast('挂载模块加载中，请稍候重试', true);
+          return;
+        }
+        const picked = sharedState.sheets.filter((s) => sharedState.selectedIds.has(s.id));
+        const drafts = picked.map((s) => dm.buildDraftFromSupplement?.(s)).filter(Boolean);
+        if (!drafts.length) return;
+        const defaultStudents = [...new Set(picked.flatMap((s) => Array.isArray(s.payload?.default_students) ? s.payload.default_students : []))];
+        dm.openQuickDispatch(drafts, {
+          defaultStudents,
+          flash: showToast,
+          onMounted: () => {
+            sharedState.selectedIds.clear();
+            renderBodyOnly();
+          },
+        });
+      };
       bActs.append(
         makeBtn('sp-btn sm sp-batch-clear', '清空', () => { sharedState.selectedIds.clear(); renderBodyOnly(); }, { tip: '清空已勾选的抽查卷' }),
+        ...(typeof globalThis.wayonDailyMounts?.openQuickDispatch === 'function' ? [
+          makeBtn('sp-btn sm sp-batch-mount', '挂到抽背', dispatchSelectedSheets, { svg: SVG.pin, tip: '将已勾选的抽查卷挂到学生当天抽背' })
+        ] : []),
         makeBtn('sp-btn sm', '乱序打印', () => void batchPrintSelected({ shuffle: true }), { svg: SVG.shuffle, tip: '乱序批量打印学生空白页' }),
         makeBtn('sp-btn sm pri', `批量打印 (${selCount})`, () => void batchPrintSelected({ shuffle: false }), { svg: SVG.print, tip: `一键批量打印 ${selCount} 份学生空白页` })
       );
@@ -2986,6 +3024,22 @@
 
         const topRight = make('div', 'sp-card-top-right');
         const actR = make('div', 'sp-card-act-right');
+        if (typeof globalThis.wayonDailyMounts?.openQuickDispatch === 'function') {
+          actR.append(
+            makeBtn('sp-btn sm sp-icon-only sp-card-pin', '', () => {
+              const dm = globalThis.wayonDailyMounts;
+              const draft = dm.buildDraftFromSupplement?.(sheet);
+              if (!draft) return;
+              dm.openQuickDispatch([draft], {
+                defaultStudents: Array.isArray(sheet.payload?.default_students) ? sheet.payload.default_students : [],
+                flash: showToast,
+              });
+            }, {
+              svg: SVG.pin,
+              tip: '挂到学生当天抽背',
+            })
+          );
+        }
         if (sheet.kind !== 'file_sheet') {
           actR.append(
             makeBtn('sp-btn sm sp-icon-only', '', () => void printSheet(sheet, { mode: 'student', shuffle: true }), {
@@ -3071,7 +3125,23 @@
       renderBodyOnly();
     }
 
-    return { loadAll, render };
+    return { loadAll, render, printSheet, openCheckDialog, openAnswerDialog };
+  }
+
+  let headlessCtrl = null;
+  function getActionCtrl() {
+    if (sharedState.activeCtrl) return sharedState.activeCtrl;
+    if (!headlessCtrl) {
+      const dummy = document.createElement('div');
+      headlessCtrl = createController({ container: dummy, topbarRight: null });
+    }
+    return headlessCtrl;
+  }
+
+  async function ensureLoaded(force = false) {
+    const ctrl = getActionCtrl();
+    await ctrl.loadAll(force, { silent: true });
+    return sharedState.sheets.slice();
   }
 
   function renderLibrarySupplements(container, topbarRight) {
@@ -3104,5 +3174,10 @@
     renderLibrarySupplements,
     loadCore,
     renderCheckReportCanvas,
+    ensureLoaded,
+    getSheets: () => sharedState.sheets.slice(),
+    printSheet: (sheet, opts) => getActionCtrl().printSheet(sheet, opts),
+    openCheckDialog: (sheet, opts) => getActionCtrl().openCheckDialog(sheet, opts),
+    openAnswerDialog: (sheet) => getActionCtrl().openAnswerDialog(sheet),
   };
 })();

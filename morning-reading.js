@@ -3619,6 +3619,7 @@
     allCompletedForStudent,
     loadStudentHistory,
     loadAllHistory,
+    loadReadingData,
     summarizePassageHistory,
     filterLibraryPassages,
     computeNextRecommendation,

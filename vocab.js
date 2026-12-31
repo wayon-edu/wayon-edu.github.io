@@ -8124,6 +8124,8 @@
           mode,
           getOwnerId: () => activeOwner,
           flash,
+          hideTrigger: true,
+          hideWhenEmpty: true,
           onLessonChanged: () => refresh && refresh(),
         });
       }
@@ -10348,34 +10350,6 @@
         return [...allLs].sort(compareLessonsByFixedCode)[0];
       };
 
-      const openMountModalFor = (targetLesson, onDone) => {
-        ensureLessonMountsInit();
-        const lObj = targetLesson || latestStudentLessonObj() || {
-          id: 'mount-new-' + group.primary,
-          learner: group.primary,
-          subject: vocabDetailSubject || '写作',
-          lesson_date: today(),
-          title: '写作造句题挂载',
-          _virtualMountLesson: true,
-        };
-        if (typeof globalThis.wayonLessonMounts?.openAddMountModal === 'function') {
-          globalThis.wayonLessonMounts.openAddMountModal(lObj, {
-            client: client(),
-            mode,
-            getOwnerId: () => activeOwner,
-            flash,
-            ensureLesson: ensureMountPlaceholderLesson,
-            onUpdated: () => {
-              dropMountsCache();
-              if (typeof onDone === 'function') onDone();
-              else if (libraryOpen && libraryView === 'vocab') void redrawHost();
-            },
-          });
-        } else {
-          flash('挂载模块加载中，请稍候重试', true);
-        }
-      };
-
       const renderStageStatusControls = (activeBucketRows = []) => {
         const subRow = make('div', 'fb-stage-head-sub');
         const showStatusPills = !isSpecialMountView;
@@ -10433,7 +10407,7 @@
         return wrap;
       };
 
-      const renderStageEmpty = (msg, {subMsg = '', showMountCta = false, lessonObj = null, showAllScopeBtn = false} = {}) => {
+      const renderStageEmpty = (msg, {subMsg = '', showAllScopeBtn = false} = {}) => {
         listWrap.className = 'fb-vocab-groups';
         const empty = make('div', 'fb-stage-empty fb-vocab-empty');
         empty.append(make('div', '', msg));
@@ -10441,13 +10415,10 @@
         if (showAllScopeBtn) {
           empty.append(btnSpan('fb-btn', '查看跨课次全部（' + filtered.length + '）', () => { vocabDetailStatusScope = 'all'; paint(); }));
         }
-        if (showMountCta) {
-          empty.append(btnSpan('fb-btn pri', '+ 挂载造句题', () => openMountModalFor(lessonObj)));
-        }
         listWrap.append(empty);
       };
 
-      const renderStageTopbar = ({title, code = '', metaText = '', words = [], lessonLabel = '', lessonObj = null, isSatLesson = false, showWordActs = true, showMountBtn = true, linkedMountCount = 0, onOpenLinkedMounts = null}) => {
+      const renderStageTopbar = ({title, code = '', metaText = '', words = [], lessonLabel = '', lessonObj = null, isSatLesson = false, showWordActs = true, linkedMountCount = 0, onOpenLinkedMounts = null}) => {
         const top = make('div', 'fb-stage-head-top');
         const tGrp = make('div', 'fb-stage-title-group');
         const titleEl = make('h4', 'fb-stage-title', title);
@@ -10505,19 +10476,6 @@
             ), '生成发音练习链接', '生成发音链接');
             acts.append(shareBtn);
           }
-        }
-        if (showMountBtn) {
-          const isPrimaryMountCta = !showWordActs;
-          const addMountBtn = make('button', 'fb-btn' + (isPrimaryMountCta ? ' pri' : '') + ' fb-stage-add-mount');
-          addMountBtn.type = 'button';
-          addMountBtn.innerHTML = SVG_ICON.plus;
-          addMountBtn.append(make('span', '', isPrimaryMountCta ? '挂载造句题' : '造句题'));
-          addMountBtn.title = isPrimaryMountCta ? '新增写作造句题' : '为本节挂载造句题';
-          addMountBtn.onclick = e => {
-            e?.preventDefault?.(); e?.stopPropagation?.();
-            openMountModalFor(lessonObj);
-          };
-          acts.append(addMountBtn);
         }
         if (acts.children.length) top.append(tGrp, acts);
         else top.append(tGrp);
@@ -12797,10 +12755,11 @@
       void mrApi.ensureDayLoaded?.(day).then(() => mrApi.updateAllTabLabels?.(day)).catch(() => {});
     }
     const lmApi = globalThis.wayonLessonMounts;
-    const hasMountSurface = Boolean(
+    const dmApi = globalThis.wayonDailyMounts;
+    const hasDailyMounts = Boolean(typeof dmApi?.renderMountPane === 'function');
+    const hasMountSurface = hasDailyMounts || Boolean(
       typeof lmApi?.mountIntoLesson === 'function'
       || typeof lmApi?.openAssessmentModal === 'function'
-      || typeof lmApi?.openAddMountModal === 'function'
       || (mode === 'preview' && Array.isArray(preview?.mounts))
     );
     const matchStudentLessons = () => {
@@ -12825,36 +12784,49 @@
     };
     const mountTabMeta = ms => {
       if (!ms || !ms.length) return {label: '挂载', badge: '', state: 'empty', pendingCount: 0};
-      const pendingCount = ms.filter(m => m.status !== 'passed').length;
+      const pendingCount = ms.filter(m => m.status !== 'passed' && m.status !== 'done').length;
       if (pendingCount > 0) return {label: '挂载 ' + pendingCount, badge: String(pendingCount), state: 'pending', pendingCount};
       return {label: '挂载 ✓', badge: '✓', state: 'done', pendingCount: 0};
     };
     let mountTabBtn = null;
-    const syncMountTabBtn = ms => {
-      if (!mountTabBtn) return;
-      const info = mountTabMeta(ms);
-      setTabContent(mountTabBtn, '挂载', info.badge);
-      mountTabBtn.dataset.quizState = info.state;
-      mountTabBtn.dataset.tip = '切换至课次挂载任务' + (info.state === 'done' ? '（已全部通过）' : info.state === 'pending' ? '（' + info.pendingCount + ' 项待抽背/需复盘）' : '（暂无挂载）');
+    const applyMountSummary = info => {
+      if (!mountTabBtn || !info) return;
+      setTabContent(mountTabBtn, '挂载', info.badge || '');
+      mountTabBtn.dataset.quizState = info.state || 'empty';
+      mountTabBtn.dataset.tip = '切换至当天挂载任务' + (info.state === 'done' ? '（已全部完成）' : info.state === 'pending' ? '（' + info.pendingCount + ' 项待查）' : '（暂无挂载）');
       mountTabBtn.title = mountTabBtn.dataset.tip;
     };
+    const syncMountTabBtn = ms => applyMountSummary(mountTabMeta(ms));
     if (hasMountSurface) {
-      const initLessons = matchStudentLessons();
-      const initMounts = Array.isArray(allMountsCache)
-        ? matchStudentMounts(allMountsCache, initLessons)
-        : (mode === 'preview' ? matchStudentMounts(preview?.mounts || [], initLessons) : []);
-      const info = mountTabMeta(initMounts);
+      let initInfo;
+      if (hasDailyMounts) {
+        const cachedDaily = dmApi.getCachedStudentMounts?.(day, student);
+        initInfo = dmApi.summarizeMounts ? dmApi.summarizeMounts(cachedDaily || []) : mountTabMeta(cachedDaily || []);
+      } else {
+        const initLessons = matchStudentLessons();
+        const initMounts = Array.isArray(allMountsCache)
+          ? matchStudentMounts(allMountsCache, initLessons)
+          : (mode === 'preview' ? matchStudentMounts(preview?.mounts || [], initLessons) : []);
+        initInfo = mountTabMeta(initMounts);
+      }
       mountTabBtn = btn(phase === '挂载' ? 'on' : '', '', () => {
         if (phase === '挂载') return;
         for (const sib of tabs.children || []) sib.classList?.toggle('on', sib === mountTabBtn);
         vqTab.set(student, '挂载');
         fillLists(vq, student, listsLoadFailed ? null : lists);
-      }, undefined, '切换至课次挂载任务' + (info.state === 'done' ? '（已全部通过）' : info.state === 'pending' ? '（' + info.pendingCount + ' 项待抽背/需复盘）' : '（暂无挂载）'));
-      setTabContent(mountTabBtn, '挂载', info.badge);
+      }, undefined, '切换至当天挂载任务' + (initInfo.state === 'done' ? '（已全部完成）' : initInfo.state === 'pending' ? '（' + initInfo.pendingCount + ' 项待查）' : '（暂无挂载）'));
+      setTabContent(mountTabBtn, '挂载', initInfo.badge);
       mountTabBtn.dataset.phase = '挂载';
-      mountTabBtn.dataset.quizState = info.state;
+      mountTabBtn.dataset.quizState = initInfo.state;
       tabs.append(mountTabBtn);
-      if (!Array.isArray(allMountsCache) && !isMountPhase) {
+      if (hasDailyMounts && !isMountPhase) {
+        void dmApi.getStudentMounts?.(day, student, {client: client(), mode, getOwnerId: () => activeOwner})
+          .then(ms => {
+            if (stale()) return;
+            applyMountSummary(dmApi.summarizeMounts ? dmApi.summarizeMounts(ms) : mountTabMeta(ms));
+          })
+          .catch(() => {});
+      } else if (!hasDailyMounts && !Array.isArray(allMountsCache) && !isMountPhase) {
         void Promise.all([index ? Promise.resolve(index) : lessonIndex().catch(() => []), loadAllLessonMounts()]).then(([, ms]) => {
           if (stale()) return;
           syncMountTabBtn(matchStudentMounts(ms, matchStudentLessons()));
@@ -12914,6 +12886,34 @@
       }
       const pane = make('div', 'vq-mount-pane');
       vq.append(bar, pane);
+      if (hasDailyMounts) {
+        void dmApi.renderMountPane(pane, {
+          student,
+          day,
+          client: client(),
+          mode,
+          getOwnerId: () => activeOwner,
+          flash,
+          stale,
+          getLessons: matchStudentLessons,
+          getLessonMounts: async (force = false) => {
+            try {
+              if (!index) await lessonIndex().catch(() => []);
+              return await loadAllLessonMounts(force);
+            } catch {
+              return mode === 'preview' ? (preview?.mounts || []) : [];
+            }
+          },
+          onLessonMountUpdated: () => { dropMountsCache(); },
+          onSummary: info => applyMountSummary(info),
+          onMorningAssigned: () => {
+            decorateQuiz();
+            syncExtraQuizCards();
+            void fillLists(vq, student);
+          },
+        });
+        return;
+      }
       const refreshMountsPane = async (force = false) => {
         if (force) dropMountsCache();
         pane.textContent = '';
@@ -12936,31 +12936,22 @@
         syncMountTabBtn(studentMounts);
         pane.textContent = '';
 
-        const getTargetLesson = (fallback = null) => fallback
-          || lessonsList[0]
-          || {
-            id: 'mount-new-' + student,
-            learner: student,
-            subject: '写作',
-            lesson_date: day,
-            title: '课次挂载任务',
-            _virtualMountLesson: true,
-          };
-        const openAdd = () => {
-          ensureLessonMountsInit();
-          if (typeof globalThis.wayonLessonMounts?.openAddMountModal !== 'function') {
-            flash('挂载模块加载中，请稍候重试', true);
+        const openPick = () => {
+          if (typeof globalThis.wayonDailyMounts?.openPicker === 'function') {
+            globalThis.wayonDailyMounts.openPicker({
+              student,
+              day,
+              client: client(),
+              mode,
+              getOwnerId: () => activeOwner,
+              flash,
+              getLessons: matchStudentLessons,
+              getLessonMounts: () => loadAllLessonMounts(false),
+              onMounted: () => { void fillLists(vq, student); },
+            });
             return;
           }
-          globalThis.wayonLessonMounts.openAddMountModal(getTargetLesson(), {
-            client: client(),
-            mode,
-            getOwnerId: () => activeOwner,
-            flash,
-            lessons: lessonsList,
-            ensureLesson: ensureMountPlaceholderLesson,
-            onUpdated: () => { void refreshMountsPane(true); },
-          });
+          flash('挂载选择器加载中，请稍候重试', true);
         };
 
         const headRow = make('div', 'vq-mount-head');
@@ -12970,28 +12961,28 @@
         const addMountBtn = make('button', 'fb-btn vq-mount-add-btn is-icon');
         addMountBtn.type = 'button';
         addMountBtn.innerHTML = SVG_ICON.plus;
-        addMountBtn.setAttribute('aria-label', '新增挂载');
-        addMountBtn.dataset.tip = '新增挂载';
-        addMountBtn.title = '新增课次挂载（可在弹窗内选择课次）';
-        addMountBtn.onclick = openAdd;
+        addMountBtn.setAttribute('aria-label', '选择挂载任务');
+        addMountBtn.dataset.tip = '从资料库选择挂载任务';
+        addMountBtn.title = '从资料库选择挂载任务';
+        addMountBtn.onclick = openPick;
         headActs.append(addMountBtn);
         headRow.append(headActs);
         pane.append(headRow);
 
         if (!studentMounts.length) {
           const empty = make('div', 'vq-mount-empty');
-          empty.append(make('span', '', '暂无非单词挂载任务，可点击下方按钮添加。'));
+          empty.append(make('span', '', '当天暂无挂载任务，可从资料库选择。'));
           const emptyBtn = make('button', 'fb-btn pri vq-mount-add-btn');
           emptyBtn.type = 'button';
           emptyBtn.innerHTML = SVG_ICON.plus;
-          emptyBtn.append(make('span', '', '挂载'));
-          emptyBtn.onclick = openAdd;
+          emptyBtn.append(make('span', '', '选择任务'));
+          emptyBtn.onclick = openPick;
           empty.append(emptyBtn);
           pane.append(empty);
           return;
         }
 
-        const typeLabelMap = {sentence_build: '完成句子', recitation: '随课背诵', note: '课堂备注'};
+        const typeLabelMap = {sentence_build: '完成句子', reading_cloze: '阅读完型', recitation: '随课背诵', note: '课堂备注'};
         const statusLabelMap = {pending: ['status-pending', '待抽背'], needs_review: ['status-needs_review', '需复盘'], passed: ['status-passed', '已通过']};
         const listEl = make('div', 'vq-mount-list');
         for (const m of studentMounts) {
@@ -16053,7 +16044,18 @@
     }
   }
   globalThis.wayonVocab = {parseFeedback, lessonNo, subjectOf, learnersFor};
-  Object.assign(globalThis.wayonVocab, {formatLessonCode, displayLessonBadge, compareLessonsByFixedCode, byCourseOrder, parsePastedVocab, extractPastedLineMark, baseSubjectOf, close, openLibrary, closeLibrary, renderLibraryPanel, shareDailyBundleForStudent, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, resolveBillingTeacherName, normalizeSlotKey, sessionRoster, sessionScheduledCount, isGroupSession, getAttendanceCheck, saveAttendanceCheck, formatAttendanceNote, applyAttendanceToRecord, recomputeBillingMetaFromRecords, isMonthEndWindow, speakableQuizText, splitQuizSpeakSegments, youdaoDictVoiceUrl, getVocabAccent, setVocabAccent, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncPlanQuiz, syncPlanQuizHost, openNoticePreQuiz, copyNoticePreQuiz, shouldHoldNoticeOpen, ensureNoticePreQuizCounts, syncNoticePreQuizChips, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab, openAddToTodayQuizModal, collectTodayDispatchCandidates, displayStudent, addPronunciationWords, copyPlain, flash, syncExtraQuizCards, isSatSubject, isAllSatRows, formatSatPos, satTableTsv, satTableHtml, copySatTable, renderSatTableCanvas, copySatTableImage, downloadSatTableImage});
+  Object.assign(globalThis.wayonVocab, {formatLessonCode, displayLessonBadge, compareLessonsByFixedCode, byCourseOrder, parsePastedVocab, extractPastedLineMark, baseSubjectOf, close, openLibrary, closeLibrary, renderLibraryPanel, shareDailyBundleForStudent, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, resolveBillingTeacherName, normalizeSlotKey, sessionRoster, sessionScheduledCount, isGroupSession, getAttendanceCheck, saveAttendanceCheck, formatAttendanceNote, applyAttendanceToRecord, recomputeBillingMetaFromRecords, isMonthEndWindow, speakableQuizText, splitQuizSpeakSegments, youdaoDictVoiceUrl, getVocabAccent, setVocabAccent, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncPlanQuiz, syncPlanQuizHost, openNoticePreQuiz, copyNoticePreQuiz, shouldHoldNoticeOpen, ensureNoticePreQuizCounts, syncNoticePreQuizChips, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab, openAddToTodayQuizModal, collectTodayDispatchCandidates, getActiveStudents: getLibraryStudents, displayStudent, addPronunciationWords, copyPlain, flash, syncExtraQuizCards, isSatSubject, isAllSatRows, formatSatPos, satTableTsv, satTableHtml, copySatTable, renderSatTableCanvas, copySatTableImage, downloadSatTableImage});
   globalThis.wayonLibrary = {open: openLibrary, close: closeLibrary, isOpen: () => libraryOpen, getView: () => libraryView};
+  if (typeof globalThis.wayonDailyMounts?.onChanged === 'function') {
+    globalThis.wayonDailyMounts.onChanged(({day: changedDay}) => {
+      if (changedDay && changedDay !== curDay()) return;
+      document.querySelectorAll('.vq').forEach(v => {
+        if (!v.dataset.student || v.contains(document.activeElement)) return;
+        const paste = v.querySelector('.vq-paste textarea');
+        if (paste && paste.value && paste.value.trim()) return;
+        void fillLists(v, v.dataset.student);
+      });
+    });
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true}); else start();
 })();

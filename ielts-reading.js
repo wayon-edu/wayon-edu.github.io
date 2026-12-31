@@ -2414,6 +2414,13 @@
         acts.append(
           makeBtn('ir-btn sm pri', atts.length ? '继续 / 二刷' : '开始做题', () => void openTestWorkspace(test.test_code, 'practice', 1)),
           makeBtn('ir-btn sm', notes.length ? `错题分析 (${notes.length})` : '直接错题分析', () => void openTestWorkspace(test.test_code, 'analysis', 1)),
+          ...(typeof globalThis.wayonDailyMounts?.openQuickDispatch === 'function' ? [
+            makeBtn('ir-btn sm ghost', '挂到抽背', () => {
+              const draft = globalThis.wayonDailyMounts.buildDraftFromReadingTest?.(test, null);
+              if (!draft) return;
+              globalThis.wayonDailyMounts.openQuickDispatch([draft], { flash: showToast });
+            }, { tip: '将这套雅思阅读挂到学生当天抽背' })
+          ] : []),
           dlGrp
         );
         card.append(acts);

@@ -2659,6 +2659,14 @@
           fLeft.append(make('span', 'is-mini-story', `#${st}`));
         });
         const fActs = make('div', 'is-card-foot-acts');
+        if (typeof globalThis.wayonDailyMounts?.openQuickDispatch === 'function') {
+          fActs.append(makeBtn('is-btn sm ghost', '挂到抽背', (e) => {
+            e?.stopPropagation?.();
+            const draft = globalThis.wayonDailyMounts.buildDraftFromSpeakingTopic?.(topic);
+            if (!draft) return;
+            globalThis.wayonDailyMounts.openQuickDispatch([draft], { flash: showToast });
+          }));
+        }
         fActs.append(makeBtn('is-btn sm ghost', '查看范文 ›', () => openTopic(topic.slug)));
         foot.append(fLeft, fActs);
 
