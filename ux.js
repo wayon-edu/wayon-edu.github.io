@@ -5490,7 +5490,7 @@
       box-sizing:border-box!important;
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-wrong-panel .vq-paste-wrap{
-      margin-top:8px!important;
+      margin-top:0!important;
     }
     body.wayon-workbench[data-mode=quiz] #list .quiz .vq-paste{
       display:flex!important;
