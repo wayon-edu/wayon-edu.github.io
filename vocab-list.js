@@ -741,7 +741,7 @@
 
   function normalizeMergedHeading(item) {
     const cleanBare = raw => String(raw || '')
-      .replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '')
+      .replace(/^[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\s]+/u, '')
       .replace(/^[【\[（(]+|[】\]）)]?\s*[:：]*$/g, '')
       .trim();
     const sec = String(item?.section || '').trim();

@@ -4292,10 +4292,14 @@
       font-size:13px;
       letter-spacing:-.01em;
       color:var(--fg);
+      flex:0 1 auto;
       min-width:0;
+      overflow:hidden;
+      text-overflow:ellipsis;
       white-space:nowrap;
     }
     body.wayon-workbench .ux-plan-quiz .vq-ready:not(.vq-done)>.vq-n{
+      flex:none;
       font-size:12px;
       font-weight:500;
       font-variant-numeric:tabular-nums;

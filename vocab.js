@@ -1195,32 +1195,33 @@
         if (lines[lines.length - 1] !== '') lines.push('');
         const grpHead = '【' + (group.tag || '其他') + '】';
         lines.push(grpHead);
-        let previous = '';
-        for (const {it, origIdx} of group.entries) {
-          const heading = entryHeading(it);
-          if (heading && heading !== previous) {
+        for (const sec of bucketEntriesByQuizHeading(group.entries)) {
+          if (sec.heading) {
             if (lines[lines.length - 1] !== '' && lines[lines.length - 1] !== grpHead) lines.push('');
-            lines.push(heading);
+            lines.push(sec.heading);
           }
-          if (heading) previous = heading;
-          const line = formatItemLine(it);
-          const mark = marks.get(origIdx);
-          lines.push(line + formatQuizMarkSuffix(mark), ...copyNotes(it, line));
+          for (const {it, origIdx} of sec.entries) {
+            const line = formatItemLine(it);
+            const mark = marks.get(origIdx);
+            lines.push(line + formatQuizMarkSuffix(mark), ...copyNotes(it, line));
+          }
         }
       }
       return lines.join('\n').trim();
     }
     const titlePart = course ? course + (no ? 'L' + no : '') : (no ? 'L' + no : (opts?.phase || ''));
     const lines = [[name, titlePart, dateTail].filter(Boolean).join('_'), ''];
-    let previous = '';
-    items.forEach((it, i) => {
-      const heading = entryHeading(it);
-      if (heading && heading !== previous) { if (lines[lines.length - 1] !== '') lines.push(''); lines.push(heading); }
-      if (heading) previous = heading;
-      const line = formatItemLine(it);
-      const mark = marks.get(i);
-      lines.push(line + formatQuizMarkSuffix(mark), ...copyNotes(it, line));
-    });
+    for (const sec of bucketEntriesByQuizHeading(items.map((it, origIdx) => ({it, origIdx})))) {
+      if (sec.heading) {
+        if (lines[lines.length - 1] !== '') lines.push('');
+        lines.push(sec.heading);
+      }
+      for (const {it, origIdx} of sec.entries) {
+        const line = formatItemLine(it);
+        const mark = marks.get(origIdx);
+        lines.push(line + formatQuizMarkSuffix(mark), ...copyNotes(it, line));
+      }
+    }
     return lines.join('\n').trim();
   }
   // A saved result is re-rendered from its items and marks, so results saved in an older copy format copy in the current one.
@@ -1308,14 +1309,19 @@
   }
   function quizStudentHeading(w) {
     const cleanBare = raw => String(raw || '')
-      .replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '')
+      .replace(/^[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\s]+/u, '')
       .replace(/^[【\[（(]+|[】\]）)]?\s*[:：]*$/g, '')
       .trim();
     const meta = entryMeta(w);
-    const sec = quizStudentSection(w);
-    if (sec && COPY_SPECIAL_HEADING[sec]) return COPY_SPECIAL_HEADING[sec];
     let rawHead = typeof w?.heading === 'string' ? w.heading.trim() : '';
     if (!rawHead && typeof meta?.heading === 'string' && meta.heading.trim()) rawHead = meta.heading.trim();
+    if (meta?.custom_heading && rawHead) {
+      const bare = cleanBare(rawHead);
+      if (!bare || DEFAULT_VOCAB_HEAD_RE.test(bare)) return '';
+      return '【' + bare + '】';
+    }
+    const sec = quizStudentSection(w);
+    if (sec && COPY_SPECIAL_HEADING[sec]) return COPY_SPECIAL_HEADING[sec];
     if (rawHead) {
       const bare = cleanBare(rawHead);
       if (!bare || DEFAULT_VOCAB_HEAD_RE.test(bare)) return '';
@@ -1324,6 +1330,25 @@
     if (sec === '词汇') return '';
     if (sec) return '【' + sec + '】';
     return '';
+  }
+  function bucketEntriesByQuizHeading(entries) {
+    const plain = [];
+    const specialMap = new Map();
+    for (const entry of entries) {
+      const h = quizStudentHeading(entry.it);
+      if (!h) {
+        plain.push(entry);
+      } else {
+        if (!specialMap.has(h)) specialMap.set(h, []);
+        specialMap.get(h).push(entry);
+      }
+    }
+    const sections = [];
+    if (plain.length) sections.push({heading: '', entries: plain});
+    for (const [heading, list] of specialMap.entries()) {
+      sections.push({heading, entries: list});
+    }
+    return sections;
   }
   function quizStudentNotes(w) {
     const rawArr = Array.isArray(w?.notes) && w.notes.length ? w.notes : entryNotes(w);
@@ -1404,7 +1429,7 @@
     const sec = entrySection(w);
     const rawHead = entryHeading(w);
     const cleanBare = raw => String(raw || '')
-      .replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '')
+      .replace(/^[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\s]+/u, '')
       .replace(/^[【\[（(]+|[】\]）)]?\s*[:：]*$/g, '')
       .trim();
     if (meta?.custom_heading && rawHead) {
@@ -1483,40 +1508,14 @@
     const isCombined = allowGroup && (distinctLessonIds.size >= 2 || distinctSubjects.size >= 2);
 
     if (!isCombined) {
-      const stripHead = raw => String(raw || '')
-        .replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '')
-        .replace(/^[【\[（(]+|[】\]）)]?\s*[:：]*$/g, '')
-        .trim();
-      const bucketOrder = [];
-      const buckets = new Map();
-      let activeHeading = '', prevKey = null, hadInterleaved = false;
-      const seenKeys = new Set();
-      for (const w of list) {
-        const heading = entryHeading(w);
-        if (heading) activeHeading = heading;
-        const key = heading || activeHeading;
-        if (key !== prevKey) {
-          if (seenKeys.has(key)) hadInterleaved = true;
-          seenKeys.add(key);
-          prevKey = key;
-        }
-        if (!buckets.has(key)) {
-          buckets.set(key, []);
-          bucketOrder.push(key);
-        }
-        buckets.get(key).push(w);
-      }
-      const isPlainHead = k => !k || DEFAULT_VOCAB_HEAD_RE.test(stripHead(k));
-      const orderedKeys = hadInterleaved
-        ? [...bucketOrder.filter(isPlainHead), ...bucketOrder.filter(k => !isPlainHead(k))]
-        : bucketOrder;
+      const sections = bucketEntriesByQuizHeading(list.map((it, origIdx) => ({it, origIdx})));
       const lines = [title, ''];
-      for (const key of orderedKeys) {
-        if (key) {
+      for (const sec of sections) {
+        if (sec.heading) {
           if (lines[lines.length - 1] !== '') lines.push('');
-          lines.push(key);
+          lines.push(sec.heading);
         }
-        for (const w of buckets.get(key)) {
+        for (const {it: w} of sec.entries) {
           const outLine = rawLine(w);
           lines.push(outLine, ...copyNotes(w, outLine));
         }
@@ -12490,24 +12489,35 @@
     const sameList = (a, b) => isMultiBatchPhase(phase) ? wordsOf(a) === wordsOf(b) : wordSetSig(a) === wordSetSig(b);
     const splitLessonGroupsForPhase = p => {
       const pItems = lists[p] || [];
-      if (isMultiBatchPhase(p) || !pItems.length) return [];
-      const gRes = groupItemsByLesson(pItems, { phase: p });
-      if (!gRes.grouped || gRes.groups.length < 2) return [];
-      return gRes.groups.map(g => ({
-        lesson: g.lesson,
-        tag: g.tag || '其他',
-        items: g.entries.map(e => e.it),
-        key: g.lesson?.lesson_id ? ('L:' + g.lesson.lesson_id) : 'other',
-      }));
+      if ((p !== '课前' && p !== '课后' && p !== '补充') || !pItems.length) return [];
+      const lessons = resolveLessons(pItems, p === '补充' ? {} : { phase: p });
+      const buckets = new Map(lessons.map(l => [l.lesson_id, { lesson: l, tag: lessonTag(l), items: [], key: 'L:' + l.lesson_id }]));
+      const other = [];
+      for (const it of pItems) {
+        const b = it?.lesson_id && buckets.get(it.lesson_id);
+        if (b) b.items.push(it);
+        else other.push(it);
+      }
+      const groups = [...buckets.values()].filter(g => g.items.length);
+      if (other.length) {
+        groups.push({
+          lesson: null,
+          tag: p === '补充' ? '补充单词' : '其他',
+          items: other,
+          key: p === '补充' ? 'pasted' : 'other',
+        });
+      }
+      return groups.length >= 2 ? groups : [];
     };
     const splitGroupsByPhase = {
       '课前': splitLessonGroupsForPhase('课前'),
       '课后': splitLessonGroupsForPhase('课后'),
+      '补充': splitLessonGroupsForPhase('补充'),
     };
     const groupDraftMap = new Map();
     if (activeOwner) {
       const draftReads = [];
-      for (const p of ['课前', '课后']) {
+      for (const p of ['课前', '课后', '补充']) {
         for (const g of splitGroupsByPhase[p]) {
           const dk = draftKey(activeOwner, day, student, p, g.key);
           draftReads.push(localRecord(dk).then(rec => {
@@ -12536,7 +12546,7 @@
       if (draft && localKey && !sameList(draft.payload?.items, items)) {
         try { await retireDraft(localKey); flash('清单已更新，已清除旧抽背暂存'); clearedDraft = true; } catch {}
       }
-      if (activeOwner && !isMultiBatchPhase(phase)) {
+      if (activeOwner && (phase === '课前' || phase === '课后' || phase === '补充')) {
         const nextGroups = splitLessonGroupsForPhase(phase);
         const nextByKey = new Map(nextGroups.map(g => [g.key, g]));
         let clearedGroup = false;
@@ -12655,8 +12665,9 @@
     if (curSplit?.split && curSplit.allDone && curSplit.latestFin && !finished) finished = curSplit.latestFin;
     else if (curSplit?.split && curSplit.allDone && curSplit.latestFin && sessionTime(curSplit.latestFin) > sessionTime(finished)) finished = curSplit.latestFin;
     else if (curSplit?.wholeFin) finished = curSplit.wholeFin;
+    const hasSuppGroupDraft = (splitGroupsByPhase['补充'] || []).some(g => groupDraftMap.has('补充|' + g.key));
     const legacyDoneSupp = !!(suppCompleted.length && lists['补充'].length && !freshSuppLists.has(suppCacheKey)
-      && !phaseDraftMap['补充'] && suppCompleted.some(r => wordsOf(r.payload?.items) === wordsOf(lists['补充'])));
+      && !phaseDraftMap['补充'] && !hasSuppGroupDraft && suppCompleted.some(r => wordsOf(r.payload?.items) === wordsOf(lists['补充'])));
     const legacyDoneWrong = !!(wrongCompleted.length && lists['错词'].length && !freshWrongLists.has(suppCacheKey)
       && !phaseDraftMap['错词'] && wrongCompleted.some(r => wordsOf(r.payload?.items) === wordsOf(lists['错词'])));
     // Finished today and the list is unchanged since: the card shows the result instead of 「开始抽背」.
@@ -12670,7 +12681,7 @@
     const phaseQuizState = p => {
       if (p === '补充') {
         const pendingCnt = legacyDoneSupp ? 0 : lists[p].length;
-        if (pendingCnt > 0 || Boolean(phaseDraftMap[p])) return 'pending';
+        if (pendingCnt > 0 || Boolean(phaseDraftMap[p]) || hasSuppGroupDraft) return 'pending';
         return suppCompleted.length > 0 ? 'done' : 'empty';
       }
       if (p === '错词') {
@@ -13117,7 +13128,7 @@
       if (wrongItems.length) last.foot.append(btn('fb-btn vq-retry-wrong', '重抽', () => { last.close(); startQuiz(student, phase, JSON.parse(JSON.stringify(wrongItems)), redraw, {reQuiz: true}); }, '重抽错词'));
       last.foot.append(btn('fb-btn', '关闭', last.close));
     };
-    const hasPendingSupp = phase === '补充' && !legacyDoneSupp && (items.length > 0 || !!draft);
+    const hasPendingSupp = phase === '补充' && !legacyDoneSupp && (items.length > 0 || !!draft || hasSuppGroupDraft);
     const hasPendingWrong = phase === '错词' && !legacyDoneWrong && (items.length > 0 || !!draft);
     const wrongPanelKey = suppCacheKey;
     let isWrongPanelOpen = phase === '错词'
@@ -13891,7 +13902,28 @@
       }
     };
     if (phase === '补充') {
-      if (hasPendingSupp) await renderReadyRow();
+      const suppGroups = !draft ? (splitGroupsByPhase['补充'] || []) : [];
+      if (hasPendingSupp && suppGroups.length >= 2) {
+        for (const g of suppGroups) {
+          const gDraftKey = activeOwner ? draftKey(activeOwner, day, student, '补充', g.key) : null;
+          const gDraft = groupDraftMap.get('补充|' + g.key) || null;
+          const gLabel = g.key === 'pasted' && suppCompleted.length ? ('补充 #' + (suppCompleted.length + 1)) : g.tag;
+          const gTip = g.lesson ? displayListTooltip(g.items, '补充', g.lesson) : '';
+          await renderReadyRow({
+            rowItems: g.items,
+            rowLabel: gLabel,
+            rowLesson: g.lesson,
+            rowTooltip: gTip,
+            rowDraft: gDraft,
+            rowDraftKey: gDraftKey,
+            batchKey: g.key,
+            removeGroup: g,
+            partialGroup: suppGroups.length > 1,
+          });
+        }
+      } else if (hasPendingSupp) {
+        await renderReadyRow();
+      }
       for (let i = suppCompleted.length - 1; i >= 0; i--) {
         const res = suppCompleted[i], resItems = res.payload?.items || [], cnt = resItems.length;
         const resLessons = extraCourseLessons(resItems, '补充', res.payload?.course_lessons);
@@ -15689,16 +15721,24 @@
       marks.forEach((m, i) => { items[i].wrong = m.result === 'wrong'; });
       const totalCount = items.length;
       wrongSourceCache.clear();
-      if (isMultiBatchPhase(phase) && !reQuiz) {
+      if (isMultiBatchPhase(phase) && !reQuiz && !keepDraft) {
         const suppCacheKey = listDay + '|' + student;
-        if (phase === '错词') { freshWrongLists.delete(suppCacheKey); wrongPanelOpen.delete(suppCacheKey); }
-        else freshSuppLists.delete(suppCacheKey);
         const cachedMulti = listCache.get(suppCacheKey)?.[phase];
         const sig = list => JSON.stringify((list || []).map(x => String(x.word || '').trim().toLowerCase()));
         if (Array.isArray(cachedMulti) && cachedMulti.length && sig(cachedMulti) === sig(items)) {
           cachedMulti.splice(0);
           saveList(listDay, student, phase);
+        } else if (phase === '补充' && batchKey && Array.isArray(cachedMulti) && cachedMulti.length) {
+          const remaining = batchKey.startsWith('L:')
+            ? cachedMulti.filter(x => x?.lesson_id !== batchKey.slice(2))
+            : cachedMulti.filter(x => Boolean(x?.lesson_id));
+          if (remaining.length !== cachedMulti.length) {
+            cachedMulti.splice(0, cachedMulti.length, ...remaining);
+            saveList(listDay, student, phase);
+          }
         }
+        if (phase === '错词') { freshWrongLists.delete(suppCacheKey); wrongPanelOpen.delete(suppCacheKey); }
+        else if (!Array.isArray(cachedMulti) || !cachedMulti.length) freshSuppLists.delete(suppCacheKey);
       }
       // 完成 means the check happened, whether or not every word got a mark; an empty session ticks nothing.
       if (!reQuiz && !partialGroup) markChecked(student, phase, snapshot);
