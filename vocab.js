@@ -1550,7 +1550,7 @@
     return lines.join('\n').trim();
   }
 
-  // SAT-only 3-column table formatting, rich HTML + TSV clipboard copy, Retina Canvas PNG export, and lesson sync.
+  // SAT & image-mounted vocab 3-column table formatting, rich HTML + TSV clipboard copy, Retina Canvas PNG export, and lesson sync.
   const isSatSubject = subj => /^sat$/i.test(String(subj || '').trim());
   function satRowSubject(row, lessonMap) {
     const lObj = row?.lesson_id
@@ -1562,6 +1562,40 @@
   function isAllSatRows(rows, lessonMap) {
     const list = Array.isArray(rows) ? rows.filter(Boolean) : [];
     return list.length > 0 && list.every(r => isSatSubject(satRowSubject(r, lessonMap)));
+  }
+  function isMountedVocabTitle(title) {
+    const t = String(title || '').trim();
+    if (!t) return false;
+    if (/反馈|小结|^\d{1,2}:\d{2}\s*[-–~]\s*\d{1,2}:\d{2}/.test(t)) return false;
+    return /(?:课堂生词|挂载生词|图片生词|词汇表|生词表)$/.test(t);
+  }
+  function isMountedTableLesson(lObj) {
+    if (!lObj || typeof lObj !== 'object') return false;
+    if (isSatSubject(lObj.subject)) return true;
+    const origin = String(lObj.origin || '').trim();
+    if (origin === 'mount') return true;
+    if (origin && origin !== 'paste') return false;
+    return isMountedVocabTitle(lObj.title);
+  }
+  function isTableImageVocabRows(rows, lessonMap) {
+    const list = Array.isArray(rows) ? rows.filter(Boolean) : [];
+    if (!list.length) return false;
+    return list.every(r => {
+      const lObj = r?.lesson_id
+        ? (lessonMap?.get?.(r.lesson_id) || (index || []).find(l => l.id === r.lesson_id))
+        : null;
+      if (lObj) return isMountedTableLesson(lObj);
+      return isSatSubject(satRowSubject(r, lessonMap));
+    });
+  }
+  function vocabTableImageOpts(title, count = 0) {
+    const cleanTitle = String(title || '词汇表').trim() || '词汇表';
+    const safeName = cleanTitle.replace(/[·\s/\\:*?"<>|]+/g, '_').replace(/^_+|_+$/g, '') || ('词汇表_' + today());
+    return {
+      title: cleanTitle,
+      filename: safeName + '.png',
+      copiedMsg: '已复制表格图' + (count ? ' · ' + count + ' 词' : '') + '（可直接粘贴发微信）',
+    };
   }
   function formatSatPos(raw) {
     const s = String(raw || '').trim();
@@ -1696,8 +1730,7 @@
     const outerPad = 18;
     const cardW = Number(opts.width) || 820;
     const radius = 12;
-    const colW = [Math.round(cardW * 0.25), Math.round(cardW * 0.28), cardW - Math.round(cardW * 0.25) - Math.round(cardW * 0.28)];
-    const padX = 18, padY = 14, lineH = 24;
+    const padX = 18, padY = 13, lineH = 24;
     const fontFamily = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif';
     const titleBarH = opts.hideTopBar ? 0 : 44;
 
@@ -1705,15 +1738,31 @@
     const ctx = canvas.getContext && canvas.getContext('2d');
     if (!ctx) return null;
 
-    ctx.font = '600 15px ' + fontFamily;
-    const headerRow = {cells: [['英文单词'], ['词性'], ['中文意思']], h: 52, isHead: true};
-    ctx.font = '400 15px ' + fontFamily;
+    // Measure actual word/POS widths so short POS (n./adj.) doesn't waste horizontal space while long parenthetical POS still fits cleanly.
+    const measureW = (font, str) => {
+      ctx.font = font;
+      return Number(ctx.measureText(String(str || '')).width) || 0;
+    };
+    const wordFont = '500 15px ' + fontFamily;
+    const posFont = '400 14.5px ' + fontFamily;
+    const meanFont = '400 15px ' + fontFamily;
+    const headFont = '600 14px ' + fontFamily;
+    const maxWordW = Math.max(measureW(headFont, '英文单词'), ...items.map(it => measureW(wordFont, it.word)));
+    const maxPosW = Math.max(measureW(headFont, '词性'), ...items.map(it => measureW(posFont, it.pos)));
+    const wordW = Math.max(Math.round(cardW * 0.24), Math.min(Math.round(cardW * 0.34), Math.ceil(maxWordW + padX * 2 + 8)));
+    const posW = Math.max(Math.round(cardW * 0.13), Math.min(Math.round(cardW * 0.28), Math.ceil(maxPosW + padX * 2 + 8)));
+    const colW = [wordW, posW, cardW - wordW - posW];
+
+    const headerRow = {cells: [['英文单词'], ['词性'], ['中文意思']], h: 46, isHead: true};
     const dataRows = items.map(it => {
+      ctx.font = wordFont;
       const c0 = wrapSatCanvasText(ctx, it.word, colW[0] - padX * 2);
+      ctx.font = posFont;
       const c1 = wrapSatCanvasText(ctx, it.pos, colW[1] - padX * 2);
+      ctx.font = meanFont;
       const c2 = wrapSatCanvasText(ctx, it.meaning, colW[2] - padX * 2);
       const maxLines = Math.max(c0.length, c1.length, c2.length, 1);
-      return {cells: [c0, c1, c2], h: Math.max(52, maxLines * lineH + padY * 2), isHead: false};
+      return {cells: [c0, c1, c2], h: Math.max(48, maxLines * lineH + padY * 2), isHead: false};
     });
     const allRows = [headerRow, ...dataRows];
     const tableH = allRows.reduce((acc, r) => acc + r.h, 0);
@@ -1749,15 +1798,23 @@
     ctx.fill();
     ctx.clip();
 
-    // Subtle top bar matching the screenshot
+    // Subtle top bar with lesson title + right-aligned word count
     let y = outerPad;
     if (titleBarH > 0) {
       ctx.fillStyle = '#f7f7f8';
       ctx.fillRect(outerPad, y, cardW, titleBarH);
-      ctx.fillStyle = '#27272a';
-      ctx.font = '500 14px ' + fontFamily;
+      ctx.fillStyle = '#18181b';
+      ctx.font = '600 14px ' + fontFamily;
       ctx.textBaseline = 'middle';
-      ctx.fillText(String(opts.title || '表格'), outerPad + padX, y + titleBarH / 2);
+      ctx.textAlign = 'left';
+      ctx.fillText(String(opts.title || '词汇表'), outerPad + padX, y + titleBarH / 2);
+      if (!opts.hideCount) {
+        ctx.fillStyle = '#71717a';
+        ctx.font = '500 13px ' + fontFamily;
+        ctx.textAlign = 'right';
+        ctx.fillText(items.length + ' 词', outerPad + cardW - padX, y + titleBarH / 2);
+        ctx.textAlign = 'left';
+      }
       ctx.strokeStyle = '#e5e7eb';
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -1766,6 +1823,10 @@
       ctx.stroke();
       y += titleBarH;
     }
+
+    // Subtle header row background before drawing vertical column lines
+    ctx.fillStyle = '#fafafa';
+    ctx.fillRect(outerPad, y, cardW, headerRow.h);
 
     // Table rows & crisp cell borders
     ctx.strokeStyle = '#e5e7eb';
@@ -1779,6 +1840,8 @@
     ctx.lineTo(x2 + 0.5, outerPad + cardH);
     ctx.stroke();
 
+    const colFonts = [wordFont, posFont, meanFont];
+    const colColors = ['#111827', '#52525b', '#18181b'];
     allRows.forEach((row, idx) => {
       if (idx > 0) {
         ctx.beginPath();
@@ -1786,11 +1849,12 @@
         ctx.lineTo(outerPad + cardW, y + 0.5);
         ctx.stroke();
       }
-      ctx.fillStyle = '#111827';
-      ctx.font = (row.isHead ? '600 15px ' : '400 15px ') + fontFamily;
       ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
       let cx = outerPad;
       row.cells.forEach((lines, ci) => {
+        ctx.fillStyle = row.isHead ? '#3f3f46' : colColors[ci];
+        ctx.font = row.isHead ? headFont : colFonts[ci];
         const blockH = lines.length * lineH;
         const startY = y + (row.h - blockH) / 2 + lineH / 2;
         lines.forEach((ln, li) => {
@@ -1813,25 +1877,55 @@
     const url = URL.createObjectURL(blob);
     const a = make('a');
     a.href = url;
-    a.download = filename || ('SAT_词汇表_' + today() + '.png');
+    a.download = filename || ('词汇表_' + today() + '.png');
     document.body?.append?.(a);
     a.click();
     setTimeout(() => { a.remove(); try { URL.revokeObjectURL(url); } catch {} }, 400);
   }
   async function copySatTableImage(rows, opts = {}) {
+    const items = satTableRows(rows);
+    if (!items.length) {
+      if (!opts.silent) flash('当前清单没有可复制的单词', true);
+      return false;
+    }
     const canvas = renderSatTableCanvas(rows, opts);
-    if (!canvas || typeof canvas.toBlob !== 'function') { flash('生成表格图失败', true); return false; }
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-    if (!blob) { flash('生成表格图失败', true); return false; }
+    if (!canvas || typeof canvas.toBlob !== 'function') {
+      if (!opts.silent) flash('生成表格图失败', true);
+      return false;
+    }
+    const makeBlob = () => new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    const copiedMsg = opts.copiedMsg || ('已复制表格图 · ' + items.length + ' 词（可直接粘贴发微信）');
+    const dlMsg = opts.downloadedMsg || '已下载表格图 PNG（当前浏览器限制图片直接写入剪贴板）';
+    let blob = null;
     if (typeof navigator !== 'undefined' && navigator.clipboard?.write && typeof ClipboardItem === 'function') {
+      // Pass Blob promise synchronously in the click gesture so Safari/WebKit keeps user activation alive.
+      const blobPromise = makeBlob().then(b => {
+        blob = b;
+        if (!b) throw new Error('empty png blob');
+        return b;
+      });
       try {
-        await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]);
-        flash('已复制 SAT 表格图，可直接粘贴发微信');
+        await navigator.clipboard.write([new ClipboardItem({'image/png': blobPromise})]);
+        if (!opts.silent) flash(copiedMsg);
         return true;
-      } catch {}
+      } catch {
+        try {
+          if (!blob) blob = await blobPromise.catch(() => null);
+          if (blob) {
+            await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]);
+            if (!opts.silent) flash(copiedMsg);
+            return true;
+          }
+        } catch {}
+      }
+    }
+    if (!blob) blob = await makeBlob();
+    if (!blob) {
+      if (!opts.silent) flash('生成表格图失败', true);
+      return false;
     }
     triggerSatCanvasDownload(blob, opts.filename);
-    flash('已下载 SAT 表格图 PNG（当前浏览器限制图片直接写入剪贴板）');
+    if (!opts.silent) flash(dlMsg);
     return true;
   }
   async function downloadSatTableImage(rows, opts = {}) {
@@ -1840,7 +1934,7 @@
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
     if (!blob) { flash('生成表格图失败', true); return false; }
     triggerSatCanvasDownload(blob, opts.filename);
-    flash('已下载 SAT 表格图 PNG');
+    flash('已下载表格图 PNG');
     return true;
   }
   function buildSatLessonBody(title, rows) {
@@ -7549,11 +7643,21 @@
     try { await navigator.clipboard.writeText(text); return true; } catch {}
     return false;
   }
-  function paintWords(box, ws, note, copyTitle, onEdit) {
+  function paintWords(box, ws, note, copyTitle, onEdit, opts = {}) {
     box.textContent = '';
     const head = make('div', 'fb-words-head'); head.append(make('b', '', note || '生词'), make('span', 'fb-pill', ws.length + ' 项'));
     if (copyTitle && ws.length) {
-      const c = iconBtn('fb-words-copy', SVG_ICON.copy, async () => { const ok = await copyPlain(wordsCopyText(copyTitle, ws)); flash(ok ? '已复制 ' + ws.length + ' 个单词' : '复制失败', !ok); }, '复制本节生词', '复制生词');
+      const useTableImg = Boolean(opts.tableImage);
+      const copyTip = useTableImg ? '复制表格图（可直接粘贴发微信）' : '复制本节生词';
+      const c = iconBtn('fb-words-copy', SVG_ICON.copy, async () => {
+        if (useTableImg) {
+          const ok = await copySatTableImage(ws, vocabTableImageOpts(opts.tableTitle || copyTitle, ws.length));
+          if (ok) { c.dataset.copied = '1'; setTimeout(() => { delete c.dataset.copied; }, 1600); }
+          return;
+        }
+        const ok = await copyPlain(wordsCopyText(copyTitle, ws));
+        flash(ok ? '已复制 ' + ws.length + ' 个单词' : '复制失败', !ok);
+      }, copyTip, useTableImg ? '复制表格图' : '复制生词');
       head.append(c);
     }
     box.append(head);
@@ -8106,17 +8210,24 @@
       info.append(when, subEl);
       const tags = make('span', 'vx-tags');
       if (l.origin === 'mount') tags.append(make('span', 'fb-pill todo', '挂载待补'));
+      const isTableLesson = isMountedTableLesson(l);
+      const copyTip = isTableLesson ? '复制表格图（可直接粘贴发微信）' : '复制本节生词';
       const copy = iconBtn('vx-copy', SVG_ICON.copy, async e => {
         e.preventDefault(); e.stopPropagation();   // inside <summary>: do not open or close the lesson
         const cached = bodies.has(l.id);
         try {
           const ws = await lessonWords(l.id);
           if (!ws.length) { flash('这节没有识别到生词', true); return; }
+          if (isTableLesson || isMountedTableLesson(l)) {
+            const ok = await copySatTableImage(ws, vocabTableImageOpts(displayStudent(l.learner) + ' · ' + lessonTag(l), ws.length));
+            if (ok) { copy.dataset.copied = '1'; setTimeout(() => { delete copy.dataset.copied; }, 1600); }
+            return;
+          }
           const ok = await copyPlain(wordsCopyText(subjectOf(l.subject) + (lessonNo(l.title) ? 'L' + lessonNo(l.title) : ''), ws));
           // A browser may refuse the clipboard once the tap is followed by a network read; the words are cached now.
           flash(ok ? '已复制 ' + ws.length + ' 个单词' : cached ? '复制失败，请展开这节手动复制' : '生词已读取，请再点一次复制', !ok);
         } catch (err) { flash('读取本节生词失败：' + (err.message || err), true); }
-      }, '复制本节生词', '复制本节生词');
+      }, copyTip, copyTip);
       s.append(badge, info, copy, tags);
       bindLessonMetaEditors({
         summary: s, badge, when,
@@ -8167,8 +8278,10 @@
       const safeRaw = raw || '';
       text.textContent = safeRaw || (l.origin === 'mount' ? '（本节课为挂载占位课，老师粘贴课堂反馈后将自动合并至此固定课号并保留下方全部挂载任务）' : '');
       body.append(text, words);
+      const useTableImg = isMountedTableLesson({...l, body: safeRaw});
       paintWords(words, mergeCustomWords(customWords.get(l.id), parseFeedback(safeRaw)), customWords.get(l.id) ? '生词（已改）' : '生词', subjectOf(l.subject) + (lessonNo(l.title) ? 'L' + lessonNo(l.title) : ''),
-        async (i, patch) => { await editLessonWord(l, i, patch); flash('已保存'); view(safeRaw); });
+        async (i, patch) => { await editLessonWord(l, i, patch); flash('已保存'); view(safeRaw); },
+        useTableImg ? {tableImage: true, tableTitle: displayStudent(l.learner) + ' · ' + lessonTag(l)} : {});
       tools.append(iconBtn('fb-lesson-edit', SVG_ICON.edit, () => edit(safeRaw), '编辑', '编辑'));
       mountLessonTasks();
     };
@@ -9813,21 +9926,22 @@
     const buildSelectionButtons = (rows, allVisPicked) => {
       const lessonIdsForDispatch = [...new Set(rows.map(r => r?.lesson_id).filter(id => id && lessonById.has(id)))];
       const singleLessonObj = lessonIdsForDispatch.length === 1 ? lessonById.get(lessonIdsForDispatch[0]) : null;
+      const selIsTableImg = isTableImageVocabRows(rows, lessonById);
+      const selTableTitle = () => group.display + ' · ' + (singleLessonObj ? lessonTag(singleLessonObj) : ((vocabDetailSubject || satRowSubject(rows[0], lessonById) || '词汇表') + ' ' + md(today())));
       const selList = [
         iconBtn('pri fb-vocab-to-quiz', SVG_ICON.quizAdd, () => openAddToTodayQuizModal(group.display, group.primary, rows, singleLessonObj ? {lessonObj: singleLessonObj} : {}), '加入今日抽背', '加入今日抽背 (' + rows.length + ')'),
         iconBtn('fb-vocab-copy-sel', SVG_ICON.copy, async () => {
+          if (isTableImageVocabRows(rows, lessonById)) {
+            await copySatTableImage(rows, vocabTableImageOpts(selTableTitle(), rows.length));
+            return;
+          }
           const lessonIds = [...new Set(rows.map(r => r?.lesson_id).filter(id => id && lessonById.has(id)))];
           const allCached = lessonIds.every(id => bodies.has(id));
           let orderedRows = rows;
           try { orderedRows = await feedbackOrder(rows.map(r => ({...r}))); } catch {}
-          if (isAllSatRows(orderedRows, lessonById)) {
-            const res = await copySatTable(orderedRows);
-            flash(res.ok ? ('已复制 SAT 表格 · ' + orderedRows.length + ' 词（可粘贴为表格）') : '复制失败', !res.ok);
-            return;
-          }
           const ok = await copyPlain(wordsCopyText(vocabSelectionCopyTitle(group.display, orderedRows), orderedRows));
           flash(ok ? '已复制 ' + orderedRows.length + ' 词' : allCached ? '复制失败' : '词序已同步，请再点一次复制', !ok);
-        }, '复制所选', '复制所选 (' + rows.length + ')'),
+        }, selIsTableImg ? '复制表格图（可直接粘贴发微信）' : '复制所选', (selIsTableImg ? '复制表格图' : '复制所选') + ' (' + rows.length + ')'),
       ];
       if (typeof globalThis.wayonVocabShare?.shareList === 'function') {
         const shareSelBtn = iconBtn('fb-vocab-share-sel', SVG_ICON.shareLink, () => invokeVocabShare(rows, { phase: '词库', day: today() }, shareSelBtn), '生成发音链接', '生成发音链接 (' + rows.length + ')');
@@ -10484,13 +10598,16 @@
             e?.preventDefault?.(); e?.stopPropagation?.();
             void openAddToTodayQuizModal(group.display, group.primary, getTargets(), {lessonLabel, lessonObj});
           };
+          const stageIsTableImg = Boolean(isSatLesson || isTableImageVocabRows(words, lessonById));
+          const stageCopyTip = stageIsTableImg ? '复制表格图（可直接粘贴发微信）' : '复制本节词表';
           const copyBtn = iconBtn('fb-stage-copy', SVG_ICON.copy, async e => {
             e?.preventDefault?.(); e?.stopPropagation?.();
             const targetRows = getTargets();
-            if (isSatLesson) {
-              const res = await copySatTable(targetRows);
-              if (res.ok) { copyBtn.dataset.copied = '1'; setTimeout(() => { delete copyBtn.dataset.copied; }, 1600); }
-              flash(res.ok ? ('已复制 SAT 表格 · ' + targetRows.length + ' 词（可粘贴为表格）') : '复制失败', !res.ok);
+            if (isSatLesson || isTableImageVocabRows(targetRows, lessonById)) {
+              const sameLesson = lessonObj && targetRows.every(r => !r?.lesson_id || r.lesson_id === lessonObj.id);
+              const tag = sameLesson ? lessonTag(lessonObj) : (lessonLabel || title || '词汇表');
+              const ok = await copySatTableImage(targetRows, vocabTableImageOpts(group.display + ' · ' + tag, targetRows.length));
+              if (ok) { copyBtn.dataset.copied = '1'; setTimeout(() => { delete copyBtn.dataset.copied; }, 1600); }
               return;
             }
             let orderedRows = targetRows;
@@ -10498,7 +10615,7 @@
             const ok = await copyPlain(wordsCopyText(group.display + '-' + (lessonLabel || title), orderedRows));
             if (ok) { copyBtn.dataset.copied = '1'; setTimeout(() => { delete copyBtn.dataset.copied; }, 1600); }
             flash(ok ? '已复制 ' + orderedRows.length + ' 词' : '复制失败', !ok);
-          }, isSatLesson ? '复制 SAT 表格' : '复制本节词表', isSatLesson ? '复制 SAT 表格' : '复制本节词表');
+          }, stageCopyTip, stageCopyTip);
           acts.append(dispBtn, copyBtn);
           if (typeof globalThis.wayonVocabShare?.shareList === 'function') {
             const shareBtn = iconBtn('fb-stage-share', SVG_ICON.shareLink, () => invokeVocabShare(
@@ -10729,14 +10846,16 @@
           } else {
             counts.append(make('span', 'fb-pill vx-qstat', '未抽'));
           }
+          const isTableLesson = Boolean(isSatLesson || isMountedTableLesson(b.lessonObj) || isTableImageVocabRows(lRows, lessonById));
+          const vlessonCopyTip = isTableLesson ? '复制表格图（可直接粘贴发微信）' : '复制本节词表';
           const copyLessonBtn = iconBtn('fb-vlesson-copy', SVG_ICON.copy, async e => {
             e?.preventDefault?.(); e?.stopPropagation?.();
             const pickedInLesson = lRows.filter(r => selectedIds.has(r.id));
             const targetRows = pickedInLesson.length ? pickedInLesson : lRows;
-            if (isSatLesson) {
-              const res = await copySatTable(targetRows);
-              if (res.ok) { copyLessonBtn.dataset.copied = '1'; setTimeout(() => { delete copyLessonBtn.dataset.copied; }, 1600); }
-              flash(res.ok ? ('已复制 SAT 表格 · ' + targetRows.length + ' 词（可粘贴为表格）') : '复制失败', !res.ok);
+            if (isTableLesson) {
+              const tag = b.lessonObj ? lessonTag(b.lessonObj) : (lessonLabel || b.subj);
+              const ok = await copySatTableImage(targetRows, vocabTableImageOpts(group.display + ' · ' + tag, targetRows.length));
+              if (ok) { copyLessonBtn.dataset.copied = '1'; setTimeout(() => { delete copyLessonBtn.dataset.copied; }, 1600); }
               return;
             }
             let orderedRows = targetRows;
@@ -10744,7 +10863,7 @@
             const ok = await copyPlain(wordsCopyText(group.display + '-' + (lessonLabel || b.subj), orderedRows));
             if (ok) { copyLessonBtn.dataset.copied = '1'; setTimeout(() => { delete copyLessonBtn.dataset.copied; }, 1600); }
             flash(ok ? '已复制 ' + orderedRows.length + ' 词' : '复制失败', !ok);
-          }, isSatLesson ? '复制 SAT 表格' : '复制本节词表', isSatLesson ? '复制 SAT 表格' : '复制本节词表');
+          }, vlessonCopyTip, vlessonCopyTip);
           const dispatchBtn = iconBtn('fb-vlesson-dispatch', SVG_ICON.quizAdd, e => {
             e?.preventDefault?.(); e?.stopPropagation?.();
             const pickedInLesson = lRows.filter(r => selectedIds.has(r.id));
@@ -12227,26 +12346,43 @@
     if (mode !== 'cloud' && mode !== 'preview') { flash('请先登录', true); return; }
     let lists;
     try {
-      lists = await getLists(day, st);
+      const [gotLists] = await Promise.all([
+        getLists(day, st),
+        index ? Promise.resolve(index) : lessonIndex().catch(() => []),
+      ]);
+      lists = gotLists;
     } catch (e) {
       flash('读取失败：' + (e.message || e), true);
       return;
     }
     const items = Array.isArray(lists?.['课前']) ? lists['课前'] : [];
-    const text = selectedListCopyText(st, '课前', items, day);
-    if (!items.length || !text) { flash('当前清单没有可复制的单词', true); return; }
-    const ok = await copyPlain(text);
-    if (!ok) {
-      const pop = overlay('复制课前词单 · ' + st);
-      pop.body.append(make('pre', 'fb-body', text));
-      pop.foot.append(btn('fb-btn', '关闭', pop.close));
-      return;
+    if (!items.length) { flash('当前清单没有可复制的单词', true); return; }
+    const tableImg = isTableImageVocabRows(items);
+    if (tableImg) {
+      const tblTitle = st + ' · ' + displayListLabel(items, '课前');
+      const ok = await copySatTableImage(items, vocabTableImageOpts(tblTitle, items.length));
+      if (!ok) {
+        const pop = overlay('复制课前词单 · ' + st);
+        pop.body.append(make('pre', 'fb-body', satTableTsv(items)));
+        pop.foot.append(btn('fb-btn', '关闭', pop.close));
+        return;
+      }
+    } else {
+      const text = selectedListCopyText(st, '课前', items, day);
+      if (!text) { flash('当前清单没有可复制的单词', true); return; }
+      const ok = await copyPlain(text);
+      if (!ok) {
+        const pop = overlay('复制课前词单 · ' + st);
+        pop.body.append(make('pre', 'fb-body', text));
+        pop.foot.append(btn('fb-btn', '关闭', pop.close));
+        return;
+      }
     }
     const map = readNoticePreQuizCopy(day);
     map[keyOf(st)] = {copied_at: typeof hhmm === 'function' ? hhmm() : new Date().toTimeString().slice(0, 5), sig: preQuizListSig(items)};
     writeNoticePreQuizCopy(day, map);
     syncNoticePreQuizChips(day);
-    flash('已复制 ' + items.length + ' 项');
+    if (!tableImg) flash('已复制 ' + items.length + ' 项');
     if (pageMode() === 'notice' && day === noticeDay() && typeof globalThis.render === 'function') {
       globalThis.render();
     }
@@ -13846,16 +13982,18 @@
           if (confirm('放弃这次暂存进度？（已选词单保留）')) { await retireDraft(rowDraftKey); redraw(); }
         }, '放弃暂存', '放弃暂存'));
       }
-      const copyBtn = iconBtn('vq-copy', SVG_ICON.copy, null, '复制词单', '复制词单');
+      const isTableImg = isTableImageVocabRows(sourceItems);
+      const copyTip = isTableImg ? '复制表格图（可直接粘贴发微信）' : '复制词单';
+      const copyBtn = iconBtn('vq-copy', SVG_ICON.copy, null, copyTip, copyTip);
       let copyResetTimer = 0;
       copyBtn.onclick = async () => {
         if (!sourceItems.length) { flash('当前清单没有可复制的单词', true); return; }
-        const satOnly = isAllSatRows(sourceItems);
+        const tableImg = isTableImageVocabRows(sourceItems);
         let ok = false, fallbackText = '';
-        if (satOnly) {
-          const res = await copySatTable(sourceItems);
-          ok = res.ok;
-          fallbackText = res.tsv;
+        if (tableImg) {
+          const tblLabel = rowOpts.rowLabel || displayListLabel(sourceItems, phase);
+          ok = await copySatTableImage(sourceItems, vocabTableImageOpts(displayStudent(student) + ' · ' + tblLabel, sourceItems.length));
+          fallbackText = satTableTsv(sourceItems);
         } else {
           const text = selectedListCopyText(student, phase, sourceItems, day);
           if (!text) { flash('当前清单没有可复制的单词', true); return; }
@@ -13863,7 +14001,7 @@
           ok = await copyPlain(text);
         }
         if (ok) {
-          flash(satOnly ? ('已复制 SAT 表格 · ' + sourceItems.length + ' 项（可粘贴为表格）') : ('已复制 ' + sourceItems.length + ' 项'));
+          if (!tableImg) flash('已复制 ' + sourceItems.length + ' 项');
           copyBtn.innerHTML = SVG_ICON.check;
           copyBtn.dataset.copied = '1';
           clearTimeout(copyResetTimer);
@@ -15502,10 +15640,34 @@
       }, tip, tip);
       return b;
     };
+    const makeQuizAllCopyBtn = () => {
+      if (!isTableImageVocabRows(orderedItems)) {
+        return makeQuizCopyBtn('vx-copy-all', SVG_ICON.copy, '复制全部词单（含中文）', () => selectedListCopyText(student, phase, orderedItems, listDay), '当前清单没有可复制的单词', '项', '复制全部词单', () => '已复制 ' + orderedItems.length + ' 项');
+      }
+      const tip = '复制表格图（可直接粘贴发微信）';
+      let resetTimer = 0;
+      const b = iconBtn('vx-copy-all', SVG_ICON.copy, async () => {
+        if (!orderedItems.length) { flash('当前清单没有可复制的单词', true); return; }
+        const baseLabel = extraQuizLabel || displayListLabel(orderedItems, phase);
+        const tblLabel = reQuiz && !/错词/.test(baseLabel) ? (baseLabel + ' 错词复抽') : baseLabel;
+        const ok = await copySatTableImage(orderedItems, vocabTableImageOpts(displayStudent(student) + ' · ' + tblLabel, orderedItems.length));
+        if (ok) {
+          b.innerHTML = SVG_ICON.check;
+          b.dataset.copied = '1';
+          clearTimeout(resetTimer);
+          resetTimer = setTimeout(() => { if (b.isConnected) b.innerHTML = SVG_ICON.copy; delete b.dataset.copied; }, 1200);
+          return;
+        }
+        const pop = overlay('复制全部词单 · ' + displayStudent(student));
+        pop.body.append(make('pre', 'fb-body', satTableTsv(orderedItems)));
+        pop.foot.append(btn('fb-btn', '关闭', pop.close));
+      }, tip, tip);
+      return b;
+    };
     const copyPair = make('div', 'vx-copy-pair');
     copyPair.append(
       makeQuizShareBtn(),
-      makeQuizCopyBtn('vx-copy-all', SVG_ICON.copy, '复制全部词单（含中文）', () => selectedListCopyText(student, phase, orderedItems, listDay), '当前清单没有可复制的单词', '项', '复制全部词单', () => '已复制 ' + orderedItems.length + ' 项'),
+      makeQuizAllCopyBtn(),
       makeQuizCopyBtn('vx-copy-en', SVG_ICON.copyEn, '复制所有英文单词', () => quizAllEnglishText(orderedItems), '当前清单没有可复制的英文单词', '个英文单词', '复制所有英文单词'),
       makeQuizCopyBtn('vx-copy-zh', SVG_ICON.copyZh, '复制所有中文', () => quizAllChineseText(orderedItems), '当前清单没有可复制的中文', '条中文', '复制所有中文')
     );
@@ -16141,7 +16303,7 @@
     }
   }
   globalThis.wayonVocab = {parseFeedback, lessonNo, subjectOf, learnersFor};
-  Object.assign(globalThis.wayonVocab, {formatLessonCode, displayLessonBadge, compareLessonsByFixedCode, byCourseOrder, parsePastedVocab, extractPastedLineMark, baseSubjectOf, close, openLibrary, closeLibrary, renderLibraryPanel, shareDailyBundleForStudent, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, resolveBillingTeacherName, normalizeSlotKey, sessionRoster, sessionScheduledCount, isGroupSession, getAttendanceCheck, saveAttendanceCheck, formatAttendanceNote, applyAttendanceToRecord, recomputeBillingMetaFromRecords, isMonthEndWindow, speakableQuizText, splitQuizSpeakSegments, youdaoDictVoiceUrl, getVocabAccent, setVocabAccent, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncPlanQuiz, syncPlanQuizHost, openNoticePreQuiz, copyNoticePreQuiz, shouldHoldNoticeOpen, ensureNoticePreQuizCounts, syncNoticePreQuizChips, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab, openAddToTodayQuizModal, collectTodayDispatchCandidates, getActiveStudents: getLibraryStudents, displayStudent, addPronunciationWords, copyPlain, flash, syncExtraQuizCards, isSatSubject, isAllSatRows, formatSatPos, satTableTsv, satTableHtml, copySatTable, renderSatTableCanvas, copySatTableImage, downloadSatTableImage});
+  Object.assign(globalThis.wayonVocab, {formatLessonCode, displayLessonBadge, compareLessonsByFixedCode, byCourseOrder, parsePastedVocab, extractPastedLineMark, baseSubjectOf, close, openLibrary, closeLibrary, renderLibraryPanel, shareDailyBundleForStudent, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, resolveBillingTeacherName, normalizeSlotKey, sessionRoster, sessionScheduledCount, isGroupSession, getAttendanceCheck, saveAttendanceCheck, formatAttendanceNote, applyAttendanceToRecord, recomputeBillingMetaFromRecords, isMonthEndWindow, speakableQuizText, splitQuizSpeakSegments, youdaoDictVoiceUrl, getVocabAccent, setVocabAccent, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncPlanQuiz, syncPlanQuizHost, openNoticePreQuiz, copyNoticePreQuiz, shouldHoldNoticeOpen, ensureNoticePreQuizCounts, syncNoticePreQuizChips, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab, openAddToTodayQuizModal, collectTodayDispatchCandidates, getActiveStudents: getLibraryStudents, displayStudent, addPronunciationWords, copyPlain, flash, syncExtraQuizCards, isSatSubject, isAllSatRows, isMountedVocabTitle, isMountedTableLesson, isTableImageVocabRows, vocabTableImageOpts, formatSatPos, satTableTsv, satTableHtml, copySatTable, renderSatTableCanvas, copySatTableImage, downloadSatTableImage});
   globalThis.wayonLibrary = {open: openLibrary, close: closeLibrary, isOpen: () => libraryOpen, getView: () => libraryView};
   if (typeof globalThis.wayonDailyMounts?.onChanged === 'function') {
     globalThis.wayonDailyMounts.onChanged(({day: changedDay}) => {
