@@ -254,7 +254,7 @@
     if (/^(?:22|23)/.test(code)) return true;
     return /check constraint|violates.*constraint|invalid input syntax|wayon_vocab_sessions_final/i.test(String(e?.message || ''));
   };
-  const SUBJECTS = [['听力', /听力|listening|听说/i], ['阅读', /阅读|reading/i], ['写作', /写作|writing/i], ['口语', /口语|speaking/i], ['读写', /读写/], ['托福', /托福|toefl/i], ['SAT', /sat/i], ['语法', /语法|grammar/i], ['校内', /校内|高考|中考/]];
+  const SUBJECTS = [['SAT', /\bsat\b|sat\s*(?:阅读|语法|词汇|写作|数学|预备|强化|基础|冲刺)/i], ['听力', /听力|listening|听说/i], ['阅读', /阅读|reading/i], ['写作', /写作|writing/i], ['口语', /口语|speaking/i], ['读写', /读写/], ['托福', /托福|toefl/i], ['语法', /语法|grammar/i], ['校内', /校内|高考|中考/]];
   // 用户手动建的类别（wayon_feedback_kinds）原样保留，不再被上面的关键词并进「阅读」等大类，例如「高考阅读」「新托福阅读」。
   const kindNames = new Set();
   const baseSubjectOf = v => { const s = String(v || ''); const hit = SUBJECTS.find(([, re]) => re.test(s)); return hit ? hit[0] : (s.trim() || '其他'); };
@@ -425,7 +425,10 @@
       if (bySid) return bySid;
     }
     if (!lesson_date) return null;
-    const bySlot = cands.filter(l => l.lesson_date === lesson_date && subjectOf(l.subject || '其他') === targetSubj);
+    const mountSubjCompat = (a, b) => a === b
+      || (a === 'SAT' && (b === '阅读' || b === '语法'))
+      || ((a === '阅读' || a === '语法') && b === 'SAT');
+    const bySlot = cands.filter(l => l.lesson_date === lesson_date && mountSubjCompat(subjectOf(l.subject || '其他'), targetSubj));
     if (!bySlot.length) return null;
     bySlot.sort((a, b) => (a.learner === learner ? 0 : 1) - (b.learner === learner ? 0 : 1));
     return bySlot[0];
@@ -1250,6 +1253,7 @@
     '句子背诵': '【句子背诵】',
   };
   const QUIZ_SHARE_KNOWN_SUBJECTS = [
+    ['SAT', /\bsat\b|sat\s*(?:阅读|语法|词汇|写作|数学)/i],
     ['听力', /听力|listening|听说/i],
     ['阅读', /阅读|reading/i],
     ['写作', /写作|writing/i],
@@ -1257,7 +1261,6 @@
     ['读写', /读写/],
     ['托福', /托福|toefl/i],
     ['雅思', /雅思|ielts/i],
-    ['SAT', /\bsat\b/i],
     ['ACT', /\bact\b/i],
     ['语法', /语法|grammar/i],
     ['词汇', /词汇|生词|单词|vocab/i],
@@ -1551,7 +1554,7 @@
   }
 
   // SAT & image-mounted vocab 3-column table formatting, rich HTML + TSV clipboard copy, Retina Canvas PNG export, and lesson sync.
-  const isSatSubject = subj => /^sat$/i.test(String(subj || '').trim());
+  const isSatSubject = subj => /^sat(?:$|[\s\-_/·]|[\u4e00-\u9fff])/i.test(String(subj || '').trim());
   function satRowSubject(row, lessonMap) {
     const lObj = row?.lesson_id
       ? (lessonMap?.get?.(row.lesson_id) || (index || []).find(l => l.id === row.lesson_id))
@@ -6190,6 +6193,7 @@
     const ss = baseSubjectOf(schedSubj);
     const ls = baseSubjectOf(lessonSubjRaw);
     if (ls === ss) return true;
+    if (((ss === '阅读' || ss === '语法') && ls === 'SAT') || (ss === 'SAT' && (ls === '阅读' || ls === '语法'))) return true;
     if (ss === '读写' && (ls === '阅读' || ls === '写作')) return true;
     if ((ss === '阅读' || ss === '写作') && (ls === '读写' || /读写/.test(String(lessonTitle || '')))) return true;
     if (/听说/.test(String(courseRaw || '')) && (ls === '听力' || ls === '口语')) return true;
@@ -7236,7 +7240,7 @@
     }
   }
   // Subject colour chips (same hue per subject everywhere on the feedback pages).
-  const SUBJECT_TONE = {听力: 'blue', 阅读: 'green', 写作: 'amber', 口语: 'purple', 读写: 'teal', 托福: 'pink', SAT: 'coral', 语法: 'gray', 校内: 'gray'};
+  const SUBJECT_TONE = {听力: 'blue', 阅读: 'green', 写作: 'amber', 口语: 'purple', 读写: 'teal', 托福: 'pink', SAT: 'coral', SAT阅读: 'coral', SAT语法: 'coral', 语法: 'gray', 校内: 'gray'};
   const subjectChip = name => make('span', 'fb-chip tone-' + (SUBJECT_TONE[subjectOf(name)] || 'gray'), subjectOf(name));
   // One card per scheduled lesson: time column on left, subject chip · student · [1对N] · teacher, attendance + feedback actions on right.
   function collectCard(s) {
