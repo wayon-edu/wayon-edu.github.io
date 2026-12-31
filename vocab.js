@@ -780,9 +780,17 @@
     }
     return out;
   }
+  const isInCourseExtra = (items, phase) => {
+    if (phase !== '补充') return false;
+    const list = Array.isArray(items) ? items : [];
+    return list.length > 0 && list.every(it => Boolean(it?.lesson_id));
+  };
+  const extraCourseLessons = (items, phase, fallbackLessons = null) => (
+    isInCourseExtra(items, phase) ? resolveLessons(items, {fallbackLessons}) : []
+  );
   function resolveLessons(items, opts = {}) {
     if (Array.isArray(opts?.lessons) && opts.lessons.length) return orderLessons(opts.lessons);
-    if (isMultiBatchPhase(opts?.phase)) return [];
+    if (isMultiBatchPhase(opts?.phase) && !isInCourseExtra(items, opts?.phase)) return [];
     const fallbackById = new Map((Array.isArray(opts?.fallbackLessons) ? opts.fallbackLessons : []).filter(x => x?.lesson_id).map(x => [x.lesson_id, x]));
     const counts = new Map();
     for (const it of (items || [])) {
@@ -855,7 +863,7 @@
   }
   function groupItemsByLesson(items, opts = {}) {
     const list = Array.isArray(items) ? items : [];
-    const lessons = opts?.groupByLesson === false || isMultiBatchPhase(opts?.phase) ? [] : resolveLessons(list, opts);
+    const lessons = opts?.groupByLesson === false || (isMultiBatchPhase(opts?.phase) && !isInCourseExtra(list, opts?.phase)) ? [] : resolveLessons(list, opts);
     if (lessons.length < 2) {
       return {
         grouped: false,
@@ -1219,8 +1227,13 @@
   function resultText(p) {
     if (!p || !Array.isArray(p.items) || !Array.isArray(p.marks) || !p.student || !p.day) return p?.text || '';
     try {
-      const opts = {phase: p.phase, ...(Array.isArray(p.course_lessons) && p.course_lessons.length ? {lessons: p.course_lessons} : {})};
-      return quizCopyText(p.student, p.course || p.phase || '', p.course_no, p.day, p.items, new Map(p.marks.map(m => {
+      const extraLs = p.phase === '补充' ? extraCourseLessons(p.items, p.phase, p.course_lessons) : [];
+      const hasLegacyExtraCourse = p.phase === '补充' && extraLs.length > 0 && (!p.course || p.course === '补充') && p.course_no == null;
+      const lessons = Array.isArray(p.course_lessons) && p.course_lessons.length ? p.course_lessons : (hasLegacyExtraCourse ? extraLs : []);
+      const course = hasLegacyExtraCourse && extraLs.length === 1 ? (extraLs[0].subject || p.course || '') : (p.course || p.phase || '');
+      const courseNo = hasLegacyExtraCourse && extraLs.length === 1 ? (extraLs[0].no ?? null) : p.course_no;
+      const opts = {phase: p.phase, ...(lessons.length ? {lessons} : {})};
+      return quizCopyText(p.student, course, courseNo, p.day, p.items, new Map(p.marks.map(m => {
         const rs = normQuizReasons(m);
         return [m.index, m.result === 'wrong' ? {result: 'wrong', reasons: rs, reason: rs[0] || ''} : {result: m.result}];
       })), opts);
@@ -1466,7 +1479,7 @@
     };
     const distinctLessonIds = new Set(list.map(w => w?.lesson_id).filter(Boolean));
     const distinctSubjects = new Set(list.map(itemSubject).filter(Boolean));
-    const allowGroup = opts?.groupByLesson !== false && !isMultiBatchPhase(opts?.phase);
+    const allowGroup = opts?.groupByLesson !== false && (!isMultiBatchPhase(opts?.phase) || isInCourseExtra(list, opts?.phase));
     const isCombined = allowGroup && (distinctLessonIds.size >= 2 || distinctSubjects.size >= 2);
 
     if (!isCombined) {
@@ -4646,7 +4659,10 @@
     .vq-wrong-pill{min-height:28px;height:28px;padding:0 11px;border:1px solid var(--line-strong);border-radius:999px;background:var(--card);color:var(--fg-secondary);font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:5px;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
     .vq-wrong-pill:hover:not(:disabled){border-color:var(--wayon-ink,#18181b);color:var(--fg);background:var(--code-bg)}
     .vq-wrong-pill .cnt{font-size:11.5px;font-weight:650;color:var(--bad-dark,#b42318);font-variant-numeric:tabular-nums}
-    .vq-wrong-pill.pick-more{margin-left:auto}
+    .vq-wrong-pill.pick-more{margin-left:auto;width:28px;min-width:28px;height:28px;min-height:28px;padding:0;justify-content:center;flex:none;box-shadow:none}
+    .vq-wrong-pill.pick-more:hover:not(:disabled){box-shadow:none}
+    .vq-wrong-pill.pick-more svg{width:14px;height:14px;flex:none;pointer-events:none}
+    .vq-wrong-pill:active:not(:disabled){transform:scale(.96)}
     .vq-wrong-editor{margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
     .vq-wrong-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px 6px 12px;background:var(--code-bg);border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
     .vq-wrong-head-btns{display:inline-flex;align-items:center;gap:6px}
@@ -4809,7 +4825,7 @@
     .vx-quizov :is(.vx-ok,.vx-x){width:36px;height:36px;border-radius:10px;font-size:16px;background:var(--vl-card);border-color:var(--vl-line)}
     .vx-quizov .vx-why{margin:5px 8px 0 auto;flex:0 0 auto;display:flex;align-items:center;gap:6px;flex-wrap:nowrap}.vx-quizov .vx-why button{min-height:26px;height:26px;padding:0 10px}
     @media(hover:hover){.vx-quizov .vx-why button:not(.on):hover{background:var(--bad-bg);border-color:var(--bad)}}
-    .vx-quizov .vx-foot{align-items:center;padding:10px 18px;gap:8px;background:var(--vl-card);border-top:1px solid var(--vl-line)}.vx-quizov .vx-foot .fb-meta{margin-right:auto}
+    .vx-quizov .vx-foot{align-items:center;justify-content:flex-end;padding:10px 18px;gap:8px;background:var(--vl-card);border-top:1px solid var(--vl-line)}.vx-quizov .vx-foot .fb-meta{margin-right:auto}
     .vx-quizov .vx-foot .fb-btn{min-width:72px}
     .vx-quizov .vx-foot button.fb-icon-btn{width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border-radius:999px}
     .vx-quizov .vx-foot button.fb-icon-btn svg{width:17px;height:17px;flex:none;pointer-events:none}
@@ -7408,7 +7424,7 @@
     }
   }
   const shareOptsForList = (sourceItems, phase, day) => {
-    const lessons = isMultiBatchPhase(phase) ? [] : resolveLessons(sourceItems, { phase });
+    const lessons = (isMultiBatchPhase(phase) && !isInCourseExtra(sourceItems, phase)) ? [] : resolveLessons(sourceItems, { phase });
     const neutralLessons = lessons.map(l => ({ subject: l.subject || '', no: l.no ?? null }));
     if (neutralLessons.length === 1) {
       return { phase, day, subject: neutralLessons[0].subject, lesson_no: neutralLessons[0].no, lessons: neutralLessons };
@@ -13544,18 +13560,18 @@
         await keep();
       };
       const yestBtn = make('button', 'vq-wrong-pill'); yestBtn.type = 'button';
-      yestBtn.append(make('span', '', '昨天错词'));
+      yestBtn.append(make('span', '', '昨天'));
       yestBtn.dataset.tip = '一键载入昨天（' + md(yestDay) + '）抽背答错的单词';
       yestBtn.title = yestBtn.dataset.tip;
       const lastBtn = make('button', 'vq-wrong-pill'); lastBtn.type = 'button';
       lastBtn.hidden = true;
       const weekBtn = make('button', 'vq-wrong-pill'); weekBtn.type = 'button';
-      weekBtn.append(make('span', '', '近7天错词'));
+      weekBtn.append(make('span', '', '近7天'));
       weekBtn.dataset.tip = '一键载入近 7 天抽背答错的单词';
       weekBtn.title = weekBtn.dataset.tip;
       const todayWrongBtn = make('button', 'vq-wrong-pill'); todayWrongBtn.type = 'button';
       todayWrongBtn.hidden = true;
-      const pickMoreBtn = btn('vq-wrong-pill pick-more', '挑选错词…', () => {
+      const pickMoreBtn = iconBtn('vq-wrong-pill pick-more', SVG_ICON.pick, () => {
         const baseItems = legacyDoneWrong ? [] : items;
         openWrongPicker(student, learners, day, baseItems, nextItems => {
           items.splice(0, items.length, ...nextItems);
@@ -13572,10 +13588,10 @@
         if (hist.yesterdayItems.length) {
           yestBtn.append(make('span', 'cnt', String(hist.yesterdayItems.length)));
         }
-        yestBtn.onclick = () => applyQuickWrong(hist.yesterdayItems, '昨天（' + md(yestDay) + '）暂无错词记录，可点「上次错词」或「挑选错词…」', '昨天错词');
+        yestBtn.onclick = () => applyQuickWrong(hist.yesterdayItems, '昨天（' + md(yestDay) + '）暂无错词记录，可点「上次」或右上挑选按钮', '昨天错词');
         if (hist.lastPastDay && hist.lastPastDay !== yestDay && hist.lastPastItems.length) {
           lastBtn.textContent = '';
-          lastBtn.append(make('span', '', '上次错词 ' + md(hist.lastPastDay)), make('span', 'cnt', String(hist.lastPastItems.length)));
+          lastBtn.append(make('span', '', '上次 ' + md(hist.lastPastDay)), make('span', 'cnt', String(hist.lastPastItems.length)));
           lastBtn.dataset.tip = '一键载入最近一次（' + md(hist.lastPastDay) + '）抽背错词';
           lastBtn.title = lastBtn.dataset.tip;
           lastBtn.hidden = false;
@@ -13584,10 +13600,10 @@
         if (hist.weekItems.length) {
           weekBtn.append(make('span', 'cnt', String(hist.weekItems.length)));
         }
-        weekBtn.onclick = () => applyQuickWrong(hist.weekItems, '近 7 天暂无抽背错词记录，可点「挑选错词…」查看词库错词', '近7天错词');
+        weekBtn.onclick = () => applyQuickWrong(hist.weekItems, '近 7 天暂无抽背错词记录，可点挑选按钮查看词库错词', '近7天错词');
         if (hist.todayItems.length) {
           todayWrongBtn.textContent = '';
-          todayWrongBtn.append(make('span', '', '今日错词'), make('span', 'cnt', String(hist.todayItems.length)));
+          todayWrongBtn.append(make('span', '', '今日'), make('span', 'cnt', String(hist.todayItems.length)));
           todayWrongBtn.dataset.tip = '载入今天已完成抽背中答错的单词';
           todayWrongBtn.title = todayWrongBtn.dataset.tip;
           todayWrongBtn.hidden = false;
@@ -13597,11 +13613,11 @@
       if (!yestBtn.onclick) {
         yestBtn.onclick = async () => {
           const hist = await fetchStudentWrongHistory(student, learners, day);
-          await applyQuickWrong(hist.yesterdayItems, '昨天（' + md(yestDay) + '）暂无错词记录，可点「上次错词」或「挑选错词…」', '昨天错词');
+          await applyQuickWrong(hist.yesterdayItems, '昨天（' + md(yestDay) + '）暂无错词记录，可点「上次」或右上挑选按钮', '昨天错词');
         };
         weekBtn.onclick = async () => {
           const hist = await fetchStudentWrongHistory(student, learners, day);
-          await applyQuickWrong(hist.weekItems, '近 7 天暂无抽背错词记录，可点「挑选错词…」查看词库错词', '近7天错词');
+          await applyQuickWrong(hist.weekItems, '近 7 天暂无抽背错词记录，可点挑选按钮查看词库错词', '近7天错词');
         };
       }
       if (hasPendingWrong && items.length) {
@@ -13762,11 +13778,19 @@
       const ready = make('div', 'vq-ready');
       if (rowBatchKey) ready.dataset.batchKey = rowBatchKey;
       const draftLessons = rowDraft?.payload?.course_lessons;
+      const draftExtraLs = rowDraft && phase === '补充' ? extraCourseLessons(sourceItems, phase, draftLessons) : [];
+      const draftTitle = rowOpts.rowLabel || (draftExtraLs.length > 1
+        ? formatLessonsTitle(draftExtraLs)
+        : (draftExtraLs.length === 1
+          ? lessonTag(draftExtraLs[0])
+          : (Array.isArray(draftLessons) && draftLessons.length >= 2
+            ? formatLessonsTitle(draftLessons)
+            : formatShortLessonLabel(rowDraft?.payload?.course || phase, rowDraft?.payload?.course_no, rowDraft?.payload?.lesson_date))));
       const pendingLabel = rowDraft
-        ? '已暂存 · ' + (rowOpts.rowLabel || (Array.isArray(draftLessons) && draftLessons.length >= 2 ? formatLessonsTitle(draftLessons) : formatShortLessonLabel(rowDraft.payload.course || phase, rowDraft.payload.course_no, rowDraft.payload.lesson_date)))
+        ? '已暂存 · ' + draftTitle
         : (rowOpts.rowLabel
           ? rowOpts.rowLabel
-          : (phase === '补充' && suppCompleted.length
+          : (phase === '补充' && suppCompleted.length && !extraCourseLessons(rowItems, phase).length
             ? '补充 #' + (suppCompleted.length + 1)
             : phase === '错词' && wrongCompleted.length
               ? '错词复抽 #' + (wrongCompleted.length + 1)
@@ -13869,8 +13893,13 @@
     if (phase === '补充') {
       if (hasPendingSupp) await renderReadyRow();
       for (let i = suppCompleted.length - 1; i >= 0; i--) {
-        const res = suppCompleted[i], cnt = (res.payload?.items || []).length;
-        const row = renderDoneRow(res, '补充 #' + (i + 1) + ' · ' + cnt + ' 项', res.payload?.items || []);
+        const res = suppCompleted[i], resItems = res.payload?.items || [], cnt = resItems.length;
+        const resLessons = extraCourseLessons(resItems, '补充', res.payload?.course_lessons);
+        const doneName = resLessons.length > 1
+          ? formatLessonsTitle(resLessons)
+          : (resLessons.length === 1 ? lessonTag(resLessons[0]) : ('补充 #' + (i + 1)));
+        const doneTip = resLessons.length ? displayListTooltip(resItems, '补充', resLessons.length === 1 ? resLessons[0] : null) : '';
+        const row = renderDoneRow(res, doneName + ' · ' + cnt + ' 项', resItems, doneTip ? {tooltip: doneTip} : {});
         vq.append(row);
       }
     } else if (phase === '错词') {
@@ -13915,12 +13944,18 @@
   }
   const selectedListCopyText = (student, phase, sourceItems, day) => {
     const copyDay = day || curDay();
-    const dateSuffix = phase === '补充' && copyDay ? ' ' + md(copyDay) : '';
-    return wordsCopyText('【' + displayStudent(student) + '】' + listLabel(sourceItems, phase) + dateSuffix, sourceItems, {groupByLesson: !isMultiBatchPhase(phase), phase});
+    const inCourseExtra = extraCourseLessons(sourceItems, phase).length > 0;
+    const dateSuffix = phase === '补充' && !inCourseExtra && copyDay ? ' ' + md(copyDay) : '';
+    return wordsCopyText('【' + displayStudent(student) + '】' + listLabel(sourceItems, phase) + dateSuffix, sourceItems, {groupByLesson: !isMultiBatchPhase(phase) || inCourseExtra, phase});
   };
   function displayListLabel(items, phase) {
-    if (phase === '补充') return '补充单词';
     if (phase === '错词') return '错词复抽';
+    if (phase === '补充') {
+      const extraLs = extraCourseLessons(items, phase);
+      if (extraLs.length > 1) return formatLessonsTitle(extraLs);
+      if (extraLs.length === 1) return lessonTag(extraLs[0]);
+      return '补充单词';
+    }
     const lessons = resolveLessons(items, {phase});
     if (lessons.length > 1) return formatLessonsTitle(lessons);
     if (lessons.length === 1) return lessonTag(lessons[0]);
@@ -13930,7 +13965,8 @@
     return formatShortLessonLabel(l.subject, lessonNo(l.title), l.lesson_date);
   }
   function displayListTooltip(items, phase, lessonHint = null) {
-    if (phase === '补充' || phase === '错词') return '';
+    if (phase === '错词') return '';
+    if (phase === '补充' && !lessonHint && !extraCourseLessons(items, phase).length) return '';
     const lessons = lessonHint ? [lessonHint] : resolveLessons(items, {phase});
     if (!lessons.length) return '';
     const fmtOne = l => {
@@ -13954,8 +13990,8 @@
     return lessons.map(fmtOne).filter(Boolean).join(' / ');
   }
   function listLabel(items, phase) {
-    if (phase === '补充') return '补充单词';
     if (phase === '错词') return '错词复抽';
+    if (phase === '补充' && !extraCourseLessons(items, phase).length) return '补充单词';
     const lessons = resolveLessons(items, {phase});
     if (lessons.length > 1) return formatLessonsTitle(lessons);
     const counts = new Map(); items.forEach(it => { if (it.lesson_id) counts.set(it.lesson_id, (counts.get(it.lesson_id) || 0) + 1); });
@@ -15350,7 +15386,7 @@
     }
     const resume = stored?.value?.state === 'draft' ? stored.value : null;
     if (resume) items = JSON.parse(JSON.stringify(resume.payload.items));
-    else if (Array.isArray(items) && items.length && !isMultiBatchPhase(phase)) items = flattenGroupedItems(items, {phase});
+    else if (Array.isArray(items) && items.length && (!isMultiBatchPhase(phase) || isInCourseExtra(items, phase))) items = flattenGroupedItems(items, {phase});
     if (!Array.isArray(items) || !items.length) { flash('当前清单没有可抽背的单词', true); return; }
     if (items.length > MAX_QUIZ_ITEMS) { flash('单次抽背最多 ' + MAX_QUIZ_ITEMS + ' 项，请先删减清单后再开始', true); return; }
     let quizLayout = groupQuizItemsLikeStudentPage(items);
@@ -15366,7 +15402,14 @@
     let revision = resume?.revision || 0;
     let finishing = false, choosingFinish = false, summaryShown = false;
     let hide = resume?.payload?.hide || localStorage.getItem('wayon-vocab-hide') || 'none';
-    const o = overlay(displayStudent(student) + ' · ' + phase + (reQuiz ? '错词复抽' : '抽背') + ' · ' + items.length + ' 项', {
+    const extraQuizLessons = extraCourseLessons(items, phase, resume?.payload?.course_lessons);
+    const extraQuizLabel = extraQuizLessons.length > 1
+      ? formatLessonsTitle(extraQuizLessons)
+      : (extraQuizLessons.length === 1 ? lessonTag(extraQuizLessons[0]) : '');
+    const quizModalTitle = extraQuizLabel
+      ? (displayStudent(student) + ' · ' + extraQuizLabel + (reQuiz ? ' 错词复抽' : '') + ' · ' + items.length + ' 项')
+      : (displayStudent(student) + ' · ' + phase + (reQuiz ? '错词复抽' : '抽背') + ' · ' + items.length + ' 项');
+    const o = overlay(quizModalTitle, {
       onClose: () => {
         if (finishing || choosingFinish) return false;
         if (summaryShown) { done(); return true; }
@@ -15471,11 +15514,7 @@
     const quit = () => o.requestClose();
     o.head.querySelector('.vx-close').onclick = quit;
     const list = make('div', 'vx-list'); list.dataset.hide = hide; o.body.append(list);
-    const tally = make('span', 'fb-meta'), painters = [];
-    const recount = () => {
-      const w = [...marks.values()].filter(m => m.result === 'wrong').length, r = [...marks.values()].filter(m => m.result === 'right').length, left = items.length - w - r;
-      tally.textContent = '✅ ' + r + ' · ❌ ' + w + (left ? ' · 未标 ' + left : '');
-    };
+    const painters = [], recount = () => {};
     for (const subjGroup of quizLayout.subjects) {
       if (quizLayout.hasSubjects) {
         const subjHead = make('h3', 'vx-subject-head');
@@ -15594,7 +15633,6 @@
       await finish('completed');
     };
     o.foot.append(
-      tally,
       ...(reQuiz || keepDraft ? [] : [iconBtn('vx-draft', SVG_ICON.saveDraft, () => finish('draft'), '暂存', '暂存进度')]),
       iconBtn('pri vx-finish', SVG_ICON.check, finishClick, '完成并保存', '完成并保存')
     );
@@ -15608,11 +15646,13 @@
       // "陈书进_阅读L3_11/7" (student_course+lesson no_quiz date), then every word with ✅ / ❌ (+ reason) as marked.
       const counts = new Map(); items.forEach(it => { if (it.lesson_id) counts.set(it.lesson_id, (counts.get(it.lesson_id) || 0) + 1); });
       const main = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
-      const lesson = isMultiBatchPhase(phase) ? null : main && (index || []).find(l => l.id === main[0]);
-      const courseLessons = isMultiBatchPhase(phase) ? [] : resolveLessons(items, {phase, fallbackLessons: resume?.payload?.course_lessons});
+      const treatAsInCourse = !isMultiBatchPhase(phase) || isInCourseExtra(items, phase);
+      const lesson = treatAsInCourse ? (main && (index || []).find(l => l.id === main[0])) : null;
+      const courseLessons = treatAsInCourse ? resolveLessons(items, {phase, fallbackLessons: resume?.payload?.course_lessons}) : [];
       const defaultMultiTitle = phase === '错词' ? '错词复抽' : '补充';
-      const course = isMultiBatchPhase(phase) && !resume?.payload?.course ? defaultMultiTitle : resume?.payload?.course || (lesson ? subjectOf(lesson.subject) : subjectOf(todaysCourse(student)) || phase);
-      const courseNo = resume?.payload && 'course_no' in resume.payload ? resume.payload.course_no : lesson ? lessonNo(lesson.title) : null;
+      const resumeCourse = treatAsInCourse && phase === '补充' && resume?.payload?.course === '补充' && resume?.payload?.course_no == null ? '' : (resume?.payload?.course || '');
+      const course = !treatAsInCourse && !resumeCourse ? defaultMultiTitle : resumeCourse || (lesson ? subjectOf(lesson.subject) : subjectOf(todaysCourse(student)) || phase);
+      const courseNo = resumeCourse && resume?.payload && 'course_no' in resume.payload ? resume.payload.course_no : lesson ? lessonNo(lesson.title) : null;
       const text = quizCopyText(student, course, courseNo, day, items, marks, {lessons: courseLessons, phase});
       const payload = {schema: 1, session_id: sessionId, state, student, phase, list_day: listDay, day, saved_at: savedAt,
         items: JSON.parse(JSON.stringify(items)), marks: [...marks].map(([index, m]) => {

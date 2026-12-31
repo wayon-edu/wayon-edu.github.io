@@ -4239,14 +4239,14 @@
       resize:vertical!important;
     }
     body.wayon-workbench .ux-plan-quiz .vq-paste .vq-paste-add{
-      width:auto!important;
-      min-width:44px!important;
+      width:28px!important;
+      min-width:28px!important;
       height:28px!important;
       min-height:28px!important;
       margin:0 0 1px 0!important;
-      padding:0 10px!important;
+      padding:0!important;
       border:0!important;
-      border-radius:8px!important;
+      border-radius:999px!important;
       background:var(--card)!important;
       color:var(--muted)!important;
       box-shadow:inset 0 0 0 1px var(--apple-hairline)!important;
@@ -4254,22 +4254,15 @@
       display:inline-flex!important;
       align-items:center!important;
       justify-content:center!important;
-      font-size:12px!important;
-      font-weight:600!important;
       line-height:1!important;
-      white-space:nowrap!important;
       box-sizing:border-box!important;
       transition:background-color .16s cubic-bezier(.23,1,.32,1),color .16s cubic-bezier(.23,1,.32,1),box-shadow .16s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)!important;
     }
     body.wayon-workbench .ux-plan-quiz .vq-paste .vq-paste-add svg{
-      display:none!important;
-    }
-    body.wayon-workbench .ux-plan-quiz .vq-paste .vq-paste-add::after{
-      content:'加入';
-      font-size:12px;
-      font-weight:600;
-      line-height:1;
-      white-space:nowrap;
+      display:block!important;
+      width:15px!important;
+      height:15px!important;
+      flex:none!important;
     }
     body.wayon-workbench .ux-plan-quiz .vq-paste-wrap[data-has-text="1"] .vq-paste .vq-paste-add{
       background:var(--wayon-ink)!important;
@@ -6130,11 +6123,11 @@
         padding:0!important;
       }
       body.wayon-workbench .ux-plan-quiz .vq-paste .vq-paste-add{
-        width:auto!important;
-        min-width:48px!important;
+        width:32px!important;
+        min-width:32px!important;
         height:32px!important;
         min-height:32px!important;
-        padding:0 10px!important;
+        padding:0!important;
       }
       body.wayon-workbench .ux-plan-quiz .vq-ready:not(.vq-done)>button.fb-icon-btn:not(.vq-start){
         width:34px!important;
