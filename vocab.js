@@ -832,16 +832,26 @@
       }
       tokens.push(...unnumberedDates);
       if (hasUndated && tokens.length) tokens.push('其他');
-      if (tokens.length) partsOut.push(subj + tokens.join('+'));
+      if (tokens.length) {
+        const sep = /[A-Za-z0-9]$/.test(subj) && /^L\d/.test(tokens[0] || '') ? '-' : '';
+        partsOut.push(subj + sep + tokens.join('+'));
+      }
       else if (hasUndated || subj) partsOut.push(subj);
     }
     return partsOut.join('+');
   }
-  function lessonTag(l) {
-    const subj = subjectOf(l?.subject || '');
-    if (Number.isFinite(l?.no)) return (subj || '课程') + 'L' + l.no;
-    if (l?.lesson_date) return (subj || '课程') + ' ' + md(l.lesson_date);
+  function formatShortLessonLabel(subject, no, lessonDate) {
+    const subj = subjectOf(subject || '');
+    if (Number.isFinite(no)) {
+      const base = subj || '课程';
+      const sep = /[A-Za-z0-9]$/.test(base) ? '-' : '';
+      return base + sep + 'L' + no;
+    }
+    if (lessonDate) return (subj || '课程') + ' ' + md(lessonDate);
     return subj || '其他';
+  }
+  function lessonTag(l) {
+    return formatShortLessonLabel(l?.subject || '', l?.no, l?.lesson_date);
   }
   function groupItemsByLesson(items, opts = {}) {
     const list = Array.isArray(items) ? items : [];
@@ -4987,6 +4997,7 @@
     .vq-mount-meta{font-size:12px;font-weight:580;color:var(--muted);font-variant-numeric:tabular-nums}
     .vq-mount-head-acts{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
     .vq-mount-add-btn{min-height:28px;height:28px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;transition:background-color .15s cubic-bezier(.23,1,.32,1),color .15s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}
+    .vq-mount-add-btn.is-icon{width:28px;min-width:28px;height:28px;padding:0;justify-content:center;gap:0}
     .vq-mount-add-btn:active{transform:scale(.97)}
     .vq-mount-add-btn svg{width:13px;height:13px;flex:none}
     .vq-mount-list{display:flex;flex-direction:column;gap:8px}
@@ -12956,10 +12967,11 @@
         const metaText = studentMounts.length ? (studentMounts.length + ' 项挂载') : '暂无挂载';
         headRow.append(make('span', 'vq-mount-meta', metaText));
         const headActs = make('div', 'vq-mount-head-acts');
-        const addMountBtn = make('button', 'fb-btn vq-mount-add-btn');
+        const addMountBtn = make('button', 'fb-btn vq-mount-add-btn is-icon');
         addMountBtn.type = 'button';
         addMountBtn.innerHTML = SVG_ICON.plus;
-        addMountBtn.append(make('span', '', '挂载'));
+        addMountBtn.setAttribute('aria-label', '新增挂载');
+        addMountBtn.dataset.tip = '新增挂载';
         addMountBtn.title = '新增课次挂载（可在弹窗内选择课次）';
         addMountBtn.onclick = openAdd;
         headActs.append(addMountBtn);
@@ -13717,7 +13729,12 @@
       if (doneOpts.batchKey) row.dataset.batchKey = doneOpts.batchKey;
       const tally = make('span', 'vq-tally'); tally.append(make('span', 'ok', '对 ' + right), make('span', 'bad', '错 ' + wrong)); if (unmarked > 0) tally.append(make('span', '', '未标 ' + unmarked));
       const info = make('div', 'vq-result-info'), rowActions = make('div', 'vq-result-actions');
-      info.append(make('span', 'vq-done-mark', '✓ 已完成'), make('span', 'vq-label', labelText), tally);
+      const doneLabelEl = make('span', 'vq-label', labelText);
+      if (doneOpts.tooltip) {
+        doneLabelEl.dataset.tip = doneOpts.tooltip;
+        doneLabelEl.title = doneOpts.tooltip;
+      }
+      info.append(make('span', 'vq-done-mark', '✓ 已完成'), doneLabelEl, tally);
       if (wrongItems.length) {
         rowActions.append(iconBtn('vq-retry-wrong', SVG_ICON.retryWrong, () => startQuiz(student, phase, JSON.parse(JSON.stringify(wrongItems)), redraw, {reQuiz: true}), '重抽错词', '重抽错词'));
       }
@@ -13755,14 +13772,14 @@
       if (rowBatchKey) ready.dataset.batchKey = rowBatchKey;
       const draftLessons = rowDraft?.payload?.course_lessons;
       const pendingLabel = rowDraft
-        ? '已暂存 · ' + (rowOpts.rowLabel || (Array.isArray(draftLessons) && draftLessons.length >= 2 ? formatLessonsTitle(draftLessons) : (rowDraft.payload.course || phase) + (rowDraft.payload.course_no ? 'L' + rowDraft.payload.course_no : '')))
+        ? '已暂存 · ' + (rowOpts.rowLabel || (Array.isArray(draftLessons) && draftLessons.length >= 2 ? formatLessonsTitle(draftLessons) : formatShortLessonLabel(rowDraft.payload.course || phase, rowDraft.payload.course_no, rowDraft.payload.lesson_date)))
         : (rowOpts.rowLabel
           ? rowOpts.rowLabel
           : (phase === '补充' && suppCompleted.length
             ? '补充 #' + (suppCompleted.length + 1)
             : phase === '错词' && wrongCompleted.length
               ? '错词复抽 #' + (wrongCompleted.length + 1)
-              : listLabel(rowItems, phase)));
+              : displayListLabel(rowItems, phase)));
       const labelEl = make('span', phase === '错词' ? 'vq-label vq-label-toggle' : 'vq-label', pendingLabel);
       const countEl = make('span', phase === '错词' ? 'vq-n vq-n-toggle' : 'vq-n', sourceItems.length + ' 项');
       if (phase === '错词') {
@@ -13774,6 +13791,12 @@
         wrongReadyLabelEl = labelEl;
         wrongReadyCountEl = countEl;
         syncWrongPanelUi();
+      } else {
+        const labelTip = rowOpts.rowTooltip || displayListTooltip(sourceItems, phase, rowOpts.rowLesson || null);
+        if (labelTip) {
+          labelEl.dataset.tip = labelTip;
+          labelEl.title = labelTip;
+        }
       }
       ready.append(labelEl, countEl);
       if (rowDraft && rowItems.length) {
@@ -13869,15 +13892,19 @@
     } else if (curSplit?.split) {
       for (const g of curSplit.groups) {
         const gDraftKey = activeOwner ? draftKey(activeOwner, day, student, phase, g.key) : null;
+        const gTip = displayListTooltip(g.items, phase, g.lesson);
         if (g.done && !g.draft) {
           vq.append(renderDoneRow(g.done, g.tag, g.items, {
             batchKey: g.key,
             partialGroup: curSplit.pendingGroups > 0,
+            tooltip: gTip,
           }));
         } else {
           await renderReadyRow({
             rowItems: g.items,
             rowLabel: g.tag,
+            rowLesson: g.lesson,
+            rowTooltip: gTip,
             rowDraft: g.draft,
             rowDraftKey: gDraftKey,
             batchKey: g.key,
@@ -13887,7 +13914,9 @@
         }
       }
     } else if (doneNow && !draft) {
-      const row = renderDoneRow(finished, listLabel(items, phase), items);
+      const row = renderDoneRow(finished, displayListLabel(items, phase), items, {
+        tooltip: displayListTooltip(items, phase),
+      });
       vq.append(row);
     } else if (items.length || draft) {
       await renderReadyRow();
@@ -13898,6 +13927,41 @@
     const dateSuffix = phase === '补充' && copyDay ? ' ' + md(copyDay) : '';
     return wordsCopyText('【' + displayStudent(student) + '】' + listLabel(sourceItems, phase) + dateSuffix, sourceItems, {groupByLesson: !isMultiBatchPhase(phase), phase});
   };
+  function displayListLabel(items, phase) {
+    if (phase === '补充') return '补充单词';
+    if (phase === '错词') return '错词复抽';
+    const lessons = resolveLessons(items, {phase});
+    if (lessons.length > 1) return formatLessonsTitle(lessons);
+    if (lessons.length === 1) return lessonTag(lessons[0]);
+    const counts = new Map(); (items || []).forEach(it => { if (it?.lesson_id) counts.set(it.lesson_id, (counts.get(it.lesson_id) || 0) + 1); });
+    const main = [...counts.entries()].sort((a, b) => b[1] - a[1])[0], l = main && (index || []).find(x => x.id === main[0]);
+    if (!l) return phase === '补充' ? '补充单词' : phase + '单词';
+    return formatShortLessonLabel(l.subject, lessonNo(l.title), l.lesson_date);
+  }
+  function displayListTooltip(items, phase, lessonHint = null) {
+    if (phase === '补充' || phase === '错词') return '';
+    const lessons = lessonHint ? [lessonHint] : resolveLessons(items, {phase});
+    if (!lessons.length) return '';
+    const fmtOne = l => {
+      const full = l?.lesson_id ? (index || []).find(x => x.id === l.lesson_id) : null;
+      const date = full?.lesson_date || l?.lesson_date || '';
+      const shortTag = lessonTag(l);
+      const title = String(full?.title || '').trim();
+      const code = String(full?.lesson_code || '').trim();
+      const parts = [];
+      if (date) parts.push(date);
+      if (title && title !== shortTag) parts.push(title);
+      else if (shortTag) parts.push(shortTag);
+      if (code && !parts.includes(code)) parts.push(code);
+      return parts.join(' · ');
+    };
+    if (lessons.length === 1) {
+      const base = fmtOne(lessons[0]);
+      const cnt = Array.isArray(items) ? items.length : 0;
+      return base ? (cnt ? base + ' · ' + cnt + ' 项' : base) : '';
+    }
+    return lessons.map(fmtOne).filter(Boolean).join(' / ');
+  }
   function listLabel(items, phase) {
     if (phase === '补充') return '补充单词';
     if (phase === '错词') return '错词复抽';

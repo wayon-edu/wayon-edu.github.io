@@ -4353,12 +4353,12 @@
       color:var(--done-dark)!important;
     }
     body.wayon-workbench .ux-plan-quiz .vq-ready:not(.vq-done) .vq-start{
-      width:auto!important;
-      min-width:auto!important;
+      width:32px!important;
+      min-width:32px!important;
       height:32px!important;
       min-height:32px!important;
       margin:0 0 0 2px!important;
-      padding:0 13px!important;
+      padding:0!important;
       border:0!important;
       border-radius:999px!important;
       background:var(--wayon-ink)!important;
@@ -4366,21 +4366,15 @@
       display:inline-flex!important;
       align-items:center!important;
       justify-content:center!important;
-      gap:5px!important;
+      gap:0!important;
       box-shadow:0 2px 8px -2px rgba(15,23,42,.22)!important;
       transition:background-color .16s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1),opacity .16s ease!important;
     }
     body.wayon-workbench .ux-plan-quiz .vq-ready:not(.vq-done) .vq-start svg{
-      width:12.5px!important;
-      height:12.5px!important;
+      width:13px!important;
+      height:13px!important;
       flex:none!important;
-    }
-    body.wayon-workbench .ux-plan-quiz .vq-ready:not(.vq-done) .vq-start::after{
-      content:attr(aria-label);
-      font-size:12px;
-      font-weight:600;
-      line-height:1;
-      white-space:nowrap;
+      transform:translateX(.5px);
     }
     @media(hover:hover) and (pointer:fine){
       body.wayon-workbench .ux-plan-quiz-head-acts button.fb-icon-btn:not(.vq-primary-add):hover,
@@ -6163,11 +6157,11 @@
         min-height:34px!important;
       }
       body.wayon-workbench .ux-plan-quiz .vq-ready:not(.vq-done) .vq-start{
-        width:auto!important;
-        min-width:auto!important;
+        width:34px!important;
+        min-width:34px!important;
         height:34px!important;
         min-height:34px!important;
-        padding:0 13px!important;
+        padding:0!important;
       }
       body.wayon-workbench .ux-plan-quiz .vq-result-actions button.fb-icon-btn{
         width:36px!important;

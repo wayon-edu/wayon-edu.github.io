@@ -4,7 +4,7 @@
 (() => {
   if (globalThis.wayonSupplements || typeof document === 'undefined') return;
 
-  const ASSET_VER = '20261227-03';
+  const ASSET_VER = '20261231-02';
   const STORAGE_BUCKET = 'wayon-supplements';
   const CLOUD_TIMEOUT_MS = 25000;
   const AUTO_SYNC_TAB_TTL_MS = 15000;
@@ -2715,18 +2715,23 @@
       });
     }
 
+    let lastBatchVisible = false;
+
     function renderBodyOnly() {
       if (!container.isConnected) return;
       const core = coreMod;
       container.textContent = '';
-      const root = make('div', `sp-root${sharedState.batchMode ? ' batch-on' : ''}`);
+      const selCount = sharedState.selectedIds.size;
+      const root = make('div', `sp-root${sharedState.batchMode ? ' batch-on' : ''}${selCount > 0 ? ' has-batch-dock' : ''}`);
 
       if (sharedState.loading && !sharedState.loaded) {
+        lastBatchVisible = false;
         root.append(make('div', 'sp-empty', '正在读取私有补充抽查库…'));
         container.append(root);
         return;
       }
       if (sharedState.error) {
+        lastBatchVisible = false;
         const box = make('div', 'sp-empty', sharedState.error);
         box.append(makeBtn('sp-btn', '重试', () => void loadAll(true)));
         root.append(box);
@@ -2935,19 +2940,25 @@
         root.append(sRow);
       }
 
-      // Batch print action bar
-      const selCount = sharedState.selectedIds.size;
-      const batchBar = make('div', 'sp-batch-bar');
-      batchBar.hidden = selCount === 0;
-      batchBar.append(make('span', '', `已选 ${selCount} 份抽查卷（仅打印学生空白页）`));
+      // Floating bottom Liquid Glass batch dock (zero layout shift on card grid)
+      const isBatchVisible = selCount > 0;
+      const batchBar = make('div', `sp-batch-bar${isBatchVisible && !lastBatchVisible ? ' is-entering' : ''}`);
+      batchBar.hidden = !isBatchVisible;
+      batchBar.setAttribute('role', 'region');
+      batchBar.setAttribute('aria-label', '批量打印操作栏');
+      const countEl = make('span', 'sp-batch-count', `已选 ${selCount} 份`);
+      countEl.title = '仅打印学生空白页';
+      countEl.dataset.tip = '仅打印学生空白页';
+      const sepEl = make('span', 'sp-batch-sep');
+      sepEl.setAttribute('aria-hidden', 'true');
       const bActs = make('div', 'sp-batch-acts');
       bActs.append(
-        makeBtn('sp-btn sm', '清空勾选', () => { sharedState.selectedIds.clear(); renderBodyOnly(); }),
-        makeBtn('sp-btn sm', '乱序批量打印', () => void batchPrintSelected({ shuffle: true }), { svg: SVG.shuffle }),
-        makeBtn('sp-btn sm pri', `一键批量打印 (${selCount} 份)`, () => void batchPrintSelected({ shuffle: false }), { svg: SVG.print })
+        makeBtn('sp-btn sm sp-batch-clear', '清空', () => { sharedState.selectedIds.clear(); renderBodyOnly(); }, { tip: '清空已勾选的抽查卷' }),
+        makeBtn('sp-btn sm', '乱序打印', () => void batchPrintSelected({ shuffle: true }), { svg: SVG.shuffle, tip: '乱序批量打印学生空白页' }),
+        makeBtn('sp-btn sm pri', `批量打印 (${selCount})`, () => void batchPrintSelected({ shuffle: false }), { svg: SVG.print, tip: `一键批量打印 ${selCount} 份学生空白页` })
       );
-      batchBar.append(bActs);
-      root.append(batchBar);
+      batchBar.append(countEl, sepEl, bActs);
+      lastBatchVisible = isBatchVisible;
 
       const list = filteredSheets();
       if (!list.length) {
@@ -2955,7 +2966,7 @@
         if (!sharedState.sheets.length) {
           empty.append(makeBtn('sp-btn pri', '新增第一份抽查卷', () => void openEditorDialog(null), { svg: SVG.upload }));
         }
-        root.append(empty);
+        root.append(empty, batchBar);
         container.append(root);
         return;
       }
@@ -3051,7 +3062,7 @@
         grid.append(card);
       }
 
-      root.append(grid);
+      root.append(grid, batchBar);
       container.append(root);
     }
 

@@ -148,27 +148,125 @@
   cursor: not-allowed;
 }
 
+@keyframes spDockIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.sp-root.has-batch-dock {
+  padding-bottom: 92px;
+}
+
 .sp-batch-bar {
-  display: flex;
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 90;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
-  padding: 9px 14px;
-  border-radius: 14px;
-  background: var(--card, #ffffff);
-  border: 1px solid var(--fg, #1d1d1f);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  max-width: calc(100vw - 24px);
+  padding: 7px 10px 7px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--wayon-panel-border, var(--line, rgba(24, 24, 27, 0.12)));
+  background: linear-gradient(
+    180deg,
+    var(--apple-glass-bar-top, rgba(255, 255, 255, 0.9)) 0%,
+    var(--apple-glass-bar-bot, rgba(255, 255, 255, 0.8)) 100%
+  );
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  box-shadow: 0 12px 34px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.sp-batch-bar.is-entering {
+  animation: spDockIn 0.18s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@media (min-width: 900px) {
+  body.wayon-workbench .sp-batch-bar {
+    left: calc(50% + 36px);
+  }
 }
 
 .sp-batch-bar[hidden] {
-  display: none;
+  display: none !important;
+}
+
+.sp-batch-count {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--fg, #1d1d1f);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sp-batch-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--line-strong, rgba(24, 24, 27, 0.14));
+  flex: none;
 }
 
 .sp-batch-acts {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.sp-batch-bar .sp-btn.sm {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 12.5px;
+}
+
+.sp-batch-bar .sp-btn.sp-batch-clear {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted, #71717a);
+  padding: 0 8px;
+}
+
+.sp-batch-bar .sp-btn.sp-batch-clear:hover {
+  background: rgba(24, 24, 27, 0.06);
+  color: var(--fg, #1d1d1f);
+}
+
+body:has(.sp-batch-bar:not([hidden])) .sp-toast {
+  bottom: 82px;
+}
+
+@media (max-width: 640px) {
+  .sp-batch-bar {
+    padding: 6px 8px 6px 12px;
+    gap: 6px;
+    max-width: calc(100vw - 16px);
+  }
+  .sp-batch-count {
+    font-size: 12px;
+  }
+  .sp-batch-acts {
+    gap: 4px;
+  }
+  .sp-batch-bar .sp-btn.sm {
+    height: 28px;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-batch-bar.is-entering {
+    animation: none;
+  }
 }
 
 .sp-grid {
@@ -1668,6 +1766,17 @@ dialog.sp-summary-dialog {
   :root:not([data-theme="light"]) .sp-choice-optword.is-key {
     color: #86efac;
   }
+  :root:not([data-theme="light"]) .sp-batch-bar {
+    background: linear-gradient(180deg, rgba(36, 36, 40, 0.9) 0%, rgba(28, 28, 32, 0.84) 100%);
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), 0 2px 10px rgba(0, 0, 0, 0.28);
+  }
+  :root:not([data-theme="light"]) .sp-batch-sep {
+    background: rgba(255, 255, 255, 0.16);
+  }
+  :root:not([data-theme="light"]) .sp-batch-bar .sp-btn.sp-batch-clear:hover {
+    background: rgba(255, 255, 255, 0.09);
+  }
 }
 
 :root[data-theme="dark"] .sp-tag.choice {
@@ -1697,4 +1806,15 @@ dialog.sp-summary-dialog {
 }
 :root[data-theme="dark"] .sp-choice-optword.is-key {
   color: #86efac;
+}
+:root[data-theme="dark"] .sp-batch-bar {
+  background: linear-gradient(180deg, rgba(36, 36, 40, 0.9) 0%, rgba(28, 28, 32, 0.84) 100%);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), 0 2px 10px rgba(0, 0, 0, 0.28);
+}
+:root[data-theme="dark"] .sp-batch-sep {
+  background: rgba(255, 255, 255, 0.16);
+}
+:root[data-theme="dark"] .sp-batch-bar .sp-btn.sp-batch-clear:hover {
+  background: rgba(255, 255, 255, 0.09);
 }
