@@ -304,6 +304,12 @@ export function validateDraft(payload, base = {}) {
       )
         errors.push(label + "：随课任务清单星期配置无效");
     }
+    if (
+      rule.quiz_task !== undefined &&
+      rule.quiz_task !== null &&
+      (typeof rule.quiz_task !== "string" || !rule.quiz_task.trim())
+    )
+      errors.push(label + "：随课抽背任务名称无效");
     check(rule, base.attendance_rules?.[key], "attendance", label);
   }
   for (const row of payload.frequency_rows || []) {
