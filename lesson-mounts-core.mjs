@@ -87,6 +87,21 @@ export function extractLegacyLessonNo(title) {
   return n && n >= 1 && n <= 150 ? n : null;
 }
 
+const LESSON_RANGE_CODE_RE = /-(\d{1,3})-(\d{1,3})$/;
+const LESSON_RANGE_TITLE_RE = /\bL\s*(\d{1,3})\s*[-–—~～]\s*(\d{1,3})(?!\d)/i;
+
+function extractLessonRangeLabel(lessonCode, title) {
+  for (const [raw, re] of [[lessonCode, LESSON_RANGE_CODE_RE], [title, LESSON_RANGE_TITLE_RE]]) {
+    const m = re.exec(String(raw ?? '').trim());
+    if (!m) continue;
+    const start = Number(m[1]), end = Number(m[2]);
+    if (Number.isInteger(start) && Number.isInteger(end) && start >= 1 && end > start && end <= 150) {
+      return `${start}-${end}`;
+    }
+  }
+  return '';
+}
+
 /**
  * Build display badge metadata for a lesson row, strictly preferring fixed_no over title L#.
  */
@@ -95,9 +110,12 @@ export function displayLessonBadge(lesson) {
   const fixedNo = normalizeFixedNo(src.fixed_no);
   const hasFixed = fixedNo !== null;
   const legacyNo = hasFixed ? null : extractLegacyLessonNo(src.title);
-  const short = hasFixed ? `#${fixedNo}` : (legacyNo !== null ? `L${legacyNo}` : '—');
   const rawCode = String(src.lesson_code ?? '').trim();
   const code = rawCode || (hasFixed ? formatLessonCode(src) : '');
+  const rangeLabel = extractLessonRangeLabel(rawCode, src.title);
+  const short = hasFixed
+    ? `#${rangeLabel || fixedNo}`
+    : (rangeLabel ? `L${rangeLabel}` : (legacyNo !== null ? `L${legacyNo}` : '—'));
   const saasTag = String(src.saas_course_tag ?? '').trim();
   return { short, fixedNo, code, saasTag, hasFixed };
 }
