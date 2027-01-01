@@ -2494,13 +2494,20 @@
     lessonIndexLoading = p;
     return p;
   }
+  const lessonBodyInFlight = new Map();
   async function lessonBody(id) {
     if (bodies.has(id)) return bodies.get(id);
-    let body = '';
-    let custom = null;
-    if (mode === 'preview') { const l = preview.lessons.find(x => x.id === id); body = l?.body || ''; custom = l?.words || null; }
-    else { const {data, error} = await client().from('wayon_lessons').select('body,words').eq('id', id).single(); if (error) throw error; body = data.body; custom = data.words; }
-    bodies.set(id, body); capMap(bodies, 80); customWords.set(id, Array.isArray(custom) ? custom : null); capMap(customWords, 80); return body;
+    if (lessonBodyInFlight.has(id)) return lessonBodyInFlight.get(id);
+    const p = (async () => {
+      let body = '';
+      let custom = null;
+      if (mode === 'preview') { const l = preview.lessons.find(x => x.id === id); body = l?.body || ''; custom = l?.words || null; }
+      else { const {data, error} = await client().from('wayon_lessons').select('body,words').eq('id', id).single(); if (error) throw error; body = data.body; custom = data.words; }
+      bodies.set(id, body); capMap(bodies, 80); customWords.set(id, Array.isArray(custom) ? custom : null); capMap(customWords, 80); return body;
+    })();
+    lessonBodyInFlight.set(id, p);
+    try { return await p; }
+    finally { if (lessonBodyInFlight.get(id) === p) lessonBodyInFlight.delete(id); }
   }
   // A lesson's words: the list you edited by hand if there is one, otherwise what the parser finds in its text.
   const customWords = new Map();
@@ -3917,6 +3924,7 @@
     dropVocabCache(srcLearner); dropVocabCache(dst);
     return {archivedDuplicate, movedWords, mergedWords, target: dst};
   }
+  const listInFlight = new Map();
   async function getLists(day, student) {
     const k = day + '|' + student;
     if (listCache.has(k)) {
@@ -3924,44 +3932,96 @@
       for (const p of ['课前', '课后', '补充', '错词']) if (!Array.isArray(hit[p])) hit[p] = [];
       return hit;
     }
-    const lists = {课前: [], 课后: [], 补充: [], 错词: []};
-    if (mode === 'preview') Object.assign(lists, JSON.parse(localStorage.getItem('wayon-vocab-lists-' + k) || '{}'));
-    else if (mode === 'cloud') {
-      const {data, error} = await client().from('wayon_vocab_lists').select('phase,items').eq('day', day).eq('student', student);
-      if (error) throw error; for (const r of data) lists[r.phase] = r.items || [];
-    }
-    for (const p of ['课前', '课后', '补充', '错词']) if (!Array.isArray(lists[p])) lists[p] = [];
-    listCache.set(k, lists); return lists;
+    if (listInFlight.has(k)) return listInFlight.get(k);
+    const reqOwner = activeOwner, reqMode = mode;
+    const loadPromise = (async () => {
+      const lists = {课前: [], 课后: [], 补充: [], 错词: []};
+      if (reqMode === 'preview') Object.assign(lists, JSON.parse(localStorage.getItem('wayon-vocab-lists-' + k) || '{}'));
+      else if (reqMode === 'cloud') {
+        const {data, error} = await client().from('wayon_vocab_lists').select('phase,items').eq('day', day).eq('student', student);
+        if (error) throw error; for (const r of data) lists[r.phase] = r.items || [];
+      }
+      for (const p of ['课前', '课后', '补充', '错词']) if (!Array.isArray(lists[p])) lists[p] = [];
+      if (activeOwner !== reqOwner || mode !== reqMode) return lists;
+      const existing = listCache.get(k);
+      if (existing) {
+        for (const p of ['课前', '课后', '补充', '错词']) {
+          const pk = k + '|' + p;
+          if (!pendingSaves.has(pk) && !savingListKeys.has(pk) && (!Array.isArray(existing[p]) || !existing[p].length) && lists[p].length) {
+            existing[p] = lists[p];
+          }
+        }
+        return existing;
+      }
+      listCache.set(k, lists);
+      return lists;
+    })();
+    listInFlight.set(k, loadPromise);
+    try { return await loadPromise; }
+    finally { if (listInFlight.get(k) === loadPromise) listInFlight.delete(k); }
   }
   const saveTimers = new Map();
   const pendingSaves = new Map();
   const savingListKeys = new Set();
+  const flushingByKey = new Map();
+  const isTypingInVq = v => {
+    const ae = document.activeElement;
+    return Boolean(ae && v?.contains?.(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName || ''));
+  };
   async function flushSaveKey(k) {
-    const entry = pendingSaves.get(k);
     const t = saveTimers.get(k);
     if (t !== undefined) { clearTimeout(t); saveTimers.delete(k); }
+    while (flushingByKey.has(k)) {
+      await flushingByKey.get(k).catch(() => {});
+    }
+    const t2 = saveTimers.get(k);
+    if (t2 !== undefined) { clearTimeout(t2); saveTimers.delete(k); }
+    const entry = pendingSaves.get(k);
     if (!entry) return;
     pendingSaves.delete(k);
     const {day, student, phase} = entry;
     const cacheKey = day + '|' + student;
-    savingListKeys.add(cacheKey);
+    let resolveGate;
+    const gate = new Promise(r => { resolveGate = r; });
+    flushingByKey.set(k, gate);
+    savingListKeys.add(k);
     try {
       const cached = listCache.get(cacheKey);
-      const items = cached?.[phase];
+      const liveItems = cached?.[phase];
+      const items = Array.isArray(liveItems) ? liveItems.slice() : (Array.isArray(entry.items) ? entry.items.slice() : null);
       if (!Array.isArray(items)) return;
-      if (mode === 'preview') localStorage.setItem('wayon-vocab-lists-' + cacheKey, JSON.stringify(cached));
-      else if (mode === 'cloud') { const {error} = await client().from('wayon_vocab_lists').upsert({day, student, phase, items}, {onConflict: 'owner_id,day,student,phase'}); if (error) throw error; }
+      if (mode === 'preview') {
+        const toStore = cached ? {...cached, [phase]: items} : {课前: [], 课后: [], 补充: [], 错词: [], [phase]: items};
+        localStorage.setItem('wayon-vocab-lists-' + cacheKey, JSON.stringify(toStore));
+      } else if (mode === 'cloud') {
+        const {error} = await client().from('wayon_vocab_lists').upsert({day, student, phase, items}, {onConflict: 'owner_id,day,student,phase'});
+        if (error) throw error;
+      }
       flash('已保存');
     } catch (e) { flash('保存失败：' + (e.message || e), true); }
-    finally { savingListKeys.delete(cacheKey); }
+    finally {
+      savingListKeys.delete(k);
+      if (flushingByKey.get(k) === gate) flushingByKey.delete(k);
+      resolveGate();
+    }
   }
   function flushAllPendingSaves() {
     for (const k of [...pendingSaves.keys()]) void flushSaveKey(k);
   }
-  function saveList(day, student, phase) {
-    const k = day + '|' + student + '|' + phase;
+  function saveList(day, student, phase, opts = {}) {
+    const cacheKey = day + '|' + student;
+    const k = cacheKey + '|' + phase;
+    let items = Array.isArray(opts?.items) ? opts.items : listCache.get(cacheKey)?.[phase];
+    if (Array.isArray(opts?.items)) {
+      let cachedObj = listCache.get(cacheKey);
+      if (!cachedObj) {
+        cachedObj = {课前: [], 课后: [], 补充: [], 错词: []};
+        listCache.set(cacheKey, cachedObj);
+      }
+      if (cachedObj[phase] !== opts.items) cachedObj[phase] = opts.items;
+      items = opts.items;
+    }
     try {
-      const items = listCache.get(day + '|' + student)?.[phase];
       const st = displayStudent(student);
       if (Array.isArray(items) && st) {
         if (items.length && typeof dayActiveQuiz !== 'undefined' && dayActiveQuiz.has(day)) {
@@ -3980,8 +4040,13 @@
       }
     } catch {}
     clearTimeout(saveTimers.get(k));
-    pendingSaves.set(k, {day, student, phase});
-    saveTimers.set(k, setTimeout(() => void flushSaveKey(k), 500));
+    saveTimers.delete(k);
+    pendingSaves.set(k, {day, student, phase, items: Array.isArray(items) ? items.slice() : null});
+    if (opts?.immediate) {
+      void flushSaveKey(k);
+    } else {
+      saveTimers.set(k, setTimeout(() => void flushSaveKey(k), 500));
+    }
   }
   async function sha256(text) {
     if (globalThis.crypto?.subtle?.digest && typeof TextEncoder !== 'undefined') {
@@ -6615,7 +6680,7 @@
             decorateQuiz();
             syncExtraQuizCards();
             document.querySelectorAll('.vq').forEach(v => {
-              if (!v.dataset.student || v.contains(document.activeElement)) return;
+              if (!v.dataset.student || isTypingInVq(v)) return;
               const paste = v.querySelector('.vq-paste textarea');
               if (paste && paste.value && paste.value.trim()) return;
               void fillLists(v, v.dataset.student);
@@ -8934,8 +8999,16 @@
           if (added > maxAdded) maxAdded = added;
           if (phase === '补充') freshSuppLists.add(targetDay + '|' + targetStudent);
           if (phase === '错词') freshWrongLists.add(targetDay + '|' + targetStudent);
+          const targetCacheKey = targetDay + '|' + targetStudent;
+          let cachedTarget = listCache.get(targetCacheKey);
+          if (!cachedTarget) {
+            cachedTarget = lists;
+            listCache.set(targetCacheKey, cachedTarget);
+          } else if (cachedTarget[phase] !== curItems) {
+            cachedTarget[phase] = curItems;
+          }
           vqTab.set(targetStudent, phase);
-          saveList(targetDay, targetStudent, phase);
+          saveList(targetDay, targetStudent, phase, {items: curItems});
           await flushSaveKey(targetDay + '|' + targetStudent + '|' + phase);
           const inDefaultQuizRows = schedRows.some(r => displayStudent(r?.[0]) === targetStudent || sameSinglePerson(r?.[0], targetStudent));
           if (!inDefaultQuizRows) saveQuizExtra(targetDay, targetStudent, true);
@@ -8949,6 +9022,8 @@
           : ('所选单词已在 ' + namesLabel + ' ' + dayLabel + phase + '清单中' + (syncedBankCount ? '（已同步写入词库）' : '')));
         decorateQuiz();
         syncExtraQuizCards();
+        syncNoticePreQuizChips(targetDay);
+        syncPlanQuizHost();
         refreshVocabLists();
       } catch (e) { flash('加入失败：' + (e.message || e), true); go.disabled = false; }
     });
@@ -11924,7 +11999,7 @@
   }
   function refreshVocabLists() {
     (document.querySelectorAll?.('.vq') || []).forEach(v => {
-      if (!v?.dataset?.student || v.contains?.(document.activeElement)) return;
+      if (!v?.dataset?.student || isTypingInVq(v)) return;
       const paste = v.querySelector?.('.vq-paste textarea');
       if (paste && paste.value && paste.value.trim()) return;
       void fillLists(v, v.dataset.student);
@@ -12414,7 +12489,15 @@
     if (!Array.isArray(lists['课前'])) lists['课前'] = [];
     const items = lists['课前'];
     openPicker(st, learners, items, () => {
-      saveList(day, st, '课前');
+      const ck = day + '|' + st;
+      let cachedObj = listCache.get(ck);
+      if (!cachedObj) {
+        cachedObj = lists;
+        listCache.set(ck, cachedObj);
+      } else if (cachedObj['课前'] !== items) {
+        cachedObj['课前'] = items;
+      }
+      saveList(day, st, '课前', {items, immediate: true});
       syncNoticePreQuizChips(day);
       syncPlanQuizHost({force: true});
       if (pageMode() === 'notice' && day === noticeDay() && typeof globalThis.render === 'function') {
@@ -12526,8 +12609,8 @@
     await ready();
     if (stale()) return;
     if (mode !== 'cloud' && mode !== 'preview') { vq.textContent = ''; vq.append(make('div', 'vq-empty', '请先登录')); return; }
-    const day = curDay();
-    const staleDay = () => stale() || curDay() !== day;
+    const day = vq.dataset?.day || curDay();
+    const staleDay = () => stale() || (vq.dataset?.day ? vq.dataset.day !== day : curDay() !== day);
     const phase = vqTab.get(student) || '课前';
     const isMorning = phase === '晨读';
     const isMountPhase = phase === '挂载';
@@ -12700,10 +12783,36 @@
     };
     const draft = isNonVocabPhase ? null : (phaseDraftMap[phase] || null);
     const suppCacheKey = day + '|' + student;
-    const redraw = () => { sessionCloudCache.delete(suppCacheKey); wrongSourceCache.delete(suppCacheKey); fillLists(vq, student); };
-    const keep = async () => {
+    const redraw = (redrawOpts = {}) => {
+      if (!redrawOpts?.keepSessionCache) sessionCloudCache.delete(suppCacheKey);
+      wrongSourceCache.delete(suppCacheKey);
+      const liveLists = listCache.get(suppCacheKey) || lists;
+      const seen = new Set();
+      if (vq?.isConnected) {
+        seen.add(vq);
+        void fillLists(vq, student, liveLists);
+      }
+      const targetKey = keyOf(student);
+      (document.querySelectorAll?.('.vq') || []).forEach(v => {
+        if (!v || seen.has(v) || !v.isConnected) return;
+        const vDay = v.dataset?.day || curDay();
+        if (vDay !== day) return;
+        if (keyOf(v.dataset?.student) !== targetKey) return;
+        seen.add(v);
+        void fillLists(v, v.dataset.student || student, liveLists);
+      });
+    };
+    const keep = async (keepOpts = {}) => {
+      let cachedObj = listCache.get(suppCacheKey);
+      if (!cachedObj) {
+        cachedObj = lists;
+        listCache.set(suppCacheKey, cachedObj);
+      } else if (cachedObj[phase] !== items) {
+        cachedObj[phase] = items;
+      }
       hydrated.delete(phase);
-      saveList(day, student, phase);
+      saveList(day, student, phase, {items, immediate: Boolean(keepOpts?.immediate)});
+      if (phase === '课前') syncNoticePreQuizChips(day);
       let clearedDraft = false;
       if (draft && localKey && !sameList(draft.payload?.items, items)) {
         try { await retireDraft(localKey); flash('清单已更新，已清除旧抽背暂存'); clearedDraft = true; } catch {}
@@ -12722,7 +12831,7 @@
         }
         if (clearedGroup && !clearedDraft) flash('清单已更新，已清除旧抽背暂存');
       }
-      redraw();
+      redraw({keepSessionCache: true});
     };
     const validCompletedRec = rec => (
       rec?.value?.state === 'completed' && rec.value.payload?.day === day && !rec.value.payload?.re_quiz
@@ -13404,7 +13513,7 @@
             items.splice(0, items.length, ...nextItems);
             if (items.length) freshWrongLists.add(suppCacheKey);
             else { freshWrongLists.delete(suppCacheKey); wrongPanelOpen.delete(wrongPanelKey); }
-            void keep();
+            return keep({immediate: true});
           });
           return;
         }
@@ -13414,14 +13523,14 @@
             if (!nextItems.length) return;
             items.splice(0, items.length, ...nextItems);
             freshSuppLists.add(suppCacheKey);
-            void keep();
-          }, {phase});
+            return keep({immediate: true});
+          }, {phase, day});
           return;
         }
         openPicker(student, learners, items, () => {
           if (phase === '补充' && items.length) freshSuppLists.add(suppCacheKey);
-          void keep();
-        }, {phase});
+          return keep({immediate: true});
+        }, {phase, day});
       },
       phase === '错词' ? '挑选错词' : '选词',
       phase === '错词' ? '挑选错词' : '选词'
@@ -14556,8 +14665,9 @@
       saving = true; confirmBtn.disabled = true;
       try {
         await materializeItems(picked);
+        const doneRes = done(picked);
         o.close();
-        done(picked);
+        if (doneRes && typeof doneRes.then === 'function') await doneRes;
       } catch (e) {
         flash('保存错词失败：' + (e.message || e), true);
       } finally {
@@ -14764,22 +14874,48 @@
     };
 
     const lessonWordCache = new Map();
+    const lessonWordInFlight = new Map();
+    const pendingSelectionOps = new Set();
+    const pendingToggleLessons = new Map();
+    let failedSelectionOps = 0;
+    const enterPendingToggle = id => pendingToggleLessons.set(id, (pendingToggleLessons.get(id) || 0) + 1);
+    const leavePendingToggle = id => {
+      const next = (pendingToggleLessons.get(id) || 0) - 1;
+      if (next <= 0) pendingToggleLessons.delete(id);
+      else pendingToggleLessons.set(id, next);
+    };
+    const trackSelectionOp = promise => {
+      const p = Promise.resolve(promise).catch(err => {
+        failedSelectionOps++;
+        throw err;
+      });
+      const settled = p.catch(() => {});
+      pendingSelectionOps.add(settled);
+      settled.finally(() => pendingSelectionOps.delete(settled));
+      return p;
+    };
     async function wordsOf(l) {
       if (l.pseudo) return l.rows;
       if (lessonWordCache.has(l.id)) return lessonWordCache.get(l.id);
-      const rows = await rowsForLesson(l, allLoadedRows);
-      rows.forEach(r => { if (!selectable.has(r.id) || r._pending) selectable.set(r.id, r); });
-      // If an existing item in this lesson only picked a secondary cross-section occurrence, align its picker ID.
-      for (const r of rows) {
-        if (!r.id.includes('::') || !r.vocab_id) continue;
-        const match = items.find(x => x.lesson_id === l.id && x.vocab_id === r.vocab_id && entryKey(x) === entryKey(r));
-        if (match && itemPickIds.get(match) === r.vocab_id && !items.some(x => x !== match && itemPickIds.get(x) === r.vocab_id)) {
-          if (chosen.delete(r.vocab_id)) chosen.add(r.id);
-          itemPickIds.set(match, r.id);
+      if (lessonWordInFlight.has(l.id)) return lessonWordInFlight.get(l.id);
+      const p = (async () => {
+        const rows = await rowsForLesson(l, allLoadedRows);
+        rows.forEach(r => { if (!selectable.has(r.id) || r._pending) selectable.set(r.id, r); });
+        // If an existing item in this lesson only picked a secondary cross-section occurrence, align its picker ID.
+        for (const r of rows) {
+          if (!r.id.includes('::') || !r.vocab_id) continue;
+          const match = items.find(x => x.lesson_id === l.id && x.vocab_id === r.vocab_id && entryKey(x) === entryKey(r));
+          if (match && itemPickIds.get(match) === r.vocab_id && !items.some(x => x !== match && itemPickIds.get(x) === r.vocab_id)) {
+            if (chosen.delete(r.vocab_id)) chosen.add(r.id);
+            itemPickIds.set(match, r.id);
+          }
         }
-      }
-      lessonWordCache.set(l.id, rows);
-      return rows;
+        lessonWordCache.set(l.id, rows);
+        return rows;
+      })();
+      lessonWordInFlight.set(l.id, p);
+      try { return await p; }
+      finally { if (lessonWordInFlight.get(l.id) === p) lessonWordInFlight.delete(l.id); }
     }
 
     const railRegistry = new Map();
@@ -14878,52 +15014,62 @@
     };
 
     const toggleLessonAll = async (l, want) => {
-      const ws = await wordsOf(l), validIds = new Set(ws.map(r => r.id));
-      ws.forEach(r => {
-        if (want) { chosen.delete(r.id); chosen.add(r.id); chosenRow.set(r.id, r); if (!l.pseudo) chosenFrom.set(r.id, l.id); }
-        else { chosen.delete(r.id); chosenRow.delete(r.id); chosenFrom.delete(r.id); }
-      });
-      if (!l.pseudo) items.forEach(x => { const pid = pickIdOf(x); if (x.lesson_id === l.id && pid && (!want || !validIds.has(pid))) { chosen.delete(pid); chosenRow.delete(pid); chosenFrom.delete(pid); } });
-      recount();
-      railRegistry.get(l.id)?.sync(ws);
-      paintQuickPicks();
-      refreshSubjectPickedDots();
-      if (currentStageLesson && currentStageLesson.id === l.id) {
-        currentStageWords = ws;
-        stageBody.querySelectorAll('input[data-id]').forEach(i => {
-          const on = chosen.has(i.dataset.id);
-          i.checked = on;
-          i.closest?.('.vx-row')?.classList?.toggle('is-picked', on);
+      enterPendingToggle(l.id);
+      try {
+        const ws = await wordsOf(l), validIds = new Set(ws.map(r => r.id));
+        ws.forEach(r => {
+          if (want) { chosen.delete(r.id); chosen.add(r.id); chosenRow.set(r.id, r); if (!l.pseudo) chosenFrom.set(r.id, l.id); }
+          else { chosen.delete(r.id); chosenRow.delete(r.id); chosenFrom.delete(r.id); }
         });
-        syncStageHeader(l, ws);
+        if (!l.pseudo) items.forEach(x => { const pid = pickIdOf(x); if (x.lesson_id === l.id && pid && (!want || !validIds.has(pid))) { chosen.delete(pid); chosenRow.delete(pid); chosenFrom.delete(pid); } });
+        recount();
+        railRegistry.get(l.id)?.sync(ws);
+        paintQuickPicks();
+        refreshSubjectPickedDots();
+        if (currentStageLesson && currentStageLesson.id === l.id) {
+          currentStageWords = ws;
+          stageBody.querySelectorAll('input[data-id]').forEach(i => {
+            const on = chosen.has(i.dataset.id);
+            i.checked = on;
+            i.closest?.('.vx-row')?.classList?.toggle('is-picked', on);
+          });
+          syncStageHeader(l, ws);
+        }
+      } finally {
+        leavePendingToggle(l.id);
       }
     };
 
     const toggleLessonWrong = async l => {
-      const ws = await wordsOf(l);
-      const wRows = lessonWrongRowsOf(l, ws);
-      if (!wRows.length) return;
-      const wIds = new Set(wRows.map(r => r.id));
-      const allWrongOn = wRows.every(r => chosen.has(r.id));
-      const otherLessonSelected = lessonOtherSelectedOf(l, ws, wIds);
-      if (allWrongOn && otherLessonSelected.length === 0) {
-        wRows.forEach(r => { chosen.delete(r.id); chosenRow.delete(r.id); chosenFrom.delete(r.id); });
-      } else {
-        otherLessonSelected.forEach(r => { chosen.delete(r.id); chosenRow.delete(r.id); chosenFrom.delete(r.id); });
-        wRows.forEach(r => { chosen.delete(r.id); chosen.add(r.id); chosenRow.set(r.id, r); if (!l.pseudo) chosenFrom.set(r.id, l.id); });
-      }
-      recount();
-      railRegistry.get(l.id)?.sync(ws);
-      paintQuickPicks();
-      refreshSubjectPickedDots();
-      if (currentStageLesson && currentStageLesson.id === l.id) {
-        currentStageWords = ws;
-        stageBody.querySelectorAll('input[data-id]').forEach(i => {
-          const on = chosen.has(i.dataset.id);
-          i.checked = on;
-          i.closest?.('.vx-row')?.classList?.toggle('is-picked', on);
-        });
-        syncStageHeader(l, ws);
+      enterPendingToggle(l.id);
+      try {
+        const ws = await wordsOf(l);
+        const wRows = lessonWrongRowsOf(l, ws);
+        if (!wRows.length) return;
+        const wIds = new Set(wRows.map(r => r.id));
+        const allWrongOn = wRows.every(r => chosen.has(r.id));
+        const otherLessonSelected = lessonOtherSelectedOf(l, ws, wIds);
+        if (allWrongOn && otherLessonSelected.length === 0) {
+          wRows.forEach(r => { chosen.delete(r.id); chosenRow.delete(r.id); chosenFrom.delete(r.id); });
+        } else {
+          otherLessonSelected.forEach(r => { chosen.delete(r.id); chosenRow.delete(r.id); chosenFrom.delete(r.id); });
+          wRows.forEach(r => { chosen.delete(r.id); chosen.add(r.id); chosenRow.set(r.id, r); if (!l.pseudo) chosenFrom.set(r.id, l.id); });
+        }
+        recount();
+        railRegistry.get(l.id)?.sync(ws);
+        paintQuickPicks();
+        refreshSubjectPickedDots();
+        if (currentStageLesson && currentStageLesson.id === l.id) {
+          currentStageWords = ws;
+          stageBody.querySelectorAll('input[data-id]').forEach(i => {
+            const on = chosen.has(i.dataset.id);
+            i.checked = on;
+            i.closest?.('.vx-row')?.classList?.toggle('is-picked', on);
+          });
+          syncStageHeader(l, ws);
+        }
+      } finally {
+        leavePendingToggle(l.id);
       }
     };
 
@@ -14975,7 +15121,7 @@
             wrongStageBtn.onclick = async () => {
               if (busyW) return;
               busyW = true;
-              try { await toggleLessonWrong(l); }
+              try { await trackSelectionOp(toggleLessonWrong(l)); }
               catch (err) { flash('读取本节错词失败：' + (err.message || err), true); }
               finally { busyW = false; }
             };
@@ -14993,9 +15139,11 @@
         if (busyAll) return;
         busyAll = true; allBtn.disabled = true;
         try {
-          const ws = await wordsOf(l);
-          const allOn = ws.length > 0 && ws.every(r => chosen.has(r.id));
-          await toggleLessonAll(l, !allOn);
+          await trackSelectionOp((async () => {
+            const ws = await wordsOf(l);
+            const allOn = ws.length > 0 && ws.every(r => chosen.has(r.id));
+            await toggleLessonAll(l, !allOn);
+          })());
         } catch (err) {
           flash('读取本节生词失败：' + (err.message || err), true);
         } finally {
@@ -15021,7 +15169,7 @@
             stageBody.append(wordRow(r, l.pseudo ? null : l.id));
           });
         }
-        railRegistry.get(l.id)?.sync(ws);
+        if (!pendingToggleLessons.has(l.id)) railRegistry.get(l.id)?.sync(ws);
         syncStageHeader(l, ws);
       } catch (e) {
         if (seq !== stageLoadSeq) return;
@@ -15152,7 +15300,7 @@
           if (e) { e.preventDefault?.(); e.stopPropagation?.(); }
           if (pickingWrong) return;
           pickingWrong = true;
-          try { await toggleLessonWrong(l); }
+          try { await trackSelectionOp(toggleLessonWrong(l)); }
           catch (err) { flash('读取本节错词失败：' + (err.message || err), true); }
           finally { pickingWrong = false; }
         };
@@ -15161,7 +15309,7 @@
       cb.onchange = async () => {
         const want = cb.checked;
         cb.disabled = true;
-        try { await toggleLessonAll(l, want); }
+        try { await trackSelectionOp(toggleLessonAll(l, want)); }
         catch (e) { cb.checked = !want; flash('读取本节生词失败：' + (e.message || e), true); }
         finally { cb.disabled = false; }
       };
@@ -15294,8 +15442,10 @@
         if (!latestLesson) return;
         latestBtn.disabled = true;
         try {
-          const ws = await wordsOf(latestLesson);
-          toggleWordBatch(ws, latestLesson.id);
+          await trackSelectionOp((async () => {
+            const ws = await wordsOf(latestLesson);
+            toggleWordBatch(ws, latestLesson.id);
+          })());
         } catch (e) { flash('读取失败：' + (e.message || e), true); }
         finally { latestBtn.disabled = false; }
       });
@@ -15529,6 +15679,13 @@
       if (applying) return;
       applying = true; addBtn.disabled = true;
       try {
+        if (pendingSelectionOps.size > 0) {
+          const failBefore = failedSelectionOps;
+          while (pendingSelectionOps.size > 0) {
+            await Promise.allSettled([...pendingSelectionOps]);
+          }
+          if (failedSelectionOps > failBefore) return;
+        }
         const keepRaw = items.filter(x => !x.vocab_id || chosen.has(pickIdOf(x))).map(x => { const pid = pickIdOf(x), r = chosenRow.get(pid) || selectable.get(pid), from = chosenFrom.get(pid); return r && from ? {...x, ...fromRow(r, from)} : x; });
         const have = new Set(keepRaw.map(x => pickIdOf(x)).filter(Boolean));
         const addedRaw = [...chosen].filter(id => !have.has(id) && (chosenRow.has(id) || selectable.has(id))).map(id => fromRow(chosenRow.get(id) || selectable.get(id), chosenFrom.get(id)));
@@ -15559,7 +15716,10 @@
           try { finalMerged = flattenGroupedItems(await feedbackOrder(merged), {phase: opts?.phase}); }
           catch (e) { flash('读取反馈词序失败：' + (e.message || e), true); return; }
         }
-        items.splice(0, items.length, ...finalMerged); o.close(); done();
+        items.splice(0, items.length, ...finalMerged);
+        const doneRes = done();
+        o.close();
+        if (doneRes && typeof doneRes.then === 'function') await doneRes;
       } finally {
         applying = false; addBtn.disabled = false;
       }
@@ -15915,14 +16075,14 @@
         const sig = list => JSON.stringify((list || []).map(x => String(x.word || '').trim().toLowerCase()));
         if (Array.isArray(cachedMulti) && cachedMulti.length && sig(cachedMulti) === sig(items)) {
           cachedMulti.splice(0);
-          saveList(listDay, student, phase);
+          saveList(listDay, student, phase, {items: cachedMulti, immediate: true});
         } else if (phase === '补充' && batchKey && Array.isArray(cachedMulti) && cachedMulti.length) {
           const remaining = batchKey.startsWith('L:')
             ? cachedMulti.filter(x => x?.lesson_id !== batchKey.slice(2))
             : cachedMulti.filter(x => Boolean(x?.lesson_id));
           if (remaining.length !== cachedMulti.length) {
             cachedMulti.splice(0, cachedMulti.length, ...remaining);
-            saveList(listDay, student, phase);
+            saveList(listDay, student, phase, {items: cachedMulti, immediate: true});
           }
         }
         if (phase === '错词') { freshWrongLists.delete(suppCacheKey); wrongPanelOpen.delete(suppCacheKey); }
@@ -16190,7 +16350,7 @@
         if (nextMode !== 'cloud' && nextMode !== 'preview') activeOwner = null;
         if (activeOwner !== prevOwner) { billingMonthsCache = null; billingMonthsLoading = null; }
         if (prevOwner && activeOwner !== prevOwner) {
-          index = null; allVocabCache = null; bodies.clear(); customWords.clear(); vocabCache.clear(); listCache.clear();
+          index = null; allVocabCache = null; bodies.clear(); lessonBodyInFlight.clear(); customWords.clear(); vocabCache.clear(); listCache.clear(); listInFlight.clear();
           ignored = null; kinds = null; kindNames.clear(); dayActiveQuiz.clear(); preQuizCountCache.clear(); preQuizSigCache.clear(); preQuizCountLoaded.clear(); preQuizHoldRerendered.clear(); suppCloudCache.clear(); sessionCloudCache.clear(); freshSuppLists.clear();
           billingMonthsCache = null; billingMonthsLoading = null; exemptLocalByYm.clear(); attendanceLocalByYm.clear(); attendanceClearedByYm.clear();
         }
@@ -16270,7 +16430,7 @@
     if (mode !== 'cloud') return;
     const now = Date.now();
     if (feedback && !feedbackRefreshing && (force || now - lastFeedbackRefreshAt >= 15000)) {
-      if (!isInteractingFeedback()) {
+      if (!isInteractingFeedback() && !document.querySelector?.('.vx-overlay')) {
         feedbackRefreshing = true;
         lastFeedbackRefreshAt = now;
         try {
@@ -16278,6 +16438,7 @@
           if (libraryOpen && libraryView === 'vocab') tasks.push(loadAllVocab(true), loadAllLessonMounts(true));
           else { allVocabCache = null; dropMountsCache(); }
           await Promise.all(tasks);
+          if (document.querySelector?.('.vx-overlay')) return;
           bodies.clear(); customWords.clear(); vocabCache.clear();
           void updateBadge();
           if (open && !isInteractingFeedback()) void renderPanel();
@@ -16287,21 +16448,23 @@
       }
     }
     if (quiz && !quizRefreshing && (force || now - lastQuizRefreshAt >= 15000)) {
-      if (!document.querySelector('.vx-overlay') && saveTimers.size === 0 && savingListKeys.size === 0) {
+      if (!document.querySelector('.vx-overlay') && saveTimers.size === 0 && pendingSaves.size === 0 && savingListKeys.size === 0) {
         quizRefreshing = true;
         lastQuizRefreshAt = now;
         try {
           const day = curDay();
           for (const k of [...listCache.keys()]) {
-            if (!savingListKeys.has(k) && ![...pendingSaves.keys()].some(pk => pk.startsWith(k + '|'))) listCache.delete(k);
+            const busyKey = [...savingListKeys].some(sk => sk.startsWith(k + '|')) || [...pendingSaves.keys()].some(pk => pk.startsWith(k + '|'));
+            if (!busyKey) listCache.delete(k);
           }
           sessionCloudCache.clear();
           suppCloudCache.clear();
           dayActiveLoaded.delete(day);
           preQuizCountLoaded.delete(day);
           await loadDayActiveQuizStudents(day);
+          if (document.querySelector('.vx-overlay') || saveTimers.size > 0 || pendingSaves.size > 0 || savingListKeys.size > 0) return;
           document.querySelectorAll('.vq').forEach(v => {
-            if (!v.dataset.student || v.contains(document.activeElement)) return;
+            if (!v.dataset.student || isTypingInVq(v)) return;
             const paste = v.querySelector('.vq-paste textarea');
             if (paste && paste.value && paste.value.trim()) return;
             void fillLists(v, v.dataset.student);
@@ -16318,7 +16481,7 @@
     globalThis.wayonDailyMounts.onChanged(({day: changedDay}) => {
       if (changedDay && changedDay !== curDay()) return;
       document.querySelectorAll('.vq').forEach(v => {
-        if (!v.dataset.student || v.contains(document.activeElement)) return;
+        if (!v.dataset.student || isTypingInVq(v)) return;
         const paste = v.querySelector('.vq-paste textarea');
         if (paste && paste.value && paste.value.trim()) return;
         void fillLists(v, v.dataset.student);
