@@ -1068,3 +1068,233 @@ dialog.dm-dialog.dm-dispatch {
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.56);
   color-scheme: dark;
 }
+
+/* === Microsoft Word for Mac (Fluent 2 Office Ribbon & Backstage) === */
+:root {
+  --dm-word-canvas: #eef2f7;
+  --dm-word-surface: #ffffff;
+  --dm-word-zebra: #f7f9fc;
+  --dm-word-hover: #ebf3fc;
+  --dm-word-border: #dce2ec;
+  --dm-word-border-strong: #c5d0e0;
+  --dm-word-blue: #0f6cbd;
+  --dm-word-blue-hover: #115ea3;
+  --dm-word-underline: #185abd;
+  --dm-word-ink: #1e293b;
+  --dm-word-muted: #64748b;
+}
+
+.dm-dialog,
+.dm-picker,
+.dm-dispatch {
+  background: var(--dm-word-canvas);
+  border: 1px solid var(--dm-word-border);
+  border-radius: 14px;
+  color: var(--dm-word-ink);
+  box-shadow: 0 22px 60px rgba(15, 23, 42, 0.2), 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.dm-dlg-head {
+  background: var(--dm-word-surface);
+  border-bottom: 1px solid var(--dm-word-border);
+}
+
+.dm-dlg-title {
+  color: var(--dm-word-ink);
+  font-weight: 600;
+}
+
+.dm-dlg-ctx-pill {
+  background: #eff6fc;
+  color: var(--dm-word-blue);
+  border: 1px solid #cce2f5;
+  border-radius: 999px;
+}
+
+.dm-picker-body,
+.dm-dispatch-body {
+  background: var(--dm-word-canvas);
+}
+
+/* Floating White Ribbon Controls Bar */
+.dm-picker-controls {
+  background: var(--dm-word-surface);
+  border: 1px solid var(--dm-word-border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin: 10px 14px 4px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+/* Word Underline Tabs for 5-Library Switcher */
+.dm-src-tabs {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--dm-word-border);
+  border-radius: 0;
+  padding: 0;
+  gap: 4px;
+}
+
+.dm-src-tab {
+  position: relative;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  color: var(--dm-word-muted);
+  border: none;
+  box-shadow: none;
+  font-weight: 500;
+  padding: 8px 14px;
+  transition: color 0.14s ease, background 0.14s ease;
+}
+
+.dm-src-tab:hover {
+  background: var(--dm-word-hover);
+  color: var(--dm-word-ink);
+}
+
+.dm-src-tab.is-active,
+.dm-src-tab[aria-selected="true"] {
+  background: transparent;
+  color: var(--dm-word-ink);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.dm-src-tab.is-active::after,
+.dm-src-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -1px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--dm-word-underline);
+}
+
+.dm-src-tab-dot {
+  background: var(--dm-word-blue);
+}
+
+/* Zebra-striped Material Picker Rows (Recents style) */
+.dm-pick-row {
+  background: var(--dm-word-surface);
+  border: 1px solid var(--dm-word-border);
+  border-radius: 8px;
+  margin-bottom: 4px;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.dm-pick-row:nth-child(even) {
+  background: var(--dm-word-zebra);
+}
+
+.dm-pick-row:hover {
+  background: var(--dm-word-hover);
+  border-color: #b7cde6;
+}
+
+.dm-pick-row.is-picked {
+  background: var(--dm-word-hover);
+  border: 1.5px solid var(--dm-word-blue);
+  box-shadow: 0 0 0 2px rgba(15, 108, 189, 0.12);
+}
+
+.dm-pick-chk {
+  accent-color: var(--dm-word-blue);
+}
+
+/* Template-style Mounted Cards */
+.dm-card {
+  background: var(--dm-word-surface);
+  border: 1px solid var(--dm-word-border);
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.dm-card:hover {
+  border-color: var(--dm-word-border-strong);
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.08);
+}
+
+.dm-card.is-mounted {
+  border-color: var(--dm-word-blue);
+}
+
+.dm-card-tools {
+  padding-left: 8px;
+  border-left: 1px solid var(--dm-word-border);
+}
+
+.dm-dlg-foot {
+  background: var(--dm-word-surface);
+  border-top: 1px solid var(--dm-word-border);
+}
+
+/* Word Blue #0F6CBD Primary Pill Buttons */
+.dm-btn,
+.dm-act-btn,
+.dm-icon-btn {
+  border-radius: 999px;
+  border: 1px solid var(--dm-word-border);
+  background: var(--dm-word-surface);
+  color: var(--dm-word-ink);
+}
+
+.dm-btn:hover,
+.dm-act-btn:hover,
+.dm-icon-btn:hover {
+  background: var(--dm-word-hover);
+  border-color: #b7cde6;
+  color: var(--dm-word-blue);
+}
+
+.dm-btn.is-primary,
+.dm-btn.primary,
+.dm-day-btn.is-active,
+.dm-filter-pill.is-active {
+  background: var(--dm-word-blue);
+  border-color: var(--dm-word-blue);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.dm-btn.is-primary:hover,
+.dm-btn.primary:hover {
+  background: var(--dm-word-blue-hover);
+  border-color: var(--dm-word-blue-hover);
+  color: #ffffff;
+}
+
+.dm-search-input,
+.dm-date-input {
+  background: var(--dm-word-surface);
+  border: 1px solid var(--dm-word-border-strong);
+  border-radius: 8px;
+  color: var(--dm-word-ink);
+}
+
+.dm-search-input:focus,
+.dm-date-input:focus {
+  outline: none;
+  border-color: var(--dm-word-blue);
+  box-shadow: 0 0 0 2px rgba(15, 108, 189, 0.16);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --dm-word-canvas: #1b1f26;
+    --dm-word-surface: #252a33;
+    --dm-word-zebra: #20252e;
+    --dm-word-hover: #2d3848;
+    --dm-word-border: #333c4b;
+    --dm-word-border-strong: #465266;
+    --dm-word-blue: #479ef5;
+    --dm-word-blue-hover: #62aef7;
+    --dm-word-underline: #479ef5;
+    --dm-word-ink: #f1f5f9;
+    --dm-word-muted: #94a3b8;
+  }
+}

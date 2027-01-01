@@ -521,6 +521,77 @@
   `;
   document.head.append(timelineStyle);
 
+  const fluentStyle = document.createElement('style');
+  fluentStyle.id = 'wayon-room-fluent2';
+  fluentStyle.textContent = `
+  /* Microsoft Word for Mac (Fluent 2 Office Ribbon & Calendar Matrix) overrides */
+  html.wayon-room-root,body.wayon-room{
+    --rm-sans:"Segoe UI Variable","Segoe UI",-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
+    --rm-canvas-light:#EEF2F7;--rm-canvas-dark:#14181F;
+    --rm-surface-light:#FFFFFF;--rm-surface-dark:#1E242E;
+    --rm-elevated-light:#FFFFFF;--rm-elevated-dark:#252C38;
+    --rm-fg-light:#242424;--rm-fg-dark:#F3F4F6;
+    --rm-fg2-light:#5C6675;--rm-fg2-dark:#A8B3C2;
+    --rm-fg3-light:#707A8A;--rm-fg3-dark:#8893A5;
+    --rm-accent-light:#0F6CBD;--rm-accent-dark:#4AA3F0;
+    --rm-accent-hover-light:#115EA3;--rm-accent-hover-dark:#6CB8F6;
+    --rm-accent-sub-light:#EBF3FC;--rm-accent-sub-dark:rgba(74,163,240,.16);
+    --rm-hairline-light:#DCE2EC;--rm-hairline-dark:#2E3645;
+    --rm-hairline-soft-light:#E8EDF4;--rm-hairline-soft-dark:#262E3B;
+    --rm-seg-track-light:#EEF2F7;--rm-seg-track-dark:#262E3B;
+    --rm-t1-bg-light:#EBF3FC;--rm-t1-bar-light:#0F6CBD;--rm-t1-fg-light:#0B4F8C;
+    --rm-t2-bg-light:#E8F5EE;--rm-t2-bar-light:#107C41;--rm-t2-fg-light:#0D5B30;
+    --rm-t3-bg-light:#FDF3E7;--rm-t3-bar-light:#C45E00;--rm-t3-fg-light:#8F4400;
+    --rm-t4-bg-light:#F3ECFA;--rm-t4-bar-light:#7B42BC;--rm-t4-fg-light:#582C8A;
+    --rm-t5-bg-light:#F1F3F6;--rm-t5-bar-light:#5C6675;--rm-t5-fg-light:#3D4552;
+    --wayon-r-panel:16px;--wayon-r-card:12px;--wayon-r-inner:8px;
+  }
+  body.wayon-room{background:var(--rm-canvas)!important;padding:12px 16px!important;gap:10px!important}
+  /* Floating White Ribbon Pill Bar */
+  .wayon-room .top{
+    background:var(--rm-surface);border-radius:16px;padding:7px 12px!important;min-height:48px;
+    gap:6px 10px!important;box-shadow:0 2px 6px rgba(15,23,42,.06),0 0 0 1px rgba(15,23,42,.06);
+  }
+  .wayon-room .top .legend{padding-right:8px;border-right:1px solid var(--rm-hairline)}
+  .wayon-room .top .tl-refresh,.wayon-room .top .tl-fullscreen,.wayon-room .top .room-info>summary{
+    background:var(--rm-accent-sub);color:var(--rm-accent);border-radius:8px;width:30px;height:30px;
+    box-shadow:0 0 0 1px rgba(15,108,189,.12);
+    transition:background-color .14s ease,color .14s ease,transform .1s ease;
+  }
+  .wayon-room .top .tl-refresh:active,.wayon-room .top .tl-fullscreen:active,.wayon-room .top .room-info>summary:active{transform:scale(.96)}
+  .wayon-room .top .room-info>summary svg{width:15px;height:15px;display:block;pointer-events:none}
+  /* Word Blue active day switcher pill */
+  .wayon-room .top .days{
+    border-radius:10px;padding:2px;background:var(--rm-seg-track);
+    box-shadow:inset 0 0 0 1px var(--rm-hairline);
+  }
+  .wayon-room .top .days .tl-seg-thumb{
+    border-radius:8px;background:var(--rm-accent)!important;
+    box-shadow:0 1px 3px rgba(15,108,189,.28)!important;
+  }
+  .wayon-room .top .days button{border-radius:8px!important;height:28px!important;min-height:28px!important}
+  .wayon-room .top .days button.on{color:#FFFFFF!important;font-weight:600!important}
+  .wayon-room .top .days:not(.is-thumb-ready) button.on{background:var(--rm-accent)!important;color:#FFFFFF!important}
+  .wayon-room .top .tl-view-toggle{
+    border-radius:10px;padding:2px;background:var(--rm-seg-track);
+    box-shadow:inset 0 0 0 1px var(--rm-hairline);margin-left:2px;
+  }
+  .wayon-room .top .tl-view-btn{border-radius:8px;height:28px;min-height:28px}
+  .wayon-room .top .tl-view-btn.on{background:var(--rm-surface);color:var(--rm-accent);box-shadow:0 1px 2px rgba(15,23,42,.08)}
+  /* Crisp Office table matrix */
+  .wayon-room .room-scroll{
+    border-radius:14px!important;border:1px solid #DCE3EC;
+    box-shadow:0 2px 6px rgba(15,23,42,.05),0 0 0 1px rgba(15,23,42,.04)!important;
+  }
+  .wayon-room .grid.tl>.h{border-bottom:1px solid #DCE3EC;border-left:1px solid #E8EDF4;background:#F7F9FC}
+  html.wayon-room-root[data-theme="dark"] .wayon-room .grid.tl>.h{background:#19202A;border-color:#2E3645}
+  .wayon-room .tl-slot{border-top:1px solid #E8EDF4;border-left:1px solid #E8EDF4}
+  .wayon-room .k.tl-lesson{border-radius:8px!important;box-shadow:0 1px 2px rgba(15,23,42,.06)}
+  .wayon-room .k.tl-lesson:active{transform:scale(.98)}
+  .wayon-room .sheet button.pri{background:#0F6CBD!important;color:#FFFFFF!important}
+  `;
+  document.head.append(fluentStyle);
+
   // Explicit theme detection & cross-iframe sync (Safari resolves prefers-color-scheme to OS inside iframes).
   const readDocumentTheme = doc => {
     const t = doc?.documentElement?.dataset?.theme;
@@ -1455,7 +1526,7 @@
     if (legendEl && legendEl.parentNode !== top) top.append(legendEl);
 
     const info = document.createElement('details'); info.className = 'room-info';
-    const summary = document.createElement('summary'); summary.textContent = 'ⓘ'; summary.title = '课表状态'; summary.setAttribute('aria-label', '课表状态'); summary.setAttribute('data-tip', '状态');
+    const summary = document.createElement('summary'); summary.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#0F6CBD" fill-opacity=".14" stroke="#0F6CBD" stroke-width="1.75"/><path d="M12 11v5M12 8h.01" stroke="#0F6CBD" stroke-width="1.9" stroke-linecap="round"/></svg>'; summary.title = '课表状态'; summary.setAttribute('aria-label', '课表状态'); summary.setAttribute('data-tip', '状态');
     const panel = document.createElement('div'); panel.className = 'room-info-panel';
     const status = document.querySelector('body>[role="status"]'); if (status) panel.append(status);
     const sync = document.getElementById('sync'); if (sync) panel.append(sync);

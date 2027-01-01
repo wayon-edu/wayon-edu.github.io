@@ -4,8 +4,220 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Wayon-edu</title>
-<style>:root{color-scheme:light dark}html,body{margin:0;min-height:100dvh;background:#f5f5f7;color:#1d1d1f;font:13.5px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased}.shell{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;box-sizing:border-box;text-align:center}.spin{width:18px;height:18px;border-radius:50%;border:1.8px solid rgba(29,29,31,.14);border-top-color:rgba(29,29,31,.58);opacity:0;animation:wspin .75s linear infinite,wshow .18s ease-out .16s forwards}#loading{margin:0;color:#6e6e73;font-size:13px;letter-spacing:-.01em;opacity:0;animation:wshow .18s ease-out .16s forwards}.shell:has(#retry:not([hidden])) .spin{display:none}.shell:has(#retry:not([hidden])) #loading{opacity:1;animation:none}#retry{padding:8px 18px;border:0;border-radius:999px;background:#18181b;color:#fff;font:500 13px/1 inherit;cursor:pointer}@keyframes wspin{to{transform:rotate(360deg)}}@keyframes wshow{to{opacity:1}}@media(prefers-color-scheme:dark){html,body{background:#151517;color:#f5f5f7}.spin{border-color:rgba(245,245,247,.16);border-top-color:rgba(245,245,247,.66)}#loading{color:#98989d}#retry{background:#f5f5f7;color:#18181b}}@media(prefers-reduced-motion:reduce){.spin{animation:none;opacity:.75}#loading{animation:none;opacity:1}}</style>
-<main class="shell"><span class="spin" aria-hidden="true"></span><p id="loading" role="status">正在加载工作台…</p><button id="retry" hidden>重试</button></main>
+<style>
+  :root{
+    color-scheme:light dark;
+    --mica-bg:#EEF2F7;
+    --mica-glow-a:rgba(15,108,189,.08);
+    --mica-glow-b:rgba(24,90,189,.05);
+    --card-bg:#FFFFFF;
+    --card-border:rgba(15,35,65,.08);
+    --card-shadow:0 8px 28px rgba(15,35,65,.07),0 1px 3px rgba(15,35,65,.04);
+    --ink:#1F2937;
+    --muted:#5B6777;
+    --accent:#0F6CBD;
+    --accent-hover:#115EA3;
+    --accent-pressed:#0C4F89;
+    --accent-soft:#EBF3FC;
+    --warn:#B45309;
+    --warn-soft:#FFF4E5;
+    --track:rgba(15,108,189,.16);
+    --btn-shadow:0 2px 6px rgba(15,108,189,.24);
+  }
+  html,body{
+    margin:0;
+    min-height:100dvh;
+    background:
+      radial-gradient(ellipse 70% 55% at 18% 12%,var(--mica-glow-a),transparent 70%),
+      radial-gradient(ellipse 65% 50% at 86% 88%,var(--mica-glow-b),transparent 70%),
+      var(--mica-bg);
+    color:var(--ink);
+    font:13.5px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang SC",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .shell{
+    min-height:100dvh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    box-sizing:border-box;
+  }
+  .shell-card{
+    width:min(360px,100%);
+    padding:34px 28px 30px;
+    border-radius:16px;
+    border:1px solid var(--card-border);
+    background:var(--card-bg);
+    box-shadow:var(--card-shadow);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    box-sizing:border-box;
+    animation:card-in .26s cubic-bezier(.22,1,.36,1) both;
+  }
+  .brand-tile{
+    width:58px;
+    height:58px;
+    margin:0 0 14px;
+    display:grid;
+    place-items:center;
+    border-radius:14px;
+    filter:drop-shadow(0 6px 14px rgba(15,108,189,.22));
+  }
+  .brand-tile svg{width:58px;height:58px;display:block}
+  .brand-name{
+    margin:0 0 2px;
+    font-size:19px;
+    font-weight:650;
+    letter-spacing:-.02em;
+    color:var(--ink);
+  }
+  .brand-sub{
+    margin:0 0 20px;
+    font-size:12.5px;
+    color:var(--muted);
+    letter-spacing:.01em;
+  }
+  .status-row{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    min-height:24px;
+    padding:5px 12px;
+    border-radius:999px;
+    background:var(--accent-soft);
+    color:var(--muted);
+    max-width:100%;
+    box-sizing:border-box;
+  }
+  .spin{
+    width:15px;
+    height:15px;
+    flex:none;
+    border-radius:50%;
+    border:2px solid var(--track);
+    border-top-color:var(--accent);
+    opacity:0;
+    animation:wspin .72s linear infinite,wshow .18s ease-out .12s forwards;
+  }
+  .err-icon{
+    display:none;
+    width:16px;
+    height:16px;
+    flex:none;
+    color:var(--warn);
+  }
+  #loading{
+    margin:0;
+    color:var(--muted);
+    font-size:12.5px;
+    font-weight:500;
+    letter-spacing:-.005em;
+    opacity:0;
+    animation:wshow .18s ease-out .12s forwards;
+  }
+  .shell:has(#retry:not([hidden])) .status-row{
+    background:var(--warn-soft);
+    padding:8px 14px;
+    border-radius:10px;
+    text-align:left;
+  }
+  .shell:has(#retry:not([hidden])) .spin{display:none}
+  .shell:has(#retry:not([hidden])) .err-icon{display:block}
+  .shell:has(#retry:not([hidden])) #loading{opacity:1;animation:none;color:var(--warn)}
+  #retry{
+    margin-top:16px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    min-height:34px;
+    padding:0 18px;
+    border:0;
+    border-radius:999px;
+    background:var(--accent);
+    color:#FFFFFF;
+    font:600 13px/1 inherit;
+    letter-spacing:-.01em;
+    box-shadow:var(--btn-shadow);
+    cursor:pointer;
+    transition:background-color .16s ease,transform .12s ease;
+  }
+  #retry[hidden]{display:none}
+  #retry:hover{background:var(--accent-hover)}
+  #retry:active{background:var(--accent-pressed);transform:scale(.98)}
+  #retry svg{width:14px;height:14px;flex:none}
+  @keyframes wspin{to{transform:rotate(360deg)}}
+  @keyframes wshow{to{opacity:1}}
+  @keyframes card-in{from{opacity:0;transform:translate3d(0,8px,0) scale(.985)}to{opacity:1;transform:none}}
+  @media(prefers-color-scheme:dark){
+    :root{
+      --mica-bg:#141920;
+      --mica-glow-a:rgba(40,134,222,.14);
+      --mica-glow-b:rgba(15,108,189,.1);
+      --card-bg:#1E242D;
+      --card-border:rgba(255,255,255,.1);
+      --card-shadow:0 14px 36px rgba(0,0,0,.46),0 1px 3px rgba(0,0,0,.3);
+      --ink:#F3F6FA;
+      --muted:#9AA7B8;
+      --accent:#2886DE;
+      --accent-hover:#3A96DD;
+      --accent-pressed:#1F75C7;
+      --accent-soft:rgba(40,134,222,.18);
+      --warn:#FBBF24;
+      --warn-soft:rgba(245,158,11,.15);
+      --track:rgba(40,134,222,.28);
+      --btn-shadow:0 4px 12px rgba(40,134,222,.32);
+    }
+  }
+  @media(prefers-reduced-motion:reduce){
+    .shell-card{animation:none}
+    .spin{animation:none;opacity:.8}
+    #loading{animation:none;opacity:1}
+  }
+</style>
+<main class="shell">
+  <section class="shell-card" aria-label="Wayon-edu 工作台启动器">
+    <div class="brand-tile" aria-hidden="true">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="wp-sheet" x1="18" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#41A5EE"/>
+            <stop offset="1" stop-color="#185ABD"/>
+          </linearGradient>
+          <linearGradient id="wp-tile" x1="4" y1="16" x2="36" y2="50" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#1F75D1"/>
+            <stop offset="1" stop-color="#0F4C9C"/>
+          </linearGradient>
+        </defs>
+        <rect x="18" y="6" width="40" height="52" rx="6" fill="url(#wp-sheet)"/>
+        <path d="M26 19h22M26 27h22M26 35h22M26 43h14" stroke="#FFFFFF" stroke-opacity=".34" stroke-width="3" stroke-linecap="round"/>
+        <rect x="4" y="16" width="32" height="32" rx="6" fill="url(#wp-tile)"/>
+        <path d="M11.6 24.5h3.5l2.7 11.4 2.8-11.4h3l2.8 11.4 2.7-11.4h3.3l-4.2 15.2h-3.4l-2.7-10.6-2.7 10.6h-3.4l-4.4-15.2Z" fill="#FFFFFF"/>
+      </svg>
+    </div>
+    <h1 class="brand-name">Wayon-edu</h1>
+    <p class="brand-sub">教学工作台 · Fluent Edition</p>
+    <div class="status-row">
+      <span class="spin" aria-hidden="true"></span>
+      <svg class="err-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M10 2.5 1.8 16.5a1 1 0 0 0 .87 1.5h14.66a1 1 0 0 0 .87-1.5L10 2.5Z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M10 7.5v4M10 14.2h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <p id="loading" role="status">正在加载工作台…</p>
+    </div>
+    <button id="retry" type="button" hidden>
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M16.5 4.5v4h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M15.6 12a6 6 0 1 1-1.15-5.65L16.5 8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>重试</span>
+    </button>
+  </section>
+</main>
 <script>
 // Data-free entry point: retrieve the existing same-origin page and version its shared module.
 // No credentials, teaching data or saved state are embedded or transmitted to another host.
@@ -15,7 +227,7 @@
       const response=await fetch('./workspace-source.html?release='+Date.now(),{cache:'no-store'});
       if(!response.ok)throw Error('PAGE_UNAVAILABLE');
       const source=await response.text();
-      const stamp='20270101-04';
+      const stamp='20270101-06';
       const pattern=/import\(\s*(['"])\.\/checks-sync(?:-\d{8}-\d{2})?\.mjs(?:\?[^'"]*)?\1\s*\)/g;
       let replacements=0;
       let next=source.replace(pattern,()=>{replacements++;return "import('./checks-sync-20261024-02.mjs?v="+stamp+"')";});
@@ -50,6 +262,3 @@
 })();
 </script>
 </html>
-
-
-

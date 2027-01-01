@@ -1325,3 +1325,305 @@ dialog.lm-dialog.lm-confirm-dlg {
 :root[data-theme="dark"] .lm-card-preview-wrap { background: #18181b; }
 :root[data-theme="dark"] .lm-item-qno { background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.8); }
 :root[data-theme="dark"] .lm-item-blank { background: rgba(255, 255, 255, 0.09); border-bottom-color: rgba(255, 255, 255, 0.36); }
+
+/* === Microsoft Word for Mac (Fluent 2 Office Ribbon & Backstage) === */
+:root {
+  --word-canvas: #eef2f7;
+  --word-sidebar: #e4ebf4;
+  --word-surface: #ffffff;
+  --word-zebra: #f7f9fc;
+  --word-hover: #ebf3fc;
+  --word-border: #dce2ec;
+  --word-border-strong: #c5d0e0;
+  --word-blue: #0f6cbd;
+  --word-blue-hover: #115ea3;
+  --word-underline: #185abd;
+  --word-ink: #1e293b;
+  --word-muted: #64748b;
+  --word-green: #107c41;
+  --word-green-bg: #e6f4ec;
+  --word-red: #c42b1c;
+  --word-red-bg: #fde7e9;
+  --word-shadow-ribbon: 0 2px 10px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --word-shadow-card: 0 1px 4px rgba(15, 23, 42, 0.05);
+}
+
+.lm-dialog {
+  background: var(--word-canvas);
+  border: 1px solid var(--word-border);
+  border-radius: 14px;
+  box-shadow: 0 20px 56px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(15, 23, 42, 0.08);
+  color: var(--word-ink);
+}
+
+.lm-dlg-head {
+  background: var(--word-surface);
+  border-bottom: 1px solid var(--word-border);
+  padding: 14px 18px;
+}
+
+.lm-dlg-body {
+  background: var(--word-canvas);
+  padding: 16px 18px;
+}
+
+.lm-dlg-foot {
+  background: var(--word-surface);
+  border-top: 1px solid var(--word-border);
+  border-radius: 0 0 14px 14px;
+  box-shadow: 0 -2px 8px rgba(15, 23, 42, 0.03);
+}
+
+/* Word Floating White Ribbon Header */
+.lm-head {
+  background: var(--word-surface);
+  border: 1px solid var(--word-border);
+  border-radius: 14px;
+  padding: 10px 14px;
+  box-shadow: var(--word-shadow-ribbon);
+}
+
+.lm-title {
+  color: var(--word-ink);
+  font-weight: 600;
+}
+
+.lm-count {
+  background: #eff6fc;
+  color: var(--word-blue);
+  border: 1px solid #cce2f5;
+  border-radius: 999px;
+}
+
+/* Word Underline Tabs */
+.lm-type-tabs {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--word-border);
+  border-radius: 0;
+  padding: 0 4px;
+  gap: 6px;
+}
+
+.lm-type-tab {
+  position: relative;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  color: var(--word-muted);
+  border: none;
+  box-shadow: none;
+  padding: 8px 14px;
+  font-weight: 500;
+  transition: color 0.14s ease, background 0.14s ease;
+}
+
+.lm-type-tab:hover {
+  color: var(--word-ink);
+  background: var(--word-hover);
+}
+
+.lm-type-tab.is-active,
+.lm-type-tab[aria-selected="true"],
+.lm-type-tab[aria-pressed="true"] {
+  background: transparent;
+  color: var(--word-ink);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.lm-type-tab.is-active::after,
+.lm-type-tab[aria-selected="true"]::after,
+.lm-type-tab[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -1px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--word-underline);
+}
+
+/* Templates Gallery-style Cards */
+.lm-card,
+.lm-prompt-card,
+.lm-res-card,
+.lm-draft-item,
+.lm-parse-preview,
+.lm-note-box {
+  background: var(--word-surface);
+  border: 1px solid var(--word-border);
+  border-radius: 10px;
+  box-shadow: var(--word-shadow-card);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.lm-card:hover {
+  background: #fbfdff;
+  border-color: var(--word-border-strong);
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.08);
+}
+
+.lm-card.is-active,
+.lm-card.is-selected {
+  border: 2px solid var(--word-blue);
+  box-shadow: 0 0 0 3px rgba(15, 108, 189, 0.12);
+}
+
+.lm-card-title {
+  color: var(--word-ink);
+}
+
+.lm-card-meta {
+  color: var(--word-muted);
+}
+
+/* Ribbon Action Groups with Vertical Dividers */
+.lm-card-acts {
+  padding-left: 10px;
+  border-left: 1px solid var(--word-border);
+}
+
+.lm-icon-btn {
+  background: var(--word-surface);
+  border: 1px solid var(--word-border);
+  color: var(--word-ink);
+  border-radius: 8px;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.lm-icon-btn:hover {
+  background: var(--word-hover);
+  border-color: #b7cde6;
+  color: var(--word-blue);
+}
+
+/* Zebra-striped History & Item Preview Rows */
+.lm-history-row,
+.lm-item-preview-row,
+.lm-rec-item {
+  background: var(--word-surface);
+  border-color: var(--word-border);
+  border-radius: 8px;
+  transition: background 0.12s ease;
+}
+
+.lm-history-row:nth-child(even),
+.lm-item-preview-row:nth-child(even),
+.lm-rec-item:nth-child(even) {
+  background: var(--word-zebra);
+}
+
+.lm-history-row:hover,
+.lm-item-preview-row:hover,
+.lm-rec-item:hover {
+  background: var(--word-hover);
+}
+
+/* Word Blue #0F6CBD Primary Pill Buttons */
+.lm-btn {
+  border-radius: 999px;
+  border: 1px solid var(--word-border);
+  background: var(--word-surface);
+  color: var(--word-ink);
+  font-weight: 500;
+}
+
+.lm-btn:hover {
+  background: var(--word-hover);
+  border-color: #b7cde6;
+  color: var(--word-blue);
+}
+
+.lm-btn.primary,
+.lm-btn.is-primary,
+.lm-trigger.is-primary {
+  background: var(--word-blue);
+  border-color: var(--word-blue);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(15, 108, 189, 0.25);
+}
+
+.lm-btn.primary:hover,
+.lm-btn.is-primary:hover,
+.lm-trigger.is-primary:hover {
+  background: var(--word-blue-hover);
+  border-color: var(--word-blue-hover);
+  color: #ffffff;
+}
+
+.lm-btn.primary svg,
+.lm-btn.is-primary svg {
+  color: #ffffff;
+}
+
+.lm-btn.primary svg [stroke="#0F6CBD"],
+.lm-btn.primary svg [stroke="#107C41"] {
+  stroke: #ffffff;
+}
+
+/* Fluent 2 Question Nav Dots & Pills */
+.lm-qdot {
+  border: 1px solid var(--word-border);
+  background: var(--word-surface);
+  color: var(--word-ink);
+}
+
+.lm-qdot.is-active {
+  background: var(--word-blue);
+  border-color: var(--word-blue);
+  color: #ffffff;
+}
+
+.lm-pill.status-passed,
+.lm-pill.is-passed {
+  background: var(--word-green-bg);
+  color: var(--word-green);
+  border-color: rgba(16, 124, 65, 0.28);
+}
+
+.lm-pill.status-needs_review,
+.lm-pill.is-needs {
+  background: var(--word-red-bg);
+  color: var(--word-red);
+  border-color: rgba(196, 43, 28, 0.26);
+}
+
+.lm-input,
+.lm-textarea,
+.lm-lesson-select {
+  background: var(--word-surface);
+  border: 1px solid var(--word-border-strong);
+  border-radius: 6px;
+  color: var(--word-ink);
+}
+
+.lm-input:focus,
+.lm-textarea:focus,
+.lm-lesson-select:focus {
+  outline: none;
+  border-color: var(--word-blue);
+  box-shadow: 0 0 0 2px rgba(15, 108, 189, 0.16);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --word-canvas: #1b1f26;
+    --word-sidebar: #20252d;
+    --word-surface: #252a33;
+    --word-zebra: #20252e;
+    --word-hover: #2d3848;
+    --word-border: #333c4b;
+    --word-border-strong: #465266;
+    --word-blue: #479ef5;
+    --word-blue-hover: #62aef7;
+    --word-underline: #479ef5;
+    --word-ink: #f1f5f9;
+    --word-muted: #94a3b8;
+    --word-green: #4ade80;
+    --word-green-bg: rgba(74, 222, 128, 0.14);
+    --word-red: #f87171;
+    --word-red-bg: rgba(248, 113, 113, 0.14);
+  }
+}

@@ -820,14 +820,14 @@
   let bannerEl = null;
 
   const VSHARE_SVG = {
-    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>',
-    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l2.5-2.5a5 5 0 0 0-7.07-7.07l-1.42 1.41"/><path d="M14 11a5 5 0 0 0-7.54-.54l-2.5 2.5a5 5 0 0 0 7.07 7.07l1.41-1.41"/></svg>',
-    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg>',
-    preview: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 14L20 4"/><path d="M19 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg>',
-    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>',
-    reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
-    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#107C41" fill-opacity=".14" stroke="none"/><path d="M5.5 12.5l4.2 4.2L19 7"/></svg>',
+    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l2.5-2.5a5 5 0 0 0-7.07-7.07l-1.42 1.41" stroke="#0F6CBD"/><path d="M14 11a5 5 0 0 0-7.54-.54l-2.5 2.5a5 5 0 0 0 7.07 7.07l1.41-1.41"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="#0F6CBD" fill-opacity=".14"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg>',
+    preview: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" fill="#0F6CBD" fill-opacity=".08"/><path d="M14 4h6v6M10 14L20 4" stroke="#0F6CBD"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" fill="#0F6CBD" fill-opacity=".14"/></svg>',
+    reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="#D97706" fill-opacity=".10" stroke="none"/><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#0F6CBD" fill-opacity=".12"/><path d="M12 11v5M12 8h.01" stroke="#0F6CBD"/></svg>',
   };
 
   function ensureBannerStyle() {
@@ -1185,6 +1185,100 @@
           background: rgba(244, 244, 245, 0.95);
           color: #18181b;
         }
+      }
+
+      /* === Microsoft Word for Mac (Fluent 2 Office Ribbon Share Dialog) — Track 4 === */
+      .wayon-vshare-toast {
+        border-radius: 14px;
+        background: #FFFFFF;
+        border: 1px solid rgba(15, 35, 65, 0.08);
+        box-shadow: 0 3px 10px rgba(15, 35, 65, 0.06), 0 14px 32px -10px rgba(15, 35, 65, 0.16);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        color: #111827;
+      }
+      .wayon-vshare-toast.is-notice {
+        border-radius: 12px;
+      }
+      .wayon-vshare-sep {
+        background: #DCE2EC;
+      }
+      .wayon-vshare-badge {
+        background: rgba(16, 124, 65, 0.12);
+        color: #107C41;
+      }
+      .wayon-vshare-pill {
+        background: rgba(16, 124, 65, 0.12);
+        color: #107C41;
+      }
+      .wayon-vshare-icon {
+        border-radius: 8px;
+        border-color: rgba(15, 35, 65, 0.10);
+        background: #FFFFFF;
+        color: #111827;
+      }
+      .wayon-vshare-icon:hover {
+        background: #EBF3FC;
+        border-color: rgba(15, 108, 189, 0.25);
+        color: #0F6CBD;
+      }
+      .wayon-vshare-icon:active {
+        transform: scale(0.98);
+      }
+      .wayon-vshare-icon.pri,
+      .wayon-vshare-pill-btn.pri {
+        background: #0F6CBD;
+        color: #FFFFFF;
+        border-color: transparent;
+        box-shadow: 0 2px 6px rgba(15, 108, 189, 0.22);
+      }
+      .wayon-vshare-icon.pri:hover,
+      .wayon-vshare-pill-btn.pri:hover {
+        background: #115EA3;
+        opacity: 1;
+      }
+      .wayon-vshare-icon.pri svg *,
+      .wayon-vshare-pill-btn.pri svg * {
+        stroke: currentColor;
+      }
+      .wayon-vshare-icon[data-copied="1"] {
+        background: rgba(16, 124, 65, 0.12);
+        color: #107C41;
+        border-color: rgba(16, 124, 65, 0.26);
+      }
+      .wayon-vshare-pill-btn {
+        border-radius: 8px;
+        border-color: rgba(15, 35, 65, 0.14);
+      }
+      .wayon-vshare-pill-btn:hover {
+        background: #EBF3FC;
+        color: #0F6CBD;
+      }
+      .wayon-vshare-pill-btn:active {
+        transform: scale(0.98);
+      }
+      .wayon-vshare-pill-btn.danger {
+        background: #D13438;
+        color: #FFFFFF;
+      }
+      .wayon-vshare-input {
+        border-radius: 8px;
+        background: #F7F9FC;
+        border-color: rgba(15, 35, 65, 0.14);
+      }
+      .wayon-vshare-input:focus {
+        border-color: #0F6CBD;
+        box-shadow: 0 0 0 2.5px rgba(15, 108, 189, 0.16);
+      }
+      :root[data-theme="dark"] .wayon-vshare-toast {
+        background: #252C37;
+        border-color: rgba(255, 255, 255, 0.12);
+        color: #F3F4F6;
+      }
+      :root[data-theme="dark"] .wayon-vshare-icon.pri,
+      :root[data-theme="dark"] .wayon-vshare-pill-btn.pri {
+        background: #479EF5;
+        color: #0B1220;
       }
     `;
     document.head.append(style);

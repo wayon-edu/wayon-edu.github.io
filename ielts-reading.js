@@ -25,6 +25,18 @@
     cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 6.8 8.7 3.8 3.8 0 0 0 7 18z"/></svg>',
     upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.5L12 4l4.5 4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
     download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.9.9 0 0 0 1.38.76l10.6-6.8a.9.9 0 0 0 0-1.52L9.38 4.44A.9.9 0 0 0 8 5.2z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.1"/><rect x="13.5" y="5" width="4" height="14" rx="1.1"/></svg>',
+    eraser: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.6 4.4a2 2 0 0 1 2.83 0l2.17 2.17a2 2 0 0 1 0 2.83L9.5 19.5H5.2l-1.8-1.8a2 2 0 0 1 0-2.83z" fill="#A855F7" fill-opacity=".22" stroke="#7E22CE" stroke-width="1.65" stroke-linejoin="round"/><path d="M8.5 10.5l5 5" stroke="#7E22CE" stroke-width="1.65"/><path d="M9.5 19.5H20" stroke="#475569" stroke-width="1.65" stroke-linecap="round"/></svg>',
+    highlighter: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.8 3.6l5.6 5.6-8.4 8.4-5.6-5.6z" fill="#FACC15" fill-opacity=".55" stroke="#18181B" stroke-width="1.55" stroke-linejoin="round"/><path d="M6.4 12l-2.4 5.4 3.6 3.6L13 18.6" stroke="#18181B" stroke-width="1.55" stroke-linejoin="round"/><path d="M4 21h5.5" stroke="#CA8A04" stroke-width="2" stroke-linecap="round"/></svg>',
+    checkCircle: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#16A34A" fill-opacity=".14" stroke="#15803D" stroke-width="1.7"/><path d="M8 12.2l2.7 2.7L16.3 9" stroke="#15803D" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    xCircle: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#DC2626" fill-opacity=".13" stroke="#B91C1C" stroke-width="1.7"/><path d="M9 9l6 6M15 9l-6 6" stroke="#B91C1C" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    gradCap: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4L2.5 9l9.5 5 9.5-5L12 4z" fill="#0F6CBD" fill-opacity=".18" stroke="#185ABD" stroke-width="1.65" stroke-linejoin="round"/><path d="M6 11v5c0 1.8 2.7 3.2 6 3.2s6-1.4 6-3.2v-5" stroke="#185ABD" stroke-width="1.65" stroke-linecap="round"/></svg>',
+    target: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="#0F6CBD" stroke-width="1.65"/><circle cx="12" cy="12" r="4.5" stroke="#0F6CBD" stroke-width="1.65"/><circle cx="12" cy="12" r="1.5" fill="#185ABD"/></svg>',
+    alertDot: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="#DC2626" fill-opacity=".18" stroke="#DC2626" stroke-width="1.7"/><circle cx="12" cy="12" r="2.8" fill="#DC2626"/></svg>',
+    swap: '<svg viewBox="0 0 24 24" fill="none" stroke="#0F6CBD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l3.5 3.5L17 10"/><path d="M3.5 6.5h17"/><path d="M7 14l-3.5 3.5L7 21"/><path d="M20.5 17.5h-17"/></svg>',
+    teacher: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.5" fill="#0F6CBD" fill-opacity=".16" stroke="#185ABD" stroke-width="1.65"/><path d="M5 19.5c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" stroke="#185ABD" stroke-width="1.65" stroke-linecap="round"/></svg>',
+    docPage: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5" fill="#0F6CBD" fill-opacity=".12" stroke="#185ABD" stroke-width="1.6"/><path d="M8 7.5h8M8 11.5h8M8 15.5h5" stroke="#185ABD" stroke-width="1.6" stroke-linecap="round"/></svg>',
   };
 
   let corePromise = null;
@@ -881,13 +893,13 @@
 
       if (passageAllHighlights.length) {
         const hlTools = make('div', 'ir-hl-tools');
-        hlTools.append(makeBtn('ir-btn sm ghost', `清除本篇高亮 (${passageAllHighlights.length})`, () => {
+        hlTools.append(makeBtn('ir-btn sm ghost ir-eraser-btn', `清除高亮 (${passageAllHighlights.length})`, () => {
           if (!state.activeAttempt) return;
           state.activeAttempt.highlights = (state.activeAttempt.highlights || [])
             .filter((h) => Number(h.passage_num) !== Number(passage.passage_num));
           saveAttemptLocal(state.activeAttempt);
           render();
-        }));
+        }, { svg: SVG.eraser, tip: '擦除本篇所有高亮批注', label: '清除本篇高亮' }));
         meta.append(hlTools);
       }
       pane.append(meta);
@@ -1270,9 +1282,11 @@
       if (!res) return null;
       const bar = make('div', compact ? 'ir-qfeedback compact' : 'ir-qfeedback');
       const status = make('span', res.correct ? 'ir-ans-ok' : 'ir-ans-bad');
-      status.textContent = res.correct
-        ? `✓ Q${qNum} 正确（${res.official_answer}）`
-        : `✗ Q${qNum} 你的答案：${res.user_answer || '未填'} ｜ 官方正解：${res.official_answer}`;
+      const fbIc = make('span', 'ir-ic ir-fb-ic');
+      fbIc.innerHTML = res.correct ? SVG.checkCircle : SVG.xCircle;
+      status.append(fbIc, make('span', '', res.correct
+        ? `Q${qNum} 正确（${res.official_answer}）`
+        : `Q${qNum} 你的答案：${res.user_answer || '未填'} ｜ 官方正解：${res.official_answer}`));
       const picked = state.postSubmitPicked.has(Number(qNum));
       const lbl = make('label', picked ? 'ir-pick-chk is-picked' : 'ir-pick-chk');
       const chk = make('input');
@@ -1954,7 +1968,7 @@
         const nextStatus = note.status === 'ready_for_review' ? 'draft' : 'ready_for_review';
         const toggleBtn = makeBtn(
           note.status === 'ready_for_review' ? 'ir-btn sm ok' : 'ir-btn sm pri',
-          note.status === 'ready_for_review' ? '✓ 已填好 · 等待批改（点击改回草稿）' : '填好了 · 标记待批改并同步',
+          note.status === 'ready_for_review' ? '已填好 · 等待批改（点击改回草稿）' : '填好了 · 标记待批改并同步',
           async () => {
             note.status = nextStatus;
             saveNoteLocal(note);
@@ -1970,27 +1984,35 @@
         const rev = note.ai_review && typeof note.ai_review === 'object' ? note.ai_review : null;
         if (rev && Object.keys(rev).length) {
           const revBox = make('div', 'ir-review-box');
-          revBox.append(make('strong', '', '🎓 导师精批回写记录'));
-          const addSec = (title, bodyText, open = false) => {
+          const revHead = make('strong', 'ir-rev-head');
+          const revHeadIc = make('span', 'ir-ic');
+          revHeadIc.innerHTML = SVG.gradCap;
+          revHead.append(revHeadIc, make('span', '', '导师精批回写记录'));
+          revBox.append(revHead);
+          const addSec = (iconSvg, title, bodyText, open = false) => {
             if (!bodyText) return;
             const d = make('details', 'ir-review-details');
             if (open) d.open = true;
-            d.append(make('summary', '', title), make('div', 'ir-review-details-body', bodyText));
+            const sum = make('summary', 'ir-rev-sum');
+            const sic = make('span', 'ir-ic');
+            sic.innerHTML = iconSvg;
+            sum.append(sic, make('span', '', title));
+            d.append(sum, make('div', 'ir-review-details-body', bodyText));
             revBox.append(d);
           };
           const qRev = [
-            rev.question_optimal_translation ? `🎯 导师最优翻译：${rev.question_optimal_translation}` : '',
-            rev.question_critique ? `🔴 红笔纠偏：${rev.question_critique}` : '',
+            rev.question_optimal_translation ? `导师最优翻译：${rev.question_optimal_translation}` : '',
+            rev.question_critique ? `红笔纠偏：${rev.question_critique}` : '',
           ].filter(Boolean).join('\n\n');
           const eRev = [
-            rev.evidence_optimal_translation ? `🎯 导师最优翻译：${rev.evidence_optimal_translation}` : '',
-            rev.evidence_critique ? `🔴 红笔纠偏：${rev.evidence_critique}` : '',
+            rev.evidence_optimal_translation ? `导师最优翻译：${rev.evidence_optimal_translation}` : '',
+            rev.evidence_critique ? `红笔纠偏：${rev.evidence_critique}` : '',
           ].filter(Boolean).join('\n\n');
-          addSec('🔴 题目翻译 · 导师精批与最优翻译', qRev, true);
-          addSec('🔴 答案句翻译 · 导师精批与最优翻译', eRev, true);
-          addSec('🔁 同义替换与考点对齐', rev.paraphrase_alignment);
-          addSec('🎓 考点剖析与 4 步推导过程', rev.derivation);
-          addSec('👨‍🏫 教学资产 · 备课点穴语', rev.teaching_tip);
+          addSec(SVG.alertDot, '题目翻译 · 导师精批与最优翻译', qRev, true);
+          addSec(SVG.target, '答案句翻译 · 导师精批与最优翻译', eRev, true);
+          addSec(SVG.swap, '同义替换与考点对齐', rev.paraphrase_alignment);
+          addSec(SVG.gradCap, '考点剖析与 4 步推导过程', rev.derivation);
+          addSec(SVG.teacher, '教学资产 · 备课点穴语', rev.teaching_tip);
           card.append(revBox);
         }
 
@@ -2073,22 +2095,31 @@
         rightGrp.append(roundCtrl);
 
         if (state.activeAttempt.status !== 'submitted') {
-          const timerBtn = make('button', 'ir-timer', `${state.timerRunning ? '⏸' : '▶'} ${coreMod.formatDuration(state.activeAttempt.elapsed_sec)}`);
+          const timerBtn = make('button', 'ir-timer');
           timerBtn.type = 'button';
           timerBtn.title = '点击开始或暂停计时';
+          timerBtn.setAttribute('aria-label', '点击开始或暂停计时');
+          const setTimerUI = () => {
+            const ic = make('span', 'ir-ic ir-timer-ic');
+            ic.innerHTML = state.timerRunning ? SVG.pause : SVG.play;
+            const tx = make('span', 'ir-timer-txt', coreMod.formatDuration(state.activeAttempt.elapsed_sec));
+            timerBtn.replaceChildren(ic, tx);
+            timerBtn.classList.toggle('is-running', state.timerRunning);
+          };
+          setTimerUI();
           timerBtn.addEventListener('click', () => {
             if (state.timerRunning) {
               stopTimer();
               saveAttemptLocal(state.activeAttempt);
-              timerBtn.textContent = `▶ ${coreMod.formatDuration(state.activeAttempt.elapsed_sec)}`;
+              setTimerUI();
             } else {
               state.timerRunning = true;
               state.timerHandle = setInterval(() => {
                 if (!state.activeAttempt || state.activeAttempt.status === 'submitted') { stopTimer(); return; }
                 state.activeAttempt.elapsed_sec = (Number(state.activeAttempt.elapsed_sec) || 0) + 1;
-                timerBtn.textContent = `⏸ ${coreMod.formatDuration(state.activeAttempt.elapsed_sec)}`;
+                setTimerUI();
               }, 1000);
-              timerBtn.textContent = `⏸ ${coreMod.formatDuration(state.activeAttempt.elapsed_sec)}`;
+              setTimerUI();
             }
           });
           rightGrp.append(timerBtn);
@@ -2140,7 +2171,30 @@
       split.append(leftPane, splitter, rightPane);
       wireSplitter(split, splitter);
 
-      container.append(bar, split);
+      const wordCount = (passage.paragraphs || []).reduce((acc, p) => acc + String(p?.text || '').trim().split(/\s+/).filter(Boolean).length, 0);
+      const totalQs = Number(state.activeAttempt?.total || 40);
+      const answeredCount = state.activeAttempt?.answers
+        ? Object.values(state.activeAttempt.answers).filter((v) => v !== undefined && v !== null && String(v).trim() !== '').length
+        : 0;
+      const statusBar = make('div', 'ir-statusbar');
+      statusBar.setAttribute('aria-label', '文档状态栏');
+      const sbLeft = make('div', 'ir-sb-left');
+      sbLeft.append(
+        make('span', 'ir-sb-item', `Passage ${passage.passage_num} of ${(test.passages || []).length || 3}`),
+        make('span', 'ir-sb-sep'),
+        make('span', 'ir-sb-item', `${wordCount} words`),
+        make('span', 'ir-sb-sep'),
+        make('span', 'ir-sb-item', `${answeredCount}/${totalQs} answered`)
+      );
+      const sbRight = make('div', 'ir-sb-right');
+      sbRight.append(
+        make('span', 'ir-sb-item', state.viewMode === 'analysis' ? 'Review View' : 'Split View'),
+        make('span', 'ir-sb-sep'),
+        make('span', 'ir-sb-item', '100%')
+      );
+      statusBar.append(sbLeft, sbRight);
+
+      container.append(bar, split, statusBar);
     }
 
     // ---------- Batch JSON / PDF Import (Direct Browser Upload via Owner RLS) ----------

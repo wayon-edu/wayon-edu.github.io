@@ -6594,6 +6594,335 @@
   `;
   document.head.append(appleStyle);
 
+  /* ---- Microsoft Word for Mac (Fluent 2 Office Ribbon & Backstage) ---- */
+  const wordRibbonStyle = make('style');
+  wordRibbonStyle.id = 'wayon-word-ribbon';
+  wordRibbonStyle.textContent = `
+    :root{
+      --word-blue:#0F6CBD;
+      --word-blue-hover:#115EA3;
+      --word-blue-deep:#185ABD;
+      --word-blue-soft:#EBF3FC;
+      --word-blue-tint:#E1EBF4;
+      --word-zebra-a:#FFFFFF;
+      --word-zebra-b:#F6F9FC;
+      --word-divider:rgba(15,35,65,0.10);
+      --word-border:rgba(15,35,65,0.08);
+      --word-ribbon-shadow:0 3px 10px rgba(15,35,65,0.06);
+      --word-page-shadow:0 2px 8px rgba(15,35,65,0.05),0 8px 24px rgba(15,35,65,0.04);
+      --word-ok:#107C10;
+      --word-ok-soft:#E6F4E6;
+      --word-text:#1B1B1B;
+      --word-muted:#5C6773;
+    }
+    @media(prefers-color-scheme:dark){
+      :root:not([data-theme="light"]){
+        --word-blue:#479EF5;
+        --word-blue-hover:#62ABF5;
+        --word-blue-deep:#479EF5;
+        --word-blue-soft:rgba(71,158,245,0.18);
+        --word-blue-tint:#1C2733;
+        --word-zebra-a:#1F242A;
+        --word-zebra-b:#242B33;
+        --word-divider:rgba(255,255,255,0.12);
+        --word-border:rgba(255,255,255,0.10);
+        --word-ribbon-shadow:0 3px 12px rgba(0,0,0,0.32);
+        --word-page-shadow:0 2px 10px rgba(0,0,0,0.30),0 10px 28px rgba(0,0,0,0.28);
+        --word-ok:#54B054;
+        --word-ok-soft:rgba(84,176,84,0.18);
+        --word-text:#F2F4F7;
+        --word-muted:#A0AAB5;
+      }
+    }
+    :root[data-theme="dark"]{
+      --word-blue:#479EF5;
+      --word-blue-hover:#62ABF5;
+      --word-blue-deep:#479EF5;
+      --word-blue-soft:rgba(71,158,245,0.18);
+      --word-blue-tint:#1C2733;
+      --word-zebra-a:#1F242A;
+      --word-zebra-b:#242B33;
+      --word-divider:rgba(255,255,255,0.12);
+      --word-border:rgba(255,255,255,0.10);
+      --word-ribbon-shadow:0 3px 12px rgba(0,0,0,0.32);
+      --word-page-shadow:0 2px 10px rgba(0,0,0,0.30),0 10px 28px rgba(0,0,0,0.28);
+      --word-ok:#54B054;
+      --word-ok-soft:rgba(84,176,84,0.18);
+      --word-text:#F2F4F7;
+      --word-muted:#A0AAB5;
+    }
+
+    /* Row 2: Floating White Rounded Ribbon Pill Card */
+    body.wayon-workbench .main-content>.ux-topbar-panel{
+      background:var(--card,var(--word-zebra-a))!important;
+      border-radius:14px!important;
+      border:1px solid var(--word-border)!important;
+      box-shadow:var(--word-ribbon-shadow)!important;
+      padding:6px 12px!important;
+      gap:10px!important;
+      min-height:50px!important;
+    }
+    body.wayon-workbench .main-content>.ux-topbar-panel>.ux-aircon,
+    body.wayon-workbench .workspace-sub-bar{
+      border-left:1px solid var(--word-divider)!important;
+      padding-left:10px!important;
+    }
+    body.wayon-workbench .main-content>.ux-topbar-panel .date-section{
+      padding-left:10px!important;
+      border-left:1px solid var(--word-divider)!important;
+    }
+
+    /* Row 1: Word Underline Category Tabs (#subtabs.view-switch) */
+    body.wayon-workbench #subtabs.view-switch,
+    body.wayon-workbench .main-content>.ux-topbar-panel #subtabs{
+      background:transparent!important;
+      border:0!important;
+      box-shadow:none!important;
+      border-radius:0!important;
+      padding:0!important;
+      gap:4px!important;
+      height:36px!important;
+      min-height:36px!important;
+    }
+    body.wayon-workbench #subtabs button,
+    body.wayon-workbench #subtabs button.ux-labelled,
+    body.wayon-workbench .main-content>.ux-topbar-panel #subtabs button,
+    body.wayon-workbench .main-content>.ux-topbar-panel #subtabs button.ux-labelled{
+      position:relative!important;
+      background:transparent!important;
+      border:0!important;
+      box-shadow:none!important;
+      border-radius:6px 6px 0 0!important;
+      color:var(--word-muted)!important;
+      font-weight:500!important;
+      height:36px!important;
+      padding:0 12px!important;
+      transition:color 140ms ease,background-color 140ms ease!important;
+    }
+    body.wayon-workbench #subtabs button:hover,
+    body.wayon-workbench #subtabs button.ux-labelled:hover{
+      color:var(--word-text)!important;
+      background:var(--word-blue-soft)!important;
+    }
+    body.wayon-workbench #subtabs button.on,
+    body.wayon-workbench #subtabs button.ux-labelled.on,
+    body.wayon-workbench .main-content>.ux-topbar-panel #subtabs button.on{
+      background:transparent!important;
+      color:var(--word-text)!important;
+      font-weight:700!important;
+      box-shadow:none!important;
+    }
+    body.wayon-workbench #subtabs button.on::after,
+    body.wayon-workbench .main-content>.ux-topbar-panel #subtabs button.on::after{
+      content:""!important;
+      position:absolute!important;
+      left:8px!important;
+      right:8px!important;
+      bottom:0!important;
+      height:2.5px!important;
+      border-radius:2px 2px 0 0!important;
+      background:var(--word-blue-deep)!important;
+      pointer-events:none!important;
+    }
+    body.wayon-workbench #subtabs .ux-badge{
+      background:var(--word-blue-soft)!important;
+      color:var(--word-blue-deep)!important;
+      border-radius:999px!important;
+      font-weight:600!important;
+      font-size:11px!important;
+      padding:1px 6px!important;
+    }
+    body.wayon-workbench #subtabs button.on .ux-badge{
+      background:var(--word-blue)!important;
+      color:#FFFFFF!important;
+    }
+
+    /* Circular Search (⌘K) Trigger Button in Ribbon Bar */
+    body.wayon-workbench #ux-cmdk-btn{
+      order:-1!important;
+      flex:0 0 auto!important;
+      width:34px!important;
+      height:34px!important;
+      min-width:34px!important;
+      min-height:34px!important;
+      padding:0!important;
+      border-radius:999px!important;
+      border:1px solid var(--word-divider)!important;
+      background:var(--card,var(--word-zebra-a))!important;
+      color:var(--word-text)!important;
+      box-shadow:0 1px 3px rgba(15,35,65,0.06)!important;
+      display:inline-flex!important;
+      align-items:center!important;
+      justify-content:center!important;
+      cursor:pointer!important;
+      transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease,transform 120ms ease!important;
+    }
+    body.wayon-workbench #ux-cmdk-btn:hover{
+      background:var(--word-blue-soft)!important;
+      border-color:var(--word-blue)!important;
+      color:var(--word-blue-deep)!important;
+    }
+    body.wayon-workbench #ux-cmdk-btn:active{transform:scale(0.96)!important}
+    body.wayon-workbench #ux-cmdk-btn svg{width:17px!important;height:17px!important;display:block!important}
+
+    /* Primary Word Blue Action Pills */
+    body.wayon-workbench .main-content>.ux-topbar-panel #study-add,
+    body.wayon-workbench[data-mode=quiz] .ux-topbar-panel .ux-quiz-add:not([hidden]),
+    body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel>.ux-aircon button{
+      background:var(--word-blue)!important;
+      color:#FFFFFF!important;
+      border:0!important;
+      border-radius:999px!important;
+      box-shadow:0 1px 2px rgba(15,108,189,0.22)!important;
+    }
+    body.wayon-workbench .main-content>.ux-topbar-panel #study-add:hover,
+    body.wayon-workbench[data-mode=quiz] .ux-topbar-panel .ux-quiz-add:not([hidden]):hover,
+    body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel>.ux-aircon button:hover{
+      background:var(--word-blue-hover)!important;
+    }
+    body.wayon-workbench .main-content>.ux-topbar-panel #workflow-tools{
+      display:inline-flex!important;
+      align-items:center!important;
+      gap:6px!important;
+      padding-left:10px!important;
+      border-left:1px solid var(--word-divider)!important;
+    }
+    body.wayon-workbench .main-content>.ux-topbar-panel .workflow-icon,
+    body.wayon-workbench .main-content>.ux-topbar-panel .schedule-refresh-btn{
+      border-radius:8px!important;
+      border:1px solid transparent!important;
+      background:transparent!important;
+      color:var(--word-muted)!important;
+      box-shadow:none!important;
+    }
+    body.wayon-workbench .main-content>.ux-topbar-panel .workflow-icon:hover,
+    body.wayon-workbench .main-content>.ux-topbar-panel .schedule-refresh-btn:hover:not(:disabled){
+      background:var(--word-blue-soft)!important;
+      color:var(--word-blue-deep)!important;
+      border-color:rgba(15,108,189,0.16)!important;
+    }
+    /* Word Date Picker Pill */
+    body.wayon-workbench #day-picker,
+    body.wayon-workbench #aircon-day-picker{
+      border-radius:999px!important;
+      border:1px solid var(--word-divider)!important;
+      background:var(--card,var(--word-zebra-a))!important;
+      color:var(--word-text)!important;
+      font-weight:500!important;
+      box-shadow:0 1px 2px rgba(15,35,65,0.04)!important;
+    }
+    body.wayon-workbench #day-picker:focus,
+    body.wayon-workbench #aircon-day-picker:focus{
+      outline:none!important;
+      border-color:var(--word-blue)!important;
+      box-shadow:0 0 0 2px rgba(15,108,189,0.18)!important;
+    }
+
+    /* Student Rail & Folded List: Word Recents Zebra Rows */
+    body.wayon-workbench #list>.ux-pending-rail,
+    body.wayon-workbench #list>.ux-folded-rail{
+      background:var(--card,var(--word-zebra-a))!important;
+      border:1px solid var(--word-border)!important;
+      border-radius:14px!important;
+      box-shadow:var(--word-ribbon-shadow)!important;
+      padding:6px!important;
+    }
+    body.wayon-workbench #list .ux-pending-rail .ux-roster-btn,
+    body.wayon-workbench #list .ux-folded-rail>.item.folded{
+      border-radius:8px!important;
+      border:0!important;
+      border-left:3px solid transparent!important;
+      margin:1px 0!important;
+      transition:background-color 120ms ease,border-color 120ms ease,color 120ms ease!important;
+    }
+    body.wayon-workbench #list .ux-pending-rail .ux-roster-btn:nth-child(odd),
+    body.wayon-workbench #list .ux-folded-rail>.item.folded:nth-child(odd){
+      background:var(--word-zebra-a)!important;
+    }
+    body.wayon-workbench #list .ux-pending-rail .ux-roster-btn:nth-child(even),
+    body.wayon-workbench #list .ux-folded-rail>.item.folded:nth-child(even){
+      background:var(--word-zebra-b)!important;
+    }
+    body.wayon-workbench #list .ux-pending-rail .ux-roster-btn:hover,
+    body.wayon-workbench #list .ux-folded-rail>.item.folded:hover{
+      background:var(--word-blue-soft)!important;
+    }
+    body.wayon-workbench #list .ux-pending-rail .ux-roster-btn.on,
+    body.wayon-workbench #list .ux-pending-rail .ux-roster-btn[aria-selected="true"],
+    body.wayon-workbench #list .ux-pending-rail .ux-roster-btn[aria-current="true"],
+    body.wayon-workbench #list .ux-folded-rail>.item.folded.on,
+    body.wayon-workbench #list .ux-folded-rail>.item.folded[aria-selected="true"]{
+      background:var(--word-blue-soft)!important;
+      border-left-color:var(--word-blue)!important;
+      color:var(--word-blue-deep)!important;
+      font-weight:600!important;
+    }
+    /* Crisp Fluent 2 Duotone SVG Status Icon inside folded rows */
+    body.wayon-workbench #list .ux-folded-rail .ux-fp-ico{
+      display:inline-flex!important;
+      align-items:center!important;
+      justify-content:center!important;
+      width:18px!important;
+      height:18px!important;
+      flex:0 0 18px!important;
+      border-radius:5px!important;
+      margin-right:4px!important;
+      color:var(--word-ok)!important;
+      background:var(--word-ok-soft)!important;
+    }
+    body.wayon-workbench #list .ux-folded-rail .ux-fp-ico.is-online{
+      color:var(--word-blue-deep)!important;
+      background:var(--word-blue-soft)!important;
+    }
+    body.wayon-workbench #list .ux-folded-rail .ux-fp-ico.is-study{
+      color:#8A5700!important;
+      background:rgba(247,185,85,0.20)!important;
+    }
+    body.wayon-workbench #list .ux-folded-rail .ux-fp-ico svg{
+      width:13px!important;
+      height:13px!important;
+      display:block!important;
+    }
+
+    /* Focus Stage: Crisp Floating Word Sheet Card */
+    body.wayon-workbench #list.ux-focus-layout>.ux-focus-stage>.item:not(.folded){
+      background:var(--card,var(--word-zebra-a))!important;
+      border:1px solid var(--word-border)!important;
+      border-radius:14px!important;
+      box-shadow:var(--word-page-shadow)!important;
+    }
+    body.wayon-workbench #list.ux-focus-layout>.ux-focus-stage>.item:not(.folded) .head{
+      border-bottom:1px solid var(--word-divider)!important;
+    }
+    body.wayon-workbench #ux-student{
+      border-radius:14px!important;
+      border:1px solid var(--word-border)!important;
+      box-shadow:var(--word-page-shadow)!important;
+    }
+    body.wayon-workbench #ux-student button.pri{
+      background:var(--word-blue)!important;
+      color:#FFFFFF!important;
+    }
+    body.wayon-workbench #ux-student button.pri:hover:not(:disabled){
+      background:var(--word-blue-hover)!important;
+    }
+
+    @media(max-width:739px){
+      body.wayon-workbench .main-content>.ux-topbar-panel{
+        flex-wrap:wrap!important;
+        padding:6px 8px!important;
+        border-radius:12px!important;
+      }
+      body.wayon-workbench .main-content>.ux-topbar-panel .date-section,
+      body.wayon-workbench .main-content>.ux-topbar-panel #workflow-tools{
+        border-left:0!important;
+        padding-left:0!important;
+      }
+    }
+  `;
+  document.head.append(wordRibbonStyle);
+
+
   // ---- still-to-do counts: computed in-memory without redrawing views ---------------
   const left = {};
   const PLAN_GROUPS = [
@@ -7152,6 +7481,19 @@
     }
     return {displayName, isStudy, isOnline, urgent, badgeText, badgeKind};
   }
+  // Fluent 2 duotone 18px SVG status icons for folded student rows (keeping online-folded class logic intact)
+  const uxFoldStatusIcon = (kind) => {
+    const span = make('span', 'ux-fp-ico' + (kind === 'online' ? ' is-online' : kind === 'study' ? ' is-study' : ''));
+    span.setAttribute('aria-hidden', 'true');
+    if (kind === 'online') {
+      span.innerHTML = '<svg viewBox="0 0 20 20" fill="none"><rect x="2.5" y="4.5" width="11" height="11" rx="2.2" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.5"/><path d="M13.5 8.5l4-2.3v7.6l-4-2.3V8.5z" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+    } else if (kind === 'study') {
+      span.innerHTML = '<svg viewBox="0 0 20 20" fill="none"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H15a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5.5A1.5 1.5 0 0 1 4 15.5v-11z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.5"/><path d="M7 7.5h6M7 10.5h4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+    } else {
+      span.innerHTML = '<svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.2" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.4"/><path d="M6.8 10.2l2.2 2.2 4.4-4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    }
+    return span;
+  };
   function formatFoldedNameOnly(el) {
     if (el.dataset?.uxFoldFmt === '1') return;
     const raw = (el.textContent || '').trim();
@@ -7172,8 +7514,13 @@
       el.dataset.uxChasingName = displayName;
       return;
     }
-    if (isOnline) el.replaceChildren(make('span', 'ux-fp-name', displayName), make('span', 'ux-fp-tag is-online', '线上'));
-    else el.replaceChildren(make('span', 'ux-fp-name', displayName));
+    if (isOnline) {
+      const tag = make('span', 'ux-fp-tag is-online', '线上');
+      tag.title = '线上课程';
+      el.replaceChildren(make('span', 'ux-fp-name', displayName), tag);
+    } else {
+      el.replaceChildren(make('span', 'ux-fp-name', displayName));
+    }
   }
   function clearAnimClasses(el) {
     if (!el?.classList) return;
@@ -8531,6 +8878,20 @@
       if (subBar) wrap.append(subBar);
     }
     if (!wrap) return;
+    // Word Ribbon right-aligned circular Search (⌘K) icon button
+    if (!$('#ux-cmdk-btn', wrap)) {
+      const cmdkBtn = make('button', 'ux-cmdk-btn');
+      cmdkBtn.id = 'ux-cmdk-btn';
+      cmdkBtn.type = 'button';
+      cmdkBtn.title = '快速搜索 (⌘K)';
+      cmdkBtn.setAttribute('aria-label', '快速搜索');
+      cmdkBtn.setAttribute('data-tip', '快速搜索 (⌘K)');
+      cmdkBtn.innerHTML = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.3" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.6"/><path d="M13 13l4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+      cmdkBtn.onclick = () => {
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true, cancelable: true }));
+      };
+      wrap.append(cmdkBtn);
+    }
     // Align #study-add's SVG stroke-width attribute with .ux-quiz-add & .fb-manual-add (1.9)
     const studySvg = $('#study-add svg', wrap);
     if (studySvg && studySvg.getAttribute('stroke-width') !== '1.9') {
@@ -9060,11 +9421,16 @@
     }, true));
     const inList = n => (n.nodeType === 1 ? n : n.parentElement)?.closest?.('#list');
     const inNav = n => (n.nodeType === 1 ? n : n.parentElement)?.closest?.('#tabs, #subtabs, .sidebar-footer');
-    const UX_IGNORE_SEL = '#wayon-hover-tip, #ux-cmdk, #feedback-panel, #library-panel, #memo-panel, #mocks-panel, #ledger-panel, .vx-overlay, #wayon-rules-dialog, .ldg-dialog, .mr-dialog, .sp-dialog, .is-dialog, .ux-plan-quiz, .ux-notice-prequiz, .ux-past';
+    const UX_IGNORE_SEL = '#wayon-hover-tip, #ux-cmdk, #feedback-panel, #library-panel, #memo-panel, #mocks-panel, #ledger-panel, .vx-overlay, .vx-toast, .wayon-vshare-toast, #wayon-rules-dialog, .ldg-dialog, .mr-dialog, .sp-dialog, .is-dialog, .ux-plan-quiz, .ux-notice-prequiz, .ux-past';
     const isIgnoredTarget = n => Boolean((n?.nodeType === 1 ? n : n?.parentElement)?.closest?.(UX_IGNORE_SEL));
+    const isIgnoredBodyOverlayRecord = r => {
+      if (!r || r.type !== 'childList' || r.target !== document.body) return false;
+      const nodes = [...(r.addedNodes || []), ...(r.removedNodes || [])].filter(n => n && n.nodeType === 1);
+      return nodes.length > 0 && nodes.every(n => Boolean(n.matches?.(UX_IGNORE_SEL) || n.closest?.(UX_IGNORE_SEL)));
+    };
     mainObserver = new MutationObserver(records => {
       if (isApplying) return;
-      const relevant = Array.isArray(records) && records.length ? records.filter(r => r.target === document.body || !isIgnoredTarget(r.target)) : records;
+      const relevant = Array.isArray(records) && records.length ? records.filter(r => !isIgnoredBodyOverlayRecord(r) && (r.target === document.body || !isIgnoredTarget(r.target))) : records;
       if (Array.isArray(relevant) && !relevant.length) return;
       if (relevant.some(r => r.target === document.body || inNav(r.target))) {
         try {

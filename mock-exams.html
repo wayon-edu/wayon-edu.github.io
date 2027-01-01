@@ -2204,6 +2204,105 @@
       }
     }
   </style>
+<style id="wayon-mocks-fluent2">
+/* Microsoft Word for Mac · Backstage Recents Table & Floating Ribbon */
+:root{
+  --canvas-light:#EEF2F7;--surface-light:#FFFFFF;--surface-elevated-light:#FFFFFF;
+  --fg-light:#242424;--fg-secondary-light:#5C6675;--fg-tertiary-light:#707A8A;
+  --accent-light:#0F6CBD;--accent-hover-light:#115EA3;--accent-fg-light:#FFFFFF;--accent-subtle-light:#EBF3FC;
+  --hairline-light:#DCE2EC;--card-ring-light:#DCE2EC;
+  --font-sans:"Segoe UI Variable","Segoe UI",-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
+  --radius-card:14px;
+}
+:root[data-theme="dark"]{
+  --canvas-dark:#14181F;--surface-dark:#1E242E;--surface-elevated-dark:#252C38;
+  --accent-dark:#4AA3F0;--accent-hover-dark:#6CB8F6;--accent-fg-dark:#0D1117;--accent-subtle-dark:rgba(74,163,240,.16);
+  --hairline-dark:#2E3645;--card-ring-dark:#2E3645;
+}
+body{background:var(--canvas)!important;color:var(--fg)!important;font-family:var(--font-sans)!important}
+/* Word Backstage Header */
+.site-header{
+  background:var(--surface)!important;border-bottom:1px solid #DCE2EC!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+.brand-mark{background:#EBF3FC!important;color:#0F6CBD!important;border-radius:10px!important}
+.hero-count-pill{background:#EBF3FC!important;color:#0F6CBD!important;border:1px solid rgba(15,108,189,.18)!important;border-radius:999px!important}
+.btn-cta{
+  background:#0F6CBD!important;color:#FFFFFF!important;border-radius:999px!important;
+  box-shadow:0 1px 4px rgba(15,108,189,.28)!important;transition:background-color .14s ease,transform .1s ease!important;
+}
+.btn-cta:hover{background:#115EA3!important}
+.btn-cta:active{transform:scale(.98)!important}
+.btn-glass,.apple-link{
+  border-radius:999px!important;border:1px solid #DCE2EC!important;background:#FFFFFF!important;color:#242424!important;
+}
+.btn-glass:hover,.apple-link:hover{background:#EBF3FC!important;border-color:rgba(15,108,189,.35)!important;color:#0F6CBD!important}
+/* Floating White Ribbon Filter Bar */
+.controls-panel{
+  background:var(--surface)!important;border-radius:16px!important;
+  border:1px solid #DCE2EC!important;padding:12px 16px!important;
+  box-shadow:0 2px 6px rgba(15,23,42,.06)!important;
+}
+.utility-row{gap:10px!important;padding-bottom:10px!important;border-bottom:1px solid #E8EDF4!important}
+.search-field{background:#F7F9FC!important;border:1px solid #DCE2EC!important;border-radius:10px!important}
+.inviter-field{background:#F7F9FC!important;border:1px solid #DCE2EC!important;border-radius:10px!important;padding-left:10px!important}
+/* Word Underline Tabs for group-bar & Word Blue pill for cat-strip */
+.group-bar{
+  background:transparent!important;box-shadow:none!important;border-radius:0!important;
+  padding:0!important;border-bottom:1px solid #DCE2EC!important;gap:4px!important;
+}
+.group-bar button,.group-tab{
+  border-radius:6px 6px 0 0!important;background:transparent!important;box-shadow:none!important;
+  border-bottom:2.5px solid transparent!important;color:#5C6675!important;font-weight:500!important;
+}
+.group-bar button[aria-pressed="true"],.group-bar button.is-active,.group-bar .active{
+  color:#0F6CBD!important;font-weight:650!important;border-bottom-color:#0F6CBD!important;background:transparent!important;
+}
+.cat-strip button[aria-pressed="true"],.cat-strip button.is-active,.cat-strip .active{
+  background:#0F6CBD!important;color:#FFFFFF!important;border-color:#0F6CBD!important;font-weight:600!important;
+}
+/* Zebra-striped Word Backstage Recents Rows */
+.exam-grid{
+  display:flex!important;flex-direction:column!important;gap:0!important;
+  border-radius:14px!important;overflow:hidden!important;border:1px solid #DCE2EC!important;
+  background:var(--surface)!important;box-shadow:0 2px 6px rgba(15,23,42,.05)!important;
+}
+.exam-card{
+  display:grid!important;grid-template-columns:minmax(0,1.6fr) minmax(160px,1fr) auto!important;
+  align-items:center!important;gap:12px 18px!important;padding:12px 18px!important;
+  border-radius:0!important;border:0!important;border-bottom:1px solid #E8EDF4!important;
+  border-left:3px solid transparent!important;box-shadow:none!important;
+  background:#FFFFFF!important;transition:background-color .12s ease,border-left-color .12s ease!important;
+}
+.exam-card:nth-child(even){background:#F7F9FC!important}
+.exam-card:last-child{border-bottom:0!important}
+.exam-card:hover{background:#EEF3FA!important;border-left-color:#0F6CBD!important;transform:none!important}
+.exam-card .card-head{margin:0!important;gap:3px!important}
+.exam-card .card-title{font-size:14.5px!important;font-weight:600!important;color:var(--fg)!important}
+.exam-card .cat-label{color:#0F6CBD!important;font-weight:600!important}
+.exam-card .struct-list{margin:0!important;padding:0!important;display:flex!important;flex-wrap:wrap!important;gap:4px!important;list-style:none!important}
+.exam-card .struct-item{
+  background:rgba(15,108,189,.08)!important;color:#0B4F8C!important;
+  border-radius:6px!important;padding:2px 7px!important;font-size:11.5px!important;
+}
+.exam-card .card-actions{margin:0!important;padding:0!important;border:0!important;display:flex!important;gap:6px!important;justify-content:flex-end!important}
+.exam-card .card-pill-btn{
+  border-radius:8px!important;border:1px solid #DCE2EC!important;background:#FFFFFF!important;
+  color:#0F6CBD!important;font-weight:600!important;font-size:12.5px!important;padding:6px 11px!important;
+  transition:background-color .12s ease,color .12s ease,transform .1s ease!important;
+}
+.exam-card .card-pill-btn:hover{background:#0F6CBD!important;color:#FFFFFF!important;border-color:#0F6CBD!important}
+.exam-card .card-pill-btn:active{transform:scale(.98)!important}
+@media(max-width:860px){
+  .exam-card{grid-template-columns:1fr!important;gap:8px!important;padding:12px 14px!important}
+  .exam-card .card-actions{justify-content:flex-start!important}
+}
+:root[data-theme="dark"] .exam-card{background:#1E242E!important;border-bottom-color:#2E3645!important}
+:root[data-theme="dark"] .exam-card:nth-child(even){background:#19202A!important}
+:root[data-theme="dark"] .exam-card:hover{background:#253042!important;border-left-color:#4AA3F0!important}
+:root[data-theme="dark"] .controls-panel,:root[data-theme="dark"] .exam-grid,:root[data-theme="dark"] .site-header{border-color:#2E3645!important}
+:root[data-theme="dark"] .btn-glass,:root[data-theme="dark"] .apple-link{background:#252C38!important;border-color:#2E3645!important;color:#F3F4F6!important}
+</style>
 </head>
 <body>
   <a href="#results-heading" class="skip-link visually-hidden">跳到模考试卷列表</a>
@@ -2241,7 +2340,7 @@
           <span data-sync-label="1">同步最新</span>
         </button>
         <a class="apple-link" href="https://wayon.xiaosaas.com/org/entrance_examination.html?domain=wayon" target="_blank" rel="noopener noreferrer">
-          官方总入口 ↗
+          <svg class="icon-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4h4v4M9 11l7-7M15 11v4a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 4 15V7A1.5 1.5 0 0 1 5.5 5.5H9"/></svg><span>官方总入口</span>
         </a>
       </div>
     </div>

@@ -37,7 +37,7 @@
   const AUDIO_LOAD_TIMEOUT_MS = 6000;
   const AUDIO_PLAY_MAX_MS = 22000;
 
-  const SPEAKER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6.5 9H3.5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3L11 19V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.8a9 9 0 0 1 0 12.4"/></svg>';
+  const SPEAKER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6.5 9H3.5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3L11 19V5z" fill="#0F6CBD" fill-opacity="0.18"/><path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="#0F6CBD"/><path d="M18.8 5.8a9 9 0 0 1 0 12.4" stroke="#2B7CD3" stroke-opacity="0.72"/></svg>';
   const setSpeakerIcon = (el) => { el.innerHTML = SPEAKER_SVG; };
 
   // ---------- Pure Helpers (exported on globalThis.wayonVocabList for testing) ----------

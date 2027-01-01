@@ -293,6 +293,8 @@ export async function admittedReminderRows(rows,policy) {
           const button=document.getElementById('chcopy-'+index);
           if(!button||button.disabled||bound.has(button))continue;
           const card=button.closest('.item'),heading=card?.querySelector('.head .name');
+          // Fluent 2 duotone iconification: add crisp tooltip & aria-label without altering reminder text format.
+          if(button.dataset){button.dataset.wayonPlanRibbonDecorate='1';button.title=button.title||'复制催交提醒';button.setAttribute('aria-label',button.getAttribute('aria-label')||'复制催交提醒');button.setAttribute('data-tip',button.getAttribute('data-tip')||'复制催交提醒');}
           // Open follow-ups are numbered among themselves, so match the name after the number.
           const expected=typeof globalThis.wayonDisplayName==='function'?globalThis.wayonDisplayName(row.name):planDisplayName(row.name);
           const title=(heading?.textContent||'').replace(/^\\d+\\.\\s*/,'');

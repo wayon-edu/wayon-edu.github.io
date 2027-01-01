@@ -6,10 +6,10 @@
   const IFRAME_SRC = './mock-exams.html?embed=1&v=' + STAMP;
   const MIN_FRAME_HEIGHT = 360;
   const MAX_FRAME_HEIGHT = 50000;
-  const OPEN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>';
-  const COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
-  const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="mocks-check-path" d="M5 13l4 4L19 7"/></svg>';
-  const NAV_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z M6 12v5c0 1.6 2.7 3 6 3s6-1.4 6-3v-5 M22 10v5"/></svg>';
+  const OPEN_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="6" width="14" height="14" rx="2.5" fill="#0F6CBD" fill-opacity=".12" stroke="#0F6CBD" stroke-width="1.7"/><path d="M15 3h6v6M10 14L21 3" stroke="#0F6CBD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.2" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.75"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>';
+  const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path class="mocks-check-path" d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const NAV_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z" fill="#0F6CBD" fill-opacity=".16" stroke="#0F6CBD" stroke-width="1.7" stroke-linejoin="round"/><path d="M6 12v5c0 1.6 2.7 3 6 3s6-1.4 6-3v-5M22 10v5" stroke="#0F6CBD" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const make = (tag, cls, text) => {
     const el = document.createElement(tag);
     if (cls) el.className = cls;
@@ -30,7 +30,7 @@
   const style = make('style');
   style.id = 'wayon-mocks-style';
   style.textContent = `
-    :root{--mocks-accent:#18181b;--mocks-accent-hover:#27272a;--mocks-accent-fg:#fff;--mocks-panel:#fff;--mocks-panel-border:rgba(15,23,42,.075);--mocks-panel-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 18px -12px rgba(15,23,42,.08);--mocks-pill-bg:rgba(15,23,42,.048);--mocks-pill-hover:rgba(15,23,42,.09);--mocks-ok-bg:rgba(46,125,91,.13);--mocks-ok-fg:#1b7f37;--mocks-bad-bg:rgba(215,0,21,.1);--mocks-bad-fg:#d70015;--mocks-sheet:rgba(255,255,255,.92);--mocks-ring:rgba(15,23,42,.1);--mocks-input:rgba(118,118,128,.1)}
+    :root{--mocks-accent:#0F6CBD;--mocks-accent-hover:#115EA3;--mocks-accent-fg:#fff;--mocks-panel:#fff;--mocks-panel-border:#DCE2EC;--mocks-panel-shadow:0 2px 6px rgba(15,23,42,.06),0 0 0 1px rgba(15,23,42,.05);--mocks-pill-bg:#EBF3FC;--mocks-pill-hover:#DCEBFA;--mocks-ok-bg:rgba(16,124,65,.13);--mocks-ok-fg:#107C41;--mocks-bad-bg:rgba(209,52,56,.12);--mocks-bad-fg:#D13438;--mocks-sheet:#FFFFFF;--mocks-ring:#DCE2EC;--mocks-input:#F7F9FC}
     @supports(color:light-dark(white,black)){:root{--mocks-accent:light-dark(#18181b,#f4f4f5);--mocks-accent-hover:light-dark(#27272a,#ffffff);--mocks-accent-fg:light-dark(#fff,#111113);--mocks-panel:light-dark(#fff,#16171a);--mocks-panel-border:light-dark(rgba(15,23,42,.075),rgba(255,255,255,.08));--mocks-panel-shadow:light-dark(0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(0,0,0,.35));--mocks-pill-bg:light-dark(rgba(15,23,42,.048),rgba(255,255,255,.08));--mocks-pill-hover:light-dark(rgba(15,23,42,.09),rgba(255,255,255,.14));--mocks-ok-bg:light-dark(rgba(46,125,91,.13),rgba(74,222,128,.16));--mocks-ok-fg:light-dark(#1b7f37,#4ade80);--mocks-bad-bg:light-dark(rgba(215,0,21,.1),rgba(248,113,113,.16));--mocks-bad-fg:light-dark(#d70015,#f87171);--mocks-sheet:light-dark(rgba(255,255,255,.92),rgba(22,23,26,.94));--mocks-ring:light-dark(rgba(15,23,42,.1),rgba(255,255,255,.14));--mocks-input:light-dark(rgba(118,118,128,.1),rgba(118,118,128,.24))}}
     @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--mocks-accent:#f4f4f5;--mocks-accent-hover:#ffffff;--mocks-accent-fg:#111113;--mocks-panel:#16171a;--mocks-panel-border:rgba(255,255,255,.08);--mocks-panel-shadow:0 1px 3px rgba(0,0,0,.35);--mocks-pill-bg:rgba(255,255,255,.08);--mocks-pill-hover:rgba(255,255,255,.14);--mocks-ok-bg:rgba(74,222,128,.16);--mocks-ok-fg:#4ade80;--mocks-bad-bg:rgba(248,113,113,.16);--mocks-bad-fg:#f87171;--mocks-sheet:rgba(22,23,26,.94);--mocks-ring:rgba(255,255,255,.14);--mocks-input:rgba(118,118,128,.24)}}
     :root[data-theme="light"]{color-scheme:light;--mocks-accent:#18181b;--mocks-accent-hover:#27272a;--mocks-accent-fg:#fff;--mocks-panel:#fff;--mocks-panel-border:rgba(15,23,42,.075);--mocks-panel-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 18px -12px rgba(15,23,42,.08);--mocks-pill-bg:rgba(15,23,42,.048);--mocks-pill-hover:rgba(15,23,42,.09);--mocks-ok-bg:rgba(46,125,91,.13);--mocks-ok-fg:#1b7f37;--mocks-bad-bg:rgba(215,0,21,.1);--mocks-bad-fg:#d70015;--mocks-sheet:rgba(255,255,255,.92);--mocks-ring:rgba(15,23,42,.1);--mocks-input:rgba(118,118,128,.1)}
@@ -90,6 +90,14 @@
     @media(prefers-reduced-motion:reduce){
       .mocks-btn,.mocks-link,.mocks-link-ico svg{transition:none}
     }
+
+    /* Fluent 2 Word Floating Ribbon Pill Bar */
+    .mocks-bar{border-radius:16px!important;padding:8px 12px 8px 16px!important;border:1px solid #DCE2EC!important;box-shadow:0 2px 6px rgba(15,23,42,.06)!important}
+    .mocks-actions{padding-left:10px;border-left:1px solid #DCE2EC;opacity:1!important}
+    .mocks-link,.mocks-btn{border-radius:8px!important}
+    .mocks-btn-copy{background:#0F6CBD!important;color:#FFFFFF!important}
+    .mocks-btn-copy:hover{background:#115EA3!important}
+    .mocks-fallback{border-radius:12px!important;border:1px solid #DCE2EC!important}
   `;
   document.head.append(style);
 

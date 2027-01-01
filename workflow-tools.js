@@ -3,12 +3,79 @@
   if (window.wayonWorkflowTools || !document.body.classList.contains('wayon-workbench')) return;
   window.wayonWorkflowTools = true;
   const workflowUrl = 'https://github.com/wjdeggzh0316-tech/Wayon/actions/workflows/wayon_completion_refresh.yml';
-  const svg = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
-  const refreshIcon = svg('<path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 6a8 8 0 0 1 13.2 3M4.7 15A8 8 0 0 0 18 18"/>');
-  const listIcon = svg('<path d="m3 6 1 1 2-2M9 6h12M3 12l1 1 2-2M9 12h12M3 18l1 1 2-2M9 18h12"/>');
-  const closeIcon = svg('<path d="M6 6l12 12M18 6 6 18"/>');
+  const svg = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
+  const refreshIcon = svg('<circle cx="12" cy="12" r="8" fill="#DCEBFA" stroke="none"/><path d="M20 7v5h-5M4 17v-5h5" stroke="#0F6CBD"/><path d="M6.1 6a8 8 0 0 1 13.2 3M4.7 15A8 8 0 0 0 18 18"/>');
+  const listIcon = svg('<rect x="2.5" y="3.5" width="19" height="17" rx="3" fill="#EBF3FC" stroke="none"/><path d="m4.5 7 1.2 1.2L8 5.8M10.5 7H19.5M4.5 12l1.2 1.2L8 10.8M10.5 12H19.5M4.5 17l1.2 1.2L8 15.8M10.5 17H19.5"/><path d="m4.5 7 1.2 1.2L8 5.8M4.5 12l1.2 1.2L8 10.8M4.5 17l1.2 1.2L8 15.8" stroke="#0F6CBD"/>');
+  const closeIcon = svg('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>');
+  const infoIcon = svg('<circle cx="12" cy="12" r="9" fill="#EBF3FC" stroke="#185ABD"/><path d="M12 11v5.5" stroke="#185ABD"/><circle cx="12" cy="7.6" r="1" fill="#185ABD" stroke="none"/>');
+  const guideIconMap = {
+    'tab-plan': svg('<rect x="3" y="4" width="18" height="16" rx="2.5" fill="#EBF3FC" stroke="currentColor"/><path d="M8 2.5v3M16 2.5v3M3 9.5h18" stroke="#0F6CBD"/><path d="M8 13.5h8M8 16.8h5"/>'),
+    'tab-chasing': svg('<circle cx="12" cy="12" r="8.5" fill="#FEF3C7" stroke="#C26B00"/><path d="M12 7.5v4.8l3 2" stroke="#C26B00"/>'),
+    'tab-done': svg('<rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="#E6F4EA" stroke="#107C41"/><path d="M7.5 12.2l3 3 6-6.2" stroke="#107C41"/>'),
+    'tab-quiz': svg('<path d="M4.5 5.5h6.5a2 2 0 0 1 2 2v11.5a1.5 1.5 0 0 0-1.5-1.5h-7z" fill="#EBF3FC" stroke="currentColor"/><path d="M19.5 5.5H13a2 2 0 0 0-2 2v11.5a1.5 1.5 0 0 1 1.5-1.5h7z" fill="#FFFFFF" stroke="#0F6CBD"/>'),
+    'nav-notice': svg('<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" fill="#EBF3FC" stroke="currentColor"/><path d="M4.5 7l7.5 5.5L19.5 7" stroke="#0F6CBD"/>'),
+    'nav-rooms': svg('<rect x="3.5" y="4" width="17" height="16" rx="2.5" fill="#EBF3FC" stroke="currentColor"/><path d="M12 4v16M3.5 12h8.5" stroke="#0F6CBD"/><path d="M15.5 8.5h2M15.5 15.5h2"/>'),
+  };
   const style = document.createElement('style');
-  style.textContent = '.wayon-workbench #workflow-tools{display:flex;align-items:center;gap:6px;flex:none}.wayon-workbench .workflow-icon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:1px solid var(--line);border-radius:var(--wayon-r-pill,999px);background:var(--card);color:var(--muted);cursor:pointer;text-decoration:none;touch-action:manipulation;transition:color .15s cubic-bezier(.23,1,.32,1),border-color .15s cubic-bezier(.23,1,.32,1),background-color .15s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}@media(hover:hover) and (pointer:fine){.wayon-workbench .workflow-icon:hover:not(:disabled){color:var(--wayon-ink,#18181b);border-color:var(--wayon-ink,#18181b)}.wayon-workbench .schedule-refresh-btn:hover:not(:disabled){background:var(--wayon-ink,#18181b);border-color:var(--wayon-ink,#18181b);color:var(--wayon-ink-fg,#fff)}.wayon-workbench #workflow-guide li button:hover{background:var(--wayon-btn-hover,var(--code-bg,#ececef))}}.wayon-workbench .workflow-icon svg{width:18px;height:18px;pointer-events:none}.wayon-workbench .schedule-refresh-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:var(--wayon-r-pill,999px);background:var(--card,#fff);color:var(--fg,#1d1d1f);font:550 13px/1 var(--sans,inherit);letter-spacing:-.01em;white-space:nowrap;cursor:pointer;touch-action:manipulation;transition:background-color .15s cubic-bezier(.23,1,.32,1),border-color .15s cubic-bezier(.23,1,.32,1),color .15s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}.wayon-workbench .schedule-refresh-btn:disabled,.wayon-workbench .workflow-icon:disabled{opacity:.58;cursor:default}.wayon-workbench .schedule-refresh-btn .schedule-refresh-icon{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex:none;pointer-events:none}.wayon-workbench .schedule-refresh-btn svg{width:16px;height:16px;pointer-events:none}@keyframes wayon-spin{to{transform:rotate(360deg)}}.wayon-workbench .schedule-refresh-btn[data-running="true"] svg,.wayon-workbench #completion-refresh[aria-busy="true"] svg{animation:wayon-spin .9s linear infinite}.wayon-workbench #workflow-guide:not([open]){display:none}.wayon-workbench #workflow-guide[open]{box-sizing:border-box;width:min(460px,calc(100vw - 32px));max-height:85vh;padding:22px;border:1px solid var(--line);border-radius:var(--wayon-r-panel,24px);background:var(--card);color:var(--fg);box-shadow:0 24px 64px rgba(0,0,0,.26);font:inherit;overflow:auto;opacity:1;transform:scale(1);transition:opacity .18s cubic-bezier(.23,1,.32,1),transform .2s cubic-bezier(.23,1,.32,1),overlay .2s allow-discrete,display .2s allow-discrete}@starting-style{.wayon-workbench #workflow-guide[open]{opacity:0;transform:scale(.96)}}.wayon-workbench #workflow-guide:modal{overscroll-behavior:contain}.wayon-workbench #workflow-guide::backdrop{background:rgba(0,0,0,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden;overscroll-behavior:contain;opacity:0;transition:opacity .18s cubic-bezier(.23,1,.32,1),overlay .2s allow-discrete,display .2s allow-discrete}.wayon-workbench #workflow-guide[open]::backdrop{opacity:1}@starting-style{.wayon-workbench #workflow-guide[open]::backdrop{opacity:0}}.wayon-workbench #workflow-guide .workflow-guide-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}.wayon-workbench #workflow-guide h2{font-size:20px;margin:0;letter-spacing:-.025em}.wayon-workbench #workflow-guide h3{font-size:12.5px;color:var(--muted);margin:14px 0 6px}.wayon-workbench #workflow-guide ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}.wayon-workbench #workflow-guide li button{display:block;width:100%;min-height:42px;text-align:left;border:0;border-radius:var(--wayon-r-inner,12px);padding:9px 12px;background:var(--bg);color:var(--fg);font:inherit;cursor:pointer;touch-action:manipulation;transition:background-color .15s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}.wayon-workbench #workflow-guide .workflow-close{flex:none;width:36px;height:36px;border-radius:999px}.wayon-workbench #workflow-guide p{font-size:12px;color:var(--muted);line-height:1.5;margin:10px 0 0}.wayon-workbench #completion-refresh-state:empty{display:none}.wayon-workbench #completion-refresh-state{font-size:11.5px;color:var(--muted);line-height:1.45;margin:0;max-width:320px}.wayon-workbench #completion-refresh-state[data-state="unknown"]{color:var(--warn,#9a6700)}@media(prefers-reduced-motion:no-preference){.wayon-workbench .workflow-icon:active:not(:disabled),.wayon-workbench .schedule-refresh-btn:active:not(:disabled){transform:scale(.95)}.wayon-workbench #workflow-guide li button:active{transform:scale(.985)}}@media(prefers-reduced-motion:reduce){.wayon-workbench #workflow-guide[open],.wayon-workbench #workflow-guide::backdrop,.wayon-workbench .workflow-icon,.wayon-workbench .schedule-refresh-btn,.wayon-workbench #workflow-guide li button{transition:none!important;transform:none!important}@starting-style{.wayon-workbench #workflow-guide[open]{transform:none}}}@media(max-width:599px){.wayon-workbench .workflow-icon{width:40px;height:40px}.wayon-workbench #workflow-guide .workflow-close{width:40px;height:40px}.wayon-workbench .schedule-refresh-btn{height:40px;padding:0 12px;font-size:13px}.wayon-workbench .workspace-sub-bar{flex-wrap:wrap}.wayon-workbench #completion-refresh-state{max-width:100%;flex-basis:100%}}';
+  style.textContent = `
+    .wayon-workbench #workflow-tools{display:flex;align-items:center;gap:6px;flex:none}
+    .wayon-workbench .workflow-icon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:1px solid #DCE2EC;border-radius:var(--wayon-r-pill,999px);background:#FFFFFF;color:#2F3A4A;cursor:pointer;text-decoration:none;touch-action:manipulation;box-shadow:0 1px 2px rgba(15,35,65,.04);transition:color .15s cubic-bezier(.23,1,.32,1),border-color .15s cubic-bezier(.23,1,.32,1),background-color .15s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}
+    @media(hover:hover) and (pointer:fine){
+      .wayon-workbench .workflow-icon:hover:not(:disabled){color:#185ABD;border-color:#B5CEF0;background:#EBF3FC}
+      .wayon-workbench .schedule-refresh-btn:hover:not(:disabled){background:#115EA3;border-color:#115EA3;color:#FFFFFF}
+      .wayon-workbench .schedule-refresh-btn:hover:not(:disabled) svg circle{fill:rgba(255,255,255,.22)}
+      .wayon-workbench .schedule-refresh-btn:hover:not(:disabled) svg path{stroke:#FFFFFF}
+      .wayon-workbench #workflow-guide li button:hover{background:#EBF3FC;border-color:#B5CEF0;color:#111827}
+    }
+    .wayon-workbench .workflow-icon svg{width:18px;height:18px;pointer-events:none}
+    .wayon-workbench .schedule-refresh-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border:1px solid #0F6CBD;border-radius:var(--wayon-r-pill,999px);background:#0F6CBD;color:#FFFFFF;font:560 13px/1 var(--sans,inherit);letter-spacing:-.01em;white-space:nowrap;cursor:pointer;touch-action:manipulation;box-shadow:0 2px 6px rgba(15,108,189,.2);transition:background-color .15s cubic-bezier(.23,1,.32,1),border-color .15s cubic-bezier(.23,1,.32,1),color .15s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}
+    .wayon-workbench .schedule-refresh-btn svg circle{fill:rgba(255,255,255,.22)}
+    .wayon-workbench .schedule-refresh-btn svg path{stroke:#FFFFFF}
+    .wayon-workbench .schedule-refresh-btn:disabled,.wayon-workbench .workflow-icon:disabled{opacity:.58;cursor:default}
+    .wayon-workbench .schedule-refresh-btn .schedule-refresh-icon{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex:none;pointer-events:none}
+    .wayon-workbench .schedule-refresh-btn svg{width:16px;height:16px;pointer-events:none}
+    @keyframes wayon-spin{to{transform:rotate(360deg)}}
+    .wayon-workbench .schedule-refresh-btn[data-running="true"] svg,.wayon-workbench #completion-refresh[aria-busy="true"] svg{animation:wayon-spin .9s linear infinite}
+    .wayon-workbench #workflow-guide:not([open]){display:none}
+    .wayon-workbench #workflow-guide[open]{box-sizing:border-box;width:min(480px,calc(100vw - 32px));max-height:85vh;padding:20px 22px 22px;border:1px solid #DCE2EC;border-radius:16px;background:#EEF2F7;color:#111827;box-shadow:0 16px 40px rgba(15,35,65,.14);font:inherit;overflow:auto;opacity:1;transform:scale(1);transition:opacity .18s cubic-bezier(.23,1,.32,1),transform .2s cubic-bezier(.23,1,.32,1),overlay .2s allow-discrete,display .2s allow-discrete}
+    @starting-style{.wayon-workbench #workflow-guide[open]{opacity:0;transform:scale(.96)}}
+    .wayon-workbench #workflow-guide:modal{overscroll-behavior:contain}
+    .wayon-workbench #workflow-guide::backdrop{background:rgba(15,35,65,.32);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden;overscroll-behavior:contain;opacity:0;transition:opacity .18s cubic-bezier(.23,1,.32,1),overlay .2s allow-discrete,display .2s allow-discrete}
+    .wayon-workbench #workflow-guide[open]::backdrop{opacity:1}
+    @starting-style{.wayon-workbench #workflow-guide[open]::backdrop{opacity:0}}
+    .wayon-workbench #workflow-guide .workflow-guide-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding-bottom:10px;border-bottom:2.5px solid #185ABD}
+    .wayon-workbench #workflow-guide .workflow-guide-title-wrap{display:inline-flex;align-items:center;gap:9px;min-width:0}
+    .wayon-workbench #workflow-guide .workflow-guide-badge{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:#FFFFFF;border:1px solid #DCE2EC;box-shadow:0 1px 3px rgba(15,35,65,.06);flex:none}
+    .wayon-workbench #workflow-guide .workflow-guide-badge svg{width:18px;height:18px}
+    .wayon-workbench #workflow-guide h2{font-size:18px;font-weight:700;color:#111827;margin:0;letter-spacing:-.02em}
+    .wayon-workbench #workflow-guide .workflow-ribbon-card{background:#FFFFFF;border:1px solid #E1E6EE;border-radius:14px;padding:12px;box-shadow:0 3px 10px rgba(15,35,65,.06);display:flex;flex-direction:column;gap:12px}
+    .wayon-workbench #workflow-guide .workflow-group+.workflow-group{padding-top:10px;border-top:1px solid #DCE2EC}
+    .wayon-workbench #workflow-guide h3{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#4B5563;margin:0 0 8px;padding-inline:4px}
+    .wayon-workbench #workflow-guide ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+    .wayon-workbench #workflow-guide li button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;text-align:left;border:1px solid #E1E6EE;border-radius:10px;padding:8px 12px;background:#F7F9FC;color:#111827;font:inherit;font-size:13.5px;font-weight:500;cursor:pointer;touch-action:manipulation;transition:background-color .15s cubic-bezier(.23,1,.32,1),border-color .15s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}
+    .wayon-workbench #workflow-guide li button .wf-item-ico{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:#FFFFFF;border:1px solid #E1E6EE;flex:none;color:#2F3A4A}
+    .wayon-workbench #workflow-guide li button .wf-item-ico svg{width:15px;height:15px}
+    .wayon-workbench #workflow-guide .workflow-close{flex:none;width:34px;height:34px;border-radius:999px;background:#FFFFFF;border:1px solid #DCE2EC}
+    .wayon-workbench #workflow-guide p{font-size:12px;color:#4B5563;line-height:1.5;margin:10px 4px 0}
+    .wayon-workbench #completion-refresh-state:empty{display:none}
+    .wayon-workbench #completion-refresh-state{font-size:11.5px;color:#4B5563;line-height:1.45;margin:0;max-width:320px}
+    .wayon-workbench #completion-refresh-state[data-state="unknown"]{color:#C26B00}
+    @media(prefers-reduced-motion:no-preference){
+      .wayon-workbench .workflow-icon:active:not(:disabled),.wayon-workbench .schedule-refresh-btn:active:not(:disabled){transform:scale(.95)}
+      .wayon-workbench #workflow-guide li button:active{transform:scale(.985)}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .wayon-workbench #workflow-guide[open],.wayon-workbench #workflow-guide::backdrop,.wayon-workbench .workflow-icon,.wayon-workbench .schedule-refresh-btn,.wayon-workbench #workflow-guide li button{transition:none!important;transform:none!important}
+      @starting-style{.wayon-workbench #workflow-guide[open]{transform:none}}
+    }
+    @media(max-width:599px){
+      .wayon-workbench .workflow-icon{width:40px;height:40px}
+      .wayon-workbench #workflow-guide .workflow-close{width:40px;height:40px}
+      .wayon-workbench .schedule-refresh-btn{height:40px;padding:0 12px;font-size:13px}
+      .wayon-workbench .workspace-sub-bar{flex-wrap:wrap}
+      .wayon-workbench #completion-refresh-state{max-width:100%;flex-basis:100%}
+    }
+  `;
   document.head.append(style);
   const layoutStyle=document.createElement('style');layoutStyle.id='workflow-layout';layoutStyle.textContent=`
 .wayon-workbench .workspace-sub-bar{align-items:flex-start;gap:8px}
@@ -17,8 +84,8 @@
 .wayon-workbench #workflow-checks[hidden],.wayon-workbench #schedule-refresh[hidden],body.wayon-workbench:not([data-mode="notice"]) #schedule-refresh,body.wayon-workbench[data-aircon-open] #schedule-refresh,body.wayon-workbench[data-memo-open] #schedule-refresh,body.wayon-workbench[data-feedback-open] #schedule-refresh,body.wayon-workbench[data-mocks-open] #schedule-refresh,body.wayon-workbench[data-ledger-open] #schedule-refresh{display:none!important}
 .wayon-workbench #workflow-checks>summary{list-style:none}
 .wayon-workbench #workflow-checks>summary::-webkit-details-marker{display:none}
-.wayon-workbench #workflow-checks[open]>summary{color:var(--wayon-ink,#18181b);border-color:var(--wayon-ink,#18181b)}
-.wayon-workbench #workflow-checks-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:60;box-sizing:border-box;width:min(360px,calc(100vw - 32px));padding:12px 14px;display:grid;gap:6px;border:1px solid var(--line);border-radius:var(--wayon-r-panel,24px);background:var(--card);box-shadow:0 12px 36px rgba(0,0,0,.14);text-align:left;transform-origin:top right;opacity:1;transform:translateY(0) scale(1);transition:opacity .16s cubic-bezier(.23,1,.32,1),transform .18s cubic-bezier(.23,1,.32,1)}
+.wayon-workbench #workflow-checks[open]>summary{color:#185ABD;border-color:#185ABD;background:#EBF3FC}
+.wayon-workbench #workflow-checks-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:60;box-sizing:border-box;width:min(360px,calc(100vw - 32px));padding:12px 14px;display:grid;gap:6px;border:1px solid #DCE2EC;border-radius:14px;background:#FFFFFF;box-shadow:0 12px 32px rgba(15,35,65,.14);text-align:left;transform-origin:top right;opacity:1;transform:translateY(0) scale(1);transition:opacity .16s cubic-bezier(.23,1,.32,1),transform .18s cubic-bezier(.23,1,.32,1)}
 @starting-style{.wayon-workbench #workflow-checks[open]>#workflow-checks-panel{opacity:0;transform:translateY(-4px) scale(.98)}}
 .wayon-workbench #workflow-checks:not([open])>#workflow-checks-panel{display:none}
 .wayon-workbench #workflow-checks-panel #schedule-health,.wayon-workbench #workflow-checks-panel #completion-refresh-state{margin:0;padding:0;max-width:none;min-width:0;font-size:12px;line-height:1.5;overflow-wrap:anywhere;white-space:normal}
@@ -29,17 +96,31 @@
 `;document.head.append(layoutStyle);
   const guide = document.createElement('dialog'); guide.id = 'workflow-guide'; guide.setAttribute('closedby','any'); guide.setAttribute('aria-labelledby','workflow-guide-title');
   const guideHead=document.createElement('div');guideHead.className='workflow-guide-head';
+  const titleWrap=document.createElement('div');titleWrap.className='workflow-guide-title-wrap';
+  const badge=document.createElement('span');badge.className='workflow-guide-badge';badge.setAttribute('aria-hidden','true');badge.innerHTML=listIcon;
   const heading=document.createElement('h2');heading.id='workflow-guide-title';heading.textContent='Daily Workflow';
+  titleWrap.append(badge,heading);
   const close = document.createElement('button');close.type='button';close.className='workflow-icon workflow-close';close.title='关闭';close.setAttribute('aria-label','关闭');close.setAttribute('data-tip','关闭');close.innerHTML=closeIcon;close.onclick=()=>guide.close();
-  guideHead.append(heading,close);guide.append(guideHead);
+  guideHead.append(titleWrap,close);guide.append(guideHead);
+  const ribbonCard=document.createElement('div');ribbonCard.className='workflow-ribbon-card';
   let guideTrigger=null, guideJumped=false;
   for (const [title, entries] of [
     ['Before work', [['Tasks · 核对今日安排','tab-plan'],['Assigned · 在今日安排查看卡片布置状态','tab-plan'],['Follow-ups · 处理待催作业','tab-chasing']]],
     ['During & after work', [['Progress · 记录完成情况与备注','tab-done'],['Vocabulary · 记录线下抽背','tab-quiz'],['Notices · 核对明日课程通知','nav-notice'],['Rooms · 核对教室冲突','nav-rooms']]]
   ]) {
+    const grp=document.createElement('div');grp.className='workflow-group';
     const h=document.createElement('h3');h.textContent=title;const ul=document.createElement('ul');
-    for(const [text,id] of entries){const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=()=>{guideJumped=true;guide.close();if(id.startsWith('tab-'))document.getElementById('nav-today')?.click();document.getElementById(id)?.click();};li.append(b);ul.append(li);}guide.append(h,ul);
+    for(const [text,id] of entries){
+      const li=document.createElement('li'),b=document.createElement('button');b.type='button';
+      const ico=document.createElement('span');ico.className='wf-item-ico';ico.setAttribute('aria-hidden','true');ico.innerHTML=guideIconMap[id]||listIcon;
+      const lbl=document.createElement('span');lbl.textContent=text;
+      b.append(ico,lbl);
+      b.onclick=()=>{guideJumped=true;guide.close();if(id.startsWith('tab-'))document.getElementById('nav-today')?.click();document.getElementById(id)?.click();};
+      li.append(b);ul.append(li);
+    }
+    grp.append(h,ul);ribbonCard.append(grp);
   }
+  guide.append(ribbonCard);
   const note=document.createElement('p');note.textContent='复制≠已发送；归档以 18:10 报告为准。';guide.append(note);
   const refreshNote=document.createElement('p');refreshNote.textContent='刷新仅只读核对，不布置、不发微信。';guide.append(refreshNote);document.body.append(guide);
   if (typeof HTMLDialogElement !== 'undefined' && !('closedBy' in HTMLDialogElement.prototype)) {
@@ -66,7 +147,7 @@
   const status=document.createElement('p');status.id='completion-refresh-state';status.setAttribute('role','status');
   const checks=document.createElement('details');checks.id='workflow-checks';
   const checksToggle=document.createElement('summary');checksToggle.className='workflow-icon';checksToggle.title='核对时间';checksToggle.setAttribute('aria-label','核对时间');checksToggle.setAttribute('data-tip','核对时间');checksToggle.setAttribute('aria-controls','workflow-checks-panel');
-  checksToggle.innerHTML=svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>');
+  checksToggle.innerHTML=infoIcon;
   const checksPanel=document.createElement('div');checksPanel.id='workflow-checks-panel';checksPanel.setAttribute('role','group');checksPanel.setAttribute('aria-label','核对时间与刷新进度');
   checks.append(checksToggle,checksPanel);tools.append(scheduleBtn,checks,button,refresh);
   let closeChecks=0,hoverOpenedAt=0;

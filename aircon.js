@@ -138,10 +138,12 @@
   const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
   const iconSvg=path=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
   const ICON_BACK=iconSvg('<path d="M15 18l-6-6 6-6"/>');
-  const ICON_COPY=iconSvg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>');
+  const ICON_COPY='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.75"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>';
   const ICON_UNDO=iconSvg('<path d="M9 5 4 10l5 5"/><path d="M4 10h9a7 7 0 0 1 7 7"/>');
   const ICON_RESET=iconSvg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>');
   const ICON_CHEVRON=iconSvg('<path d="M6 9l6 6 6-6"/>');
+  const ICON_AC_DUO='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#0F6CBD" fill-opacity=".12"/><path d="M12 4v16M5.07 8l13.86 8M5.07 16l13.86-8M9.5 5.5L12 8l2.5-2.5M9.5 18.5L12 16l2.5 2.5" stroke="#0F6CBD" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const ICON_CLOCK_DUO='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="#0F6CBD" fill-opacity=".12" stroke="#0F6CBD" stroke-width="1.65"/><path d="M12 7.5v4.5l3 1.8" stroke="#0F6CBD" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const style=make('style');style.textContent=`
     #nav-aircon:before{display:none!important}#nav-aircon svg{width:19px;height:19px;flex:none}
     body[data-aircon-open] #tabs button:not(#nav-aircon){background:transparent!important;color:var(--fg-secondary)!important}
@@ -234,6 +236,38 @@
     #aircon-panel details[open] .aircon-expand svg{transform:rotate(180deg)}
     #aircon-panel .aircon-detail{padding:0 16px 16px}#aircon-panel .aircon-feedback{font-size:13px;color:var(--bad);margin:10px 0 0}
     #aircon-panel .aircon-feedback:empty{display:none}
+
+    /* Fluent 2 Microsoft Word Ribbon & Card overrides */
+    body.wayon-workbench section#aircon-panel .aircon-heading,#aircon-panel .aircon-heading{
+      border-radius:16px!important;background:var(--card,#FFFFFF)!important;
+      border:1px solid #DCE2EC!important;
+      box-shadow:0 2px 6px rgba(15,23,42,.06)!important;padding:8px 12px!important;
+    }
+    .aircon-heading-actions{padding-left:8px;border-left:1px solid #DCE2EC}
+    body.wayon-workbench section#aircon-panel .aircon-icon-btn,#aircon-panel .aircon-icon-btn{
+      border-radius:8px!important;background:#F7F9FC!important;color:#242424!important;
+      box-shadow:0 0 0 1px #DCE2EC!important;
+    }
+    body.wayon-workbench section#aircon-panel .aircon-icon-btn:active,#aircon-panel .aircon-icon-btn:active{transform:scale(.96)}
+    body.wayon-workbench section#aircon-panel #aircon-copy.aircon-icon-btn,#aircon-panel #aircon-copy.aircon-icon-btn{
+      background:#0F6CBD!important;color:#FFFFFF!important;box-shadow:0 1px 4px rgba(15,108,189,.3)!important;
+    }
+    @media(hover:hover){
+      body.wayon-workbench section#aircon-panel #aircon-copy.aircon-icon-btn:hover,#aircon-panel #aircon-copy.aircon-icon-btn:hover{
+        background:#115EA3!important;
+      }
+    }
+    body.wayon-workbench section#aircon-panel .aircon-card,#aircon-panel .aircon-card{
+      border-radius:12px!important;border:1px solid #DCE2EC!important;
+      box-shadow:0 2px 6px rgba(15,23,42,.05)!important;border-left:3px solid #0F6CBD!important;
+    }
+    .aircon-pill-status{display:inline-flex;align-items:center;gap:4px}
+    .aircon-pill-status svg{width:14px;height:14px;flex:none}
+    .aircon-head-title{display:inline-flex;align-items:center;gap:7px}
+    .aircon-head-title svg{width:18px;height:18px;flex:none}
+    body.wayon-workbench .ux-aircon{border-radius:12px!important;border:1px solid #DCE2EC!important;border-left:3px solid #0F6CBD!important}
+    body.wayon-workbench .ux-aircon .ux-aircon-copy{border-radius:8px!important;background:#0F6CBD!important;color:#FFFFFF!important}
+    @media(hover:hover){body.wayon-workbench .ux-aircon .ux-aircon-copy:hover{background:#115EA3!important}}
   `;document.head.append(style);
   function copyText(text,ok,fail) {
     const area=make('textarea');area.value=text;area.setAttribute('aria-label','空调加时申请文本');
@@ -273,7 +307,7 @@
     picker.onchange=()=>{flushDraftSync(selected);selected=picker.value;watch(selected,true);render();};
     headingMain.append(backBtn,picker);
     if(request.status==='ready'){
-      const pillStatus=make('span','aircon-pill-status',copied?'✓ '+copied:'C1108');
+      const pillStatus=make('span','aircon-pill-status');pillStatus.title=copied?'已复制于 '+copied:'空调加时 C1108';pillStatus.setAttribute('aria-label',pillStatus.title);pillStatus.innerHTML=ICON_CLOCK_DUO;pillStatus.append(make('span','',copied?'✓ '+copied:'C1108'));
       if(copied)pillStatus.setAttribute('data-copied','');
       headingMain.append(pillStatus);
     }
@@ -339,7 +373,7 @@
       card.append(summary);
     }
     const content=make('div',copied?'aircon-detail':'');const head=make('div','head');
-    head.append(make('div','name','C1108 · 空调加时'),make('div','meta',request.days.map(label).join('/')));
+    const acName=make('div','name aircon-head-title');acName.innerHTML=ICON_AC_DUO;acName.append(make('span','','C1108 · 空调加时'));head.append(acName,make('div','meta',request.days.map(label).join('/')));
     content.append(head,editor,feedback);card.append(content);root.append(card);
   }
   openPanel=day=>{
@@ -360,7 +394,7 @@
     if(notice&&root.compareDocumentPosition(notice)&Node.DOCUMENT_POSITION_FOLLOWING)notice.after(root);
     if(!document.getElementById('nav-aircon')) {
       const button=make('button','wayon-icon-control'+(isOpen?' on':''));button.id='nav-aircon';button.type='button';button.title='空调加时';button.setAttribute('aria-label','空调加时');button.setAttribute('data-tip','空调加时');button.setAttribute('aria-pressed',String(isOpen));
-      button.innerHTML=iconSvg('<path d="M12 2v20 M3.34 7l17.32 10 M3.34 17L20.66 7 M8 4l4 4 4-4 M8 20l4-4 4 4 M3 11l5-1-1-5 M17 19l-1-5 5-1 M3 13l5 1-1 5 M17 5l-1 5 5 1"/>');
+      button.innerHTML=ICON_AC_DUO;
       button.onclick=()=>openPanel();tabs.append(button);
     }
     if(isOpen){watch(selected);if(lastSnapshot!==JSON.stringify([data()._sess,data()._schedule_status,data()._aircon_schedule]))render();}

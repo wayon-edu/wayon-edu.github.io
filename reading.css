@@ -2181,3 +2181,147 @@ button:disabled {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* =========================================================================
+   Microsoft Word for Mac · Fluent 2 Office Ribbon & A4 Paper Sheet Layer
+   Track 8 Redesign (Canvas #EEF2F7 / Dark #13161B · Word Blue #0F6CBD / #185ABD)
+   ========================================================================= */
+:root {
+  --canvas-light: #eef2f7;
+  --canvas-dark: #13161b;
+  --surface-light: #ffffff;
+  --surface-dark: #1d222b;
+  --surface-subtle-light: #f6f8fb;
+  --surface-subtle-dark: #252b36;
+  --brand-light: #0f6cbd;
+  --brand-hover-light: #115ea3;
+  --brand-subtle-light: rgba(15, 108, 189, 0.10);
+  --brand-subtle-strong-light: rgba(15, 108, 189, 0.18);
+  --hairline-light: rgba(15, 35, 65, 0.08);
+  --hairline-strong-light: rgba(15, 35, 65, 0.14);
+  --shadow-card-light: 0 4px 16px rgba(15, 35, 65, 0.05);
+  --shadow-float-light: 0 3px 10px rgba(15, 35, 65, 0.06);
+  --word-paper-border: #d8e0ea;
+  --word-tab: #185abd;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --word-paper-border: rgba(255, 255, 255, 0.09);
+    --word-tab: #60a5fa;
+  }
+}
+:root[data-theme="dark"] {
+  --word-paper-border: rgba(255, 255, 255, 0.09);
+  --word-tab: #60a5fa;
+}
+
+.site-header {
+  background: var(--canvas);
+  border-bottom: 1px solid var(--hairline);
+}
+.home-back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  color: var(--fg-secondary);
+  text-decoration: none;
+}
+.home-back-btn:hover {
+  background: var(--surface-hover);
+  color: var(--brand);
+}
+.home-back-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Floating Pure-White Word Ribbon Pill Controls */
+.header-controls-row {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  box-shadow: var(--shadow-float-light);
+  padding: 4px 8px;
+  gap: 6px;
+}
+.ribbon-sep {
+  display: inline-block;
+  width: 1px;
+  height: 18px;
+  background: var(--hairline-strong);
+  margin: 0 2px;
+  flex: none;
+}
+
+/* Elevated Word A4 Paper Sheet */
+.passage-card {
+  background: var(--surface);
+  border: 1px solid var(--word-paper-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-card-light);
+}
+
+/* Fluent 2 Study Aid Icons */
+.aid-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.aid-ic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.aid-ic svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+/* Sleek 28px Word Bottom Status Bar */
+.site-footer {
+  height: 28px;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  margin: 18px 0 6px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  font-size: 11.5px;
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+.wf-statusbar-left, .wf-statusbar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.wf-sb-sep {
+  width: 1px;
+  height: 12px;
+  background: var(--hairline-strong);
+}
+
+/* Floating Audio Player Dock Polish */
+.player-dock {
+  background: var(--surface);
+  border-top: 1px solid var(--hairline);
+  box-shadow: 0 -4px 16px rgba(15, 35, 65, 0.06);
+}
+.play-btn {
+  background: #0f6cbd;
+  color: #ffffff;
+}
+.play-btn:hover {
+  background: #115ea3;
+}

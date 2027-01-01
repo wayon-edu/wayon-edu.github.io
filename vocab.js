@@ -10,51 +10,51 @@
   let isDragSelectingWords = false;
   const isMultiBatchPhase = p => p === '补充' || p === '错词';
   const SVG_ICON = {
-    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
-    import: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
-    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
-    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
-    paste: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2.5" width="8" height="4" rx="1"/><path d="M16 4.5h2a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2h2"/><path d="M12 10.5v6m-2.5-2.5L12 16.5l2.5-2.5"/></svg>',
-    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>',
-    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-    checkAll: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13l4 4L15 8.5"/><path d="M10.5 13l4 4L22 9.5"/></svg>',
-    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
-    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-    sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>',
-    reparse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
-    undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
-    batch: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h14"/></svg>',
-    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M18 6l-1 14H7L6 6"/><path d="M10 11v5M14 11v5"/></svg>',
-    folderPlus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10.5v5M9.5 13h5"/></svg>',
-    notePlus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8A2.5 2.5 0 0 1 17.5 16H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z"/><path d="M12 7v5M9.5 9.5h5"/></svg>',
-    move: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6l2 2h10v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M12 14h6M15 11l3 3-3 3"/></svg>',
-    organize: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h7M15 7h5M11 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0zM4 17h3M11 17h9M7 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0z"/></svg>',
-    userMove: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M15.5 12h5.5m-2.5-2.5L21 12l-2.5 2.5"/></svg>',
-    quizAdd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h6M4 6l1.2 1.2L7 5M4 12l1.2 1.2L7 11"/><path d="M18.5 15.5v5M16 18h5"/></svg>',
-    pick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l1.5 1.5L8.5 4.5M11 6h9M4 12l1.5 1.5L8.5 10.5M11 12h9M4 18l1.5 1.5L8.5 16.5M11 18h9"/></svg>',
-    rec: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.6 4.8L18.5 9.5l-4.9 1.7L12 16l-1.6-4.8-4.9-1.7 4.9-1.7z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>',
-    bookAll: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4L3 8.5 12 13l9-4.5z"/><path d="M3 13l9 4.5 9-4.5"/><path d="M3 17.5L12 22l9-4.5"/></svg>',
-    history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#0F6CBD" fill-opacity=".10" stroke="none"/><path d="M12 5v14M5 12h14"/></svg>',
+    import: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="15" width="16" height="5" rx="1.8" fill="#0F6CBD" fill-opacity=".14" stroke="none"/><path d="M12 3.5v11.5m0 0-4-4m4 4 4-4"/><path d="M4 17v1.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V17"/></svg>',
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" fill="#0F6CBD" fill-opacity=".14"/></svg>',
+    paste: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2" fill="#D97706" fill-opacity=".12" stroke="none"/><rect x="8" y="2.5" width="8" height="4" rx="1" fill="#D97706" fill-opacity=".22"/><path d="M16 4.5h2a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2h2"/><path d="M12 10.5v6m-2.5-2.5L12 16.5l2.5-2.5" stroke="#0F6CBD"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2" fill="#0F6CBD" fill-opacity=".12"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#107C41" fill-opacity=".12" stroke="none"/><path d="M6 12.5l4 4L18.5 8"/></svg>',
+    checkAll: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13l4 4L15 8.5" stroke="#107C41"/><path d="M10.5 13l4 4L22 9.5"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4" fill="#0F6CBD" fill-opacity=".15"/><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="#0F6CBD" fill-opacity=".22" stroke="#0F6CBD"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="#D97706" fill-opacity=".28" stroke="#D97706"/></svg>',
+    reparse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="#0F6CBD" fill-opacity=".08" stroke="none"/><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+    undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
+    batch: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="#0F6CBD" fill-opacity=".08" stroke="none"/><path d="M4 6h16M4 12h11M4 18h14"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h12l-1 14H7L6 6z" fill="#D13438" fill-opacity=".12" stroke="none"/><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M18 6l-1 14H7L6 6"/><path d="M10 11v5M14 11v5"/></svg>',
+    folderPlus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#D97706" fill-opacity=".14"/><path d="M12 10.5v5M9.5 13h5" stroke="#107C41"/></svg>',
+    notePlus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8A2.5 2.5 0 0 1 17.5 16H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z" fill="#0F6CBD" fill-opacity=".10"/><path d="M12 7v5M9.5 9.5h5" stroke="#107C41"/></svg>',
+    move: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6l2 2h10v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" fill="#D97706" fill-opacity=".13"/><path d="M12 14h6M15 11l3 3-3 3" stroke="#0F6CBD"/></svg>',
+    organize: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h7M15 7h5M4 17h3M11 17h9"/><circle cx="13" cy="7" r="2" fill="#0F6CBD" fill-opacity=".22"/><circle cx="9" cy="17" r="2" fill="#107C41" fill-opacity=".22"/></svg>',
+    userMove: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="#0F6CBD" fill-opacity=".16"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M15.5 12h5.5m-2.5-2.5L21 12l-2.5 2.5" stroke="#0F6CBD"/></svg>',
+    quizAdd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h6M4 6l1.2 1.2L7 5M4 12l1.2 1.2L7 11"/><path d="M18.5 15.5v5M16 18h5" stroke="#107C41"/></svg>',
+    pick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l1.5 1.5L8.5 4.5M4 12l1.5 1.5L8.5 10.5M4 18l1.5 1.5L8.5 16.5" stroke="#107C41"/><path d="M11 6h9M11 12h9M11 18h9"/></svg>',
+    rec: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.6 4.8L18.5 9.5l-4.9 1.7L12 16l-1.6-4.8-4.9-1.7 4.9-1.7z" fill="#0F6CBD" fill-opacity=".20" stroke="#0F6CBD"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" fill="#D97706" fill-opacity=".25" stroke="#D97706"/></svg>',
+    bookAll: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4L3 8.5 12 13l9-4.5z" fill="#0F6CBD" fill-opacity=".16"/><path d="M3 13l9 4.5 9-4.5"/><path d="M3 17.5L12 22l9-4.5"/></svg>',
+    history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="#0F6CBD" fill-opacity=".09"/><path d="M12 7.5V12l3 2"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M8.5 6.2c0-.9.98-1.45 1.75-.98l8.6 5.3a1.15 1.15 0 0 1 0 1.96l-8.6 5.3c-.77.47-1.75-.08-1.75-.98V6.2z"/></svg>',
-    retryWrong: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/><path d="M12 8v4.5M12 16h.01"/></svg>',
-    again: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
-    view: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>',
-    skip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6.2 6.2l11.6 11.6"/></svg>',
-    dropDraft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/></svg>',
-    speaker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6.5 9H3.5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3L11 19V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.8a9 9 0 0 1 0 12.4"/></svg>',
-    shareLink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
-    portalLink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14.5 14.5 0 0 1 0 18"/><path d="M12 3a14.5 14.5 0 0 0 0 18"/></svg>',
-    library: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v15a2.5 2.5 0 0 0-2.5-2.5H2z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v15a2.5 2.5 0 0 1 2.5-2.5H22z"/></svg>',
-    chevronDown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
-    copyEn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7.5h5.2M4.5 12h4.2M4.5 16.5h5.2M4.5 7.5v9M13.3 16.5v-9l6.2 9v-9"/></svg>',
-    copyZh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="7.5" rx="1.5"/><path d="M12 4.5v15"/></svg>',
-    hideEn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 17.5L12 6.2l4.8 11.3M8.9 13.8h6.2" opacity=".42"/><path d="M4.5 4.5l15 15"/></svg>',
-    hideZh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.8v2.4M6 7.2h12M15.4 7.2c-.9 4.2-3.9 7.6-8.4 9.9M8.6 7.2c1.2 3.7 4.2 7.1 8.6 9.7" opacity=".42"/><path d="M4.5 4.5l15 15"/></svg>',
-    saveDraft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.5h10.5l3.5 3.5v11a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-13.5a1 1 0 0 1 1-1z"/><path d="M8.5 4.5v4.5h6V4.5"/><path d="M8 20v-5.5h8V20"/></svg>',
-    download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4"/><path d="M5 19h14"/></svg>',
-    expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H5a1 1 0 0 0-1 1v3m12-4h3a1 1 0 0 1 1 1v3M4 16v3a1 1 0 0 0 1 1h3m12-4v3a1 1 0 0 1-1 1h-3"/></svg>',
-    image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.5"/><path d="M20.5 15.5l-4.5-4.5-6.5 6.5"/></svg>',
-    shuffle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>',
+    retryWrong: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#D13438" fill-opacity=".10" stroke="none"/><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/><path d="M12 8v4.5M12 16h.01" stroke="#D13438"/></svg>',
+    again: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
+    view: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" fill="#0F6CBD" fill-opacity=".10"/><circle cx="12" cy="12" r="2.8" fill="#0F6CBD" fill-opacity=".22"/></svg>',
+    skip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="#D97706" fill-opacity=".10"/><path d="M6.2 6.2l11.6 11.6"/></svg>',
+    dropDraft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="#D13438" fill-opacity=".10"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5" stroke="#D13438"/></svg>',
+    speaker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6.5 9H3.5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3L11 19V5z" fill="#0F6CBD" fill-opacity=".18"/><path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="#0F6CBD"/><path d="M18.8 5.8a9 9 0 0 1 0 12.4"/></svg>',
+    shareLink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" stroke="#0F6CBD"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+    portalLink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#0F6CBD" fill-opacity=".10"/><path d="M3 12h18"/><path d="M12 3a14.5 14.5 0 0 1 0 18"/><path d="M12 3a14.5 14.5 0 0 0 0 18"/></svg>',
+    library: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v15a2.5 2.5 0 0 0-2.5-2.5H2z" fill="#0F6CBD" fill-opacity=".14"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v15a2.5 2.5 0 0 1 2.5-2.5H22z"/></svg>',
+    chevronDown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+    copyEn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7.5h5.2M4.5 12h4.2M4.5 16.5h5.2M4.5 7.5v9"/><path d="M13.3 16.5v-9l6.2 9v-9" stroke="#0F6CBD"/></svg>',
+    copyZh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="7.5" rx="1.5" fill="#107C41" fill-opacity=".14"/><path d="M12 4.5v15"/></svg>',
+    hideEn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 17.5L12 6.2l4.8 11.3M8.9 13.8h6.2" opacity=".42"/><path d="M4.5 4.5l15 15" stroke="#D13438"/></svg>',
+    hideZh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.8v2.4M6 7.2h12M15.4 7.2c-.9 4.2-3.9 7.6-8.4 9.9M8.6 7.2c1.2 3.7 4.2 7.1 8.6 9.7" opacity=".42"/><path d="M4.5 4.5l15 15" stroke="#D13438"/></svg>',
+    saveDraft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.5h10.5l3.5 3.5v11a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-13.5a1 1 0 0 1 1-1z" fill="#0F6CBD" fill-opacity=".12"/><path d="M8.5 4.5v4.5h6V4.5"/><path d="M8 20v-5.5h8V20" fill="#0F6CBD" fill-opacity=".18"/></svg>',
+    download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4" stroke="#0F6CBD"/><path d="M5 19h14"/></svg>',
+    expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H5a1 1 0 0 0-1 1v3m12-4h3a1 1 0 0 1 1 1v3M4 16v3a1 1 0 0 0 1 1h3m12-4v3a1 1 0 0 1-1 1h-3"/></svg>',
+    image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="#0F6CBD" fill-opacity=".10"/><circle cx="9" cy="10" r="1.5" fill="#D97706" fill-opacity=".35" stroke="#D97706"/><path d="M20.5 15.5l-4.5-4.5-6.5 6.5" stroke="#107C41"/></svg>',
+    shuffle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3" stroke="#0F6CBD"/><path d="M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>',
   };
   const iconBtn = (cls, svg, onclick, label, tip) => {
     const b = make('button', ('wayon-icon-btn fb-icon-btn ' + (cls || '')).trim());
@@ -3955,8 +3955,8 @@
       const lists = {课前: [], 课后: [], 补充: [], 错词: []};
       if (reqMode === 'preview') Object.assign(lists, JSON.parse(localStorage.getItem('wayon-vocab-lists-' + k) || '{}'));
       else if (reqMode === 'cloud') {
-        const {data, error} = await client().from('wayon_vocab_lists').select('phase,items').eq('day', day).eq('student', student);
-        if (error) throw error; for (const r of data) lists[r.phase] = r.items || [];
+        const {data, error} = await vocabDeadline(client().from('wayon_vocab_lists').select('phase,items').eq('day', day).eq('student', student), 8000);
+        if (error) throw error; for (const r of (data || [])) lists[r.phase] = r.items || [];
       }
       for (const p of ['课前', '课后', '补充', '错词']) if (!Array.isArray(lists[p])) lists[p] = [];
       if (activeOwner !== reqOwner || mode !== reqMode) return lists;
@@ -3989,7 +3989,11 @@
     const t = saveTimers.get(k);
     if (t !== undefined) { clearTimeout(t); saveTimers.delete(k); }
     while (flushingByKey.has(k)) {
-      await flushingByKey.get(k).catch(() => {});
+      const prevGate = flushingByKey.get(k);
+      await vocabDeadline(Promise.resolve(prevGate).catch(() => {}), 8500).catch(() => {
+        if (flushingByKey.get(k) === prevGate) flushingByKey.delete(k);
+      });
+      if (flushingByKey.get(k) === prevGate) flushingByKey.delete(k);
     }
     const t2 = saveTimers.get(k);
     if (t2 !== undefined) { clearTimeout(t2); saveTimers.delete(k); }
@@ -4011,7 +4015,7 @@
         const toStore = cached ? {...cached, [phase]: items} : {课前: [], 课后: [], 补充: [], 错词: [], [phase]: items};
         localStorage.setItem('wayon-vocab-lists-' + cacheKey, JSON.stringify(toStore));
       } else if (mode === 'cloud') {
-        const {error} = await client().from('wayon_vocab_lists').upsert({day, student, phase, items}, {onConflict: 'owner_id,day,student,phase'});
+        const {error} = await vocabDeadline(client().from('wayon_vocab_lists').upsert({day, student, phase, items}, {onConflict: 'owner_id,day,student,phase'}), 8000);
         if (error) throw error;
       }
       flash('已保存');
@@ -4337,7 +4341,19 @@
     }
     return out;
   }
+  let _aliasMapCacheRef = null, _aliasMapCacheSig = '', _aliasMapCacheAt = 0, _aliasMapCacheVal = null;
+  const _searchEntryMemo = new WeakMap();
   function buildDataAliasMap() {
+    const raw = pageData();
+    const now = Date.now();
+    let sig = '';
+    try {
+      const keys = Object.keys(raw || {});
+      sig = keys.length + '|' + Object.keys(raw?._plan || {}).length + '|' + Object.keys(raw?._notice || {}).length + '|' + (raw?._chasing?.length || 0);
+      if (_aliasMapCacheVal && _aliasMapCacheRef === raw && _aliasMapCacheSig === sig && (now - _aliasMapCacheAt) < 2000) {
+        return _aliasMapCacheVal;
+      }
+    } catch {}
     const map = new Map();
     const link = tokens => {
       const clean = [...new Set(tokens.map(normSearch).filter(Boolean))];
@@ -4350,10 +4366,13 @@
     };
     PERSON_ALIAS_GROUPS.forEach(link);
     try {
-      const raw = pageData();
+      const seenRaw = new Set();
       const visit = v => {
-        if (typeof v !== 'string' || !v.trim() || parts(v).length !== 1) return;
-        link(expandPersonAliases(v));
+        if (typeof v !== 'string') return;
+        const t = v.trim();
+        if (!t || seenRaw.has(t) || parts(t).length !== 1) return;
+        seenRaw.add(t);
+        link(expandPersonAliases(t));
       };
       for (const [k, val] of Object.entries(raw || {})) {
         if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(val)) val.forEach(r => { visit(r?.[0]); visit(r?.[4]); });
@@ -4362,10 +4381,21 @@
       Object.values(raw?._notice || {}).forEach(arr => Array.isArray(arr) && arr.forEach(r => visit(r?.[0])));
       (raw?._chasing || []).forEach(r => { visit(r?.name); visit(r?.task_title); });
     } catch {}
+    _aliasMapCacheRef = raw;
+    _aliasMapCacheSig = sig;
+    _aliasMapCacheAt = now;
+    _aliasMapCacheVal = map;
     return map;
   }
   function buildLearnerSearchEntry(label, extraTexts = [], aliasMap = null) {
     const map = aliasMap || buildDataAliasMap();
+    const canMemo = !extraTexts || extraTexts.length === 0;
+    const memoKey = String(label || '');
+    if (canMemo && map) {
+      const bucket = _searchEntryMemo.get(map);
+      const hit = bucket?.get(memoKey);
+      if (hit) return hit;
+    }
     const primary = new Set(), all = new Set();
     const pushToken = (tok, isPrimary = false) => {
       const n = normSearch(tok);
@@ -4385,8 +4415,14 @@
         for (const sib of (map.get(normSearch(a)) || [])) pushToken(sib, single);
       }
     }
-    for (const ex of extraTexts) pushToken(ex, false);
-    return { rawLower: normSearch(label), primary, haystack: [...all].join('\n') };
+    for (const ex of (extraTexts || [])) pushToken(ex, false);
+    const built = { rawLower: normSearch(label), primary, haystack: [...all].join('\n') };
+    if (canMemo && map) {
+      let bucket = _searchEntryMemo.get(map);
+      if (!bucket) { bucket = new Map(); _searchEntryMemo.set(map, bucket); }
+      bucket.set(memoKey, built);
+    }
+    return built;
   }
   function matchStudentSearch(entry, rawQuery) {
     const q = normSearch(rawQuery);
@@ -5318,19 +5354,39 @@
     .fb-vrow-sentence-sub{display:flex;flex-direction:column;gap:2px}
     .fb-vrow.fb-vrow-table .fb-vrow-prof{justify-content:flex-end}
     .fb-vrow.fb-vrow-table .fb-vrow-acts{justify-content:flex-end}
-    .vx-dispatch-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-    .vx-dispatch-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0 8px}
+    .vx-dispatch-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+    .vx-dispatch-days-wrap{display:flex;flex-direction:column;gap:7px;padding:9px 11px;margin:0 0 9px;border:1px solid var(--line);border-radius:var(--wayon-r-inner,10px);background:color-mix(in srgb,var(--code-bg) 42%,var(--card))}
+    .vx-dispatch-days-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .vx-dispatch-days-title{font-size:12px;font-weight:650;color:var(--fg);display:inline-flex;align-items:center;gap:6px}
+    .vx-dispatch-days-hint{font-size:11.5px;color:var(--muted)}
+    .vx-dispatch-days{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .vx-day-chip{display:inline-flex;align-items:center;gap:5px;height:29px;padding:0 10px;border:1px solid var(--line-strong,var(--line));border-radius:7px;background:var(--card);color:var(--fg);font:inherit;font-size:12px;font-weight:550;cursor:pointer;user-select:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),border-color .14s,background-color .14s,color .14s}
+    .vx-day-chip:hover{border-color:#0F6CBD;background:color-mix(in srgb,#0F6CBD 6%,var(--card))}
+    .vx-day-chip:active,.vx-dispatch-add-day:active,.vx-dispatch-mode-btn:active{transform:scale(.97)}
+    .vx-day-chip.on{border-color:#0F6CBD;background:color-mix(in srgb,#0F6CBD 12%,var(--card));color:#0F6CBD;font-weight:650;box-shadow:inset 0 0 0 1px color-mix(in srgb,#0F6CBD 28%,transparent)}
+    .vx-day-chip .vx-day-dot{width:6px;height:6px;border-radius:50%;background:#0F6CBD;opacity:.75;flex:none}
+    .vx-day-chip.on .vx-day-dot{background:#0F6CBD;opacity:1}
+    .vx-day-chip.vx-day-reset{border-style:dashed;color:var(--muted);font-weight:500;padding:0 8px}
+    .vx-day-chip.vx-day-reset:hover{color:#0F6CBD;border-color:#0F6CBD}
+    .vx-dispatch-add-day{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 10px;border:1px solid var(--line-strong,var(--line));border-radius:8px;background:var(--card);color:#0F6CBD;font:inherit;font-size:12px;font-weight:600;cursor:pointer;flex:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),border-color .14s,background-color .14s}
+    .vx-dispatch-add-day:hover{border-color:#0F6CBD;background:color-mix(in srgb,#0F6CBD 8%,var(--card))}
+    .vx-dispatch-multiday{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed var(--line)}
+    .vx-dispatch-mode-seg{display:inline-flex;align-items:center;padding:2px;border-radius:8px;background:var(--code-bg);border:1px solid var(--line);flex:none}
+    .vx-dispatch-mode-btn{height:26px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color .14s,color .14s}
+    .vx-dispatch-mode-btn.on{background:var(--card);color:#0F6CBD;box-shadow:0 1px 2px rgba(15,23,42,.08)}
+    .vx-dispatch-mode-meta{font-size:11.5px;color:var(--muted);line-height:1.45;min-width:0;flex:1 1 180px}
+    .vx-dispatch-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
     .vx-dispatch-bar .fb-search{flex:1 1 170px;min-width:140px;height:32px;min-height:32px;padding:0 11px;font-size:13px}
-    .vx-dispatch-list{display:flex;flex-direction:column;gap:4px;max-height:min(46vh,360px);overflow:auto;padding:2px 1px}
+    .vx-dispatch-list{display:flex;flex-direction:column;gap:4px;max-height:min(42vh,330px);overflow:auto;padding:2px 1px}
     .vx-dispatch-sec{font-size:11.5px;font-weight:650;color:var(--muted);padding:6px 4px 2px;letter-spacing:.01em}
-    .vx-dispatch-row{display:flex;align-items:center;gap:10px;padding:8px 11px;border:1px solid var(--line);border-radius:var(--wayon-r-inner,12px);background:var(--card);cursor:pointer;transition:border-color .14s,background-color .14s}
-    .vx-dispatch-row:hover{border-color:color-mix(in srgb,var(--wayon-ink,#18181b) 32%,var(--line))}
-    .vx-dispatch-row.is-picked{border-color:var(--wayon-ink,#18181b);background:color-mix(in srgb,var(--wayon-ink,#18181b) 5%,var(--card))}
-    .vx-dispatch-row input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--wayon-ink,#18181b);cursor:pointer;flex:none}
+    .vx-dispatch-row{display:flex;align-items:center;gap:10px;padding:8px 11px;border:1px solid var(--line);border-radius:var(--wayon-r-inner,10px);background:var(--card);cursor:pointer;transition:border-color .14s,background-color .14s}
+    .vx-dispatch-row:hover{border-color:color-mix(in srgb,#0F6CBD 42%,var(--line))}
+    .vx-dispatch-row.is-picked{border-color:#0F6CBD;background:color-mix(in srgb,#0F6CBD 6%,var(--card))}
+    .vx-dispatch-row input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:#0F6CBD;cursor:pointer;flex:none}
     .vx-dispatch-name{font-size:14px;font-weight:600;color:var(--fg);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .vx-dispatch-badges{margin-left:auto;display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
     .vx-dispatch-badges .fb-pill{font-size:11px;padding:2px 7px}
-    .fb-pill.cur{background:color-mix(in srgb,var(--wayon-ink,#18181b) 10%,var(--code-bg));color:var(--fg)}
+    .fb-pill.cur{background:color-mix(in srgb,#0F6CBD 11%,var(--code-bg));color:#0F6CBD}
     .vx-dispatch-date{height:32px;min-height:32px;padding:0 10px;font-size:12.5px;width:136px;flex:none}
     .vx-dispatch-sync-wrap{display:flex;align-items:center;gap:8px;padding:8px 11px;margin:2px 0 8px;border:1px solid var(--line);border-radius:var(--wayon-r-inner,12px);background:color-mix(in srgb,var(--code-bg) 52%,var(--card));font-size:12.5px;color:var(--fg);cursor:pointer;user-select:none}
     .vx-dispatch-sync-wrap input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--wayon-ink,#18181b);cursor:pointer;flex:none}
@@ -5653,6 +5709,262 @@
       .vq-wrong-row:hover .vq-wrong-row-acts,.vq-wrong-row:focus-within .vq-wrong-row-acts,.vq-wrong-row:has([data-speaking="1"]) .vq-wrong-row-acts{opacity:1;pointer-events:auto}
     }
     @media(max-width:599px){.vx-overlay{padding:0;align-items:stretch}.vx-box{max-height:100dvh;border-radius:0}.vq-item span{max-width:8em}.fb-cal-pop{right:0;width:min(280px,calc(100vw - 32px))}}
+
+    /* === Microsoft Word for Mac (Fluent 2 Office Ribbon & Backstage) — Track 4 === */
+    #feedback-panel,#library-panel{
+      --w-mica:#EEF2F7;
+      --w-ribbon:#FFFFFF;
+      --w-border:rgba(15,35,65,0.08);
+      --w-divider:#DCE2EC;
+      --w-blue:#0F6CBD;
+      --w-blue-hover:#115EA3;
+      --w-underline:#185ABD;
+      --w-tint:#EBF3FC;
+      --w-zebra:#F7F9FC;
+      --w-green:#107C41;
+      --w-danger:#D13438;
+      --w-ink:#111827;
+      --w-shadow:0 3px 10px rgba(15,35,65,0.06);
+      --wayon-ink:var(--w-blue);
+      --wayon-ink-hover:var(--w-blue-hover);
+      --wayon-ink-fg:#FFFFFF;
+      --done-dark:var(--w-green);
+      --bad-dark:var(--w-danger);
+    }
+    /* Floating white Office Ribbon topbar */
+    #feedback-panel .fb-head.fb-topbar,
+    #library-panel .fb-head.fb-topbar{
+      background:var(--w-ribbon,#FFFFFF);
+      border:1px solid var(--w-border,rgba(15,35,65,0.08));
+      border-radius:14px;
+      box-shadow:var(--w-shadow,0 3px 10px rgba(15,35,65,0.06));
+      backdrop-filter:none;
+      -webkit-backdrop-filter:none;
+      padding:8px 12px;
+    }
+    /* Vertical 1px group dividers between Ribbon clusters */
+    .fb-subj-sep,
+    #feedback-panel .fb-topbar-sep,
+    #library-panel .fb-topbar-sep{
+      width:1px;
+      height:20px;
+      background:var(--w-divider,#DCE2EC);
+      margin:0 4px;
+      flex:none;
+    }
+    /* Microsoft Word Underline Tabs (zero bulky box fills) */
+    #feedback-panel .fb-tabs,
+    #library-panel .fb-tabs,
+    .vq-bar .vq-tabs,
+    .vx-picker-bar .fb-tabs{
+      background:transparent!important;
+      border:0!important;
+      border-bottom:1px solid var(--w-divider,#DCE2EC)!important;
+      border-radius:0!important;
+      padding:0!important;
+      gap:16px!important;
+      box-shadow:none!important;
+    }
+    #feedback-panel .fb-tabs button,
+    #library-panel .fb-tabs button,
+    .vq-bar .vq-tabs button,
+    .vx-picker-bar .fb-tabs button{
+      position:relative;
+      background:transparent!important;
+      border:0!important;
+      border-radius:0!important;
+      box-shadow:none!important;
+      padding:0 2px 6px!important;
+      min-height:32px;
+      height:32px;
+      color:#4B5563;
+      font-weight:500;
+      transition:color .14s ease,transform .1s ease;
+    }
+    #feedback-panel .fb-tabs button:hover,
+    #library-panel .fb-tabs button:hover,
+    .vq-bar .vq-tabs button:hover,
+    .vx-picker-bar .fb-tabs button:hover{
+      color:var(--w-ink,#111827);
+    }
+    #feedback-panel .fb-tabs button.on,
+    #library-panel .fb-tabs button.on,
+    .vq-bar .vq-tabs button.on,
+    .vx-picker-bar .fb-tabs button.on{
+      color:var(--w-ink,#111827)!important;
+      font-weight:700!important;
+      background:transparent!important;
+      box-shadow:none!important;
+    }
+    #feedback-panel .fb-tabs button.on::after,
+    #library-panel .fb-tabs button.on::after,
+    .vq-bar .vq-tabs button.on::after,
+    .vx-picker-bar .fb-tabs button.on::after{
+      content:'';
+      position:absolute;
+      left:0;
+      right:0;
+      bottom:-1px;
+      height:2.5px;
+      border-radius:999px;
+      background:var(--w-underline,#185ABD);
+    }
+    /* Sub-tabs underline alignment */
+    .fb-vocab-filters .fb-btn.on::after{
+      height:2.5px;
+      border-radius:999px;
+      background:var(--w-underline,#185ABD);
+    }
+    .fb-vocab-subjects .fb-btn.on{
+      background:var(--w-blue,#0F6CBD);
+      border-color:var(--w-blue,#0F6CBD);
+      color:#FFFFFF;
+    }
+    /* Preserve quiz pending/done semantic cues without boxy fills */
+    .vq-bar .vq-tabs button[data-quiz-state="pending"]{color:var(--w-danger,#D13438)!important;background:transparent!important}
+    .vq-bar .vq-tabs button[data-quiz-state="done"]{color:var(--w-green,#107C41)!important;background:transparent!important}
+    .vq-bar .vq-tabs button.on[data-quiz-state="pending"]::after{background:var(--w-danger,#D13438)}
+    .vq-bar .vq-tabs button.on[data-quiz-state="done"]::after{background:var(--w-green,#107C41)}
+    /* Word Blue primary buttons, active tint, emerald & danger */
+    #feedback-panel .fb-btn.pri,
+    #library-panel .fb-btn.pri,
+    .vq-card .fb-btn.pri,
+    .fb-stage-acts .fb-btn.pri,
+    .vq-mount-card-acts .fb-btn.pri,
+    #feedback-panel .fb-icon-btn.pri,
+    #library-panel .fb-icon-btn.pri,
+    .vq-card .fb-icon-btn.pri{
+      background:var(--w-blue,#0F6CBD)!important;
+      border-color:var(--w-blue,#0F6CBD)!important;
+      color:#FFFFFF!important;
+      box-shadow:0 2px 6px rgba(15,108,189,0.20)!important;
+    }
+    #feedback-panel .fb-btn.pri:hover:not(:disabled),
+    #library-panel .fb-btn.pri:hover:not(:disabled),
+    .vq-card .fb-btn.pri:hover:not(:disabled),
+    .fb-stage-acts .fb-btn.pri:hover:not(:disabled),
+    .vq-mount-card-acts .fb-btn.pri:hover:not(:disabled),
+    #feedback-panel .fb-icon-btn.pri:hover:not(:disabled),
+    #library-panel .fb-icon-btn.pri:hover:not(:disabled),
+    .vq-card .fb-icon-btn.pri:hover:not(:disabled){
+      background:var(--w-blue-hover,#115EA3)!important;
+      border-color:var(--w-blue-hover,#115EA3)!important;
+    }
+    #feedback-panel .fb-btn.pri svg *,
+    #library-panel .fb-btn.pri svg *,
+    #feedback-panel .fb-icon-btn.pri svg *,
+    #library-panel .fb-icon-btn.pri svg *{
+      stroke:currentColor;
+    }
+    #feedback-panel .fb-btn.danger,
+    #library-panel .fb-btn.danger,
+    .vq-card .fb-btn.danger{
+      background:var(--w-danger,#D13438)!important;
+      border-color:var(--w-danger,#D13438)!important;
+      color:#FFFFFF!important;
+    }
+    /* Tactile press feedback */
+    #feedback-panel .fb-btn:active:not(:disabled),
+    #library-panel .fb-btn:active:not(:disabled),
+    .vq-card .fb-btn:active:not(:disabled),
+    .vq-wrong-pill:active:not(:disabled),
+    .vq-check:active:not(:disabled){
+      transform:scale(0.98);
+    }
+    /* Word Cards & Mica Rail */
+    .fb-card,
+    .fb-lesson,
+    .qgroup.vq-card,
+    .ux-plan-quiz .qgroup.vq-card,
+    .fb-vocab-list{
+      background:#FFFFFF;
+      border:1px solid rgba(15,35,65,0.08);
+      border-radius:14px;
+      box-shadow:0 3px 10px rgba(15,35,65,0.05);
+    }
+    .fb-recite-rail{
+      background:var(--w-mica,#EEF2F7);
+      border:1px solid rgba(15,35,65,0.08);
+      border-radius:14px;
+    }
+    .fb-rail-item:hover,
+    .fb-topbar .fb-date-pill:hover,
+    .fb-topbar .fb-date-pill[aria-expanded="true"],
+    .fb-icon-btn:hover:not(:disabled){
+      background:var(--w-tint,#EBF3FC)!important;
+    }
+    .fb-rail-item.on,
+    .fb-rail-item[aria-current="true"]{
+      background:var(--w-tint,#EBF3FC);
+      border-color:rgba(15,108,189,0.28);
+    }
+    /* Preserve red-dot monthly audit indicators for missing feedback */
+    .fb-date-pill .fb-date-dot,
+    .fb-cal-dot{
+      background:#D13438!important;
+    }
+    .fb-cal-day.is-selected{
+      background:var(--w-blue,#0F6CBD)!important;
+      color:#FFFFFF!important;
+    }
+    /* Zebra-striped Word table / list rows */
+    .fb-vocab-list .vx-row,
+    .vq-items .vx-row,
+    .ux-plan-quiz .vx-row{
+      border-radius:8px;
+      transition:background-color .12s ease;
+    }
+    .fb-vocab-list .vx-row:nth-child(odd),
+    .vq-items .vx-row:nth-child(odd),
+    .ux-plan-quiz .vx-row:nth-child(odd){
+      background:#F7F9FC;
+    }
+    .fb-vocab-list .vx-row:nth-child(even),
+    .vq-items .vx-row:nth-child(even),
+    .ux-plan-quiz .vx-row:nth-child(even){
+      background:#FFFFFF;
+    }
+    .fb-vocab-list .vx-row:hover,
+    .vq-items .vx-row:hover,
+    .ux-plan-quiz .vx-row:hover{
+      background:#EBF3FC;
+    }
+    .fb-entry.fb-lesson:nth-child(odd){background:#F7F9FC}
+    .fb-entry.fb-lesson:nth-child(even){background:#FFFFFF}
+    .fb-entry.fb-lesson:hover{background:#EBF3FC}
+    /* Dark mode harmony for Word Fluent 2 tokens */
+    :root[data-theme="dark"] #feedback-panel,
+    :root[data-theme="dark"] #library-panel{
+      --w-mica:#1E242D;
+      --w-ribbon:#252C37;
+      --w-border:rgba(255,255,255,0.10);
+      --w-divider:rgba(255,255,255,0.12);
+      --w-blue:#479EF5;
+      --w-blue-hover:#62ABF5;
+      --w-underline:#479EF5;
+      --w-tint:rgba(71,158,245,0.16);
+      --w-zebra:rgba(255,255,255,0.03);
+      --w-ink:#F3F4F6;
+      --w-shadow:0 4px 14px rgba(0,0,0,0.35);
+    }
+    :root[data-theme="dark"] #feedback-panel .fb-card,
+    :root[data-theme="dark"] #library-panel .fb-card,
+    :root[data-theme="dark"] .qgroup.vq-card,
+    :root[data-theme="dark"] .fb-vocab-list,
+    :root[data-theme="dark"] .fb-entry.fb-lesson{
+      background:var(--w-ribbon,#252C37);
+      border-color:var(--w-border);
+    }
+    :root[data-theme="dark"] .fb-vocab-list .vx-row:nth-child(odd),
+    :root[data-theme="dark"] .vq-items .vx-row:nth-child(odd),
+    :root[data-theme="dark"] .fb-entry.fb-lesson:nth-child(odd){
+      background:var(--w-zebra);
+    }
+    :root[data-theme="dark"] #feedback-panel .fb-tabs button,
+    :root[data-theme="dark"] #library-panel .fb-tabs button,
+    :root[data-theme="dark"] .vq-bar .vq-tabs button{
+      color:#9CA3AF;
+    }
   `; document.head.append(style);
   let toastTimer = 0;
   function flash(text, bad) {
@@ -8848,20 +9160,70 @@
     }
     return pairs;
   }
-  function collectTodayDispatchCandidates(day, primaryLearner, studentDisplay) {
+  function splitDispatchRowsAcrossDays(items, sortedDays) {
+    const list = Array.isArray(items) ? items : [];
+    const days = Array.isArray(sortedDays) ? sortedDays : [];
+    if (!days.length) return [];
+    if (days.length === 1) return [{day: days[0], items: list.slice()}];
+    const total = list.length;
+    const k = days.length;
+    const base = Math.floor(total / k);
+    const rem = total % k;
+    const out = [];
+    let offset = 0;
+    for (let i = 0; i < k; i++) {
+      const cnt = base + (i < rem ? 1 : 0);
+      const slice = cnt > 0 ? list.slice(offset, offset + cnt) : [];
+      offset += cnt;
+      out.push({day: days[i], items: slice});
+    }
+    return out;
+  }
+  function dispatchWeekdayLabel(d, baseToday) {
+    if (!d) return '';
+    if (d === baseToday) return '今天 ' + md(d);
+    if (d === addDays(baseToday, 1)) return '明天 ' + md(d);
+    if (d === addDays(baseToday, 2)) return '后天 ' + md(d);
+    const t = new Date(d + 'T12:00:00Z');
+    const wk = Number.isNaN(t.getTime()) ? '' : (' 周' + '日一二三四五六'[t.getUTCDay()]);
+    return md(d) + wk;
+  }
+  function collectTodayDispatchCandidates(dayOrDays, primaryLearner, studentDisplay) {
+    const daysList = (Array.isArray(dayOrDays) ? dayOrDays : [dayOrDays]).filter(Boolean);
+    const primaryDay = daysList[0] || curDay();
     const data = pageData();
-    const scheduled = scheduledQuizSet(day);
-    const extraMap = readQuizExtra(day);
+    const scheduledUnion = new Set();
+    const mergedExtraMap = {};
+    for (const d of daysList) {
+      for (const s of scheduledQuizSet(d)) scheduledUnion.add(s);
+      Object.assign(mergedExtraMap, readQuizExtra(d));
+    }
     const aliasMap = buildDataAliasMap();
     const byKey = new Map();
+    const entriesList = [];
+    const splitMemo = new Map();
+    const splitNames = raw => {
+      const key = String(raw || '').trim();
+      if (!key) return [];
+      const cached = splitMemo.get(key);
+      if (cached) return cached;
+      const mems = canonicalMemberList(key, {sort: false});
+      const res = mems.length ? mems : key.split(LEARNER_SPLIT_RE).map(x => displayStudent(x)).filter(Boolean);
+      splitMemo.set(key, res);
+      return res;
+    };
     const ensure = rawName => {
-      const clean = canonicalQuizStudent(rawName, scheduled, extraMap) || displayStudent(rawName);
+      const clean = canonicalQuizStudent(rawName, scheduledUnion, mergedExtraMap) || displayStudent(rawName);
       if (!clean) return null;
       const k = normSearch(clean);
       let hit = byKey.get(k);
       if (!hit) {
-        const dup = [...byKey.values()].find(e => sameSinglePerson(e.name, clean));
-        if (dup) return dup;
+        for (let i = 0; i < entriesList.length; i++) {
+          if (sameSinglePerson(entriesList[i].name, clean)) {
+            byKey.set(k, entriesList[i]);
+            return entriesList[i];
+          }
+        }
         hit = {
           key: k,
           name: clean,
@@ -8871,19 +9233,44 @@
           isExtra: false,
           currentRank: 9999,
           classTimes: new Set(),
+          daySchedules: new Map(),
           extraReason: '',
           searchEntry: buildLearnerSearchEntry(clean, [], aliasMap),
         };
         byKey.set(k, hit);
+        entriesList.push(hit);
       } else if (hit.name === hit.name.toLowerCase() && clean !== clean.toLowerCase()) {
         hit.name = clean;
       }
       return hit;
     };
-    const splitNames = raw => {
-      const mems = canonicalMemberList(raw, {sort: false});
-      if (mems.length) return mems;
-      return String(raw || '').split(LEARNER_SPLIT_RE).map(x => displayStudent(x)).filter(Boolean);
+    const markDaySchedule = (entry, d, kind, detail) => {
+      if (!entry || !d) return;
+      let ds = entry.daySchedules.get(d);
+      if (!ds) {
+        ds = {isClass: false, isStudy: false, isExtra: false, classTimes: new Set(), extraReason: ''};
+        entry.daySchedules.set(d, ds);
+      }
+      if (kind === 'study') {
+        entry.isStudy = true;
+        ds.isStudy = true;
+      } else if (kind === 'class') {
+        entry.isClass = true;
+        ds.isClass = true;
+        if (detail) {
+          ds.classTimes.add(detail);
+          if (d === primaryDay || daysList.length === 1) entry.classTimes.add(detail);
+        }
+      } else if (kind === 'extra') {
+        if (!ds.isClass && !ds.isStudy) {
+          ds.isExtra = true;
+          ds.extraReason = detail || '抽背';
+        }
+        if (!entry.isClass && !entry.isStudy) {
+          entry.isExtra = true;
+          if (!entry.extraReason) entry.extraReason = detail || (d === curDay() ? '今日抽背' : (md(d) + ' 抽背'));
+        }
+      }
     };
     // 1. Current folder's students (prioritized at top, preserving folder display order)
     splitNames(studentDisplay || primaryLearner).forEach((m, idx) => {
@@ -8894,71 +9281,64 @@
       const e = ensure(m);
       if (e) { e.isCurrent = true; if (idx + 100 < e.currentRank) e.currentRank = idx + 100; }
     });
-    // 2. Today's scheduled classes & self-study rows in DATA[day] / _sess[day] / quizRows / studyCardsFor
-    try {
-      if (typeof quizRows === 'function') {
-        for (const r of (quizRows(data?.[day] || []) || [])) {
-          const slot = String(r?.[1] || '').trim();
-          const isSt = /自习/.test(slot);
-          splitNames(r?.[0]).forEach(m => {
-            const e = ensure(m);
-            if (!e) return;
-            if (isSt) e.isStudy = true;
-            else { e.isClass = true; if (slot) e.classTimes.add(slot); }
-          });
+    // 2. Scheduled classes & self-study rows across selected target day(s)
+    for (const day of daysList) {
+      try {
+        if (typeof quizRows === 'function') {
+          for (const r of (quizRows(data?.[day] || []) || [])) {
+            const slot = String(r?.[1] || '').trim();
+            const isSt = /自习/.test(slot);
+            splitNames(r?.[0]).forEach(m => markDaySchedule(ensure(m), day, isSt ? 'study' : 'class', slot));
+          }
         }
+      } catch {}
+      for (const r of (Array.isArray(data?.[day]) ? data[day] : [])) {
+        const slot = String(r?.[1] || '').trim();
+        const isSt = /自习/.test(slot);
+        splitNames(r?.[0]).forEach(m => markDaySchedule(ensure(m), day, isSt ? 'study' : 'class', slot));
       }
-    } catch {}
-    for (const r of (Array.isArray(data?.[day]) ? data[day] : [])) {
-      const slot = String(r?.[1] || '').trim();
-      const isSt = /自习/.test(slot);
-      splitNames(r?.[0]).forEach(m => {
-        const e = ensure(m);
-        if (!e) return;
-        if (isSt) e.isStudy = true;
-        else { e.isClass = true; if (slot) e.classTimes.add(slot); }
-      });
+      for (const s of (Array.isArray(data?._sess?.[day]) ? data._sess[day] : [])) {
+        if (!Array.isArray(s) || !s[0]) continue;
+        if (s[4] === '线上') continue;
+        const slot = String(s[1] || '').trim();
+        const isSt = /自习/.test(slot) || /自习/.test(String(s[2] || ''));
+        splitNames(s[0]).forEach(m => markDaySchedule(ensure(m), day, isSt ? 'study' : 'class', slot));
+      }
+      for (const card of studyCardsFor(day)) {
+        splitNames(card?.studentName).forEach(m => markDaySchedule(ensure(m), day, 'study', ''));
+      }
+      for (const ex of extraQuizStudents(day)) {
+        markDaySchedule(ensure(ex.student), day, 'extra', ex.reason || (day === curDay() ? '今日抽背' : (md(day) + ' 抽背')));
+      }
     }
-    for (const s of (Array.isArray(data?._sess?.[day]) ? data._sess[day] : [])) {
-      if (!Array.isArray(s) || !s[0]) continue;
-      if (s[4] === '线上') continue;
-      const slot = String(s[1] || '').trim();
-      const isSt = /自习/.test(slot) || /自习/.test(String(s[2] || ''));
-      splitNames(s[0]).forEach(m => {
-        const e = ensure(m);
-        if (!e) return;
-        if (isSt) e.isStudy = true;
-        else { e.isClass = true; if (slot) e.classTimes.add(slot); }
-      });
-    }
-    for (const card of studyCardsFor(day)) {
-      splitNames(card?.studentName).forEach(m => {
-        const e = ensure(m);
-        if (e) e.isStudy = true;
-      });
-    }
-    for (const ex of extraQuizStudents(day)) {
-      const e = ensure(ex.student);
-      if (e && !e.isClass && !e.isStudy) { e.isExtra = true; e.extraReason = ex.reason || '今日抽背'; }
-    }
-    // 3. Remaining learners across vocab bank, cached words, and all scheduled days in DATA
+    // 3. Deduplicate raw learner strings FIRST (O(unique_learners) instead of O(all_vocab_words))
+    const rawLearnerPool = new Set();
     for (const b of allLearners()) {
-      splitNames(b).forEach(m => ensure(m));
+      if (b) rawLearnerPool.add(b);
     }
     if (Array.isArray(allVocabCache)) {
-      for (const w of allVocabCache) {
-        if (w && !w.archived && w.learner) splitNames(w.learner).forEach(m => ensure(m));
+      for (let i = 0; i < allVocabCache.length; i++) {
+        const w = allVocabCache[i];
+        if (w && !w.archived && w.learner) rawLearnerPool.add(w.learner);
       }
     }
     for (const [k, rows] of Object.entries(data || {})) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !Array.isArray(rows)) continue;
-      rows.forEach(r => splitNames(r?.[0]).forEach(m => ensure(m)));
+      for (let i = 0; i < rows.length; i++) {
+        if (rows[i]?.[0]) rawLearnerPool.add(rows[i][0]);
+      }
     }
     for (const rows of Object.values(data?._sess || {})) {
       if (!Array.isArray(rows)) continue;
-      rows.forEach(s => { if (Array.isArray(s) && s[0]) splitNames(s[0]).forEach(m => ensure(m)); });
+      for (let i = 0; i < rows.length; i++) {
+        const s = rows[i];
+        if (Array.isArray(s) && s[0]) rawLearnerPool.add(s[0]);
+      }
     }
-    const all = [...byKey.values()];
+    for (const rawL of rawLearnerPool) {
+      splitNames(rawL).forEach(m => ensure(m));
+    }
+    const all = entriesList.slice();
     all.sort((a, b) => {
       if (a.isCurrent !== b.isCurrent) return a.isCurrent ? -1 : 1;
       const aToday = a.isClass || a.isStudy || a.isExtra;
@@ -8972,23 +9352,37 @@
     return all;
   }
   async function openAddToTodayQuizModal(studentDisplay, primaryLearner, selectedRows, opts = {}) {
-    if (!selectedRows.length) return;
-    let targetDay = opts.day || curDay();
-    const titleSuffix = opts.lessonLabel ? (' · ' + opts.lessonLabel) : (studentDisplay ? (' · ' + studentDisplay) : '');
-    const o = overlay('派发今日抽背' + titleSuffix);
-    if (!index && (mode === 'cloud' || mode === 'preview' || mode === 'pending')) {
-      try { await ready(); if ((mode === 'cloud' || mode === 'preview') && !index) await lessonIndex(); } catch {}
+    if (!Array.isArray(selectedRows) || !selectedRows.length) return;
+    // Prevent duplicate stacked dispatch modals or re-entrant clicks while submitting
+    const existingDispatch = document.querySelector?.('.vx-overlay.vx-dispatch-overlay');
+    if (existingDispatch) {
+      if (existingDispatch.dataset?.submitting === '1') return;
+      existingDispatch.querySelector?.('.vx-close')?.click?.();
+      if (existingDispatch.parentNode) existingDispatch.remove();
     }
+    const baseToday = curDay();
+    let targetDay = opts.day || baseToday;
+    const initDays = (Array.isArray(opts.days) ? opts.days : [targetDay]).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')));
+    const selectedDays = new Set(initDays.length ? initDays : [targetDay]);
+    const getSortedDays = () => [...selectedDays].sort();
+    targetDay = getSortedDays()[0] || baseToday;
+    let multiMode = opts.multiMode === 'split' ? 'split' : 'same';
+
+    const titleSuffix = opts.lessonLabel ? (' · ' + opts.lessonLabel) : (studentDisplay ? (' · ' + studentDisplay) : '');
+    const o = overlay('派发抽背' + titleSuffix);
+    o.ov.classList.add('vx-dispatch-overlay');
+
     const customAdded = [];
-    const buildCandidatesForDay = d => {
-      const base = collectTodayDispatchCandidates(d, primaryLearner, studentDisplay);
+    const buildCandidatesForSelection = () => {
+      const days = getSortedDays();
+      const base = collectTodayDispatchCandidates(days.length === 1 ? days[0] : days, primaryLearner, studentDisplay);
       const seen = new Set(base.map(c => c.key));
       for (const ca of customAdded) {
         if (!seen.has(ca.key)) { base.push(ca); seen.add(ca.key); }
       }
       return base;
     };
-    let candidates = buildCandidatesForDay(targetDay);
+    let candidates = buildCandidatesForSelection();
     const getCurCandidates = () => candidates.filter(c => c.isCurrent);
     const getTodayCandidates = () => candidates.filter(c => c.isClass || c.isStudy);
     const curCandidatesInit = getCurCandidates();
@@ -9011,10 +9405,133 @@
     dayIn.className = 'fb-search vx-dispatch-date';
     dayIn.value = targetDay;
     dayIn.setAttribute('aria-label', '派发日期');
-    dayIn.dataset.tip = '选择派发到哪一天的抽背清单';
-    dayIn.title = '选择派发到哪一天的抽背清单';
+    dayIn.dataset.tip = '切换单日或选定新日期加入多日派发';
+    dayIn.title = '切换单日或选定新日期加入多日派发';
+    const addDayBtn = btnSpan('vx-dispatch-add-day', '+ 加日期', () => {
+      const sorted = getSortedDays();
+      let candidateDay = /^\d{4}-\d{2}-\d{2}$/.test(dayIn.value || '') ? dayIn.value : '';
+      if (!candidateDay || selectedDays.has(candidateDay)) {
+        let cursor = sorted[sorted.length - 1] || baseToday;
+        for (let step = 1; step <= 30; step++) {
+          const nextD = addDays(cursor, step);
+          if (!selectedDays.has(nextD)) { candidateDay = nextD; break; }
+        }
+      }
+      if (candidateDay) {
+        selectedDays.add(candidateDay);
+        dayIn.value = candidateDay;
+        refreshDaysAndCandidates();
+      }
+    });
+    addDayBtn.dataset.tip = '把左侧日期（或顺延下一天）加入多日派发';
+    addDayBtn.title = '把左侧日期（或顺延下一天）加入多日派发';
     const wordInfo = make('span', 'fb-pill', '共 ' + selectedRows.length + ' 词');
-    topRow.append(tabs, dayIn, wordInfo);
+    topRow.append(tabs, dayIn, addDayBtn, wordInfo);
+
+    // Multi-day quick chip selector + allocation mode (每日同批 / 按天拆批)
+    const daysWrap = make('div', 'vx-dispatch-days-wrap');
+    const daysHead = make('div', 'vx-dispatch-days-head');
+    const daysTitle = make('span', 'vx-dispatch-days-title', '派发日期（可多选）');
+    const daysHint = make('span', 'vx-dispatch-days-hint', '');
+    daysHead.append(daysTitle, daysHint);
+    const daysChipsRow = make('div', 'vx-dispatch-days');
+    const multiDayRow = make('div', 'vx-dispatch-multiday');
+    const modeSeg = make('div', 'vx-dispatch-mode-seg');
+    const modeMeta = make('span', 'vx-dispatch-mode-meta');
+    multiDayRow.append(modeSeg, modeMeta);
+    daysWrap.append(daysHead, daysChipsRow, multiDayRow);
+
+    const curMemberLowerSet = new Set([
+      ...canonicalMemberList(primaryLearner || '', {sort: false}),
+      ...canonicalMemberList(studentDisplay || '', {sort: false}),
+    ].map(x => normSearch(x)).filter(Boolean));
+    const hasCurrentStudentScheduleOn = d => {
+      if (!curMemberLowerSet.size) return false;
+      const dData = pageData();
+      const hitsName = raw => {
+        if (!raw) return false;
+        const mems = canonicalMemberList(raw, {sort: false});
+        const list = mems.length ? mems : String(raw).split(LEARNER_SPLIT_RE).map(x => displayStudent(x)).filter(Boolean);
+        return list.some(m => curMemberLowerSet.has(normSearch(m)));
+      };
+      for (const r of (Array.isArray(dData?.[d]) ? dData[d] : [])) { if (hitsName(r?.[0])) return true; }
+      for (const s of (Array.isArray(dData?._sess?.[d]) ? dData._sess[d] : [])) { if (Array.isArray(s) && s[4] !== '线上' && hitsName(s[0])) return true; }
+      for (const c of studyCardsFor(d)) { if (hitsName(c?.studentName)) return true; }
+      return false;
+    };
+
+    const paintDaysStrip = () => {
+      const sorted = getSortedDays();
+      targetDay = sorted[0] || baseToday;
+      daysTitle.textContent = sorted.length > 1 ? ('派发日期 · 已选 ' + sorted.length + ' 天') : '派发日期（点选多个日期可连派多日）';
+      daysHint.textContent = '蓝点 = 当前学生该日有课/自习';
+      daysChipsRow.textContent = '';
+      const windowDays = new Set();
+      for (let i = 0; i < 7; i++) windowDays.add(addDays(baseToday, i));
+      for (const d of sorted) windowDays.add(d);
+      const chipDays = [...windowDays].sort();
+      for (const d of chipDays) {
+        const isOn = selectedDays.has(d);
+        const hasCls = hasCurrentStudentScheduleOn(d);
+        const chip = make('button', 'vx-day-chip' + (isOn ? ' on' : ''));
+        chip.type = 'button';
+        chip.dataset.day = d;
+        chip.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+        if (hasCls) {
+          const dot = make('span', 'vx-day-dot');
+          dot.title = '该日有课或自习';
+          chip.append(dot);
+        }
+        chip.append(make('span', '', dispatchWeekdayLabel(d, baseToday)));
+        chip.onclick = () => {
+          if (selectedDays.has(d)) {
+            if (selectedDays.size <= 1) {
+              flash('至少保留 1 个派发日期');
+              return;
+            }
+            selectedDays.delete(d);
+          } else {
+            selectedDays.add(d);
+            dayIn.value = d;
+          }
+          refreshDaysAndCandidates();
+        };
+        daysChipsRow.append(chip);
+      }
+      if (sorted.length > 1) {
+        const resetChip = btnSpan('vx-day-chip vx-day-reset', '只留 ' + md(sorted[0]), () => {
+          const keep = sorted[0];
+          selectedDays.clear();
+          selectedDays.add(keep);
+          dayIn.value = keep;
+          refreshDaysAndCandidates();
+        });
+        daysChipsRow.append(resetChip);
+      }
+      multiDayRow.hidden = sorted.length <= 1;
+      if (sorted.length > 1) {
+        modeSeg.textContent = '';
+        [
+          ['same', '每日同批'],
+          ['split', '按天拆批'],
+        ].forEach(([val, lbl]) => {
+          const b = btnSpan('vx-dispatch-mode-btn' + (multiMode === val ? ' on' : ''), lbl, () => {
+            multiMode = val;
+            paintDaysStrip();
+            syncFooter();
+          });
+          b.dataset.mode = val;
+          b.setAttribute('aria-pressed', multiMode === val ? 'true' : 'false');
+          modeSeg.append(b);
+        });
+        if (multiMode === 'same') {
+          modeMeta.textContent = '每天均派发全部 ' + selectedRows.length + ' 词（共 ' + sorted.length + ' 天）';
+        } else {
+          const slices = splitDispatchRowsAcrossDays(selectedRows, sorted);
+          modeMeta.textContent = '按词序均分：' + slices.map(s => md(s.day) + '(' + s.items.length + '词)').join(' · ');
+        }
+      }
+    };
 
     const bar = make('div', 'vx-dispatch-bar');
     const search = prepSearchInput(make('input'), '搜任意同学（姓名 / 拼音首字母）', '搜索派发学生');
@@ -9061,30 +9578,68 @@
       ...canonicalMemberList(studentDisplay || '', {sort: false}),
     ].map(x => String(x || '').trim().toLowerCase()).filter(Boolean));
 
+    const deferPostDispatchUi = fn => {
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { try { fn(); } catch {} });
+      else setTimeout(() => { try { fn(); } catch {} }, 0);
+    };
+
     const go = btnSpan('fb-btn pri', '加入', async () => {
       const targets = candidates.filter(c => chosenKeys.has(c.key));
       if (!targets.length) { flash('请至少选择 1 名学生', true); return; }
+      const sortedDays = getSortedDays();
+      if (!sortedDays.length) { flash('请至少选择 1 个派发日期', true); return; }
       go.disabled = true;
+      o.ov.dataset.submitting = '1';
       try {
-        const stagedItems = selectedRows.map(r => (r.vocab_id !== undefined && !r.id) ? {...r} : fromRow(r, r.lesson_id || null));
+        let stagedItems = selectedRows.map(r => (r.vocab_id !== undefined && !r.id) ? {...r} : fromRow(r, r.lesson_id || null));
         if (stagedItems.some(it => it._pending)) {
-          await materializeItems(stagedItems);
-          allVocabCache = null;
+          try {
+            await vocabDeadline(materializeItems(stagedItems), 8000);
+            allVocabCache = null;
+          } catch {
+            // Keep pending items dispatchable locally even if cloud materialization timed out
+          }
         }
-        let schedRows = [];
-        try { if (typeof quizRows === 'function') schedRows = quizRows(pageData()?.[targetDay] || []) || []; } catch {}
-        let maxAdded = 0;
+        // Pre-order staged items once upfront instead of O(days * students) repeated lessonWords fetches
+        if (!isMultiBatchPhase(phase) && stagedItems.length > 1) {
+          try {
+            stagedItems = flattenGroupedItems(await vocabDeadline(feedbackOrder(stagedItems.map(x => ({...x}))), 4000), {phase});
+          } catch {}
+        }
+        const dayPlans = (sortedDays.length > 1 && multiMode === 'split')
+          ? splitDispatchRowsAcrossDays(stagedItems, sortedDays).filter(s => s.items.length > 0)
+          : sortedDays.map(d => ({day: d, items: stagedItems}));
+        if (!dayPlans.length) {
+          flash('所选词数为 0，无法派发', true);
+          go.disabled = false;
+          delete o.ov.dataset.submitting;
+          return;
+        }
+
+        const schedRowsByDay = new Map();
+        for (const plan of dayPlans) {
+          let sRows = [];
+          try { if (typeof quizRows === 'function') sRows = quizRows(pageData()?.[plan.day] || []) || []; } catch {}
+          schedRowsByDay.set(plan.day, sRows);
+        }
+
+        let totalAddedAcrossDays = 0;
+        let maxAddedSingleList = 0;
         let syncedBankCount = 0;
         const wantBankSync = Boolean(syncToBankCb.checked);
         const srcLesson = opts.lessonObj || null;
         const srcSubj = srcLesson?.subject || (isAllSatRows(selectedRows) ? 'SAT' : (stagedItems[0]?.subject || itemSubject(stagedItems[0]) || null));
-        const srcDate = srcLesson?.lesson_date || selectedRows[0]?.lesson_date || targetDay;
+        const srcDate = srcLesson?.lesson_date || selectedRows[0]?.lesson_date || sortedDays[0];
         const srcTitle = srcLesson?.title || (opts.lessonLabel ? (srcDate + ' ' + opts.lessonLabel + ' 课堂生词') : (srcDate + ' ' + (srcSubj || '生词') + ' 课堂生词'));
-        for (const t of targets) {
-          const targetStudent = t.name;
-          let itemsForTarget = stagedItems;
-          const isOtherStudent = !sourceNamesSet.has(String(targetStudent || '').trim().toLowerCase());
-          if (wantBankSync && isOtherStudent) {
+
+        // Pre-map recipient vocab rows if wantBankSync is checked (once per recipient student)
+        const recipientByWordMap = new Map();
+        const clonedLessonByStudent = new Map();
+        if (wantBankSync) {
+          for (const t of targets) {
+            const targetStudent = t.name;
+            const isOtherStudent = !sourceNamesSet.has(String(targetStudent || '').trim().toLowerCase());
+            if (!isOtherStudent) continue;
             const targetLearner = canonicalLearner(targetStudent, allLearners()) || targetStudent;
             const bankWords = stagedItems.map(it => ({
               word: it.word,
@@ -9099,83 +9654,142 @@
               const body = isSatSubject(srcSubj)
                 ? buildSatLessonBody(srcTitle, bankWords)
                 : [srcTitle, '', ...bankWords.map((w, i) => (i + 1) + '. ' + w.word + (w.pos ? ' ' + formatSatPos(w.pos) : '') + (w.meaning ? ' ' + w.meaning : ''))].join('\n');
-              const saved = await saveLesson({learner: targetLearner, subject: srcSubj || 'SAT', lesson_date: srcDate, title: srcTitle, body}, bankWords, true);
+              const saved = await vocabDeadline(saveLesson({learner: targetLearner, subject: srcSubj || 'SAT', lesson_date: srcDate, title: srcTitle, body}, bankWords, true), 8000);
               clonedLessonId = saved?.id || saved?.existing?.id || null;
               if (saved?.duplicate) {
-                await addVocab(targetLearner, bankWords.map(w => ({...w, lesson_id: clonedLessonId})));
+                await vocabDeadline(addVocab(targetLearner, bankWords.map(w => ({...w, lesson_id: clonedLessonId}))), 8000);
               }
             } else {
-              await addVocab(targetLearner, bankWords);
+              await vocabDeadline(addVocab(targetLearner, bankWords), 8000);
             }
             allVocabCache = null;
             dropVocabCache(targetLearner);
             syncedBankCount++;
+            clonedLessonByStudent.set(targetStudent, clonedLessonId);
             try {
-              const recipientRows = await vocabFor([targetLearner]);
-              const byWord = new Map(recipientRows.map(r => [wordKey(r.word), r]));
-              itemsForTarget = stagedItems.map(it => {
-                const match = byWord.get(wordKey(it.word));
-                return match ? fromRow(match, match.lesson_id || clonedLessonId || null) : {...it};
-              });
+              const recipientRows = await vocabDeadline(vocabFor([targetLearner]), 6000);
+              recipientByWordMap.set(targetStudent, new Map(recipientRows.map(r => [wordKey(r.word), r])));
             } catch {}
           }
-
-          const lists = await getLists(targetDay, targetStudent);
-          const curItems = lists[phase] || (lists[phase] = []);
-          const haveKey = new Set(curItems.map(x => entryKey(x)));
-          let added = 0;
-          for (const it of itemsForTarget) {
-            const k = entryKey(it);
-            if (!k || haveKey.has(k)) continue;
-            if (curItems.length >= MAX_QUIZ_ITEMS) { flash('单份抽背清单最多 ' + MAX_QUIZ_ITEMS + ' 项', true); break; }
-            haveKey.add(k);
-            const subj = it.subject || itemSubject(it);
-            curItems.push(subj ? {...it, subject: subj} : {...it});
-            added++;
-          }
-          if (added > 0 && !isMultiBatchPhase(phase)) {
-            try {
-              const normCur = flattenGroupedItems(await feedbackOrder(curItems), {phase});
-              curItems.splice(0, curItems.length, ...normCur);
-            } catch {}
-          }
-          if (added > maxAdded) maxAdded = added;
-          if (phase === '补充') freshSuppLists.add(targetDay + '|' + targetStudent);
-          if (phase === '错词') freshWrongLists.add(targetDay + '|' + targetStudent);
-          const targetCacheKey = targetDay + '|' + targetStudent;
-          let cachedTarget = listCache.get(targetCacheKey);
-          if (!cachedTarget) {
-            cachedTarget = lists;
-            listCache.set(targetCacheKey, cachedTarget);
-          } else if (cachedTarget[phase] !== curItems) {
-            cachedTarget[phase] = curItems;
-          }
-          vqTab.set(targetStudent, phase);
-          saveList(targetDay, targetStudent, phase, {items: curItems});
-          await flushSaveKey(targetDay + '|' + targetStudent + '|' + phase);
-          const inDefaultQuizRows = schedRows.some(r => displayStudent(r?.[0]) === targetStudent || sameSinglePerson(r?.[0], targetStudent));
-          if (!inDefaultQuizRows) saveQuizExtra(targetDay, targetStudent, true);
         }
+
+        // Pre-fetch all (day, student) lists in parallel with timeout fallback so N days * M students never serializes network latency
+        const listPairs = [];
+        for (const plan of dayPlans) {
+          for (const t of targets) listPairs.push([plan.day, t.name]);
+        }
+        await Promise.all(listPairs.map(([d, st]) => getLists(d, st).catch(() => null)));
+
+        const flushKeys = [];
+        const perDayAddedCounts = new Map();
+        for (const plan of dayPlans) {
+          const d = plan.day;
+          const schedRows = schedRowsByDay.get(d) || [];
+          let dayMaxAdded = 0;
+          for (const t of targets) {
+            const targetStudent = t.name;
+            const recByWord = recipientByWordMap.get(targetStudent);
+            const clonedLessonId = clonedLessonByStudent.get(targetStudent) || null;
+            const itemsForTarget = recByWord
+              ? plan.items.map(it => {
+                  const match = recByWord.get(wordKey(it.word));
+                  return match ? fromRow(match, match.lesson_id || clonedLessonId || null) : {...it};
+                })
+              : plan.items;
+
+            let lists = listCache.get(d + '|' + targetStudent);
+            if (!lists) {
+              try { lists = await getLists(d, targetStudent); }
+              catch { lists = {课前: [], 课后: [], 补充: [], 错词: []}; listCache.set(d + '|' + targetStudent, lists); }
+            }
+            const curItems = lists[phase] || (lists[phase] = []);
+            const hadExisting = curItems.length > 0;
+            const haveKey = new Set(curItems.map(x => entryKey(x)));
+            let added = 0;
+            for (const it of itemsForTarget) {
+              const k = entryKey(it);
+              if (!k || haveKey.has(k)) continue;
+              if (curItems.length >= MAX_QUIZ_ITEMS) { flash('单份抽背清单最多 ' + MAX_QUIZ_ITEMS + ' 项', true); break; }
+              haveKey.add(k);
+              const subj = it.subject || itemSubject(it);
+              curItems.push(subj ? {...it, subject: subj} : {...it});
+              added++;
+            }
+            if (added > 0 && hadExisting && !isMultiBatchPhase(phase)) {
+              try {
+                const normCur = flattenGroupedItems(await vocabDeadline(feedbackOrder(curItems), 3500), {phase});
+                curItems.splice(0, curItems.length, ...normCur);
+              } catch {}
+            }
+            if (added > dayMaxAdded) dayMaxAdded = added;
+            if (added > maxAddedSingleList) maxAddedSingleList = added;
+            if (phase === '补充') freshSuppLists.add(d + '|' + targetStudent);
+            if (phase === '错词') freshWrongLists.add(d + '|' + targetStudent);
+            const targetCacheKey = d + '|' + targetStudent;
+            let cachedTarget = listCache.get(targetCacheKey);
+            if (!cachedTarget) {
+              cachedTarget = lists;
+              listCache.set(targetCacheKey, cachedTarget);
+            } else if (cachedTarget[phase] !== curItems) {
+              cachedTarget[phase] = curItems;
+            }
+            vqTab.set(targetStudent, phase);
+            saveList(d, targetStudent, phase, {items: curItems});
+            flushKeys.push(d + '|' + targetStudent + '|' + phase);
+            const inDefaultQuizRows = schedRows.some(r => displayStudent(r?.[0]) === targetStudent || sameSinglePerson(r?.[0], targetStudent));
+            if (!inDefaultQuizRows) saveQuizExtra(d, targetStudent, true);
+          }
+          totalAddedAcrossDays += dayMaxAdded;
+          perDayAddedCounts.set(d, dayMaxAdded);
+        }
+
+        // Parallel bounded flush across all days & students
+        await Promise.allSettled(flushKeys.map(fk => flushSaveKey(fk)));
+
         o.close();
         const namesLabel = targets.map(t => t.name).join('、');
-        const dayLabel = targetDay === curDay() ? '今日' : (md(targetDay) + ' ');
         const syncNote = syncedBankCount ? '，已同步写入词库' : '';
-        flash(maxAdded
-          ? ('已加入' + dayLabel + phase + '抽背 · ' + namesLabel + '（' + maxAdded + ' 词' + syncNote + '）')
-          : ('所选单词已在 ' + namesLabel + ' ' + dayLabel + phase + '清单中' + (syncedBankCount ? '（已同步写入词库）' : '')));
-        decorateQuiz();
-        syncExtraQuizCards();
-        syncNoticePreQuizChips(targetDay);
-        syncPlanQuizHost();
-        refreshVocabLists();
-      } catch (e) { flash('加入失败：' + (e.message || e), true); go.disabled = false; }
+        if (dayPlans.length === 1) {
+          const singleDay = dayPlans[0].day;
+          const dayLabel = singleDay === baseToday ? '今日' : (md(singleDay) + ' ');
+          flash(maxAddedSingleList
+            ? ('已加入' + dayLabel + phase + '抽背 · ' + namesLabel + '（' + maxAddedSingleList + ' 词' + syncNote + '）')
+            : ('所选单词已在 ' + namesLabel + ' ' + dayLabel + phase + '清单中' + (syncedBankCount ? '（已同步写入词库）' : '')));
+        } else {
+          const daysSummary = dayPlans.map(p => md(p.day) + (multiMode === 'split' ? ('(' + (perDayAddedCounts.get(p.day) || 0) + '词)') : '')).join('、');
+          flash(totalAddedAcrossDays
+            ? ('已派发 ' + dayPlans.length + ' 天' + phase + '抽背（' + daysSummary + '）· ' + namesLabel + (multiMode === 'same' ? ('（每日 ' + maxAddedSingleList + ' 词' + syncNote + '）') : (syncNote ? '（' + syncNote.slice(1) + '）' : '')))
+            : ('所选单词已在 ' + namesLabel + ' 所选 ' + dayPlans.length + ' 天的' + phase + '清单中' + (syncedBankCount ? '（已同步写入词库）' : '')));
+        }
+        deferPostDispatchUi(() => {
+          decorateQuiz();
+          syncExtraQuizCards();
+          for (const plan of dayPlans) syncNoticePreQuizChips(plan.day);
+          syncPlanQuizHost();
+          refreshVocabLists();
+        });
+      } catch (e) {
+        delete o.ov.dataset.submitting;
+        go.disabled = false;
+        flash('加入失败：' + (e?.message || e), true);
+      }
     });
+
+    const formatScopeTag = () => {
+      const sorted = getSortedDays();
+      if (sorted.length > 1) return '所选 ' + sorted.length + ' 天';
+      return sorted[0] === baseToday ? '今日' : md(sorted[0]);
+    };
 
     const syncQuickPills = () => {
       const curList = getCurCandidates();
       const todayList = getTodayCandidates();
+      const sorted = getSortedDays();
       quickTodayBtn.hidden = todayList.length === 0;
-      quickTodayBtn.textContent = (targetDay === curDay() ? '今日上课/自习 · ' : md(targetDay) + ' 上课/自习 · ') + todayList.length;
+      const scopePrefix = sorted.length > 1
+        ? ('所选 ' + sorted.length + ' 天上课/自习 · ')
+        : (sorted[0] === baseToday ? '今日上课/自习 · ' : md(sorted[0]) + ' 上课/自习 · ');
+      quickTodayBtn.textContent = scopePrefix + todayList.length;
       quickAllBtn.textContent = '全部学生 · ' + candidates.length;
       quickAllBtn.classList.toggle('on', showAllStudents);
       if (quickCurBtn) quickCurBtn.classList.toggle('on', curList.length > 0 && curList.every(c => chosenKeys.has(c.key)) && chosenKeys.size === curList.length);
@@ -9184,7 +9798,11 @@
 
     const syncFooter = () => {
       const picked = candidates.filter(c => chosenKeys.has(c.key));
-      footMeta.textContent = picked.length ? ('已选 ' + picked.length + ' 人：' + picked.slice(0, 3).map(c => c.name).join('、') + (picked.length > 3 ? ' 等' : '')) : '未选择学生';
+      const sorted = getSortedDays();
+      const dayPart = sorted.length > 1 ? ('已选 ' + sorted.length + ' 天 · ') : '已选 ';
+      footMeta.textContent = picked.length
+        ? (dayPart + picked.length + ' 人：' + picked.slice(0, 3).map(c => c.name).join('、') + (picked.length > 3 ? ' 等' : ''))
+        : '未选择学生';
       go.disabled = picked.length === 0;
       syncQuickPills();
     };
@@ -9203,14 +9821,39 @@
       };
       const nameEl = make('span', 'vx-dispatch-name', c.name);
       const badges = make('span', 'vx-dispatch-badges');
-      const dayTag = targetDay === curDay() ? '今日' : (md(targetDay) + ' ');
+      const sorted = getSortedDays();
       if (c.isCurrent) badges.append(make('span', 'fb-pill cur', '当前学生'));
-      if (c.isClass) {
-        const tm = [...c.classTimes][0] || '';
-        badges.append(make('span', 'fb-pill ok', tm ? dayTag + '上课 ' + tm : dayTag + '上课'));
+      if (sorted.length <= 1) {
+        const singleD = sorted[0] || baseToday;
+        const dayTag = singleD === baseToday ? '今日' : (md(singleD) + ' ');
+        if (c.isClass) {
+          const tm = [...c.classTimes][0] || '';
+          badges.append(make('span', 'fb-pill ok', tm ? dayTag + '上课 ' + tm : dayTag + '上课'));
+        }
+        if (c.isStudy) badges.append(make('span', 'fb-pill todo', dayTag + '自习'));
+        if (!c.isClass && !c.isStudy && c.isExtra) badges.append(make('span', 'fb-pill', c.extraReason || (dayTag + '抽背')));
+      } else if (c.daySchedules instanceof Map && c.daySchedules.size) {
+        let shown = 0;
+        for (const d of sorted) {
+          const ds = c.daySchedules.get(d);
+          if (!ds) continue;
+          const dTag = d === baseToday ? '今日' : (md(d) + ' ');
+          if (ds.isClass) {
+            if (shown < 2) {
+              const tm = [...ds.classTimes][0] || '';
+              badges.append(make('span', 'fb-pill ok', tm ? dTag + '上课 ' + tm : dTag + '上课'));
+            }
+            shown++;
+          } else if (ds.isStudy) {
+            if (shown < 2) badges.append(make('span', 'fb-pill todo', dTag + '自习'));
+            shown++;
+          } else if (ds.isExtra) {
+            if (shown < 2) badges.append(make('span', 'fb-pill', ds.extraReason || (dTag + '抽背')));
+            shown++;
+          }
+        }
+        if (shown > 2) badges.append(make('span', 'fb-pill', '+' + (shown - 2) + '天'));
       }
-      if (c.isStudy) badges.append(make('span', 'fb-pill todo', dayTag + '自习'));
-      if (!c.isClass && !c.isStudy && c.isExtra) badges.append(make('span', 'fb-pill', c.extraReason || (dayTag + '抽背')));
       row.append(cb, nameEl, badges);
       return row;
     };
@@ -9230,6 +9873,7 @@
           isStudy: false,
           isExtra: false,
           classTimes: new Set(),
+          daySchedules: new Map(),
           extraReason: '',
           searchEntry: buildLearnerSearchEntry(clean, [], aliasMap),
         };
@@ -9257,6 +9901,7 @@
         syncFooter();
         return;
       }
+      const sorted = getSortedDays();
       const curList = candidates.filter(c => c.isCurrent);
       const todayOtherList = candidates.filter(c => !c.isCurrent && (c.isClass || c.isStudy || c.isExtra));
       const extraPickedList = candidates.filter(c => !c.isCurrent && !c.isClass && !c.isStudy && !c.isExtra && chosenKeys.has(c.key));
@@ -9268,7 +9913,10 @@
         curList.forEach(c => listWrap.append(makeRow(c)));
       }
       if (todayOtherList.length) {
-        listWrap.append(make('div', 'vx-dispatch-sec', targetDay === curDay() ? '今日上课 / 自习学生' : (md(targetDay) + ' 上课 / 自习学生')));
+        const secLabel = sorted.length > 1
+          ? (formatScopeTag() + ' 上课 / 自习学生')
+          : (sorted[0] === baseToday ? '今日上课 / 自习学生' : (md(sorted[0]) + ' 上课 / 自习学生'));
+        listWrap.append(make('div', 'vx-dispatch-sec', secLabel));
         todayOtherList.forEach(c => listWrap.append(makeRow(c)));
       }
       if (extraPickedList.length) {
@@ -9286,15 +9934,46 @@
       }
       syncFooter();
     };
-    dayIn.onchange = () => {
-      targetDay = dayIn.value || curDay();
-      candidates = buildCandidatesForDay(targetDay);
+
+    const refreshDaysAndCandidates = () => {
+      paintDaysStrip();
+      candidates = buildCandidatesForSelection();
       paintList();
     };
+
+    dayIn.onchange = () => {
+      const nextVal = /^\d{4}-\d{2}-\d{2}$/.test(dayIn.value || '') ? dayIn.value : baseToday;
+      if (selectedDays.size <= 1) {
+        selectedDays.clear();
+        selectedDays.add(nextVal);
+      } else {
+        selectedDays.add(nextVal);
+      }
+      targetDay = getSortedDays()[0] || nextVal;
+      refreshDaysAndCandidates();
+    };
     search.oninput = search.onsearch = paintList;
-    o.body.append(topRow, bar, syncWrap, listWrap);
+    o.body.append(topRow, daysWrap, bar, syncWrap, listWrap);
     o.foot.append(footMeta, btnSpan('fb-btn', '取消', () => o.close()), go);
+    paintDaysStrip();
     paintList();
+
+    // Non-blocking background index hydration: never blocks modal paint or traps clicks if offline/stalled
+    if (!index && (mode === 'cloud' || mode === 'preview' || mode === 'pending')) {
+      void (async () => {
+        try {
+          await vocabDeadline(ready(), 4500);
+          if ((mode === 'cloud' || mode === 'preview') && !index) {
+            await vocabDeadline(lessonIndex(), 4500);
+          }
+          if (o.ov.isConnected && o.ov.dataset.submitting !== '1') {
+            const prevCount = candidates.length;
+            candidates = buildCandidatesForSelection();
+            if (candidates.length !== prevCount) paintList();
+          }
+        } catch {}
+      })();
+    }
   }
   function sampleVocabRows(pool, opts = {}) {
     const src = Array.isArray(pool) ? pool : [];
@@ -10444,7 +11123,7 @@
       const selIsTableImg = isTableImageVocabRows(rows, lessonById);
       const selTableTitle = () => group.display + ' · ' + (singleLessonObj ? lessonTag(singleLessonObj) : ((vocabDetailSubject || satRowSubject(rows[0], lessonById) || '词汇表') + ' ' + md(today())));
       const selList = [
-        iconBtn('pri fb-vocab-to-quiz', SVG_ICON.quizAdd, () => openAddToTodayQuizModal(group.display, group.primary, rows, singleLessonObj ? {lessonObj: singleLessonObj} : {}), '加入今日抽背', '加入今日抽背 (' + rows.length + ')'),
+        iconBtn('pri fb-vocab-to-quiz', SVG_ICON.quizAdd, () => openAddToTodayQuizModal(group.display, group.primary, rows, singleLessonObj ? {lessonObj: singleLessonObj} : {}), '派发抽背', '派发抽背 (' + rows.length + ')'),
         iconBtn('fb-vocab-copy-sel', SVG_ICON.copy, async () => {
           if (isTableImageVocabRows(rows, lessonById)) {
             await copySatTableImage(rows, vocabTableImageOpts(selTableTitle(), rows.length));
@@ -16774,12 +17453,18 @@
     document.addEventListener('keydown', e => {
       if (open && calOpen && e.key === 'Escape') { e.stopPropagation(); calOpen = false; renderPanel(); }
     });
+    const _isIgnoredBodyChildMutation = (r, sel) => {
+      if (!r || r.type !== 'childList' || r.target !== document.body) return false;
+      const nodes = [...(r.addedNodes || []), ...(r.removedNodes || [])].filter(n => n && n.nodeType === 1);
+      return nodes.length > 0 && nodes.every(n => Boolean(n.matches?.(sel) || n.closest?.(sel)));
+    };
     mountObserver = new MutationObserver(records => {
       if (Array.isArray(records) && records.length && document.getElementById('nav-feedback') && document.getElementById('nav-library') && root?.parentNode && libraryRoot?.parentNode) {
         const relevant = records.some(r => {
+          if (_isIgnoredBodyChildMutation(r, '.vx-overlay, .vx-toast, #wayon-hover-tip, .wayon-vshare-toast, #ux-cmdk')) return false;
           const el = r.target?.nodeType === 1 ? r.target : r.target?.parentElement;
           if (el?.closest?.('.ux-plan-quiz .vq, .ux-notice-prequiz')) return false;
-          if (el?.closest?.('.ux-past, #wayon-hover-tip, #memo-panel, #mocks-panel, #ledger-panel, #wayon-rules-dialog')) return false;
+          if (el?.closest?.('.vx-overlay, .vx-toast, .wayon-vshare-toast, .ux-past, #wayon-hover-tip, #memo-panel, #mocks-panel, #ledger-panel, #wayon-rules-dialog, #feedback-panel, #library-panel')) return false;
           return el === document.body || Boolean(el?.closest?.('#tabs, #list'));
         });
         if (!relevant) return;
@@ -16934,7 +17619,7 @@
     }
   }
   globalThis.wayonVocab = {parseFeedback, lessonNo, subjectOf, learnersFor};
-  Object.assign(globalThis.wayonVocab, {formatLessonCode, displayLessonBadge, compareLessonsByFixedCode, byCourseOrder, parsePastedVocab, extractPastedLineMark, baseSubjectOf, close, openLibrary, closeLibrary, renderLibraryPanel, shareDailyBundleForStudent, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, resolveBillingTeacherName, normalizeSlotKey, sessionRoster, sessionScheduledCount, isGroupSession, getAttendanceCheck, saveAttendanceCheck, formatAttendanceNote, applyAttendanceToRecord, recomputeBillingMetaFromRecords, isMonthEndWindow, speakableQuizText, splitQuizSpeakSegments, youdaoDictVoiceUrl, getVocabAccent, setVocabAccent, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncPlanQuiz, syncPlanQuizHost, openNoticePreQuiz, copyNoticePreQuiz, shouldHoldNoticeOpen, ensureNoticePreQuizCounts, syncNoticePreQuizChips, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab, openAddToTodayQuizModal, sampleVocabRows, openVocabSampleModal, collectTodayDispatchCandidates, getActiveStudents: getLibraryStudents, displayStudent, addPronunciationWords, copyPlain, flash, syncExtraQuizCards, isSatSubject, isAllSatRows, isMountedVocabTitle, isMountedTableLesson, isTableImageVocabRows, vocabTableImageOpts, formatSatPos, satTableTsv, satTableHtml, copySatTable, renderSatTableCanvas, copySatTableImage, downloadSatTableImage});
+  Object.assign(globalThis.wayonVocab, {formatLessonCode, displayLessonBadge, compareLessonsByFixedCode, byCourseOrder, parsePastedVocab, extractPastedLineMark, baseSubjectOf, close, openLibrary, closeLibrary, renderLibraryPanel, shareDailyBundleForStudent, openAudit, auditScheduleFeedback, getMonthAuditSummary, makeScheduleSlotKey, resolveBillingTeacherName, normalizeSlotKey, sessionRoster, sessionScheduledCount, isGroupSession, getAttendanceCheck, saveAttendanceCheck, formatAttendanceNote, applyAttendanceToRecord, recomputeBillingMetaFromRecords, isMonthEndWindow, speakableQuizText, splitQuizSpeakSegments, youdaoDictVoiceUrl, getVocabAccent, setVocabAccent, speakQuizItem, stopQuizSpeech, captureQuizExtra, applyQuizExtra, extraQuizStudents, openAddQuizStudent, decorateQuiz, syncPlanQuiz, syncPlanQuizHost, openNoticePreQuiz, copyNoticePreQuiz, shouldHoldNoticeOpen, ensureNoticePreQuizCounts, syncNoticePreQuizChips, syncQuizFolds, flushPendingLists: flushAllPendingSaves, refreshCloudData, pinyinInitials, buildLearnerSearchEntry, matchStudentSearch, matchLessonQuery, matchWordQuery, learnerMembers, canonicalMemberName, canonicalLearner, formatLearnerDisplay, findCrossBucketDuplicate, mergeVocabBuckets, renameVocabBucket, moveLessonToLearner, openOrganizeVocab, openAddToTodayQuizModal, splitDispatchRowsAcrossDays, sampleVocabRows, openVocabSampleModal, collectTodayDispatchCandidates, getActiveStudents: getLibraryStudents, displayStudent, addPronunciationWords, copyPlain, flash, syncExtraQuizCards, isSatSubject, isAllSatRows, isMountedVocabTitle, isMountedTableLesson, isTableImageVocabRows, vocabTableImageOpts, formatSatPos, satTableTsv, satTableHtml, copySatTable, renderSatTableCanvas, copySatTableImage, downloadSatTableImage});
   globalThis.wayonLibrary = {open: openLibrary, close: closeLibrary, isOpen: () => libraryOpen, getView: () => libraryView};
   if (typeof globalThis.wayonDailyMounts?.onChanged === 'function') {
     globalThis.wayonDailyMounts.onChanged(({day: changedDay}) => {

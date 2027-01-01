@@ -2,9 +2,10 @@
   if (window.wayonRulesEntryMounted) return;
   window.wayonRulesEntryMounted = true;
 
-  const svgIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>';
+  // Fluent 2 Duotone SVG icon: Word Blue sliders with Emerald active knob
+  const svgIcon = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><line x1="4" y1="20" x2="4" y2="14" stroke="#0F6CBD" stroke-width="1.8" stroke-linecap="round"/><line x1="4" y1="9" x2="4" y2="4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="4" cy="11.5" r="2.2" fill="#0F6CBD" fill-opacity="0.16" stroke="#0F6CBD" stroke-width="1.6"/><line x1="12" y1="20" x2="12" y2="12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><line x1="12" y1="7" x2="12" y2="4" stroke="#107C41" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="9.5" r="2.2" fill="#107C41" fill-opacity="0.18" stroke="#107C41" stroke-width="1.6"/><line x1="20" y1="20" x2="20" y2="17" stroke="#0F6CBD" stroke-width="1.8" stroke-linecap="round"/><line x1="20" y1="12" x2="20" y2="4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="20" cy="14.5" r="2.2" fill="#0F6CBD" fill-opacity="0.16" stroke="#0F6CBD" stroke-width="1.6"/></svg>';
 
-  // Style for rules buttons and toolbar integration
+  // Style for rules buttons and Word Fluent 2 Mica dialog integration
   const entryStyle = document.createElement('style');
   entryStyle.id = 'wayon-rules-entry-style';
   entryStyle.textContent = `
@@ -17,23 +18,25 @@
       height: 40px !important;
       min-height: 40px !important;
       padding: 0 !important;
-      border: 1px solid var(--line, rgba(30,30,40,.09)) !important;
+      border: 1px solid var(--line, rgba(15,35,65,.12)) !important;
       border-radius: 10px !important;
-      background: var(--card, #fff) !important;
-      color: var(--muted, #6e6e73) !important;
+      background: var(--card, #FFFFFF) !important;
+      color: var(--muted, #5A6678) !important;
       cursor: pointer !important;
       flex: none !important;
       box-sizing: border-box !important;
+      box-shadow: 0 1px 3px rgba(15,35,65,.06) !important;
       touch-action: manipulation !important;
-      transition: color .15s cubic-bezier(.23,1,.32,1), border-color .15s cubic-bezier(.23,1,.32,1), background-color .15s cubic-bezier(.23,1,.32,1), transform .12s cubic-bezier(.23,1,.32,1) !important;
+      transition: color .15s cubic-bezier(.23,1,.32,1), border-color .15s cubic-bezier(.23,1,.32,1), background-color .15s cubic-bezier(.23,1,.32,1), transform .12s cubic-bezier(.23,1,.32,1), box-shadow .15s cubic-bezier(.23,1,.32,1) !important;
       text-decoration: none !important;
       line-height: 1 !important;
     }
     @media (hover: hover) and (pointer: fine) {
       .sidebar-rules-icon-btn:hover {
-        color: var(--wayon-ink, #18181B) !important;
-        border-color: var(--line-strong, rgba(24,24,27,.18)) !important;
-        background: var(--wayon-btn-hover, rgba(24,24,27,.06)) !important;
+        color: #0F6CBD !important;
+        border-color: rgba(15,108,189,.38) !important;
+        background: rgba(15,108,189,.07) !important;
+        box-shadow: 0 3px 10px rgba(15,108,189,.12) !important;
       }
     }
     @media (prefers-reduced-motion: no-preference) {
@@ -80,21 +83,35 @@
       display: flex !important;
       flex-direction: column !important;
       box-sizing: border-box;
-      width: min(1100px, calc(100vw - 24px));
-      height: min(90vh, 920px);
-      max-height: 90vh;
+      width: min(1140px, calc(100vw - 24px));
+      height: min(92vh, 940px);
+      max-height: 92vh;
       padding: 0;
-      border: 1px solid var(--line-strong, rgba(0,0,0,0.12));
-      border-radius: 20px;
-      background: var(--bg, #f5f5f7);
-      color: var(--fg, #1d1d1f);
-      box-shadow: 0 28px 90px rgba(0,0,0,0.35);
+      border: 1px solid rgba(15,35,65,0.14);
+      border-radius: 16px;
+      background: #EEF2F7;
+      color: #1B2430;
+      box-shadow: 0 24px 68px rgba(15,35,65,0.28), 0 0 0 1px rgba(255,255,255,0.6) inset;
       overflow: hidden;
       overscroll-behavior: contain;
-      font-family: var(--sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang SC", sans-serif);
+      font-family: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
       opacity: 1;
       transform: scale(1);
       transition: opacity .18s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1), overlay .2s allow-discrete, display .2s allow-discrete;
+    }
+    :root[data-theme="dark"] .wayon-rules-dialog[open] {
+      background: #13161B;
+      color: #EDF1F7;
+      border-color: rgba(255,255,255,0.12);
+      box-shadow: 0 28px 80px rgba(0,0,0,0.60);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .wayon-rules-dialog[open] {
+        background: #13161B;
+        color: #EDF1F7;
+        border-color: rgba(255,255,255,0.12);
+        box-shadow: 0 28px 80px rgba(0,0,0,0.60);
+      }
     }
     @starting-style {
       .wayon-rules-dialog[open] {
@@ -103,9 +120,9 @@
       }
     }
     .wayon-rules-dialog::backdrop {
-      background: rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: rgba(15, 29, 52, 0.38);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       overscroll-behavior: contain;
       opacity: 0;
       transition: opacity .18s cubic-bezier(.23,1,.32,1), overlay .2s allow-discrete, display .2s allow-discrete;
@@ -184,9 +201,13 @@
     if (!isMounted) {
       isMounted = true;
       dialog.innerHTML = `
-        <div style="padding:48px 20px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif">
-          <p style="font-size:16px;font-weight:600;color:var(--fg,#1d1d1f);margin:0 0 8px">正在载入统一规则管理面板…</p>
-          <div style="font-size:12px;color:var(--muted,#888)">正在连接 Supabase 规则库</div>
+        <div style="margin:auto;padding:36px 28px;text-align:center;background:var(--surface,#fff);border-radius:14px;box-shadow:0 3px 10px rgba(15,35,65,.06);width:min(380px,calc(100% - 32px));font-family:'Segoe UI Variable','Segoe UI',-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif">
+          <svg viewBox="0 0 48 48" fill="none" style="width:40px;height:40px;margin:0 auto 12px;display:block" aria-hidden="true">
+            <rect x="8" y="6" width="32" height="36" rx="5" fill="#0F6CBD" fill-opacity="0.10" stroke="#0F6CBD" stroke-width="2.2"/>
+            <path d="M16 17h16M16 24h16M16 31h10" stroke="#0F6CBD" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <p style="font-size:15px;font-weight:650;color:var(--fg,#1B2430);margin:0 0 6px">正在载入统一规则管理面板…</p>
+          <div style="font-size:12px;color:var(--muted,#5A6678)">正在连接 Supabase 规则库</div>
         </div>
       `;
 
@@ -222,11 +243,15 @@
       } catch (err) {
         console.error('Failed to load rules editor:', err);
         dialog.innerHTML = `
-          <div style="padding:40px 24px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif">
-            <h3 style="margin:0 0 8px;color:var(--bad,#d93025)">无法载入任务规则</h3>
-            <p style="font-size:13px;color:var(--muted,#666);margin:0 0 16px">请检查网络后重试；当前页面数据保持原样。</p>
-            <button type="button" data-rules-retry style="min-height:38px;padding:8px 20px;margin:0 6px;border-radius:999px;border:0;background:var(--wayon-ink,#18181b);color:var(--wayon-ink-fg,#fff);font:inherit;font-weight:600;cursor:pointer"><span>重试</span></button>
-            <button type="button" data-rules-close style="min-height:38px;padding:8px 20px;margin:0 6px;border-radius:999px;border:1px solid var(--line-strong,rgba(0,0,0,.14));background:var(--card,#fff);color:var(--fg,#18181b);font:inherit;cursor:pointer"><span>关闭</span></button>
+          <div style="margin:auto;padding:34px 26px;text-align:center;background:var(--surface,#fff);border-radius:14px;box-shadow:0 3px 10px rgba(15,35,65,.06);width:min(400px,calc(100% - 32px));font-family:'Segoe UI Variable','Segoe UI',-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif">
+            <svg viewBox="0 0 48 48" fill="none" style="width:40px;height:40px;margin:0 auto 12px;display:block" aria-hidden="true">
+              <rect x="8" y="6" width="32" height="36" rx="5" fill="#C4314B" fill-opacity="0.09" stroke="#C4314B" stroke-width="2.2"/>
+              <path d="M24 17v10M24 32v.5" stroke="#C4314B" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+            <h3 style="margin:0 0 8px;color:#C4314B;font-size:16px">无法载入任务规则</h3>
+            <p style="font-size:13px;color:var(--muted,#5A6678);margin:0 0 16px">请检查网络后重试；当前页面数据保持原样。</p>
+            <button type="button" data-rules-retry style="min-height:36px;padding:7px 20px;margin:0 5px;border-radius:8px;border:0;background:#0F6CBD;color:#fff;font:inherit;font-weight:600;cursor:pointer"><span>重试</span></button>
+            <button type="button" data-rules-close style="min-height:36px;padding:7px 20px;margin:0 5px;border-radius:8px;border:1px solid rgba(15,35,65,.16);background:var(--card,#fff);color:var(--fg,#1B2430);font:inherit;font-weight:550;cursor:pointer"><span>关闭</span></button>
           </div>
         `;
         isMounted = false;

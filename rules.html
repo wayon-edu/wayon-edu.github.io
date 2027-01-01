@@ -9,41 +9,43 @@
     *, *::before, *::after { box-sizing: border-box; }
     :root {
       color-scheme: light dark;
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
-      --canvas-light: #F5F5F7;
-      --canvas-dark: #000000;
+      --font-sans: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+      --canvas-light: #EEF2F7;
+      --canvas-dark: #13161B;
       --surface-light: #FFFFFF;
-      --surface-dark: #1C1C1E;
-      --fg-light: #1D1D1F;
-      --fg-dark: #F5F5F7;
-      --fg2-light: #6E6E73;
-      --fg2-dark: #98989D;
-      --accent-light: #18181B;
-      --accent-dark: #F5F5F7;
-      --accent-hover-light: #27272A;
-      --accent-hover-dark: #E5E5EA;
+      --surface-dark: #1E232B;
+      --fg-light: #1B2430;
+      --fg-dark: #EDF1F7;
+      --fg2-light: #5A6678;
+      --fg2-dark: #9BA7B8;
+      --accent-light: #0F6CBD;
+      --accent-dark: #4EA8F5;
+      --accent-hover-light: #115EA3;
+      --accent-hover-dark: #69B8FF;
       --accent-fg-light: #FFFFFF;
-      --accent-fg-dark: #18181B;
-      --danger-light: #D70015;
-      --danger-dark: #FF6961;
-      --glass-top-light: rgba(255, 255, 255, 0.78);
-      --glass-top-dark: rgba(38, 38, 42, 0.76);
-      --glass-bot-light: rgba(248, 249, 252, 0.66);
-      --glass-bot-dark: rgba(24, 24, 28, 0.66);
-      --hairline-light: rgba(29, 29, 31, 0.08);
-      --hairline-dark: rgba(255, 255, 255, 0.12);
-      --card-rim-light: rgba(255, 255, 255, 0.96);
-      --card-rim-dark: rgba(255, 255, 255, 0.12);
-      --card-ring-light: rgba(0, 0, 0, 0.04);
-      --card-ring-dark: rgba(255, 255, 255, 0.08);
-      --card-shadow-light: rgba(0, 0, 0, 0.055);
-      --card-shadow-dark: rgba(0, 0, 0, 0.56);
-      --glow-key-light: rgba(255, 255, 255, 0.96);
-      --glow-key-dark: rgba(255, 255, 255, 0.055);
-      --glow-sky-light: rgba(24, 24, 27, 0.03);
-      --glow-sky-dark: rgba(255, 255, 255, 0.025);
-      --sb-thumb-light: rgba(29, 29, 31, 0.24);
-      --sb-thumb-dark: rgba(245, 245, 247, 0.28);
+      --accent-fg-dark: #0D1926;
+      --tab-line-light: #185ABD;
+      --tab-line-dark: #5DA9F6;
+      --danger-light: #C4314B;
+      --danger-dark: #FF7B8E;
+      --glass-top-light: rgba(244, 247, 251, 0.94);
+      --glass-top-dark: rgba(26, 31, 39, 0.94);
+      --glass-bot-light: rgba(238, 242, 247, 0.90);
+      --glass-bot-dark: rgba(19, 22, 27, 0.92);
+      --hairline-light: rgba(15, 35, 65, 0.10);
+      --hairline-dark: rgba(255, 255, 255, 0.10);
+      --card-rim-light: rgba(255, 255, 255, 0.98);
+      --card-rim-dark: rgba(255, 255, 255, 0.08);
+      --card-ring-light: rgba(15, 35, 65, 0.08);
+      --card-ring-dark: rgba(255, 255, 255, 0.10);
+      --card-shadow-light: rgba(15, 35, 65, 0.08);
+      --card-shadow-dark: rgba(0, 0, 0, 0.52);
+      --glow-key-light: rgba(255, 255, 255, 0.85);
+      --glow-key-dark: rgba(78, 168, 245, 0.07);
+      --glow-sky-light: rgba(15, 108, 189, 0.055);
+      --glow-sky-dark: rgba(24, 90, 189, 0.08);
+      --sb-thumb-light: rgba(15, 35, 65, 0.22);
+      --sb-thumb-dark: rgba(237, 241, 247, 0.24);
 
       --canvas: var(--canvas-light);
       --surface: var(--surface-light);
@@ -52,6 +54,7 @@
       --accent: var(--accent-light);
       --accent-hover: var(--accent-hover-light);
       --accent-fg: var(--accent-fg-light);
+      --tab-line: var(--tab-line-light);
       --danger: var(--danger-light);
       --glass-top: var(--glass-top-light);
       --glass-bot: var(--glass-bot-light);
@@ -79,6 +82,7 @@
         --accent: var(--accent-dark);
         --accent-hover: var(--accent-hover-dark);
         --accent-fg: var(--accent-fg-dark);
+        --tab-line: var(--tab-line-dark);
         --danger: var(--danger-dark);
         --glass-top: var(--glass-top-dark);
         --glass-bot: var(--glass-bot-dark);
@@ -99,6 +103,7 @@
       --accent: var(--accent-dark);
       --accent-hover: var(--accent-hover-dark);
       --accent-fg: var(--accent-fg-dark);
+      --tab-line: var(--tab-line-dark);
       --danger: var(--danger-dark);
       --glass-top: var(--glass-top-dark);
       --glass-bot: var(--glass-bot-dark);
@@ -119,6 +124,7 @@
         --accent: light-dark(var(--accent-light), var(--accent-dark));
         --accent-hover: light-dark(var(--accent-hover-light), var(--accent-hover-dark));
         --accent-fg: light-dark(var(--accent-fg-light), var(--accent-fg-dark));
+        --tab-line: light-dark(var(--tab-line-light), var(--tab-line-dark));
         --danger: light-dark(var(--danger-light), var(--danger-dark));
         --glass-top: light-dark(var(--glass-top-light), var(--glass-top-dark));
         --glass-bot: light-dark(var(--glass-bot-light), var(--glass-bot-dark));
@@ -140,8 +146,8 @@
       margin: 0;
       background-color: var(--canvas);
       background-image:
-        radial-gradient(1200px 440px at 20% -10%, var(--glow-key) 0%, transparent 66%),
-        radial-gradient(880px 400px at 88% -8%, var(--glow-sky) 0%, transparent 62%);
+        radial-gradient(1200px 420px at 16% -12%, var(--glow-key) 0%, transparent 66%),
+        radial-gradient(900px 380px at 88% -8%, var(--glow-sky) 0%, transparent 62%);
       background-attachment: fixed;
       color: var(--fg);
       font: 14px/1.5 var(--font-sans);
@@ -156,34 +162,73 @@
       top: 0;
       z-index: 20;
       background: linear-gradient(180deg, var(--glass-top) 0%, var(--glass-bot) 100%);
-      backdrop-filter: blur(28px) saturate(200%);
-      -webkit-backdrop-filter: blur(28px) saturate(200%);
-      padding: 10px 22px;
-      border-bottom: 0.5px solid var(--hairline);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      padding: 8px 20px;
+      border-bottom: 1px solid var(--hairline);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
     }
     .brand-link {
-      font-size: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 16px;
       font-weight: 700;
       color: var(--fg);
       text-decoration: none;
-      letter-spacing: -0.03em;
+      letter-spacing: -0.02em;
+    }
+    .brand-link svg {
+      width: 22px;
+      height: 22px;
+      flex: none;
+    }
+    .header-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+      color: var(--tab-line);
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+    .header-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #107C41;
+      flex: none;
     }
     .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--accent);
       text-decoration: none;
-      padding: 5px 10px;
-      border-radius: 999px;
-      transition: color 0.18s ease, background-color 0.18s ease;
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--card-ring);
+      box-shadow: 0 1px 3px rgba(15, 35, 65, 0.05);
+      transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+    }
+    .back-link svg {
+      width: 15px;
+      height: 15px;
+      flex: none;
     }
     .back-link:hover {
       color: var(--accent-hover);
-      text-decoration: underline;
-      text-underline-offset: 3px;
+      border-color: color-mix(in srgb, var(--accent) 36%, var(--card-ring));
+      background: color-mix(in srgb, var(--accent) 6%, var(--surface));
     }
     .brand-link:focus-visible,
     .back-link:focus-visible,
@@ -198,21 +243,21 @@
       min-height: 0;
       max-width: none;
       width: 100%;
-      margin: 12px auto 16px;
-      padding: 0 18px;
+      margin: 10px auto 12px;
+      padding: 0 16px;
     }
     #rules-standalone-root {
       flex: 1;
       display: flex;
       flex-direction: column;
-      background: var(--surface);
+      background: var(--canvas);
       border: 0;
-      border-radius: 20px;
+      border-radius: 16px;
       overflow: hidden;
       box-shadow:
         inset 0 1px 0 var(--card-rim),
-        0 8px 32px -8px var(--card-shadow),
-        0 0 0 0.5px var(--card-ring);
+        0 6px 24px -6px var(--card-shadow),
+        0 0 0 1px var(--card-ring);
       min-height: 0;
     }
     #rules-standalone-root .rules-studio.app {
@@ -220,13 +265,24 @@
       max-height: 100%;
     }
     .rules-boot-state {
-      padding: 56px 24px;
+      padding: 64px 24px;
       text-align: center;
       color: var(--fg2);
+      background: var(--surface);
+      margin: auto;
+      width: min(460px, calc(100% - 32px));
+      border-radius: 14px;
+      box-shadow: 0 3px 10px rgba(15, 35, 65, 0.06), 0 0 0 1px var(--card-ring);
+    }
+    .rules-boot-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 14px;
+      display: block;
     }
     .rules-boot-title {
       font-size: 16px;
-      font-weight: 600;
+      font-weight: 650;
       color: var(--danger);
       margin: 0 0 8px;
       letter-spacing: -0.015em;
@@ -237,38 +293,65 @@
       margin: 0 0 18px;
     }
     .rules-retry-btn {
-      min-height: 38px;
-      padding: 8px 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 7px 20px;
       border: 0;
-      border-radius: 999px;
+      border-radius: 8px;
       background: var(--accent);
       color: var(--accent-fg);
-      font: 550 13.5px/1 var(--font-sans);
+      font: 600 13.5px/1 var(--font-sans);
       cursor: pointer;
-      transition: background-color 0.18s ease;
+      box-shadow: 0 2px 6px rgba(15, 108, 189, 0.25);
+      transition: background-color 0.16s ease;
     }
     .rules-retry-btn:hover { background: var(--accent-hover); }
     @media (forced-colors: active) {
       #rules-standalone-root { border: 1px solid CanvasText; box-shadow: none; }
     }
     @media (max-width: 760px) {
-      body > header { padding: 8px 14px; }
-      body > main { margin: 8px auto 10px; padding: 0 8px; }
-      #rules-standalone-root { border-radius: 16px; }
+      body > header { padding: 8px 12px; }
+      .header-status-pill { display: none; }
+      body > main { margin: 6px auto 8px; padding: 0 6px; }
+      #rules-standalone-root { border-radius: 12px; }
     }
     @media print {
-      body { height: auto; overflow: visible; }
+      body { height: auto; overflow: visible; background: #FFFFFF; }
     }
   </style>
 </head>
 <body>
   <header>
-    <a href="./" class="brand-link">Wayon-edu</a>
-    <a href="./" class="back-link">← 返回教学工作台</a>
+    <a href="./" class="brand-link">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3" y="2.5" width="18" height="19" rx="3" fill="#0F6CBD" fill-opacity="0.12" stroke="#0F6CBD" stroke-width="1.6"/>
+        <path d="M7.5 8h9M7.5 12h9M7.5 16h5.5" stroke="#0F6CBD" stroke-width="1.7" stroke-linecap="round"/>
+        <circle cx="17.5" cy="17.5" r="4" fill="#107C41"/>
+        <path d="M16 17.5l1.1 1.1 2-2.2" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Wayon-edu</span>
+    </a>
+    <span class="header-status-pill" aria-label="规则文档状态">
+      <span class="header-status-dot" aria-hidden="true"></span>
+      <span>任务规则 · Word Ribbon Studio</span>
+    </span>
+    <a href="./" class="back-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+      <span>返回工作台</span>
+    </a>
   </header>
   <main>
     <div id="rules-standalone-root">
       <div class="rules-boot-state">
+        <svg class="rules-boot-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect x="8" y="6" width="32" height="36" rx="5" fill="#0F6CBD" fill-opacity="0.10" stroke="#0F6CBD" stroke-width="2.2"/>
+          <path d="M16 17h16M16 24h16M16 31h10" stroke="#0F6CBD" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
         <p class="rules-boot-copy" style="margin:0">正在连接统一规则库…</p>
       </div>
     </div>
@@ -290,9 +373,24 @@
       }
       throw last || new Error('SDK_UNAVAILABLE');
     };
+    const makeBootIcon = (color, fillOp, pathD, strokeW) => {
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('class', 'rules-boot-icon');
+      svg.setAttribute('viewBox', '0 0 48 48');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('aria-hidden', 'true');
+      const rect = document.createElementNS(ns, 'rect');
+      for (const [k, v] of [['x','8'],['y','6'],['width','32'],['height','36'],['rx','5'],['fill',color],['fill-opacity',fillOp],['stroke',color],['stroke-width','2.2']]) rect.setAttribute(k, v);
+      const path = document.createElementNS(ns, 'path');
+      for (const [k, v] of [['d',pathD],['stroke',color],['stroke-width',strokeW],['stroke-linecap','round']]) path.setAttribute(k, v);
+      svg.append(rect, path);
+      return svg;
+    };
     const showLoading = () => {
       const box = document.createElement('div');
       box.className = 'rules-boot-state';
+      box.append(makeBootIcon('#0F6CBD', '0.10', 'M16 17h16M16 24h16M16 31h10', '2.2'));
       const copy = document.createElement('p');
       copy.className = 'rules-boot-copy';
       copy.style.margin = '0';
@@ -305,6 +403,7 @@
       const box = document.createElement('div');
       box.className = 'rules-boot-state';
       box.setAttribute('role', 'alert');
+      box.append(makeBootIcon('#C4314B', '0.09', 'M24 17v10M24 32v.5', '2.6'));
       const title = document.createElement('p');
       title.className = 'rules-boot-title';
       title.textContent = '无法载入任务规则';

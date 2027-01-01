@@ -24,25 +24,25 @@
   }
 
   const SVG = {
-    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
-    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
-    history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
-    play: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M8.5 6.2c0-.9.98-1.45 1.75-.98l8.6 5.3a1.15 1.15 0 0 1 0 1.96l-8.6 5.3c-.77.47-1.75-.08-1.75-.98V6.2z"/></svg>',
-    pause: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>',
-    external: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5"/><path d="M10 14L19 5"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg>',
-    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
-    view: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>',
-    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M18 6l-1 14H7L6 6"/><path d="M10 11v5M14 11v5"/></svg>',
+    link: '<svg viewBox="0 0 24 24" fill="none" stroke="#0F6CBD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="#107C41" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#107C41" fill-opacity="0.14"/><path d="M12 7.5v9M7.5 12h9" stroke="#107C41" stroke-width="2" stroke-linecap="round"/></svg>',
+    history: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="#0F6CBD" fill-opacity="0.11" stroke="#0F6CBD" stroke-width="1.7"/><path d="M12 7.5V12l3 2" stroke="#0F6CBD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="#0F6CBD" stroke="none" aria-hidden="true"><path d="M8.5 6.2c0-.9.98-1.45 1.75-.98l8.6 5.3a1.15 1.15 0 0 1 0 1.96l-8.6 5.3c-.77.47-1.75-.08-1.75-.98V6.2z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="#0F6CBD" stroke="none" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>',
+    external: '<svg viewBox="0 0 24 24" fill="none" stroke="#0F6CBD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5"/><path d="M10 14L19 5"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" fill="#0F6CBD" fill-opacity="0.14" stroke="#0F6CBD" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+    view: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" fill="#0F6CBD" fill-opacity="0.10" stroke="#0F6CBD" stroke-width="1.7"/><circle cx="12" cy="12" r="2.8" fill="#0F6CBD"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6h18" stroke="#C4314B" stroke-width="1.75" stroke-linecap="round"/><path d="M8 6V4h8v2" stroke="#C4314B" stroke-width="1.7" stroke-linejoin="round"/><path d="M18 6l-1 14H7L6 6" fill="#C4314B" fill-opacity="0.10" stroke="#C4314B" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 11v5M14 11v5" stroke="#C4314B" stroke-width="1.6" stroke-linecap="round"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-    speaker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6.5 9H3.5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3L11 19V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',
-    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>',
-    download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
-    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg>',
-    bookPlus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19"/><path d="M12 7.5v5M9.5 10h5"/></svg>',
+    speaker: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 5L6.5 9H3.5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3L11 19V5z" fill="#0F6CBD" fill-opacity="0.14" stroke="#0F6CBD" stroke-width="1.7" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="#0F6CBD" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2" fill="#0F6CBD" fill-opacity="0.12" stroke="#0F6CBD" stroke-width="1.7"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5" stroke="#0F6CBD" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    download: '<svg viewBox="0 0 24 24" fill="none" stroke="#0F6CBD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z" fill="#0F6CBD" fill-opacity="0.12" stroke="#0F6CBD" stroke-width="1.7" stroke-linejoin="round"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" stroke="#0F6CBD" stroke-width="1.7"/></svg>',
+    bookPlus: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z" fill="#0F6CBD" fill-opacity="0.10" stroke="#0F6CBD" stroke-width="1.7" stroke-linejoin="round"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19" stroke="#0F6CBD" stroke-width="1.7"/><path d="M12 7.5v5M9.5 10h5" stroke="#107C41" stroke-width="1.9" stroke-linecap="round"/></svg>',
     save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3h9.4a1.5 1.5 0 0 1 1.06.44l2.6 2.6a1.5 1.5 0 0 1 .44 1.06V19.5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 5 19.5z"/><path d="M8.5 3v5h6.5V3"/><path d="M8.5 21v-6.5h7V21"/></svg>',
-    note: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8A2.5 2.5 0 0 1 17.5 16H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z"/></svg>',
-    sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.7 5L19 9.7l-5.3 1.7L12 16.5l-1.7-5.1L5 9.7 10.3 8z"/></svg>',
+    note: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8A2.5 2.5 0 0 1 17.5 16H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z" fill="#D97706" fill-opacity="0.12" stroke="#B45309" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 7v4.5M9.75 9.25h4.5" stroke="#107C41" stroke-width="1.9" stroke-linecap="round"/></svg>',
+    sparkle: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l1.7 5L19 9.7l-5.3 1.7L12 16.5l-1.7-5.1L5 9.7 10.3 8z" fill="#D97706" fill-opacity="0.18" stroke="#D97706" stroke-width="1.65" stroke-linejoin="round"/></svg>',
   };
 
   // ---------- Basic DOM & String Utilities ----------
@@ -3362,18 +3362,18 @@
       .mr-lib-stu-select{flex:1 1 150px;min-width:130px}
       .mr-lib-stu-input{flex:1 1 130px;min-width:120px}
 
-      /* Native <dialog> modals (scoped strictly to dialog[open] per Modern Web Guidance) */
-      dialog.mr-dialog{padding:0;border:1px solid var(--line,rgba(0,0,0,.12));border-radius:var(--wayon-r-panel,22px);background:var(--card,#fff);color:var(--fg,#1d1d1f);box-shadow:0 24px 80px rgba(0,0,0,.32);width:min(760px,calc(100vw - 24px));max-height:min(90dvh,900px);margin:auto;overflow:hidden}
+      /* Native <dialog> modals — Microsoft Word for Mac Fluent 2 Ribbon aesthetic */
+      dialog.mr-dialog{padding:0;border:1px solid rgba(15,35,65,.14);border-radius:16px;background:#EEF2F7;color:#1B2430;box-shadow:0 24px 72px rgba(15,35,65,.28);width:min(780px,calc(100vw - 24px));max-height:min(90dvh,900px);margin:auto;overflow:hidden;font-family:"Segoe UI Variable","Segoe UI",-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif}
       dialog.mr-dialog[open]{display:flex;flex-direction:column}
-      dialog.mr-dialog.mr-card-dialog{width:min(740px,calc(100vw - 24px))}
+      dialog.mr-dialog.mr-card-dialog,.mr-card-dialog{width:min(740px,calc(100vw - 24px))}
       dialog.mr-dialog:modal{overscroll-behavior:contain}
-      dialog.mr-dialog::backdrop{background:rgba(0,0,0,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);overflow:hidden;overscroll-behavior:contain}
+      dialog.mr-dialog::backdrop{background:rgba(15,29,52,.36);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);overflow:hidden;overscroll-behavior:contain}
       .mr-dlg-shell{display:flex;flex-direction:column;min-height:0;max-height:inherit;width:100%}
-      .mr-dlg-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--line,rgba(0,0,0,.08));flex:none}
-      .mr-dlg-title{margin:0 auto 0 0;font-size:17px;font-weight:650;letter-spacing:-.015em;line-height:1.3}
-      .mr-dlg-head-right{display:flex;align-items:center;gap:6px;margin-left:auto}
-      .mr-dlg-body{padding:16px 18px;overflow:auto;overscroll-behavior:contain;flex:1 1 auto;min-height:0}
-      .mr-dlg-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line,rgba(0,0,0,.08));flex:none}
+      .mr-dlg-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 12px 0;padding:10px 14px;border:1px solid rgba(15,35,65,.08);border-radius:14px;background:#FFFFFF;box-shadow:0 3px 10px rgba(15,35,65,.06);flex:none}
+      .mr-dlg-title{margin:0 auto 0 0;font-size:16px;font-weight:700;letter-spacing:-.015em;line-height:1.3;color:#1B2430}
+      .mr-dlg-head-right{display:flex;align-items:center;gap:6px;margin-left:auto;padding-left:10px;border-left:1px solid rgba(15,35,65,.12)}
+      .mr-dlg-body{padding:14px 16px;overflow:auto;overscroll-behavior:contain;flex:1 1 auto;min-height:0}
+      .mr-dlg-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:10px 16px;background:#FFFFFF;border-top:1px solid rgba(15,35,65,.10);flex:none}
       .mr-foot-meta{margin-right:auto;font-size:12.5px;color:var(--muted,#6e6e73)}
       .mr-dlg-head .fb-icon-btn.wayon-icon-btn,
       .mr-dlg-foot .fb-icon-btn.wayon-icon-btn.mr-foot-icon,
@@ -3415,15 +3415,15 @@
       .mr-btn:hover:not(:disabled){background:var(--code-bg,#f5f5f7)}
       .mr-btn:disabled{opacity:.48;cursor:default}
       .mr-btn.sm{min-height:30px;padding:0 11px;font-size:12.5px;border-radius:8px}
-      .mr-btn.pri{background:var(--wayon-ink,#18181b);border-color:var(--wayon-ink,#18181b);color:var(--wayon-ink-fg,#fff);font-weight:600}
-      .mr-btn.pri:hover:not(:disabled){background:var(--wayon-ink-hover,#27272a)}
+      .mr-btn.pri{background:#0F6CBD;border-color:#0F6CBD;color:#FFFFFF;font-weight:600;box-shadow:0 2px 6px rgba(15,108,189,.24)}
+      .mr-btn.pri:hover:not(:disabled){background:#115EA3;border-color:#115EA3}
       .mr-btn.danger{color:var(--bad-dark,#b42318);border-color:var(--bad-border,rgba(217,48,37,.3));background:var(--card,#fff)}
       .mr-btn.danger:hover:not(:disabled){background:var(--bad-bg,#fff1f0)}
       .mr-btn.is-done,.mr-btn[data-copied="1"]{background:var(--done-bg,rgba(52,199,89,.15));border-color:var(--done-border,rgba(52,199,89,.35));color:var(--done-dark,#1b7f37)}
       .mr-ic{display:inline-flex;align-items:center;justify-content:center;flex:none}
       .mr-ic svg{width:15px;height:15px}
       .mr-head-pill{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line-strong,rgba(0,0,0,.15));background:var(--code-bg,#f5f5f7);color:var(--fg-secondary,#515154);font:550 12.5px/1 inherit;cursor:pointer}
-      .mr-head-pill.on{background:#2855a3;border-color:#2855a3;color:#fff}
+      .mr-head-pill.on{background:#0F6CBD;border-color:#0F6CBD;color:#fff;box-shadow:0 2px 6px rgba(15,108,189,.22)}
       .mr-loading,.mr-empty{padding:24px 12px;text-align:center;color:var(--muted,#6e6e73);font-size:13.5px}
 
       /* Passage picker */
@@ -3432,15 +3432,19 @@
       .mr-rec-eyebrow{font-size:11.5px;font-weight:600;color:#2855a3;margin-bottom:2px}
       .mr-rec-title{font-size:14.5px;font-weight:650;color:var(--fg,#1d1d1f);line-height:1.35}
       .mr-rec-sub{font-size:12px;color:var(--muted,#6e6e73);margin-top:2px}
-      .mr-picker-controls{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-      .mr-seg{display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:var(--code-bg,#f5f5f7);border:1px solid var(--line,rgba(0,0,0,.09))}
-      .mr-seg-btn{min-height:30px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--muted,#6e6e73);font:550 13px/1 inherit;cursor:pointer}
-      .mr-seg-btn.on{background:var(--card,#fff);color:var(--fg,#1d1d1f);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-      .mr-search{flex:1 1 200px;min-width:0;height:36px;padding:0 12px;border:1px solid var(--line-strong,rgba(0,0,0,.15));border-radius:10px;background:var(--code-bg,#f5f5f7);color:var(--fg,#1d1d1f);font:inherit;font-size:14px}
-      .mr-picker-list{display:flex;flex-direction:column;gap:4px;max-height:48dvh;overflow:auto;overscroll-behavior:contain;padding-right:2px}
-      .mr-pick-row{display:grid;grid-template-columns:20px 44px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line,rgba(0,0,0,.08));border-radius:10px;background:var(--card,#fff);cursor:pointer}
-      .mr-pick-row:hover:not(.is-today){border-color:var(--wayon-ink,#18181b)}
-      .mr-pick-row.is-sel{border-color:#2855a3;background:color-mix(in srgb,#2855a3 7%,var(--card,#fff))}
+      .mr-picker-controls{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;padding:8px 12px;border-radius:14px;background:#FFFFFF;border:1px solid rgba(15,35,65,.08);box-shadow:0 3px 10px rgba(15,35,65,.06)}
+      .mr-seg{display:inline-flex;gap:4px;padding:0;border-radius:0;background:transparent;border:0;padding-right:10px;border-right:1px solid rgba(15,35,65,.12)}
+      .mr-seg-btn{position:relative;min-height:32px;padding:0 10px 4px;border:0;border-radius:6px 6px 0 0;background:transparent;color:#4A5668;font:550 13px/1 inherit;cursor:pointer}
+      .mr-seg-btn::after{content:"";position:absolute;left:6px;right:6px;bottom:0;height:2.5px;border-radius:2px 2px 0 0;background:transparent}
+      .mr-seg-btn.on{background:transparent;color:#185ABD;font-weight:700;box-shadow:none}
+      .mr-seg-btn.on::after{background:#185ABD}
+      .mr-search{flex:1 1 200px;min-width:0;height:34px;padding:0 11px;border:1px solid rgba(15,35,65,.14);border-radius:8px;background:#F7F9FC;color:#1B2430;font:inherit;font-size:13.5px}
+      .mr-search:focus{outline:none;border-color:#0F6CBD;background:#FFFFFF;box-shadow:0 0 0 2.5px rgba(15,108,189,.12)}
+      .mr-picker-list{display:flex;flex-direction:column;gap:0;max-height:48dvh;overflow:auto;overscroll-behavior:contain;padding:4px;border-radius:12px;background:#FFFFFF;border:1px solid rgba(15,35,65,.08);box-shadow:0 2px 8px rgba(15,35,65,.05)}
+      .mr-pick-row{display:grid;grid-template-columns:20px 44px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border:0;border-bottom:1px solid rgba(15,35,65,.07);border-radius:8px;background:#FFFFFF;cursor:pointer}
+      .mr-pick-row:nth-child(even){background:#F7F9FC}
+      .mr-pick-row:hover:not(.is-today){background:rgba(15,108,189,.06)}
+      .mr-pick-row.is-sel{background:rgba(15,108,189,.10)!important;box-shadow:inset 3px 0 0 #185ABD}
       .mr-pick-row.is-today{opacity:.66;cursor:default}
       .mr-pick-row input{width:17px;height:17px;margin:0}
       .mr-pick-no{font-size:12.5px;font-weight:700;color:#2855a3;font-variant-numeric:tabular-nums}
@@ -3458,7 +3462,7 @@
       .mr-hint-bar{padding:7px 11px;margin-bottom:10px;border-radius:10px;background:var(--code-bg,#f5f5f7);color:var(--muted,#6e6e73);font-size:12px;line-height:1.45}
       .mr-hint-bar.is-active{background:color-mix(in srgb,#2855a3 12%,var(--card,#fff));color:#2855a3;font-weight:550}
       .mr-passage-wrap{position:relative;margin-bottom:14px}
-      .mr-passage-box{padding:16px 18px;border:1px solid var(--line,rgba(0,0,0,.1));border-radius:14px;background:var(--code-bg,#f8f9fb);font-size:17px;line-height:1.95;color:var(--fg,#1d1d1f);user-select:text;-webkit-user-select:text}
+      .mr-passage-box{padding:18px 22px;border:1px solid rgba(15,35,65,.09);border-radius:12px;background:#FFFFFF;box-shadow:0 3px 10px rgba(15,35,65,.05);font-size:17px;line-height:1.95;color:#1B2430;user-select:text;-webkit-user-select:text}
       .mr-para{margin:0 0 12px}.mr-para:last-child{margin-bottom:0}
       .mr-w{cursor:pointer;border-radius:4px;padding:1px 1px;transition:background-color .12s,color .12s}
       @media(hover:hover){.mr-w[data-interactive="1"]:hover{background:rgba(40,85,163,.1)}}
@@ -3540,7 +3544,8 @@
 
       /* History modal */
       .mr-hist-list{display:flex;flex-direction:column;gap:8px}
-      .mr-hist-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line,rgba(0,0,0,.09));border-radius:12px;background:var(--card,#fff)}
+      .mr-hist-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid rgba(15,35,65,.08);border-radius:10px;background:#FFFFFF}
+      .mr-hist-row:nth-child(even){background:#F7F9FC}
       .mr-hist-info{min-width:0;flex:1 1 220px}
       .mr-hist-title{font-size:14px;font-weight:600;color:var(--fg,#1d1d1f)}
       .mr-hist-meta{font-size:12px;color:var(--muted,#6e6e73);margin-top:2px}
@@ -3559,6 +3564,14 @@
       :root[data-theme="dark"] .mr-mini-spk{background:rgba(255,255,255,.08);border-color:rgba(255,138,128,.3);color:#ff8a80}
       :root[data-theme="dark"] .mr-rec-eyebrow,:root[data-theme="dark"] .mr-pick-no,:root[data-theme="dark"] .mr-lib-badge,:root[data-theme="dark"] .mr-lib-aid-pos,:root[data-theme="dark"] .mr-lib-aid-sum::before{color:#7ea8f8}
       :root[data-theme="dark"] .mr-ann-excerpt{color:#fcd34d}
+      :root[data-theme="dark"] dialog.mr-dialog{background:#13161B;color:#EDF1F7;border-color:rgba(255,255,255,.12)}
+      :root[data-theme="dark"] .mr-dlg-head,:root[data-theme="dark"] .mr-dlg-foot,:root[data-theme="dark"] .mr-picker-controls,:root[data-theme="dark"] .mr-picker-list,:root[data-theme="dark"] .mr-passage-box{background:#1E232B;border-color:rgba(255,255,255,.10);color:#EDF1F7}
+      :root[data-theme="dark"] .mr-dlg-title{color:#EDF1F7}
+      :root[data-theme="dark"] .mr-pick-row,:root[data-theme="dark"] .mr-hist-row{background:#1E232B;border-color:rgba(255,255,255,.08)}
+      :root[data-theme="dark"] .mr-pick-row:nth-child(even),:root[data-theme="dark"] .mr-hist-row:nth-child(even){background:#242A33}
+      :root[data-theme="dark"] .mr-seg-btn.on{color:#5DA9F6}
+      :root[data-theme="dark"] .mr-seg-btn.on::after{background:#5DA9F6}
+      :root[data-theme="dark"] .mr-search{background:#252B35;color:#EDF1F7;border-color:rgba(255,255,255,.14)}
 
       @media(max-width:599px){
         dialog.mr-dialog{width:calc(100vw - 12px);max-height:94dvh;border-radius:18px}

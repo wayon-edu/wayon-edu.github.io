@@ -324,14 +324,16 @@ export async function boot({config,capture,apply,status:report,currentDay,refres
   const getDays=()=>{const raw=typeof refreshDays==='function'?refreshDays():[currentDay()];const list=Array.isArray(raw)?raw:[currentDay()];return [...new Set(list.filter(Boolean))];};
   const initialViews=new Map(),remember=day=>{if(day&&!initialViews.has(day))initialViews.set(day,structuredClone(capture(day)));};
   for(const d of getDays())remember(d);
-  const ICON_CLOUD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>';
-  const ICON_CLOUD_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="m9.5 13 2 2 4-4"/></svg>';
-  const ICON_EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
-  const ICON_EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.7 5.1A10.7 10.7 0 0 1 12 5.5c6.2 0 10 6.5 10 6.5a17.6 17.6 0 0 1-3.1 3.8"/><path d="M6.6 6.6A17.2 17.2 0 0 0 2 12s3.8 6.5 10 6.5a10.4 10.4 0 0 0 4.9-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m3 3 18 18"/></svg>';
-  const ICON_SYNC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 6a8 8 0 0 1 13.2 3M4.7 15A8 8 0 0 0 18 18"/></svg>';
-  const ICON_LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-  const ICON_DOWN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>';
-  const ICON_WARN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>';
+  const ICON_CLOUD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H8.5a6.5 6.5 0 1 1 6.32-8.05A4.2 4.2 0 1 1 17.5 19Z" fill="currentColor" fill-opacity=".14"/></svg>';
+  const ICON_CLOUD_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H8.5a6.5 6.5 0 1 1 6.32-8.05A4.2 4.2 0 1 1 17.5 19Z" fill="currentColor" fill-opacity=".16"/><path d="m9.2 13.2 2 2 4.2-4.4"/></svg>';
+  const ICON_CLOUD_SYNC='<svg class="wayon-sync-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 6a8 8 0 0 1 13.2 3M4.7 15A8 8 0 0 0 18 18"/></svg>';
+  const ICON_CLOUD_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H8.5a6.5 6.5 0 0 1-5.9-9.2M9.5 6.1A6.5 6.5 0 0 1 14.8 11a4.2 4.2 0 0 1 6.3 5.2" fill="currentColor" fill-opacity=".12"/><path d="m3 3 18 18"/></svg>';
+  const ICON_EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z" fill="currentColor" fill-opacity=".12"/><circle cx="12" cy="12" r="3" fill="currentColor" fill-opacity=".22"/></svg>';
+  const ICON_EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.7 5.1A10.7 10.7 0 0 1 12 5.5c6.2 0 10 6.5 10 6.5a17.6 17.6 0 0 1-3.1 3.8"/><path d="M6.6 6.6A17.2 17.2 0 0 0 2 12s3.8 6.5 10 6.5a10.4 10.4 0 0 0 4.9-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m3 3 18 18"/></svg>';
+  const ICON_SYNC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor" fill-opacity=".1" stroke="none"/><path d="M19.2 7.5v4.5h-4.5M4.8 16.5V12h4.5"/><path d="M6.6 7a7.2 7.2 0 0 1 12 2.5M5.4 14.5A7.2 7.2 0 0 0 17.4 17"/></svg>';
+  const ICON_LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5" fill="currentColor" fill-opacity=".16"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none"/></svg>';
+  const ICON_DOWN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11.5m-4.8-4.8 4.8 4.8 4.8-4.8"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="currentColor" fill-opacity=".12"/></svg>';
+  const ICON_WARN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" fill="currentColor" fill-opacity=".16"/><path d="M12 9v4m0 4h.01"/></svg>';
   const panel=document.createElement('details');panel.className='cloud-panel';panel.open=false;
   const heading=document.createElement('summary');heading.className='cloud-panel-summary';heading.textContent='账户与连接';
   const email=document.createElement('input');email.id='wayon-cloud-email';email.name='email';email.type='email';email.className='cloud-input';email.placeholder='输入登录邮箱';email.autocomplete='username';email.setAttribute('spellcheck','false');email.setAttribute('enterkeyhint','next');email.required=true;
@@ -346,117 +348,128 @@ export async function boot({config,capture,apply,status:report,currentDay,refres
   const noticeDot=document.createElement('span');noticeDot.className='wayon-sync-dot';noticeDot.setAttribute('aria-hidden','true');
   const message=document.createElement('span');message.className='wayon-sync-message';
   const style=document.createElement('style');style.id='wayon-cloud-ui-style';style.textContent=`
-    .wayon-sync-notice{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 12px 9px 15px;margin:0 0 16px;border-radius:16px;border:0;background:rgba(255,255,255,.78);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 2px 10px rgba(0,0,0,.045),0 0 0 .5px rgba(0,0,0,.07);color:#515154;font-size:13px;line-height:1.45}
+    @keyframes wayon-sync-rot{to{transform:rotate(360deg)}}
+    .wayon-sync-spin{animation:wayon-sync-rot .9s linear infinite}
+    .wayon-sync-notice{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 12px 9px 14px;margin:0 0 14px;border-radius:12px;border:1px solid rgba(15,35,65,.09);border-left:3px solid #0F6CBD;background:#FFFFFF;box-shadow:0 2px 10px rgba(15,35,65,.05);color:#2F3A48;font-size:13px;line-height:1.45;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang SC",sans-serif}
     .wayon-sync-notice[hidden]{display:none!important}
-    .wayon-sync-notice[data-kind=login],.wayon-sync-notice[data-kind=error]{background:rgba(255,250,240,.86);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 10px rgba(184,93,0,.06),0 0 0 .5px rgba(184,93,0,.18);color:#7c4d00}
-    .wayon-sync-dot{width:7px;height:7px;border-radius:999px;flex:none;background:#86868b}
-    .wayon-sync-notice[data-kind=login] .wayon-sync-dot,.wayon-sync-notice[data-kind=error] .wayon-sync-dot{background:#ff9500;box-shadow:0 0 0 3px rgba(255,149,0,.16)}
-    .wayon-sync-message{flex:1 1 200px;min-width:0;overflow-wrap:anywhere;font-weight:450;letter-spacing:-.008em}
+    .wayon-sync-notice[data-kind=saved]{border-left-color:#107C10;color:#1B5E20}
+    .wayon-sync-notice[data-kind=login],.wayon-sync-notice[data-kind=error]{border-color:rgba(180,83,9,.22);border-left-color:#D87A00;background:#FFFBF4;box-shadow:0 2px 10px rgba(180,83,9,.07);color:#7C4A03}
+    .wayon-sync-dot{width:20px;height:20px;border-radius:999px;flex:none;display:inline-flex;align-items:center;justify-content:center;background:#EBF3FC;color:#0F6CBD}
+    .wayon-sync-dot svg{width:14px;height:14px;display:block}
+    .wayon-sync-notice[data-kind=saved] .wayon-sync-dot{background:#E8F5E9;color:#107C10}
+    .wayon-sync-notice[data-kind=login] .wayon-sync-dot,.wayon-sync-notice[data-kind=error] .wayon-sync-dot{background:#FFF0D6;color:#B45309}
+    .wayon-sync-message{flex:1 1 200px;min-width:0;overflow-wrap:anywhere;font-weight:500;letter-spacing:-.005em}
     .wayon-sync-actions{display:inline-flex;align-items:center;gap:6px;margin-left:auto;flex:none}
-    .wayon-sync-notice button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:32px;height:32px;padding:0 14px;border:0;border-radius:999px;font:500 12.5px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;letter-spacing:-.01em;cursor:pointer;white-space:nowrap;transition:background-color .18s ease,opacity .18s ease,transform .14s ease}
+    .wayon-sync-notice button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:30px;height:30px;padding:0 14px;border:0;border-radius:999px;font:600 12.5px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang SC",sans-serif;letter-spacing:-.01em;cursor:pointer;white-space:nowrap;transition:background-color .16s ease,border-color .16s ease,transform .12s ease}
     .wayon-sync-notice button:active{transform:scale(.97)}
-    .wayon-sync-notice .wayon-sync-cta{background:var(--accent,#0071e3);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 2px 8px rgba(0,113,227,.26)}
-    .wayon-sync-notice .wayon-sync-cta:hover{background:var(--accent-hover,#0077ed)}
-    .wayon-sync-notice .wayon-sync-retry{background:rgba(118,118,128,.12);color:var(--fg,#1d1d1f)}
-    .wayon-sync-notice .wayon-sync-retry:hover{background:rgba(118,118,128,.2)}
+    .wayon-sync-notice .wayon-sync-cta{background:#0F6CBD;color:#FFFFFF;box-shadow:0 2px 6px rgba(15,108,189,.24)}
+    .wayon-sync-notice .wayon-sync-cta:hover{background:#115EA3}
+    .wayon-sync-notice .wayon-sync-retry{background:#F3F5F9;color:#1F2937;border:1px solid rgba(15,35,65,.12)}
+    .wayon-sync-notice .wayon-sync-retry:hover{background:#E6ECF4}
     .wayon-cloud-dialog:not([open]){display:none!important}
-    .wayon-cloud-dialog{width:min(420px,calc(100vw - 28px));max-height:min(90dvh,720px);margin:auto;padding:22px 26px 24px;border:0;border-radius:28px;background:linear-gradient(168deg,rgba(255,255,255,.94) 0%,rgba(248,249,252,.88) 100%);backdrop-filter:blur(36px) saturate(210%);-webkit-backdrop-filter:blur(36px) saturate(210%);color:#1d1d1f;box-shadow:inset 0 1px .5px rgba(255,255,255,.98),inset 0 -.5px 0 rgba(0,0,0,.06),0 32px 72px -16px rgba(0,0,0,.32),0 0 0 .5px rgba(0,0,0,.08);overflow:auto;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;box-sizing:border-box;opacity:0;transition:opacity .24s cubic-bezier(.22,1,.36,1),transform .24s cubic-bezier(.22,1,.36,1),display .24s allow-discrete,overlay .24s allow-discrete}
+    .wayon-cloud-dialog{width:min(416px,calc(100vw - 28px));max-height:min(90dvh,720px);margin:auto;padding:20px 24px 22px;border:1px solid rgba(15,35,65,.1);border-radius:14px;background:#FFFFFF;color:#1F2937;box-shadow:0 20px 52px -12px rgba(15,35,65,.24),0 2px 8px rgba(15,35,65,.06);overflow:auto;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang SC",sans-serif;box-sizing:border-box;opacity:0;transition:opacity .2s cubic-bezier(.22,1,.36,1),transform .2s cubic-bezier(.22,1,.36,1),display .2s allow-discrete,overlay .2s allow-discrete}
     .wayon-cloud-dialog:modal{overscroll-behavior:contain}
-    .wayon-cloud-dialog::backdrop{background:rgba(0,0,0,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);overflow:hidden;overscroll-behavior:contain;transition:background-color .24s ease,backdrop-filter .24s ease,display .24s allow-discrete,overlay .24s allow-discrete}
+    .wayon-cloud-dialog::backdrop{background:rgba(15,35,65,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);overflow:hidden;overscroll-behavior:contain;transition:background-color .2s ease,backdrop-filter .2s ease,display .2s allow-discrete,overlay .2s allow-discrete}
     .wayon-cloud-dialog[open]{opacity:1;transform:none}
-    .wayon-cloud-dialog[open]::backdrop{background:rgba(0,0,0,.32);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-    @starting-style{.wayon-cloud-dialog[open]{opacity:0;transform:translate3d(0,10px,0) scale(.96)}.wayon-cloud-dialog[open]::backdrop{background:rgba(0,0,0,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}}
+    .wayon-cloud-dialog[open]::backdrop{background:rgba(15,35,65,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+    @starting-style{.wayon-cloud-dialog[open]{opacity:0;transform:translate3d(0,8px,0) scale(.97)}.wayon-cloud-dialog[open]::backdrop{background:rgba(15,35,65,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}}
     .cloud-dialog-head{display:flex;justify-content:flex-end;margin:-4px -6px 4px}
-    .cloud-dialog-close{width:30px;height:30px;border:0;border-radius:999px;background:rgba(118,118,128,.12);color:#6e6e73;font:500 18px/1 inherit;display:grid;place-items:center;cursor:pointer;transition:background-color .16s ease,color .16s ease}
-    .cloud-dialog-close:hover{background:rgba(118,118,128,.2);color:#1d1d1f}
+    .cloud-dialog-close{width:28px;height:28px;border:1px solid rgba(15,35,65,.08);border-radius:999px;background:#F3F5F9;color:#5B6777;font:500 17px/1 inherit;display:grid;place-items:center;cursor:pointer;transition:background-color .15s ease,color .15s ease}
+    .cloud-dialog-close:hover{background:#E6ECF4;color:#1F2937}
     .wayon-cloud-dialog .cloud-panel{display:block!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
     .wayon-cloud-dialog .cloud-panel>.cloud-panel-summary{display:none!important}
-    .cloud-hero{display:flex;flex-direction:column;align-items:center;text-align:center;margin:0 0 20px}
-    .cloud-emblem{width:56px;height:56px;border-radius:18px;margin:0 0 14px;display:grid;place-items:center;background:linear-gradient(155deg,rgba(0,113,227,.16) 0%,rgba(0,113,227,.07) 100%);color:#0071e3;box-shadow:inset 0 1px .5px rgba(255,255,255,.95),0 8px 20px -6px rgba(0,113,227,.26),0 0 0 .5px rgba(0,113,227,.2)}
-    .cloud-emblem[data-state=connected]{background:linear-gradient(155deg,rgba(48,209,88,.2) 0%,rgba(48,209,88,.08) 100%);color:#1b7f37;box-shadow:inset 0 1px .5px rgba(255,255,255,.95),0 8px 20px -6px rgba(48,209,88,.26),0 0 0 .5px rgba(48,209,88,.24)}
-    .cloud-emblem svg{width:28px;height:28px}
-    .cloud-title{margin:0 0 5px;font-size:19px;font-weight:600;letter-spacing:-.025em;line-height:1.25;color:inherit;max-width:100%;overflow-wrap:anywhere}
-    .cloud-subtitle{margin:0;font-size:13px;line-height:1.5;color:#6e6e73;max-width:300px}
-    .cloud-status-pill{margin-top:10px;display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font:500 12px/1.35 inherit;background:rgba(118,118,128,.12);color:#515154;max-width:100%;overflow-wrap:anywhere}
+    .cloud-hero{display:flex;flex-direction:column;align-items:center;text-align:center;margin:0 0 18px}
+    .cloud-emblem{width:54px;height:54px;border-radius:14px;margin:0 0 12px;display:grid;place-items:center;background:#EBF3FC;color:#0F6CBD;border:1px solid rgba(15,108,189,.18);box-shadow:0 4px 12px rgba(15,108,189,.12)}
+    .cloud-emblem[data-state=connected]{background:#E8F5E9;color:#107C10;border-color:rgba(16,124,16,.2);box-shadow:0 4px 12px rgba(16,124,16,.12)}
+    .cloud-emblem svg{width:27px;height:27px}
+    .cloud-title{margin:0 0 4px;font-size:18px;font-weight:650;letter-spacing:-.02em;line-height:1.25;color:inherit;max-width:100%;overflow-wrap:anywhere}
+    .cloud-subtitle{margin:0;font-size:12.5px;line-height:1.5;color:#5B6777;max-width:300px}
+    .cloud-status-pill{margin-top:9px;display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font:500 12px/1.35 inherit;background:#F3F5F9;color:#475467;border:1px solid rgba(15,35,65,.08);max-width:100%;overflow-wrap:anywhere}
     .cloud-status-pill[hidden]{display:none!important}
-    .cloud-status-pill[data-kind=saved]{background:rgba(52,199,89,.14);color:#1b7f37}
-    .cloud-status-pill[data-kind=error],.cloud-status-pill[data-kind=login]{background:rgba(255,59,48,.11);color:#d70015}
-    .cloud-status-pill[data-kind=saved]::before{content:'';width:6px;height:6px;border-radius:999px;background:#28cd41;flex:none}
+    .cloud-status-pill[data-kind=saved]{background:#E8F5E9;color:#107C10;border-color:rgba(16,124,16,.2)}
+    .cloud-status-pill[data-kind=error],.cloud-status-pill[data-kind=login]{background:#FDECEF;color:#B42318;border-color:rgba(209,52,56,.22)}
+    .cloud-status-pill[data-kind=saved]::before{content:'';width:6px;height:6px;border-radius:999px;background:#107C10;flex:none}
     .cloud-panel form.cloud-login-form{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0}
     .cloud-panel form.cloud-login-form[hidden]{display:none!important}
-    .cloud-label{font-size:12.5px;font-weight:500;color:#6e6e73;padding:4px 0 0 2px;margin:0}
-    .cloud-panel .cloud-input{box-sizing:border-box;width:100%!important;max-width:100%!important;height:44px!important;min-height:44px!important;margin:0 0 6px!important;padding:0 14px!important;border:0!important;border-radius:13px!important;background:#fff!important;color:#1d1d1f!important;font:400 15px/1 inherit!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 0 0 .5px rgba(0,0,0,.11)!important;transition:box-shadow .18s ease}
-    .cloud-panel .cloud-input:focus{outline:none!important;box-shadow:0 0 0 2.5px rgba(0,113,227,.38)!important}
-    .cloud-panel .cloud-input-pw{grid-column:1;grid-row:4;padding-right:46px!important}
-    .cloud-panel .cloud-pw-toggle{grid-column:1;grid-row:4;justify-self:end;align-self:start;margin:6px 6px 0 0!important;width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;padding:0!important;border:0!important;border-radius:9px!important;background:transparent!important;color:#6e6e73!important;display:grid!important;place-items:center!important;cursor:pointer;z-index:2;transition:background-color .16s ease,color .16s ease}
-    .cloud-panel .cloud-pw-toggle:hover{background:rgba(29,29,31,.06)!important;color:#1d1d1f!important}
-    .cloud-panel .cloud-pw-toggle svg{width:17px;height:17px;pointer-events:none}
-    .cloud-panel .cloud-submit-btn{margin:10px 0 0!important;width:100%!important;height:44px!important;min-height:44px!important;padding:0 18px!important;border:0!important;border-radius:999px!important;background:var(--accent,#0071e3)!important;color:#fff!important;font:600 15px/1 inherit!important;letter-spacing:-.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 6px 18px -4px rgba(0,113,227,.42)!important;cursor:pointer;transition:background-color .18s ease,transform .14s ease}
-    .cloud-panel .cloud-submit-btn:hover{background:var(--accent-hover,#0077ed)!important}
-    .cloud-panel .cloud-submit-btn:active{transform:scale(.985)}
+    .cloud-label{font-size:12px;font-weight:600;color:#4B5563;padding:4px 0 0 2px;margin:0}
+    .cloud-panel .cloud-input{box-sizing:border-box;width:100%!important;max-width:100%!important;height:40px!important;min-height:40px!important;margin:0 0 6px!important;padding:0 12px!important;border:1px solid rgba(15,35,65,.18)!important;border-radius:8px!important;background:#FFFFFF!important;color:#1F2937!important;font:400 14.5px/1 inherit!important;box-shadow:none!important;transition:border-color .16s ease,box-shadow .16s ease}
+    .cloud-panel .cloud-input:focus{outline:none!important;border-color:#0F6CBD!important;box-shadow:0 0 0 2.5px rgba(15,108,189,.24)!important}
+    .cloud-panel .cloud-input-pw{grid-column:1;grid-row:4;padding-right:42px!important}
+    .cloud-panel .cloud-pw-toggle{grid-column:1;grid-row:4;justify-self:end;align-self:start;margin:5px 5px 0 0!important;width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;padding:0!important;border:0!important;border-radius:7px!important;background:transparent!important;color:#5B6777!important;display:grid!important;place-items:center!important;cursor:pointer;z-index:2;transition:background-color .15s ease,color .15s ease}
+    .cloud-panel .cloud-pw-toggle:hover{background:#EEF3F9!important;color:#0F6CBD!important}
+    .cloud-panel .cloud-pw-toggle svg{width:16px;height:16px;pointer-events:none}
+    .cloud-panel .cloud-submit-btn{margin:10px 0 0!important;width:100%!important;height:40px!important;min-height:40px!important;padding:0 18px!important;border:0!important;border-radius:999px!important;background:#0F6CBD!important;color:#FFFFFF!important;font:600 14.5px/1 inherit!important;letter-spacing:-.01em;box-shadow:0 3px 10px rgba(15,108,189,.28)!important;cursor:pointer;transition:background-color .16s ease,transform .12s ease}
+    .cloud-panel .cloud-submit-btn:hover{background:#115EA3!important}
+    .cloud-panel .cloud-submit-btn:active{background:#0C4F89!important;transform:scale(.985)}
     .cloud-signed-in[hidden]{display:none!important}
-    .cloud-icloud-group{border-radius:16px;background:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 2px 10px -2px rgba(0,0,0,.045),0 0 0 .5px rgba(0,0,0,.06);overflow:hidden;margin:0 0 14px}
-    .cloud-panel .cloud-row{width:100%!important;min-height:48px!important;margin:0!important;padding:0 15px!important;border:0!important;border-radius:0!important;background:transparent!important;color:#1d1d1f!important;font:500 14px/1.2 inherit!important;letter-spacing:-.01em;display:flex!important;align-items:center!important;gap:12px!important;text-align:left!important;cursor:pointer;transition:background-color .16s ease}
+    .cloud-icloud-group{border-radius:12px;background:#FFFFFF;border:1px solid rgba(15,35,65,.09);overflow:hidden;margin:0 0 12px}
+    .cloud-panel .cloud-row{width:100%!important;min-height:46px!important;margin:0!important;padding:0 14px!important;border:0!important;border-radius:0!important;background:transparent!important;color:#1F2937!important;font:500 13.5px/1.2 inherit!important;letter-spacing:-.005em;display:flex!important;align-items:center!important;gap:11px!important;text-align:left!important;cursor:pointer;transition:background-color .15s ease}
     .cloud-panel .cloud-row[hidden]{display:none!important}
-    .cloud-panel .cloud-row+.cloud-row,.cloud-pw-panel+.cloud-row{border-top:.5px solid rgba(29,29,31,.08)!important}
-    .cloud-panel .cloud-row:hover{background:rgba(29,29,31,.04)!important}
-    .cloud-row-ico{width:28px;height:28px;border-radius:8px;background:rgba(118,118,128,.11);color:var(--accent,#0071e3);display:grid;place-items:center;flex:none}
-    .cloud-row-ico[data-tone=warn]{background:rgba(255,149,0,.15);color:#b85d00}
+    .cloud-panel .cloud-row+.cloud-row,.cloud-pw-panel+.cloud-row{border-top:1px solid rgba(15,35,65,.07)!important}
+    .cloud-panel .cloud-row:hover{background:#F6F8FB!important}
+    .cloud-row-ico{width:28px;height:28px;border-radius:8px;background:#EBF3FC;color:#0F6CBD;display:grid;place-items:center;flex:none}
+    .cloud-row-ico[data-tone=warn]{background:#FFF4E5;color:#B45309}
     .cloud-row-ico svg{width:15px;height:15px}
     .cloud-row-label{flex:1;min-width:0}
-    .cloud-row-chev{color:#86868b;font-size:16px;opacity:.75;flex:none}
-    .cloud-pw-panel{padding:12px 15px 14px;border-top:.5px solid rgba(29,29,31,.08);background:rgba(118,118,128,.045);display:flex;flex-direction:column;gap:8px}
+    .cloud-row-chev{color:#8A96A6;font-size:16px;opacity:.8;flex:none}
+    .cloud-pw-panel{padding:12px 14px 14px;border-top:1px solid rgba(15,35,65,.08);background:#F6F8FB;display:flex;flex-direction:column;gap:8px}
     .cloud-pw-panel[hidden]{display:none!important}
     .cloud-pw-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
-    .cloud-panel .cloud-btn-ghost{min-height:36px!important;padding:0 14px!important;margin:0!important;border:0!important;border-radius:999px!important;background:rgba(118,118,128,.13)!important;color:#1d1d1f!important;font:500 13px/1 inherit!important}
-    .cloud-panel .cloud-btn-primary{min-height:36px!important;padding:0 16px!important;margin:0!important;border:0!important;border-radius:999px!important;background:var(--accent,#0071e3)!important;color:#fff!important;font:600 13px/1 inherit!important}
-    .cloud-pw-msg{margin:0;font-size:12px;line-height:1.45;color:#6e6e73}
-    .cloud-pw-msg[data-kind=ok]{color:#1b7f37}
-    .cloud-pw-msg[data-kind=err]{color:#d70015}
+    .cloud-panel .cloud-btn-ghost{min-height:34px!important;padding:0 14px!important;margin:0!important;border:1px solid rgba(15,35,65,.12)!important;border-radius:999px!important;background:#F3F5F9!important;color:#1F2937!important;font:500 13px/1 inherit!important}
+    .cloud-panel .cloud-btn-ghost:hover{background:#E6ECF4!important}
+    .cloud-panel .cloud-btn-primary{min-height:34px!important;padding:0 16px!important;margin:0!important;border:0!important;border-radius:999px!important;background:#0F6CBD!important;color:#FFFFFF!important;font:600 13px/1 inherit!important}
+    .cloud-panel .cloud-btn-primary:hover{background:#115EA3!important}
+    .cloud-pw-msg{margin:0;font-size:12px;line-height:1.45;color:#5B6777}
+    .cloud-pw-msg[data-kind=ok]{color:#107C10}
+    .cloud-pw-msg[data-kind=err]{color:#B42318}
     .cloud-pw-msg:empty{display:none}
     .cloud-reset-slot{display:flex;justify-content:center;margin:4px 0 8px}
     .cloud-reset-slot[hidden],.cloud-reset-slot:empty{display:none!important}
-    .cloud-reset-slot #reset{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 14px;border:0;border-radius:999px;background:rgba(118,118,128,.1);color:#6e6e73;font:500 12.5px/1 inherit;cursor:pointer}
-    .cloud-reset-slot #reset:hover{background:rgba(255,59,48,.12);color:#d70015}
+    .cloud-reset-slot #reset{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 14px;border:1px solid rgba(15,35,65,.1);border-radius:999px;background:#F3F5F9;color:#5B6777;font:500 12.5px/1 inherit;cursor:pointer}
+    .cloud-reset-slot #reset:hover{background:#FDECEF;border-color:rgba(209,52,56,.25);color:#D13438}
     .cloud-signout-wrap{display:flex;justify-content:center;margin-top:4px}
-    .cloud-panel .cloud-signout-btn{min-height:38px!important;padding:0 20px!important;margin:0!important;border:0!important;border-radius:999px!important;background:transparent!important;color:#d70015!important;font:500 14px/1 inherit!important;cursor:pointer;transition:background-color .16s ease}
-    .cloud-panel .cloud-signout-btn:hover{background:rgba(255,59,48,.11)!important}
+    .cloud-panel .cloud-signout-btn{min-height:36px!important;padding:0 18px!important;margin:0!important;border:0!important;border-radius:999px!important;background:transparent!important;color:#D13438!important;font:500 13.5px/1 inherit!important;cursor:pointer;transition:background-color .15s ease}
+    .cloud-panel .cloud-signout-btn:hover{background:#FDECEF!important}
     .cloud-switch-wrap{display:flex;justify-content:center;margin-top:8px}
     .cloud-switch-wrap[hidden]{display:none!important}
     @media(prefers-color-scheme:dark){
-      .wayon-sync-notice{background:rgba(36,36,40,.84);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 16px rgba(0,0,0,.4),0 0 0 .5px rgba(255,255,255,.12);color:#c7c7cc}
-      .wayon-sync-notice[data-kind=login],.wayon-sync-notice[data-kind=error]{background:rgba(52,38,16,.84);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 16px rgba(0,0,0,.45),0 0 0 .5px rgba(255,159,10,.3);color:#ffd080}
-      .wayon-sync-notice .wayon-sync-retry{background:rgba(255,255,255,.12);color:#f5f5f7}
-      .wayon-sync-notice .wayon-sync-retry:hover{background:rgba(255,255,255,.18)}
-      .wayon-cloud-dialog{background:linear-gradient(168deg,rgba(44,44,48,.94) 0%,rgba(28,28,30,.92) 100%);color:#f5f5f7;box-shadow:inset 0 1px .5px rgba(255,255,255,.2),inset 0 -.5px 0 rgba(0,0,0,.5),0 32px 72px -12px rgba(0,0,0,.75),0 0 0 .5px rgba(255,255,255,.14)}
-      .wayon-cloud-dialog[open]::backdrop{background:rgba(0,0,0,.55)}
-      .cloud-dialog-close{background:rgba(255,255,255,.12);color:#98989d}
-      .cloud-dialog-close:hover{background:rgba(255,255,255,.2);color:#f5f5f7}
-      .cloud-emblem{background:linear-gradient(155deg,rgba(41,151,255,.24) 0%,rgba(41,151,255,.1) 100%);color:#2997ff;box-shadow:inset 0 1px .5px rgba(255,255,255,.22),0 8px 20px -6px rgba(0,0,0,.5),0 0 0 .5px rgba(41,151,255,.28)}
-      .cloud-emblem[data-state=connected]{background:linear-gradient(155deg,rgba(48,209,88,.24) 0%,rgba(48,209,88,.1) 100%);color:#32d74b;box-shadow:inset 0 1px .5px rgba(255,255,255,.22),0 8px 20px -6px rgba(0,0,0,.5),0 0 0 .5px rgba(48,209,88,.3)}
-      .cloud-subtitle,.cloud-label,.cloud-pw-msg{color:#98989d}
-      .cloud-status-pill{background:rgba(255,255,255,.1);color:#d1d1d6}
-      .cloud-status-pill[data-kind=saved]{background:rgba(48,209,88,.18);color:#32d74b}
-      .cloud-status-pill[data-kind=error],.cloud-status-pill[data-kind=login]{background:rgba(255,69,58,.2);color:#ff6961}
-      .cloud-panel .cloud-input{background:#2c2c2e!important;color:#f5f5f7!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 .5px rgba(255,255,255,.14)!important}
-      .cloud-panel .cloud-input:focus{box-shadow:0 0 0 2.5px rgba(41,151,255,.45)!important}
-      .cloud-panel .cloud-pw-toggle{color:#98989d!important}
-      .cloud-panel .cloud-pw-toggle:hover{background:rgba(255,255,255,.1)!important;color:#f5f5f7!important}
-      .cloud-icloud-group{background:#242426;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 12px rgba(0,0,0,.45),0 0 0 .5px rgba(255,255,255,.1)}
-      .cloud-panel .cloud-row{color:#f5f5f7!important}
-      .cloud-panel .cloud-row+.cloud-row,.cloud-pw-panel+.cloud-row{border-top-color:rgba(255,255,255,.09)!important}
-      .cloud-panel .cloud-row:hover{background:rgba(255,255,255,.06)!important}
-      .cloud-row-ico{background:rgba(255,255,255,.1);color:#2997ff}
-      .cloud-row-ico[data-tone=warn]{background:rgba(255,159,10,.2);color:#ff9f0a}
-      .cloud-pw-panel{border-top-color:rgba(255,255,255,.09);background:rgba(0,0,0,.22)}
-      .cloud-panel .cloud-btn-ghost{background:rgba(255,255,255,.12)!important;color:#f5f5f7!important}
-      .cloud-reset-slot #reset{background:rgba(255,255,255,.1);color:#98989d}
-      .cloud-reset-slot #reset:hover{background:rgba(255,69,58,.2);color:#ff6961}
-      .cloud-panel .cloud-signout-btn{color:#ff453a!important}
-      .cloud-panel .cloud-signout-btn:hover{background:rgba(255,69,58,.18)!important}
+      .wayon-sync-notice{background:#1E242D;border-color:rgba(255,255,255,.1);border-left-color:#2886DE;color:#E5EAF0;box-shadow:0 4px 16px rgba(0,0,0,.36)}
+      .wayon-sync-notice[data-kind=saved]{border-left-color:#38B75C;color:#A5E0B4}
+      .wayon-sync-notice[data-kind=login],.wayon-sync-notice[data-kind=error]{background:#2A2216;border-color:rgba(251,191,36,.28);border-left-color:#F59E0B;color:#FDE68A}
+      .wayon-sync-dot{background:rgba(40,134,222,.22);color:#5EA8F0}
+      .wayon-sync-notice[data-kind=saved] .wayon-sync-dot{background:rgba(56,183,92,.2);color:#38B75C}
+      .wayon-sync-notice[data-kind=login] .wayon-sync-dot,.wayon-sync-notice[data-kind=error] .wayon-sync-dot{background:rgba(245,158,11,.22);color:#FBBF24}
+      .wayon-sync-notice .wayon-sync-retry{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.12);color:#F3F6FA}
+      .wayon-sync-notice .wayon-sync-retry:hover{background:rgba(255,255,255,.16)}
+      .wayon-cloud-dialog{background:#1E242D;color:#F3F6FA;border-color:rgba(255,255,255,.12);box-shadow:0 24px 60px -12px rgba(0,0,0,.7)}
+      .wayon-cloud-dialog[open]::backdrop{background:rgba(0,0,0,.52)}
+      .cloud-dialog-close{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.1);color:#9AA7B8}
+      .cloud-dialog-close:hover{background:rgba(255,255,255,.15);color:#F3F6FA}
+      .cloud-emblem{background:rgba(40,134,222,.2);color:#5EA8F0;border-color:rgba(40,134,222,.32)}
+      .cloud-emblem[data-state=connected]{background:rgba(56,183,92,.2);color:#38B75C;border-color:rgba(56,183,92,.32)}
+      .cloud-subtitle,.cloud-label,.cloud-pw-msg{color:#9AA7B8}
+      .cloud-status-pill{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.1);color:#D6DDE6}
+      .cloud-status-pill[data-kind=saved]{background:rgba(56,183,92,.18);border-color:rgba(56,183,92,.32);color:#38B75C}
+      .cloud-status-pill[data-kind=error],.cloud-status-pill[data-kind=login]{background:rgba(241,112,123,.18);border-color:rgba(241,112,123,.32);color:#F1707B}
+      .cloud-panel .cloud-input{background:#252C37!important;border-color:rgba(255,255,255,.16)!important;color:#F3F6FA!important}
+      .cloud-panel .cloud-input:focus{border-color:#2886DE!important;box-shadow:0 0 0 2.5px rgba(40,134,222,.34)!important}
+      .cloud-panel .cloud-pw-toggle{color:#9AA7B8!important}
+      .cloud-panel .cloud-pw-toggle:hover{background:rgba(255,255,255,.08)!important;color:#5EA8F0!important}
+      .cloud-icloud-group{background:#242B36;border-color:rgba(255,255,255,.1)}
+      .cloud-panel .cloud-row{color:#F3F6FA!important}
+      .cloud-panel .cloud-row+.cloud-row,.cloud-pw-panel+.cloud-row{border-top-color:rgba(255,255,255,.08)!important}
+      .cloud-panel .cloud-row:hover{background:#2C3544!important}
+      .cloud-row-ico{background:rgba(40,134,222,.2);color:#5EA8F0}
+      .cloud-row-ico[data-tone=warn]{background:rgba(245,158,11,.2);color:#FBBF24}
+      .cloud-pw-panel{border-top-color:rgba(255,255,255,.08);background:#1A2029}
+      .cloud-panel .cloud-btn-ghost{background:rgba(255,255,255,.09)!important;border-color:rgba(255,255,255,.12)!important;color:#F3F6FA!important}
+      .cloud-reset-slot #reset{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.1);color:#9AA7B8}
+      .cloud-reset-slot #reset:hover{background:rgba(241,112,123,.2);color:#F1707B}
+      .cloud-panel .cloud-signout-btn{color:#F1707B!important}
+      .cloud-panel .cloud-signout-btn:hover{background:rgba(241,112,123,.16)!important}
     }
-    @media(max-width:599px){.wayon-sync-notice{font-size:12.5px;padding:9px 11px}.wayon-sync-notice button{min-height:36px;height:36px}.wayon-cloud-dialog{padding:20px 20px 22px;border-radius:24px}}
-    @media(prefers-reduced-motion:reduce){.wayon-cloud-dialog,.wayon-cloud-dialog::backdrop{transition-duration:.08s!important;transform:none!important}}
+    @media(max-width:599px){.wayon-sync-notice{font-size:12.5px;padding:9px 11px}.wayon-sync-notice button{min-height:34px;height:34px}.wayon-cloud-dialog{padding:18px 18px 20px;border-radius:14px}}
+    @media(prefers-reduced-motion:reduce){.wayon-sync-spin{animation:none}.wayon-cloud-dialog,.wayon-cloud-dialog::backdrop{transition-duration:.08s!important;transform:none!important}}
   `;
   document.head.append(style);
   const syncMount=document.getElementById('sync'),settings=document.getElementById('account-settings');
@@ -566,6 +579,7 @@ export async function boot({config,capture,apply,status:report,currentDay,refres
   function status(text){
     lastStatusText=text;
     report(text);const kind=syncStatusKind(text);notice.dataset.kind=kind;
+    noticeDot.innerHTML=/冲突/.test(text)?ICON_WARN:/连接中|正在/.test(text)?ICON_CLOUD_SYNC:kind==='saved'?ICON_CLOUD_OK:kind==='login'?ICON_CLOUD_OFF:kind==='error'?ICON_WARN:ICON_CLOUD;
     message.textContent=kind==='login'?(text.includes('没有工作台权限')?'当前账号没有工作台权限，请使用电脑上的同一账号登录。':'此设备尚未连接云端，暂时无法显示其他设备的记录。请登录同一账号。'):text;
     loginAction.hidden=kind!=='login';retryAction.hidden=kind==='saved';
     // Routine reads/writes use the fixed sidebar indicator; do not insert/remove a layout row per click.
@@ -787,117 +801,401 @@ export async function boot({config,capture,apply,status:report,currentDay,refres
 (() => {if(typeof document==='undefined')return;const script=document.createElement('script');script.textContent="(() => {\n if(!document.body.classList.contains('wayon-workbench')||globalThis.wayonRoomRuntimeFixed)return;\n globalThis.wayonRoomRuntimeFixed=true;\n const original=globalThis.render;\n globalThis.render=function(){if(mode==='classroom'&&document.getElementById('classroom-frame'))return;return original();};\n globalThis.renderClassroom=function renderClassroom(){\n  document.querySelector(\".bar\").style.display = \"none\";\n  document.getElementById(\"days\").style.display = \"none\";\n  if (document.getElementById(\"classroom-frame\")) return;\n  const topBar = document.createElement(\"div\");\n  topBar.style.display = \"flex\";\n  topBar.style.justifyContent = \"flex-end\";\n  topBar.style.alignItems = \"center\";\n  topBar.style.marginBottom = \"8px\";\n  const fullLink = document.createElement(\"a\");\n  fullLink.href = \"./rooms.html?v=20261119-02\";\n  fullLink.target = \"_blank\";\n  fullLink.style.fontSize = \"13px\";\n  fullLink.style.color = \"var(--accent)\";\n  fullLink.style.textDecoration = \"none\";\n  fullLink.style.fontWeight = \"500\";\n  fullLink.textContent = \"全屏新窗口打开 ↗\";\n  topBar.append(fullLink);\n  const frame = document.createElement(\"iframe\");\n  frame.id = \"classroom-frame\";\n  frame.src = \"./rooms.html?v=20261119-02\";\n  frame.style.width = \"100%\";\n  frame.style.height = \"85vh\";\n  frame.style.minHeight = \"720px\";\n  frame.style.border = \"0\";\n  frame.style.borderRadius = \"20px\";\n  frame.style.background = \"transparent\";\n  list.append(topBar, frame);\n};\n})();";document.body.append(script);script.remove();})();
 
 // Presentation only: keep original nodes, event handlers, state keys and accessible action names.
+// Microsoft Word for Mac (Fluent 2 Office Ribbon) duotone SVG iconification — zero raw emojis.
 (() => {
-  if(typeof document==='undefined'||globalThis.wayonIconControls)return;
-  globalThis.wayonIconControls=true;
-  const paths={
-    assigned:'M7 3h10v4H7z M5 5H3v17h18V5h-2 M7 14l3 3 7-7',
-    pending:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
-    clock:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M12 5v7l-4 4',books:'M3 3h4v18H3z M10 3h4v18h-4z M17 3h4v18h-4z',
-    copy:'M8 8h12v12H8z M16 8V4H4v12h4',
-    edit:'M4 20l4-1L20 7l-3-3L5 16z M14 7l3 3',
-    trash:'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 10v7 M14 10v7',
-    plus:'M12 5v14 M5 12h14',
-    down:'M5 9l7 7 7-7',up:'M5 15l7-7 7 7',chevronRight:'M9 6l6 6-6 6',
-    note:'M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3z M8 8h8 M8 12h5',
-    settings:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M10 3h4l1 3 3 1 3-1 2 4-2 2v3l2 2-2 4-3-1-3 1-1 3h-4l-1-3-3-1-3 1-2-4 2-2v-3l-2-2 2-4 3 1 3-1z',
-    undo:'M9 5L4 10l5 5 M4 10h9a7 7 0 0 1 7 7',
-    check:'M5 12l4 4L20 5',close:'M6 6l12 12 M18 6L6 18',refresh:'M20 7v5h-5 M20 12a8 8 0 1 0-2 6',login:'M14 3h6v18h-6 M3 12h13 M11 7l5 5-5 5',download:'M12 3v12 M7 10l5 5 5-5 M4 17v4h16v-4',calendar:'M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18',room:'M3 3h18v18H3z M3 9h18 M9 9v12',bell:'M6 9a6 6 0 0 1 12 0c0 6 3 8 3 8H3s3-2 3-8 M10 21h4',list:'M9 6h12 M9 12h12 M9 18h12 M3 6h1 M3 12h1 M3 18h1',
-    before:'M4 17h16 M12 3v3 M5 7l2 2 M19 7l-2 2 M5 14a7 7 0 0 1 14 0 M9 11l3-3 3 3 M12 8v6',after:'M4 17h16 M12 3v3 M5 7l2 2 M19 7l-2 2 M5 14a7 7 0 0 1 14 0 M9 11l3-3 3-3 M12 8v6',
-    play:'M8 4l12 8-12 8z'
+  if (typeof document === 'undefined' || globalThis.wayonIconControls) return;
+  globalThis.wayonIconControls = true;
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const BLUE = '#0F6CBD';
+  const BLUE_TINT = 'rgba(15,108,189,0.14)';
+  const GREEN = '#107C41';
+  const GREEN_TINT = 'rgba(16,124,65,0.15)';
+  const RED = '#D13438';
+  const RED_TINT = 'rgba(209,52,56,0.14)';
+  const AMBER = '#D97706';
+  const AMBER_TINT = 'rgba(217,119,6,0.15)';
+  const SLATE_TINT = 'rgba(15,35,65,0.08)';
+
+  // Multi-element 24x24 Fluent 2 duotone icon definitions: [tag, attrs].
+  // Frame strokes use currentColor (or semantic hue where meaningful); accents use Word palette tints.
+  const icons = {
+    pending: [
+      ['circle', { cx: '12', cy: '12', r: '8.5', fill: SLATE_TINT, stroke: 'currentColor' }],
+      ['circle', { cx: '12', cy: '12', r: '2.25', fill: BLUE_TINT, stroke: BLUE, 'stroke-width': '1.5' }]
+    ],
+    clock: [
+      ['circle', { cx: '12', cy: '12', r: '9', fill: BLUE_TINT, stroke: 'currentColor' }],
+      ['path', { d: 'M12 7v5l3.2 2', stroke: BLUE, 'stroke-width': '1.8' }]
+    ],
+    books: [
+      ['rect', { x: '3.5', y: '4', width: '4.5', height: '16', rx: '1', fill: BLUE_TINT, stroke: 'currentColor' }],
+      ['rect', { x: '9.75', y: '4', width: '4.5', height: '16', rx: '1', fill: SLATE_TINT, stroke: 'currentColor' }],
+      ['path', { d: 'M16.25 4.8l3.5-.8 1.25 15.2-3.5.8z', fill: AMBER_TINT, stroke: AMBER }]
+    ],
+    copy: [
+      ['rect', { x: '4', y: '4', width: '11', height: '13', rx: '2', fill: SLATE_TINT, stroke: 'currentColor' }],
+      ['rect', { x: '9', y: '8', width: '11', height: '13', rx: '2', fill: BLUE_TINT, stroke: BLUE }],
+      ['path', { d: 'M12.5 12.5h4M12.5 16h3', stroke: BLUE, 'stroke-width': '1.4' }]
+    ],
+    edit: [
+      ['path', { d: 'M4.5 19.5l3.8-.9L19.2 7.7a1.5 1.5 0 0 0 0-2.1l-.8-.8a1.5 1.5 0 0 0-2.1 0L5.4 15.7z', fill: BLUE_TINT, stroke: 'currentColor' }],
+      ['path', { d: 'M14 7.2l2.8 2.8', stroke: BLUE, 'stroke-width': '1.75' }],
+      ['path', { d: 'M4.5 19.5h15', stroke: BLUE, 'stroke-width': '1.4', 'stroke-opacity': '0.6' }]
+    ],
+    trash: [
+      ['path', { d: 'M6 7h12l-.9 12.2a2 2 0 0 1-2 1.8H8.9a2 2 0 0 1-2-1.8z', fill: RED_TINT, stroke: 'currentColor' }],
+      ['path', { d: 'M4 7h16M9.5 7V4.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V7', stroke: 'currentColor' }],
+      ['path', { d: 'M10 11v6M14 11v6', stroke: RED, 'stroke-width': '1.6' }]
+    ],
+    plus: [
+      ['circle', { cx: '12', cy: '12', r: '9', fill: BLUE_TINT, stroke: 'none' }],
+      ['path', { d: 'M12 6.5v11M6.5 12h11', stroke: BLUE, 'stroke-width': '1.9' }]
+    ],
+    down: [
+      ['rect', { x: '4', y: '4', width: '16', height: '16', rx: '4', fill: SLATE_TINT, stroke: 'none' }],
+      ['path', { d: 'M7 10l5 5 5-5', stroke: 'currentColor', 'stroke-width': '1.85' }]
+    ],
+    up: [
+      ['rect', { x: '4', y: '4', width: '16', height: '16', rx: '4', fill: SLATE_TINT, stroke: 'none' }],
+      ['path', { d: 'M7 14l5-5 5 5', stroke: 'currentColor', 'stroke-width': '1.85' }]
+    ],
+    assigned: [
+      ['rect', { x: '4', y: '4.5', width: '16', height: '16.5', rx: '2.5', fill: SLATE_TINT, stroke: 'currentColor' }],
+      ['rect', { x: '8', y: '2.5', width: '8', height: '3.5', rx: '1.2', fill: BLUE_TINT, stroke: BLUE }],
+      ['path', { d: 'M8 13.2l2.6 2.6 5.4-5.6', stroke: GREEN, 'stroke-width': '1.9' }]
+    ],
+    chevronRight:'M9 6l6 6-6 6',
+    note: [
+      ['path', { d: 'M4.5 6a2.5 2.5 0 0 1 2.5-2.5h10a2.5 2.5 0 0 1 2.5 2.5v8.5a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A2.5 2.5 0 0 1 4.5 14.5z', fill: BLUE_TINT, stroke: 'currentColor' }],
+      ['path', { d: 'M8.5 8.5h7M8.5 12h4.5', stroke: BLUE, 'stroke-width': '1.6' }]
+    ],
+    settings: [
+      ['path', { d: 'M10.2 3.2h3.6l.6 2.3a6.9 6.9 0 0 1 1.7.7l2.1-1.1 2.5 2.5-1.1 2.1c.3.5.5 1.1.7 1.7l2.3.6v3.6l-2.3.6a6.9 6.9 0 0 1-.7 1.7l1.1 2.1-2.5 2.5-2.1-1.1a6.9 6.9 0 0 1-1.7.7l-.6 2.3h-3.6l-.6-2.3a6.9 6.9 0 0 1-1.7-.7l-2.1 1.1-2.5-2.5 1.1-2.1a6.9 6.9 0 0 1-.7-1.7l-2.3-.6v-3.6l2.3-.6c.2-.6.4-1.2.7-1.7L3.7 7.6l2.5-2.5 2.1 1.1c.5-.3 1.1-.5 1.7-.7z', fill: SLATE_TINT, stroke: 'currentColor', 'stroke-width': '1.5' }],
+      ['circle', { cx: '12', cy: '12', r: '3.2', fill: BLUE_TINT, stroke: BLUE, 'stroke-width': '1.7' }]
+    ],
+    undo: [
+      ['path', { d: 'M5 10h9.5a5.5 5.5 0 0 1 0 11H11', stroke: 'currentColor' }],
+      ['path', { d: 'M9 5.5L4.5 10 9 14.5', fill: BLUE_TINT, stroke: BLUE, 'stroke-width': '1.8' }]
+    ],
+    check: [
+      ['circle', { cx: '12', cy: '12', r: '9', fill: GREEN_TINT, stroke: GREEN, 'stroke-width': '1.5' }],
+      ['path', { d: 'M8 12.2l2.8 2.8 5.4-5.8', stroke: GREEN, 'stroke-width': '1.9' }]
+    ],
+    close: [
+      ['circle', { cx: '12', cy: '12', r: '9', fill: SLATE_TINT, stroke: 'currentColor', 'stroke-width': '1.4' }],
+      ['path', { d: 'M8.8 8.8l6.4 6.4M15.2 8.8l-6.4 6.4', stroke: 'currentColor', 'stroke-width': '1.8' }]
+    ],
+    refresh: [
+      ['path', { d: 'M19.5 12a7.5 7.5 0 1 1-2.1-5.2L19.5 9', fill: BLUE_TINT, 'fill-opacity': '0.35', stroke: 'currentColor' }],
+      ['path', { d: 'M19.5 4.5V9H15', stroke: BLUE, 'stroke-width': '1.85' }]
+    ],
+    login: [
+      ['path', { d: 'M13.5 3.5h4.5a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-4.5', fill: BLUE_TINT, stroke: 'currentColor' }],
+      ['path', { d: 'M4 12h11M11 8l4 4-4 4', stroke: BLUE, 'stroke-width': '1.85' }]
+    ],
+    download: [
+      ['path', { d: 'M4.5 16.5V19a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-2.5', fill: BLUE_TINT, stroke: 'currentColor' }],
+      ['path', { d: 'M12 3.5v11.5M7.5 10.5L12 15l4.5-4.5', stroke: BLUE, 'stroke-width': '1.85' }]
+    ],
+    calendar: [
+      ['rect', { x: '3.5', y: '5', width: '17', height: '15.5', rx: '2.5', fill: SLATE_TINT, stroke: 'currentColor' }],
+      ['path', { d: 'M3.5 9.5h17V7.5A2.5 2.5 0 0 0 18 5H6a2.5 2.5 0 0 0-2.5 2.5z', fill: BLUE_TINT, stroke: 'none' }],
+      ['path', { d: 'M3.5 9.5h17M8 3.2v3.6M16 3.2v3.6', stroke: 'currentColor' }],
+      ['rect', { x: '8', y: '13', width: '3', height: '3', rx: '0.6', fill: BLUE, stroke: 'none' }]
+    ],
+    room: [
+      ['rect', { x: '3.5', y: '3.5', width: '17', height: '17', rx: '2', fill: SLATE_TINT, stroke: 'currentColor' }],
+      ['rect', { x: '3.5', y: '3.5', width: '17', height: '6', rx: '1.5', fill: BLUE_TINT, stroke: 'none' }],
+      ['path', { d: 'M3.5 9.5h17M9.5 9.5v11', stroke: 'currentColor' }],
+      ['path', { d: 'M13.5 14h3.5', stroke: BLUE, 'stroke-width': '1.6' }]
+    ],
+    bell: [
+      ['path', { d: 'M6 9.5a6 6 0 0 1 12 0c0 5.5 2.5 7.5 2.5 7.5h-17S6 15 6 9.5z', fill: AMBER_TINT, stroke: 'currentColor' }],
+      ['path', { d: 'M9.8 20a2.4 2.4 0 0 0 4.4 0', stroke: AMBER, 'stroke-width': '1.75' }],
+      ['circle', { cx: '17.5', cy: '5.5', r: '2.2', fill: BLUE, stroke: 'none' }]
+    ],
+    list: [
+      ['rect', { x: '3.5', y: '4', width: '17', height: '16', rx: '2', fill: SLATE_TINT, stroke: 'currentColor' }],
+      ['path', { d: 'M9.5 8.5h7.5M9.5 12h7.5M9.5 15.5h5.5', stroke: 'currentColor' }],
+      ['circle', { cx: '6.8', cy: '8.5', r: '1', fill: BLUE, stroke: 'none' }],
+      ['circle', { cx: '6.8', cy: '12', r: '1', fill: BLUE, stroke: 'none' }],
+      ['circle', { cx: '6.8', cy: '15.5', r: '1', fill: BLUE, stroke: 'none' }]
+    ],
+    before: [
+      ['path', { d: 'M4.5 16.5h15M6 16.5a6 6 0 0 1 12 0', fill: AMBER_TINT, stroke: 'currentColor' }],
+      ['path', { d: 'M12 3.5v3M5.5 7.5l2 2M18.5 7.5l-2 2', stroke: AMBER, 'stroke-width': '1.7' }],
+      ['path', { d: 'M9.5 12.5L12 10l2.5 2.5M12 10v6', stroke: BLUE, 'stroke-width': '1.6' }]
+    ],
+    after: [
+      ['path', { d: 'M4.5 16.5h15M6 16.5a6 6 0 0 1 12 0', fill: BLUE_TINT, stroke: 'currentColor' }],
+      ['path', { d: 'M12 3.5v3M5.5 7.5l2 2M18.5 7.5l-2 2', stroke: 'currentColor', 'stroke-width': '1.6' }],
+      ['path', { d: 'M9.5 13l2.5 2.5 2.5-2.5M12 9.5v6', stroke: BLUE, 'stroke-width': '1.65' }]
+    ],
+    play: [
+      ['circle', { cx: '12', cy: '12', r: '9', fill: GREEN_TINT, stroke: GREEN, 'stroke-width': '1.5' }],
+      ['path', { d: 'M10 8.5l6.5 3.5-6.5 3.5z', fill: GREEN, stroke: GREEN, 'stroke-width': '1.3' }]
+    ],
+    globe: [
+      ['circle', { cx: '12', cy: '12', r: '9.5', fill: BLUE_TINT, stroke: 'currentColor' }],
+      ['path', { d: 'M2.5 12h19', stroke: BLUE, 'stroke-width': '1.5' }],
+      ['path', { d: 'M12 2.5a14.5 14.5 0 0 1 3.8 9.5A14.5 14.5 0 0 1 12 21.5 14.5 14.5 0 0 1 8.2 12 14.5 14.5 0 0 1 12 2.5z', stroke: BLUE, 'stroke-width': '1.45' }]
+    ],
+    // Semantic Fluent 2 duotone replacements for legacy raw emojis (⚠️, ✅, ❌, ✋)
+    warning: [
+      ['path', { d: 'M10.4 4.3a1.8 1.8 0 0 1 3.2 0l7.1 12.6A1.8 1.8 0 0 1 19.1 19.5H4.9a1.8 1.8 0 0 1-1.6-2.6z', fill: AMBER_TINT, stroke: AMBER, 'stroke-width': '1.65' }],
+      ['path', { d: 'M12 9v4.5', stroke: AMBER, 'stroke-width': '1.9' }],
+      ['circle', { cx: '12', cy: '16.5', r: '1.05', fill: AMBER, stroke: 'none' }]
+    ],
+    done: [
+      ['circle', { cx: '12', cy: '12', r: '9', fill: GREEN_TINT, stroke: GREEN, 'stroke-width': '1.65' }],
+      ['path', { d: 'M8 12.3l2.7 2.7 5.5-5.7', stroke: GREEN, 'stroke-width': '1.95' }]
+    ],
+    doneAll: [
+      ['rect', { x: '3.5', y: '4.5', width: '17', height: '15', rx: '3', fill: GREEN_TINT, stroke: GREEN, 'stroke-width': '1.6' }],
+      ['path', { d: 'M7 12.4l2.2 2.2 4.3-4.6M11.6 14.6l1.2 1.2 4.6-5', stroke: GREEN, 'stroke-width': '1.75' }]
+    ],
+    notDone: [
+      ['circle', { cx: '12', cy: '12', r: '9', fill: RED_TINT, stroke: RED, 'stroke-width': '1.65' }],
+      ['path', { d: 'M9 9l6 6M15 9l-6 6', stroke: RED, 'stroke-width': '1.9' }]
+    ],
+    notDoneAll: [
+      ['rect', { x: '3.5', y: '4.5', width: '17', height: '15', rx: '3', fill: RED_TINT, stroke: RED, 'stroke-width': '1.6' }],
+      ['path', { d: 'M8.8 9.2l6.4 5.6M15.2 9.2l-6.4 5.6', stroke: RED, 'stroke-width': '1.8' }]
+    ],
+    stopHand: [
+      ['path', { d: 'M8 11V6.5a1.5 1.5 0 0 1 3 0V11M11 10.5V5a1.5 1.5 0 0 1 3 0v5.5M14 10.5V6.5a1.5 1.5 0 0 1 3 0V13a6 6 0 0 1-6 6h-1a5.5 5.5 0 0 1-4.8-2.9L3.5 13a1.5 1.5 0 0 1 2.4-1.8L8 13.5z', fill: RED_TINT, stroke: RED, 'stroke-width': '1.55' }],
+      ['path', { d: 'M17 10.2a1.4 1.4 0 0 1 2.8 0V14a6.5 6.5 0 0 1-2 4.7', stroke: RED, 'stroke-width': '1.45' }]
+    ],
+    // Additional Word Ribbon command icons
+    expand: [
+      ['rect', { x: '4', y: '4', width: '16', height: '16', rx: '2.5', fill: BLUE_TINT, stroke: 'currentColor' }],
+      ['path', { d: 'M9 10l3 3 3-3M9 14l3 3 3-3', stroke: BLUE, 'stroke-width': '1.7' }]
+    ],
+    removeHall: [
+      ['path', { d: 'M4.5 5.5h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-11a1.5 1.5 0 0 1-1.5-1.5v-12a1.5 1.5 0 0 1 1.5-1.5z', fill: SLATE_TINT, stroke: 'currentColor' }],
+      ['circle', { cx: '17', cy: '16.5', r: '4.2', fill: RED_TINT, stroke: RED, 'stroke-width': '1.5' }],
+      ['path', { d: 'M15.4 14.9l3.2 3.2M18.6 14.9l-3.2 3.2', stroke: RED, 'stroke-width': '1.5' }]
+    ],
+    print: [
+      ['path', { d: 'M7 8V4h10v4', fill: SLATE_TINT, stroke: 'currentColor' }],
+      ['rect', { x: '4', y: '8', width: '16', height: '8', rx: '2', fill: BLUE_TINT, stroke: 'currentColor' }],
+      ['rect', { x: '7', y: '13.5', width: '10', height: '6.5', rx: '1', fill: '#fff', stroke: 'currentColor' }],
+      ['path', { d: 'M9.5 16.8h5', stroke: BLUE, 'stroke-width': '1.4' }]
+    ],
+    export: [
+      ['path', { d: 'M4.5 13.5V19a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-5.5', fill: BLUE_TINT, stroke: 'currentColor' }],
+      ['path', { d: 'M12 14.5V4M7.5 8.5L12 4l4.5 4.5', stroke: BLUE, 'stroke-width': '1.85' }]
+    ],
+    filter: [
+      ['path', { d: 'M4 5.5h16l-6.2 7.2v5.3l-3.6 1.8v-7.1z', fill: BLUE_TINT, stroke: 'currentColor' }],
+      ['path', { d: 'M7.5 8.5h9', stroke: BLUE, 'stroke-width': '1.4' }]
+    ],
+    search: [
+      ['circle', { cx: '10.8', cy: '10.8', r: '6.3', fill: BLUE_TINT, stroke: 'currentColor' }],
+      ['path', { d: 'M15.6 15.6L20 20', stroke: BLUE, 'stroke-width': '2' }]
+    ]
   };
-  const actions=new Map([
-    ['Retry Copy',['⚠️','Retry Copy']],['复制失败，请重试',['⚠️','Retry Copy']],['Copy Manually',['copy','Copy Manually']],['Unmarked',['pending','Unmarked']],['未标',['pending','Unmarked']],['✅ Done',['✅','Done']],['❌ Not Done',['❌','Not Done']],
-    ['All Done',['✅','All Done']],['全部完成',['✅','All Done']],['全部✅',['✅','All Done']],
-    ['All Not Done',['❌','All Not Done']],['全部未完成',['❌','All Not Done']],
-    ['Stop Reminders',['✋','Stop Reminders']],['停止催缴',['✋','Stop Reminders']],
-    ['Resume Reminders',['play','Resume Reminders']],['恢复催缴',['play','Resume Reminders']],
-    ['Copy',['copy','Copy']],['复制',['copy','Copy']],
-    ['Copy Again',['copy','Copy Again']],['再次复制',['copy','Copy Again']],['再复制一次',['copy','Copy Again']],
-    ['Copy Reminder',['copy','Copy Reminder']],['复制催交信息',['copy','Copy Reminder']],
-    ['Edit Tasks',['edit','Edit Tasks']],['✎ 编辑/粘贴任务',['edit','Edit Tasks']],
-    ['Remove',['trash','Remove']],['移除',['trash','Remove']],
-    ['+ Add Task',['plus','Add Task']],['+ 添加一项任务',['plus','Add Task']],
-    ['+ Self-study Task',['plus','Add Self-study Task']],['＋ 新增自习任务',['plus','Add Self-study Task']],
-    ['Collapse',['up','Collapse']],['收起',['up','Collapse']],['收起 ▴',['up','Collapse']],
-    ['Add Note',['chevronRight','Add Note']],['添加备注',['chevronRight','Add Note']],
-    ['Edit Note',['chevronRight','Edit Note']],['查看 / 编辑备注',['chevronRight','Edit Note']],
-    ['Settings & Account',['settings','Settings & Account']],['设置与账户',['settings','Settings & Account']],
-    ['Reset Copy',['undo','Reset Copy']],['重置复制标记',['undo','Reset Copy']],['Undo',['undo','Undo']],['撤销',['undo','Undo']]
+
+  const actions = new Map([
+    ['Retry Copy', ['warning', 'Retry Copy']],
+    ['复制失败，请重试', ['warning', 'Retry Copy']],
+    ['Copy Manually', ['copy', 'Copy Manually']],
+    ['Unmarked', ['pending', 'Unmarked']],
+    ['未标', ['pending', 'Unmarked']],
+    ['✅ Done', ['done', 'Done']],
+    ['✅', ['done', 'Done']],
+    ['Done', ['done', 'Done']],
+    ['❌ Not Done', ['notDone', 'Not Done']],
+    ['❌', ['notDone', 'Not Done']],
+    ['Not Done', ['notDone', 'Not Done']],
+    ['All Done', ['doneAll', 'All Done']],
+    ['全部完成', ['doneAll', 'All Done']],
+    ['全部✅', ['doneAll', 'All Done']],
+    ['All Not Done', ['notDoneAll', 'All Not Done']],
+    ['全部未完成', ['notDoneAll', 'All Not Done']],
+    ['Stop Reminders', ['stopHand', 'Stop Reminders']],
+    ['停止催缴', ['stopHand', 'Stop Reminders']],
+    ['Resume Reminders', ['play', 'Resume Reminders']],
+    ['恢复催缴', ['play', 'Resume Reminders']],
+    ['Copy', ['copy', 'Copy']],
+    ['复制', ['copy', 'Copy']],
+    ['Copy Again', ['copy', 'Copy Again']],
+    ['再次复制', ['copy', 'Copy Again']],
+    ['再复制一次', ['copy', 'Copy Again']],
+    ['Copy Reminder', ['copy', 'Copy Reminder']],
+    ['复制催交信息', ['copy', 'Copy Reminder']],
+    ['Edit Tasks', ['edit', 'Edit Tasks']],
+    ['✎ 编辑/粘贴任务', ['edit', 'Edit Tasks']],
+    ['Remove', ['trash', 'Remove']],
+    ['移除', ['trash', 'Remove']],
+    ['+ Add Task', ['plus', 'Add Task']],
+    ['+ 添加一项任务', ['plus', 'Add Task']],
+    ['+ Self-study Task', ['plus', 'Add Self-study Task']],
+    ['＋ 新增自习任务', ['plus', 'Add Self-study Task']],
+    ['Collapse', ['up', 'Collapse']],
+    ['收起', ['up', 'Collapse']],
+    ['收起 ▴', ['up', 'Collapse']],
+    ['Expand', ['expand', 'Expand']],
+    ['展开', ['expand', 'Expand']],
+    ['Copied · Expand', ['expand', 'Copied · Expand']],
+    ['已复制并收纳 · 展开', ['expand', 'Copied · Expand']],
+    ['Add Note',['chevronRight','Add Note']],
+    ['添加备注', ['chevronRight', 'Add Note']],
+    ['Edit Note',['chevronRight','Edit Note']],
+    ['查看 / 编辑备注', ['chevronRight', 'Edit Note']],
+    ['Settings & Account', ['settings', 'Settings & Account']],
+    ['设置与账户', ['settings', 'Settings & Account']],
+    ['Reset Copy', ['undo', 'Reset Copy']],
+    ['重置复制标记', ['undo', 'Reset Copy']],
+    ['Undo', ['undo', 'Undo']],
+    ['撤销', ['undo', 'Undo']]
   ]);
-  const aliases=[
-    ['check','Save',['保存','Save','保存到今日任务','Save to Today','Save Tasks','⚡ 识别并应用任务','Apply Tasks','Apply Progress','⚡ 识别并替换完成情况']],
-    ['close','Cancel',['取消','Cancel','关闭','Close','Close Editor','收起编辑']],
-    ['trash','Clear',['清空','Clear','从大厅删除']],
-    ['refresh','Restore Default',['恢复默认任务','Restore Default','恢复课表原样','Restore Schedule']],
-    ['refresh','Reconnect',['重新连接','Reconnect']],
-    ['edit','Resolve Conflict',['处理冲突','Resolve Conflict']],
-    ['download','Download Backup',['下载旧本机记录','Download Backup']],
-    ['login','Sign In',['登录','Sign In']],['login','Sign Out',['退出','Sign Out']],
-    ['undo','Reset View',['重置当前板块记录','Reset View']],
-    ['calendar','⟲ Back to Today',['⟲ 回到今天','⟲ Back to Today']],['calendar','⟲ Back to Tomorrow',['⟲ 回到明天','⟲ Back to Tomorrow']],
-    ['settings','Account & Connection',['账户与连接','Account & Connection']]
+
+  const aliases = [
+    ['check', 'Save', ['保存', 'Save', '保存到今日任务', 'Save to Today', 'Save Tasks', '⚡ 识别并应用任务', 'Apply Tasks', 'Apply Progress', '⚡ 识别并替换完成情况']],
+    ['close', 'Cancel', ['取消', 'Cancel', '关闭', 'Close', 'Close Editor', '收起编辑']],
+    ['trash', 'Clear', ['清空', 'Clear']],
+    ['removeHall', 'Remove from Hall', ['Remove from Hall', '从大厅删除']],
+    ['refresh', 'Restore Default', ['恢复默认任务', 'Restore Default', '恢复课表原样', 'Restore Schedule']],
+    ['refresh', 'Reconnect', ['重新连接', 'Reconnect']],
+    ['edit', 'Resolve Conflict', ['处理冲突', 'Resolve Conflict']],
+    ['download', 'Download Backup', ['下载旧本机记录', 'Download Backup']],
+    ['login', 'Sign In', ['登录', 'Sign In']],
+    ['login', 'Sign Out', ['退出', 'Sign Out']],
+    ['undo', 'Reset View', ['重置当前板块记录', 'Reset View']],
+    ['calendar', '⟲ Back to Today', ['⟲ 回到今天', '⟲ Back to Today']],
+    ['calendar', '⟲ Back to Tomorrow', ['⟲ 回到明天', '⟲ Back to Tomorrow']],
+    ['settings', 'Account & Connection', ['账户与连接', 'Account & Connection']],
+    ['print', 'Print', ['打印', 'Print']],
+    ['export', 'Export', ['导出', 'Export']],
+    ['filter', 'Filter', ['筛选', 'Filter']],
+    ['search', 'Search', ['搜索', 'Search']]
   ];
-  for(const [kind,label,keys] of aliases)for(const key of keys)actions.set(key,[kind,label]);
-  const byId={'nav-today':['calendar','Today'],'nav-notice':['bell','Class Notices'],'nav-rooms':['room','Rooms'],'tab-plan':['list','Tasks'],'tab-done':['check','Progress'],'tab-quiz':['books','Vocabulary Check'],'tab-assigned':['assigned','今日已布置'],'tab-chasing':['clock','Reminders']};
-  const style=document.createElement('style');style.textContent=`
-    .wayon-icon-control.wayon-icon-control{display:inline-flex;align-items:center;justify-content:center;position:relative;width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;line-height:1!important;flex-shrink:0;vertical-align:middle;border-radius:10px;list-style:none}
+  for (const [kind, label, keys] of aliases) for (const key of keys) actions.set(key, [kind, label]);
+
+  const byId = {
+    'nav-today': ['calendar', 'Today'],
+    'nav-notice': ['bell', 'Class Notices'],
+    'nav-rooms': ['room', 'Rooms'],
+    'tab-plan': ['list', 'Tasks'],
+    'tab-done': ['check', 'Progress'],
+    'tab-quiz': ['books', 'Vocabulary Check'],
+    'tab-assigned': ['assigned', '今日已布置'],
+    'tab-chasing': ['clock', 'Reminders']
+  };
+
+  const renderSvg = kind => {
+    const def = icons[kind] || icons.pending;
+    const shapes = typeof def === 'string' ? [['path', { d: def, stroke: 'currentColor', 'stroke-width': '1.95' }]] : def;
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width','1.75');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    for (const [tag, attrs] of shapes) {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      svg.append(node);
+    }
+    return svg;
+  };
+
+  const style = document.createElement('style');
+  style.id = 'wayon-icon-controls-style';
+  style.textContent = `
+    .wayon-icon-control.wayon-icon-control{display:inline-flex;align-items:center;justify-content:center;position:relative;width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;line-height:1!important;flex-shrink:0;vertical-align:middle;border-radius:8px;list-style:none;transition:background-color .14s ease,color .14s ease,border-color .14s ease,transform .1s ease}
+    .wayon-icon-control:hover{background:#EBF3FC;color:#0F6CBD}
+    .wayon-icon-control:active{transform:scale(0.96)}
     .del-btn.wayon-icon-control.wayon-icon-control{width:28px!important;min-width:28px!important;height:28px!important;min-height:28px!important;border-radius:8px}
-    .del-btn.wayon-icon-control svg{width:15px;height:15px;stroke-width:1.75}
-    .wayon-icon-control[data-icon-action="Retry Copy"]{width:auto!important;min-width:54px!important;padding:0 8px!important;gap:4px;background:var(--bad-bg,#fff1f0)!important;color:var(--bad,#d93025)!important;border:1px solid var(--bad-border,#f1c8c5)!important}
+    .del-btn.wayon-icon-control svg{width:15px;height:15px}
+    .wayon-icon-control[data-icon-action="Retry Copy"]{width:auto!important;min-width:54px!important;padding:0 9px!important;gap:5px;background:rgba(217,119,6,0.10)!important;color:#B45309!important;border:1px solid rgba(217,119,6,0.34)!important;border-radius:8px}
+    .wayon-icon-control[data-icon-action="Retry Copy"]:hover{background:rgba(217,119,6,0.16)!important}
     .wayon-icon-control .wayon-status-text{font-size:12px;font-weight:600;white-space:nowrap}
-    #tabs button.wayon-icon-control:before{display:none}.wayon-icon-control:focus-visible{outline:2px solid var(--wayon-ink,#18181b);outline-offset:3px}
-    .wayon-icon-control svg{width:19px;height:19px;flex:none;pointer-events:none}.wayon-icon-control .wayon-emoji{font-size:19px;line-height:1;pointer-events:none}
+    #tabs button.wayon-icon-control:before{display:none}
+    .wayon-icon-control:focus-visible{outline:2px solid #0F6CBD;outline-offset:2px}
+    .wayon-icon-control svg{width:20px;height:20px;flex:none;pointer-events:none}
+    .wayon-icon-control svg rect[fill="#fff"]{fill:var(--card,#fff)}
     summary.wayon-icon-control::-webkit-details-marker{display:none}
     .note-disclosure>summary.wayon-icon-control svg{transition:transform .18s cubic-bezier(.23,1,.32,1);transform:rotate(0deg);stroke-width:2}
-    .note-disclosure[open]>summary.wayon-icon-control{background:transparent;color:var(--wayon-ink,#18181b)}
+    .note-disclosure[open]>summary.wayon-icon-control{background:#EBF3FC;color:#0F6CBD}
     .note-disclosure[open]>summary.wayon-icon-control svg{transform:rotate(90deg)}
-    .wayon-icon-control.has-note:after{content:'';position:absolute;right:5px;top:5px;width:5px;height:5px;border-radius:50%;background:var(--wayon-ink,#18181b)}
+    .wayon-icon-control.has-note:after{content:'';position:absolute;right:5px;top:5px;width:5px;height:5px;border-radius:50%;background:#0F6CBD}
+    @media(prefers-color-scheme:dark){
+      :root:not([data-theme="light"]) .wayon-icon-control:hover{background:#1E334D;color:#4DA6FF}
+      :root:not([data-theme="light"]) .wayon-icon-control:focus-visible{outline-color:#4DA6FF}
+      :root:not([data-theme="light"]) .note-disclosure[open]>summary.wayon-icon-control{background:#1E334D;color:#4DA6FF}
+      :root:not([data-theme="light"]) .wayon-icon-control.has-note:after{background:#4DA6FF}
+      :root:not([data-theme="light"]) .wayon-icon-control[data-icon-action="Retry Copy"]{background:rgba(245,158,11,0.16)!important;color:#FBBF24!important;border-color:rgba(245,158,11,0.35)!important}
+    }
+    :root[data-theme="dark"] .wayon-icon-control:hover{background:#1E334D;color:#4DA6FF}
+    :root[data-theme="dark"] .wayon-icon-control:focus-visible{outline-color:#4DA6FF}
+    :root[data-theme="dark"] .note-disclosure[open]>summary.wayon-icon-control{background:#1E334D;color:#4DA6FF}
+    :root[data-theme="dark"] .wayon-icon-control.has-note:after{background:#4DA6FF}
+    :root[data-theme="dark"] .wayon-icon-control[data-icon-action="Retry Copy"]{background:rgba(245,158,11,0.16)!important;color:#FBBF24!important;border-color:rgba(245,158,11,0.35)!important}
     @media(prefers-reduced-motion:reduce){.note-disclosure>summary.wayon-icon-control svg{transition:none}}
-    @media(max-width:599px){.wayon-icon-control.wayon-icon-control{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}.del-btn.wayon-icon-control.wayon-icon-control{width:28px!important;min-width:28px!important;height:28px!important;min-height:28px!important}.wayon-icon-control[data-icon-action="Retry Copy"]{width:auto!important;min-width:54px!important;padding:0 8px!important}.wayon-workbench .head>.study-actions{gap:5px}}
-  `;document.head.append(style);
-  const refresh=()=>{
-    for(const e of document.querySelectorAll('button,summary')){
-      if(e.closest?.('#wayon-rules-dialog, #feedback-panel, #library-panel, .mr-dialog, .sp-dialog, .is-dialog, .vx-overlay, #tlsh, #tlhall, #memo-panel, #mocks-panel, #ledger-panel, .ldg-dialog, .cloud-panel, .cloud-auth, .wayon-sync-notice, #wayon-cloud-dialog, .vq-card, .vq, .ux-plan-quiz, .ux-notice-prequiz, .ux-past, #workflow-guide, #wayon-targeted-dialog, #ux-student, #ux-cmdk') || e.classList?.contains?.('wayon-icon-btn') || e.id==='reset')continue;
+    @media(prefers-reduced-motion:reduce){.wayon-icon-control{transition:none}}
+    @media(max-width:599px){.wayon-icon-control.wayon-icon-control{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}.del-btn.wayon-icon-control.wayon-icon-control{width:28px!important;min-width:28px!important;height:28px!important;min-height:28px!important}.wayon-icon-control[data-icon-action="Retry Copy"]{width:auto!important;min-width:54px!important;padding:0 9px!important}.wayon-workbench .head>.study-actions{gap:5px}}
+  `;
+  document.head.append(style);
+
+  const refresh = () => {
+    for (const e of document.querySelectorAll('button,summary')) {
+      if (e.closest?.('#wayon-rules-dialog, #feedback-panel, #library-panel, .mr-dialog, .vx-overlay, #tlsh, #tlhall, #memo-panel, #mocks-panel, #ledger-panel, .ldg-dialog, .cloud-panel, .cloud-auth, .wayon-sync-notice, #wayon-cloud-dialog, .vq-card, .vq, .ux-plan-quiz, .ux-notice-prequiz, .ux-past, #workflow-guide, #wayon-targeted-dialog, #ux-student, #ux-cmdk, .wayon-vshare-toast') || e.classList?.contains?.('wayon-icon-btn') || e.id === 'reset') continue;
       // Source renderers replace text when an action changes; reapply only to known action labels.
-      const raw=e.textContent.trim();
-      const quiz=/^(?:Before Class|After Class)(?: ✓)?$/.test(raw)?[raw.startsWith('Before')?'before':'after',raw]:null;
-      const delAct=e.classList?.contains?.('del-btn')&&(raw==='×'||e.dataset?.iconKind==='trash')?['trash','Delete Task']:null;
-      const action=byId[e.id]||delAct||actions.get(raw)||quiz;if(!action){if(e.getAttribute('aria-label')&&!e.title&&!e.dataset?.wayonSavedTitle)e.title=e.getAttribute('aria-label');continue;}
-      const hasIcon=e.querySelector(':scope > span[aria-hidden]');
-      if(e.dataset.iconAction===action[1]&&hasIcon)continue;
-      const [kind,label]=action;e.title=label==='Delete Task'?'删除此任务':label;if(!(label==='Delete Task'&&e.getAttribute('aria-label')))e.setAttribute('aria-label',label);
-      const input=e.closest('.note-disclosure')?.querySelector('input');
-      if(kind==='chevronRight'&&e.dataset.iconKind==='chevronRight'&&hasIcon){
-        e.dataset.iconAction=label;
-        e.classList.toggle('has-note',Boolean(input?.value));
+      const raw = e.textContent.trim();
+      const quiz = /^(?:Before Class|After Class)(?: ✓)?$/.test(raw) ? [raw.startsWith('Before') ? 'before' : 'after', raw] : null;
+      const delAct = e.classList?.contains?.('del-btn') && (raw === '×' || e.dataset?.iconKind === 'trash') ? ['trash','Delete Task'] : null;
+      const action = byId[e.id] || delAct || actions.get(raw) || quiz;
+      if (!action) {
+        if (e.getAttribute('aria-label') && !e.title && !e.dataset?.wayonSavedTitle) e.title = e.getAttribute('aria-label');
         continue;
       }
-      const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');
-      if(paths[kind]){
-        const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.7');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');
-        const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',paths[kind]);svg.append(path);icon.append(svg);
-      }else{icon.className='wayon-emoji';icon.textContent=kind;}
-      if(label==='Retry Copy'){
-        const msg=document.createElement('span');msg.className='wayon-status-text wayon-status-retry';msg.textContent='重试';
-        e.replaceChildren(icon,msg);
-      }else{
+      const hasIcon = e.querySelector(':scope > span[aria-hidden]');
+      if (e.dataset.iconAction === action[1] && hasIcon) continue;
+      const [kind, label] = action;
+      e.title = label === 'Delete Task' ? '删除此任务' : label;
+      if (!(label === 'Delete Task' && e.getAttribute('aria-label'))) e.setAttribute('aria-label', label);
+      const input = e.closest('.note-disclosure')?.querySelector('input');
+      if (kind === 'chevronRight' && e.dataset.iconKind === 'chevronRight' && hasIcon) {
+        e.dataset.iconAction=label;
+        e.classList.toggle('has-note', Boolean(input?.value));
+        continue;
+      }
+      const icon = document.createElement('span');
+      icon.setAttribute('aria-hidden', 'true');
+      icon.append(renderSvg(kind));
+      if (label === 'Retry Copy') {
+        const msg = document.createElement('span');
+        msg.className = 'wayon-status-text wayon-status-retry';
+        msg.textContent = '重试';
+        e.replaceChildren(icon, msg);
+      } else {
         e.replaceChildren(icon);
       }
-      e.classList.add('wayon-icon-control');e.dataset.iconAction=label;e.dataset.iconKind=kind;
-      e.classList.toggle('has-note',Boolean(input?.value));
+      e.classList.add('wayon-icon-control');
+      e.dataset.iconAction=label;
+      e.dataset.iconKind = kind;
+      e.classList.toggle('has-note', Boolean(input?.value));
     }
   };
-  const ICON_IGNORE_SEL='#wayon-hover-tip, #wayon-rules-dialog, #feedback-panel, #library-panel, .mr-dialog, .sp-dialog, .is-dialog, .vx-overlay, #tlsh, #tlhall, #memo-panel, #mocks-panel, #ledger-panel, .ldg-dialog, .cloud-panel, .cloud-auth, .wayon-sync-notice, #wayon-cloud-dialog, .vq-card, .vq, .ux-plan-quiz, .ux-notice-prequiz, .ux-past, #workflow-guide, #wayon-targeted-dialog, #ux-student, #ux-cmdk';
-  let queued=false;
-  const schedule=records=>{
-    if(Array.isArray(records)&&records.length&&records.every(r=>{const el=r.target?.nodeType===1?r.target:r.target?.parentElement;return Boolean(el?.closest?.(ICON_IGNORE_SEL));}))return;
-    if(queued)return;
-    queued=true;
-    const run=()=>{queued=false;refresh();};
-    if(typeof requestAnimationFrame==='function')requestAnimationFrame(run); else run();
+
+  const ICON_IGNORE_SEL = '#wayon-hover-tip, #wayon-rules-dialog, #feedback-panel, #library-panel, .mr-dialog, .sp-dialog, .is-dialog, .vx-overlay, #tlsh, #tlhall, #memo-panel, #mocks-panel, #ledger-panel, .ldg-dialog, .cloud-panel, .cloud-auth, .wayon-sync-notice, #wayon-cloud-dialog, .vq-card, .vq, .ux-plan-quiz, .ux-notice-prequiz, .ux-past, #workflow-guide, #wayon-targeted-dialog, #ux-student, #ux-cmdk, .wayon-vshare-toast';
+  let queued = false;
+  const schedule = records => {
+    if (Array.isArray(records) && records.length && records.every(r => {
+      const el = r.target?.nodeType === 1 ? r.target : r.target?.parentElement;
+      return Boolean(el?.closest?.(ICON_IGNORE_SEL));
+    })) return;
+    if (queued) return;
+    queued = true;
+    const run = () => { queued = false; refresh(); };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run); else run();
   };
-  new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,characterData:true});refresh();
+  new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, characterData: true });
+  refresh();
 })();
 
 // Presentation only: remove empty room toolbars; keep the editor iframe mounted.
@@ -918,37 +1216,78 @@ export async function boot({config,capture,apply,status:report,currentDay,refres
 (() => {
  if(typeof document==='undefined')return;
  const style=document.createElement('style');style.id='wayon-compact-sidebar';style.textContent=`
- .wayon-workbench .sidebar #sync{font-size:0;line-height:0;min-height:12px;padding:0;max-width:40px}
- .wayon-workbench .sidebar #sync:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--muted)}
- .wayon-workbench .sidebar #sync[data-connection='saved']:before{background:var(--done)}
- .wayon-workbench .sidebar #sync[data-connection='error']:before{background:var(--bad)}
- .wayon-workbench .sidebar .bar{display:none!important}
- .wayon-workbench .quiz .head h2{margin-right:auto}
- @media(max-width:1023px){
-  .wayon-workbench .sidebar{display:flex!important;flex-direction:row!important;justify-content:space-between;align-items:center;width:100%;height:auto;min-height:0;padding:8px 14px!important;gap:12px}
-  .wayon-workbench .sidebar .nav-section{width:auto;min-width:0;flex:0 1 auto}
-  .wayon-workbench #tabs{display:flex!important;flex-direction:row!important;align-items:center;width:auto!important;padding:0;gap:8px}
-  .wayon-workbench .sidebar-footer{display:flex!important;flex-direction:row!important;align-items:center;gap:12px;width:auto;min-width:0;margin:0!important;padding:0!important;border:0}
-  .wayon-workbench .sidebar #account-settings{width:44px;min-width:0;padding:0}
-  .wayon-workbench .sidebar #account-settings[open]{position:absolute;right:14px;top:100%;width:min(360px,calc(100vw - 28px));padding:14px;z-index:100;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 40px #0002}
-  .wayon-workbench .workspace-top-bar{gap:8px;margin-bottom:8px}
-  .wayon-workbench .workspace-top-bar .view-switch{margin:0!important}
-  .wayon-workbench .workspace-top-bar .date-section{width:auto!important;margin-left:auto}
-  .wayon-workbench .workspace-top-bar #days{width:auto;gap:6px}
-  .wayon-workbench #day-picker{min-width:0;width:170px;max-width:100%;font-size:13px}
-  .wayon-workbench .workspace-sub-bar{gap:8px;margin-bottom:12px}
-  .wayon-workbench #schedule-health{min-width:0;font-size:10px;line-height:1.4;overflow-wrap:anywhere}
- }
- @media(max-width:599px){
-  .wayon-workbench .workspace-top-bar .date-section{flex:1 1 100%}
-  .wayon-workbench .workspace-top-bar #days{width:100%}
-  .wayon-workbench #day-picker{width:auto;flex:1}
-  .wayon-workbench #subtabs{gap:2px;padding:3px}
- }
- @media(min-width:1024px){
-  .wayon-workbench .sidebar #account-settings[open]{position:fixed;left:96px;bottom:16px;width:min(380px,calc(100vw - 116px));padding:18px;z-index:100;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 56px rgba(0,0,0,.18)}
- }
- `;document.head.append(style);
+    .wayon-workbench .sidebar #sync{font-size:0;line-height:0;min-height:12px;padding:0;max-width:40px;display:inline-flex;align-items:center;justify-content:center}
+    .wayon-workbench .sidebar #sync:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#6B7A90;box-shadow:0 0 0 2px rgba(255,255,255,0.75)}
+    .wayon-workbench .sidebar #sync[data-connection='saved']:before{background:#107C41}
+    .wayon-workbench .sidebar #sync[data-connection='error']:before{background:#D13438}
+    .wayon-workbench .sidebar .bar{display:none!important}
+    .wayon-workbench .quiz .head h2{margin-right:auto}
+
+    @media(max-width:1023px){
+      .wayon-workbench .sidebar{display:flex!important;flex-direction:row!important;justify-content:space-between;align-items:center;width:100%;height:auto;min-height:0;padding:8px 14px!important;gap:12px;background:#E5ECF4;border-bottom:1px solid rgba(15,35,65,0.08)}
+      .wayon-workbench .sidebar .nav-section{width:auto;min-width:0;flex:0 1 auto}
+      .wayon-workbench #tabs{display:flex!important;flex-direction:row!important;align-items:center;width:auto!important;padding:0;gap:8px}
+      .wayon-workbench #tabs button.on{background:#CFE0F3;color:#0F6CBD}
+      .wayon-workbench .sidebar-footer{display:flex!important;flex-direction:row!important;align-items:center;gap:12px;width:auto;min-width:0;margin:0!important;padding:0!important;border:0}
+      .wayon-workbench .sidebar #account-settings{width:44px;min-width:0;padding:0}
+      .wayon-workbench .sidebar #account-settings[open]{position:absolute;right:14px;top:100%;width:min(360px,calc(100vw - 28px));padding:14px;z-index:100;background:var(--card-elevated,var(--card,#fff));border:1px solid rgba(15,35,65,0.10);border-radius:14px;box-shadow:0 12px 32px rgba(15,35,65,0.14)}
+      .wayon-workbench .workspace-top-bar{gap:8px;margin-bottom:8px}
+      .wayon-workbench .workspace-top-bar .view-switch{margin:0!important}
+      .wayon-workbench .workspace-top-bar .date-section{width:auto!important;margin-left:auto}
+      .wayon-workbench .workspace-top-bar #days{width:auto;gap:6px}
+      .wayon-workbench #day-picker{min-width:0;width:170px;max-width:100%;font-size:13px}
+      .wayon-workbench .workspace-sub-bar{gap:8px;margin-bottom:12px}
+      .wayon-workbench #schedule-health{min-width:0;font-size:10px;line-height:1.4;overflow-wrap:anywhere}
+    }
+
+    @media(max-width:599px){
+      .wayon-workbench .workspace-top-bar .date-section{flex:1 1 100%}
+      .wayon-workbench .workspace-top-bar #days{width:100%}
+      .wayon-workbench #day-picker{width:auto;flex:1}
+      .wayon-workbench #subtabs{gap:2px;padding:3px}
+    }
+
+    @media(min-width:1024px){
+      .wayon-workbench .app-layout{grid-template-columns:68px minmax(0,1fr)}
+      .wayon-workbench .sidebar{width:68px;min-width:68px;padding:16px 0 18px;align-items:center;gap:14px;background:#E5ECF4;border-right:1px solid rgba(15,35,65,0.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+      .wayon-workbench .sidebar .nav-section{width:100%;display:flex;flex-direction:column;align-items:center}
+      .wayon-workbench #tabs{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0}
+      .wayon-workbench #tabs button{position:relative;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;justify-content:center;border-radius:12px;color:#3D4A5C;background:transparent;transition:background-color .14s ease,color .14s ease,transform .1s ease}
+      .wayon-workbench #tabs button:hover{background:rgba(15,108,189,0.08);color:#0F6CBD}
+      .wayon-workbench #tabs button:active{transform:scale(0.96)}
+      .wayon-workbench #tabs button.on{background:#CFE0F3;color:#0F6CBD;font-weight:600}
+      .wayon-workbench #tabs button.on:after{content:'';position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:3px;height:22px;border-radius:0 3px 3px 0;background:#0F6CBD}
+      .wayon-workbench .sidebar-footer{width:100%;margin-top:auto;padding:14px 0 0;border-top:1px solid rgba(15,35,65,0.08);display:flex;flex-direction:column;align-items:center;gap:10px}
+      .wayon-workbench .sidebar #account-settings{width:44px;display:flex;justify-content:center}
+      .wayon-workbench .sidebar #account-settings>summary{width:44px;height:44px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;color:#3D4A5C}
+      .wayon-workbench .sidebar #account-settings>summary:hover{background:rgba(15,108,189,0.08);color:#0F6CBD}
+      .wayon-workbench .sidebar #account-settings[open]{position:fixed;left:78px;bottom:16px;width:min(380px,calc(100vw - 98px));padding:16px 18px;z-index:100;background:var(--card-elevated,var(--card,#fff));border:1px solid rgba(15,35,65,0.10);border-radius:14px;box-shadow:0 12px 32px rgba(15,35,65,0.14)}
+      .wayon-workbench .sidebar #account-settings[open]>summary{width:100%;height:auto;justify-content:flex-start;margin-bottom:10px}
+    }
+
+    @media(prefers-color-scheme:dark){
+      :root:not([data-theme="light"]) .wayon-workbench .sidebar{background:#181C23;border-color:rgba(255,255,255,0.08)}
+      :root:not([data-theme="light"]) .wayon-workbench .sidebar-footer{border-top-color:rgba(255,255,255,0.08)}
+      :root:not([data-theme="light"]) .wayon-workbench .sidebar #sync:before{box-shadow:0 0 0 2px rgba(24,28,35,0.9)}
+      :root:not([data-theme="light"]) .wayon-workbench #tabs button{color:#B4C0D0}
+      :root:not([data-theme="light"]) .wayon-workbench #tabs button:hover{background:rgba(77,166,255,0.14);color:#4DA6FF}
+      :root:not([data-theme="light"]) .wayon-workbench #tabs button.on{background:#1E334D;color:#4DA6FF}
+      :root:not([data-theme="light"]) .wayon-workbench #tabs button.on:after{background:#4DA6FF}
+      :root:not([data-theme="light"]) .wayon-workbench .sidebar #account-settings>summary{color:#B4C0D0}
+      :root:not([data-theme="light"]) .wayon-workbench .sidebar #account-settings>summary:hover{background:rgba(77,166,255,0.14);color:#4DA6FF}
+      :root:not([data-theme="light"]) .wayon-workbench .sidebar #account-settings[open]{background:#20252E;border-color:rgba(255,255,255,0.10);box-shadow:0 12px 32px rgba(0,0,0,0.42)}
+    }
+    :root[data-theme="dark"] .wayon-workbench .sidebar{background:#181C23;border-color:rgba(255,255,255,0.08)}
+    :root[data-theme="dark"] .wayon-workbench .sidebar-footer{border-top-color:rgba(255,255,255,0.08)}
+    :root[data-theme="dark"] .wayon-workbench .sidebar #sync:before{box-shadow:0 0 0 2px rgba(24,28,35,0.9)}
+    :root[data-theme="dark"] .wayon-workbench #tabs button{color:#B4C0D0}
+    :root[data-theme="dark"] .wayon-workbench #tabs button:hover{background:rgba(77,166,255,0.14);color:#4DA6FF}
+    :root[data-theme="dark"] .wayon-workbench #tabs button.on{background:#1E334D;color:#4DA6FF}
+    :root[data-theme="dark"] .wayon-workbench #tabs button.on:after{background:#4DA6FF}
+    :root[data-theme="dark"] .wayon-workbench .sidebar #account-settings>summary{color:#B4C0D0}
+    :root[data-theme="dark"] .wayon-workbench .sidebar #account-settings>summary:hover{background:rgba(77,166,255,0.14);color:#4DA6FF}
+    :root[data-theme="dark"] .wayon-workbench .sidebar #account-settings[open]{background:#20252E;border-color:rgba(255,255,255,0.10);box-shadow:0 12px 32px rgba(0,0,0,0.42)}
+  `;document.head.append(style);
  const sync=document.getElementById('sync');if(sync){const update=()=>{const t=sync.textContent,kind=syncStatusKind(t);sync.title=t;sync.dataset.connection=kind==='login'||kind==='error'?'error':kind;};new MutationObserver(update).observe(sync,{childList:true,characterData:true,subtree:true});update();}
 })();
 

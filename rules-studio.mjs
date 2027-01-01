@@ -7,16 +7,25 @@ import { parseTaskUnits, replaceTaskUnit, removeTaskUnit } from './rule-task-tex
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const same = (a, b) => canonical(a) === canonical(b);
 const WEEKDAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
-const CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>';
-const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>';
-const EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5-12 12-6 1 1-6Z"/><path d="m14 5 5 5"/></svg>';
-const RELOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
-const SPECIALS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 4v4M16 10v4M10 16v4"/></svg>';
-const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>';
-const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-const TAG_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h5l8 8-6 6-8-8V7Z"/><path d="M8.5 8.5h.01"/><path d="M17 4v4M15 6h4"/></svg>';
-const USER_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg>';
-const RESTORE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
+const CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6.5 6.5 11 11M6.5 17.5 17.5 6.5"/></svg>';
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#107C41" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>';
+const EDIT = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m16 3 5 5-12 12-6 1 1-6Z" fill="#0F6CBD" fill-opacity="0.14" stroke="#0F6CBD" stroke-width="1.7" stroke-linejoin="round"/><path d="m14 5 5 5" stroke="#0F6CBD" stroke-width="1.7" stroke-linecap="round"/></svg>';
+const RELOAD = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6" stroke="#0F6CBD" stroke-width="1.8" stroke-linecap="round"/><path d="M20.5 3.5V9H15" stroke="#0F6CBD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const SPECIALS = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" fill="#D97706" fill-opacity="0.10" stroke="#D97706" stroke-width="1.5"/><path d="M7 9h10M7 13h10M7 17h6" stroke="#B45309" stroke-width="1.6" stroke-linecap="round"/><circle cx="17" cy="17" r="2.2" fill="#D97706"/></svg>';
+const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="#0F6CBD" fill-opacity="0.14" stroke="#0F6CBD"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>';
+const PLUS = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#107C41" fill-opacity="0.12"/><path d="M12 7.5v9M7.5 12h9" stroke="#107C41" stroke-width="2" stroke-linecap="round"/></svg>';
+const TAG_PLUS = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h5l8 8-6 6-8-8V7Z" fill="#D97706" fill-opacity="0.14" stroke="#B45309" stroke-width="1.6" stroke-linejoin="round"/><circle cx="8.5" cy="8.5" r="1.2" fill="#B45309"/><path d="M17.5 3.5v5M15 6h5" stroke="#107C41" stroke-width="2" stroke-linecap="round"/></svg>';
+const USER_PLUS = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9.5" cy="7.5" r="3.8" fill="#0F6CBD" fill-opacity="0.16" stroke="#0F6CBD" stroke-width="1.7"/><path d="M3 20v-1.5a4.5 4.5 0 0 1 4.5-4.5h4a4.5 4.5 0 0 1 4.5 4.5V20" stroke="#0F6CBD" stroke-width="1.7" stroke-linecap="round"/><path d="M19.5 7.5v5.5M16.75 10.25h5.5" stroke="#107C41" stroke-width="2" stroke-linecap="round"/></svg>';
+const RESTORE = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3L3.5 8.2" stroke="#0F6CBD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 3.5v4.7h4.7" stroke="#0F6CBD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const BRAND_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="2.5" width="18" height="19" rx="3" fill="#0F6CBD" fill-opacity="0.12" stroke="#0F6CBD" stroke-width="1.6"/><path d="M7.5 8h9M7.5 12h9M7.5 16h5.5" stroke="#0F6CBD" stroke-width="1.7" stroke-linecap="round"/><circle cx="17.5" cy="17.5" r="4" fill="#107C41"/><path d="M16 17.5l1.1 1.1 2-2.2" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const SAVE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3h9.4a1.5 1.5 0 0 1 1.06.44l2.6 2.6a1.5 1.5 0 0 1 .44 1.06V19.5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 5 19.5z"/><path d="M8.5 3v5h6.5V3"/><path d="M8.5 21v-6.5h7V21"/></svg>';
+const DIFF_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="10" height="16" rx="2" fill="#0F6CBD" fill-opacity="0.12" stroke="#0F6CBD" stroke-width="1.6"/><rect x="11" y="4" width="10" height="16" rx="2" fill="#FFFFFF" stroke="currentColor" stroke-width="1.6"/><path d="M14 9h4M14 13h4" stroke="#0F6CBD" stroke-width="1.5" stroke-linecap="round"/></svg>';
+const VIEW_ICONS = {
+  person: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.6" fill="#0F6CBD" fill-opacity="0.15" stroke="#0F6CBD" stroke-width="1.6"/><path d="M5 20a7 7 0 0 1 14 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  attendance: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="#0F6CBD" fill-opacity="0.12" stroke="#0F6CBD" stroke-width="1.6"/><path d="M8 9h8M8 13h8M8 17h5" stroke="#0F6CBD" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  checkin: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="#107C41" fill-opacity="0.12" stroke="#107C41" stroke-width="1.6"/><path d="m8.5 12.2 2.4 2.4 4.8-5.1" stroke="#107C41" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  archived: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="4" rx="1.2" fill="#D97706" fill-opacity="0.14" stroke="#B45309" stroke-width="1.5"/><path d="M5.5 9v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V9" stroke="currentColor" stroke-width="1.5"/><path d="M10 13.5h4" stroke="#B45309" stroke-width="1.6" stroke-linecap="round"/></svg>',
+};
 const FILTERS = [['all', '全部'], ['on', '打卡中'], ['off', '打卡暂停']];
 const VIEWS = [['person', '按学员'], ['attendance', '全部随课'], ['checkin', '全部打卡'], ['archived', '已归档']];
 const ONE_TASK = '一项任务只填一条；多项任务请分别添加。';
@@ -42,10 +51,10 @@ const STUDIO_REFINED_STYLE = String.raw`
 .rules-studio .roster-search-row .roster-search { flex: 1; min-width: 0; }
 .rules-studio .search input { min-height: 36px; padding: 7px 13px; font-size: 13.5px; }
 .rules-studio .roster-add-btn { width: 36px; height: 36px; color: var(--ink); }
-.rules-studio .roster-add-btn:hover { background: var(--blue); color: var(--ink-cta-fg); box-shadow: none; }
+.rules-studio .roster-add-btn:hover { background: var(--blue-soft); border-color: var(--blue); }
 .rules-studio .filter-chips { gap: 5px; }
 .rules-studio .chip { padding: 4px 10px; min-height: 27px; font-size: 11.5px; }
-.rules-studio .roster-list { padding: 6px; border-radius: 18px; scroll-padding-block: 6px; }
+.rules-studio .roster-list { padding: 4px; border-radius: 12px; scroll-padding-block: 6px; }
 .rules-studio .roster-item { min-height: 37px; padding: 6px 10px; border-radius: 10px; }
 .rules-studio .roster-name { font-size: 13.5px; }
 .rules-studio .roster-status {
@@ -77,8 +86,9 @@ const STUDIO_REFINED_STYLE = String.raw`
 
 /* ---- Unified edit cards: Attendance -> Checkin -> Specials */
 .rules-studio .rule-block {
-  border-radius: 18px; padding: 14px 18px 13px; margin-bottom: 12px;
-  box-shadow: inset 0 1px 0 var(--card-rim), 0 2px 12px -4px var(--shadow1), 0 1px 2px var(--shadow2), 0 0 0 .5px var(--card-ring);
+  border-radius: 12px; padding: 14px 18px 13px; margin-bottom: 12px;
+  border: 1px solid var(--card-ring);
+  box-shadow: 0 3px 10px var(--shadow1), inset 0 1px 0 var(--card-rim);
 }
 .rules-studio .block-head { align-items: center; padding-bottom: 8px; min-height: 32px; gap: 10px; }
 .rules-studio .block-title-row { position: relative; display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
@@ -159,7 +169,7 @@ const STUDIO_REFINED_STYLE = String.raw`
 }
 .rules-studio .freq-add-btn svg { width: 14px; height: 14px; }
 .rules-studio .freq-add-btn:hover,
-.rules-studio .freq-add-btn:focus-visible { opacity: 1; background: var(--blue); color: var(--ink-cta-fg); }
+.rules-studio .freq-add-btn:focus-visible { opacity: 1; background: var(--green-soft); color: var(--green); }
 .rules-studio .freq-gear-btn {
   width: 30px; height: 30px; padding: 0;
   color: var(--muted); opacity: .78; border-radius: 999px; flex: none;
@@ -210,7 +220,7 @@ const STUDIO_REFINED_STYLE = String.raw`
 .rules-studio .empty-line { margin: 2px 0; padding: 5px 9px; font-size: 12.5px; }
 .rules-studio .add-icon-btn { width: 30px; height: 30px; padding: 0; color: var(--ink); }
 .rules-studio .add-icon-btn svg { width: 15px; height: 15px; }
-.rules-studio .add-icon-btn:hover { background: var(--blue); color: var(--ink-cta-fg); box-shadow: none; }
+.rules-studio .add-icon-btn:hover { background: var(--green-soft); border-color: color-mix(in srgb, var(--green) 35%, transparent); color: var(--green); }
 .rules-studio .add-inline-btn { width: 26px; height: 26px; padding: 0; color: var(--secondary); background: var(--well); box-shadow: 0 0 0 .5px var(--line-strong); }
 .rules-studio .add-inline-btn svg { width: 13px; height: 13px; }
 .rules-studio .add-inline-btn:hover { background: var(--blue); color: var(--ink-cta-fg); box-shadow: none; }
@@ -334,12 +344,12 @@ const STUDIO_REFINED_STYLE = String.raw`
 /* ---- Auto-archived expired rules (quiet secondary shelf & dedicated view) */
 .rules-studio .view-seg .tab-count {
   display: inline-flex; align-items: center; justify-content: center;
-  min-width: 17px; height: 17px; margin-left: 5px; padding: 0 5px; border-radius: 999px;
-  background: var(--seg-track); color: var(--muted); font-size: 10.5px; font-weight: 600;
+  min-width: 17px; height: 17px; margin-left: 4px; padding: 0 5px; border-radius: 999px;
+  background: var(--orange-soft); color: var(--orange); font-size: 10.5px; font-weight: 700;
   font-variant-numeric: tabular-nums; line-height: 1;
 }
 .rules-studio .view-seg button.active .tab-count {
-  background: color-mix(in oklab, var(--ink) 10%, transparent); color: var(--secondary);
+  background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--tab-line);
 }
 .rules-studio .roster-bar {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -1222,7 +1232,7 @@ export async function mountRules({ document, client, container, onClose, getToda
       button.setAttribute('aria-pressed', String(on));
       if (key === 'archived') {
         const label = VIEWS.find(([v]) => v === 'archived')?.[1] || '已归档';
-        button.innerHTML = archCount > 0 ? `${label}<span class="tab-count">${archCount}</span>` : label;
+        button.innerHTML = `${VIEW_ICONS.archived || ''}<span>${label}</span>${archCount > 0 ? `<span class="tab-count">${archCount}</span>` : ''}`;
       }
     });
   }
@@ -1230,10 +1240,10 @@ export async function mountRules({ document, client, container, onClose, getToda
     const ready = !!state.owner && !!state.draft;
     if (ready && !(state.selected && selectedEntity(state.selected))) state.selected = visibleEntities()[0]?.key || entities()[0]?.key || null;
     const archCount = ready ? totalArchivedCount() : 0;
-    root.innerHTML = `<header class="topbar"><span class="brand">Wayon</span>${ready ? `<div class="view-seg" role="group" aria-label="视图">${VIEWS.map(([key, text]) => `<button type="button" class="${state.view === key ? 'active' : ''}" data-action="view" data-view="${key}" aria-pressed="${state.view === key}">${text}${key === 'archived' && archCount > 0 ? `<span class="tab-count">${archCount}</span>` : ''}</button>`).join('')}</div>` : ''}<div class="header-actions"><button type="button" class="icon-btn" data-action="reload" title="重新读取规则" data-tip="重新读取规则" aria-label="重新读取规则">${RELOAD}</button>${ready ? `<button type="button" class="icon-btn" data-action="specials" title="全部特殊安排" data-tip="全部特殊安排" aria-label="管理全部特殊安排">${SPECIALS}</button>` : ''}<button type="button" class="icon-btn" data-action="close" title="关闭" data-tip="关闭" aria-label="关闭任务规则">${CLOSE}</button></div></header>
+    root.innerHTML = `<header class="topbar"><span class="brand">${BRAND_ICON}<span>Wayon</span></span>${ready ? `<div class="view-seg" role="group" aria-label="视图">${VIEWS.map(([key, text]) => `<button type="button" class="${state.view === key ? 'active' : ''}" data-action="view" data-view="${key}" aria-pressed="${state.view === key}">${VIEW_ICONS[key] || ''}<span>${text}</span>${key === 'archived' && archCount > 0 ? `<span class="tab-count">${archCount}</span>` : ''}</button>`).join('')}</div>` : ''}<div class="header-actions"><button type="button" class="icon-btn" data-action="reload" title="重新读取规则" data-tip="重新读取规则" aria-label="重新读取规则">${RELOAD}</button>${ready ? `<button type="button" class="icon-btn" data-action="specials" title="全部特殊安排" data-tip="全部特殊安排" aria-label="管理全部特殊安排">${SPECIALS}</button>` : ''}<span class="ribbon-divider" aria-hidden="true"></span><button type="button" class="icon-btn" data-action="close" title="关闭" data-tip="关闭" aria-label="关闭任务规则">${CLOSE}</button></div></header>
       ${ready ? `<div class="studio-body ${state.showDetail ? 'show-detail' : ''}"><aside class="roster-pane" aria-label="学员和班级"><div class="roster-search-row"><search class="roster-search"><label class="search"><span class="sr-only">搜索</span><input type="search" data-field="search" aria-label="搜索姓名或任务" placeholder="搜索姓名、拼音或任务" autocorrect="off" autocapitalize="none" autocomplete="off" spellcheck="false" value="${escape(state.query)}"></label></search><button type="button" class="icon-btn roster-add-btn" data-action="new-student" aria-label="添加学员或班级" data-tip="添加学员或班级" title="添加学员或班级">${USER_PLUS}</button></div><div class="filter-chips" role="group" aria-label="筛选">${FILTERS.map(([key, text]) => `<button type="button" class="chip ${state.filter === key ? 'active' : ''}" data-action="filter" data-filter="${key}" aria-pressed="${state.filter === key}">${text}</button>`).join('')}</div><div class="roster-bar"><div class="roster-count" aria-live="polite"></div><button type="button" class="roster-archive-link" data-action="view" data-view="archived" hidden></button></div><ul class="roster-list"></ul></aside><main class="detail-pane content" aria-label="规则内容"></main></div>`
         : `<main class="content" aria-label="规则内容">${state.owner ? `<div class="empty-state"><p>${state.nonOwner ? `当前账号${state.email ? '（' + escape(state.email) + '）' : ''}无权限，请切换本人账号。` : '规则未能读取。'}</p><div style="display:inline-flex;gap:8px;margin-top:8px;justify-content:center"><button type="button" class="button" data-action="reload"><span>重试</span></button><button type="button" class="button ghost" data-action="signout"><span>退出</span></button></div></div>` : '<form class="login-form"><h2>登录</h2><label class="field">邮箱<input name="email" type="email" autocomplete="username" required></label><label class="field">密码<input name="password" type="password" autocomplete="current-password" required></label><button type="submit" class="button primary"><span>登录</span></button></form>'}</main>`}
-      <footer class="footer"><div class="footer-status"><span class="save-state" role="status" aria-live="polite"></span><span class="rs-tip-wrap footer-tip-wrap" ${ready ? '' : 'hidden'}><button type="button" class="rs-info-tip" data-role="footer-tip-btn" aria-label="保存说明" title="${escape(DEFAULT_SAVE_HINT)}"><span aria-hidden="true">ⓘ</span></button><span class="rs-tip-pop" data-role="footer-tip-pop" role="tooltip">${escape(DEFAULT_SAVE_HINT)}</span></span></div><div class="footer-actions">${ready ? '<button type="button" class="button ghost" data-action="diff" aria-label="查看变更" title="查看变更"><span>变更</span></button><button type="button" class="button ghost" data-action="discard"><span>放弃</span></button><button type="button" class="button primary" data-action="save"><span>保存</span></button>' : ''}</div></footer><dialog class="drawer-backdrop" aria-labelledby="rules-drawer-title"></dialog><div class="toast" role="status" aria-live="polite" hidden></div>`;
+      <footer class="footer"><div class="footer-status"><span class="save-state" role="status" aria-live="polite"></span><span class="rs-tip-wrap footer-tip-wrap" ${ready ? '' : 'hidden'}><button type="button" class="rs-info-tip" data-role="footer-tip-btn" aria-label="保存说明" title="${escape(DEFAULT_SAVE_HINT)}"><span aria-hidden="true">ⓘ</span></button><span class="rs-tip-pop" data-role="footer-tip-pop" role="tooltip">${escape(DEFAULT_SAVE_HINT)}</span></span></div><div class="footer-actions">${ready ? `<button type="button" class="button ghost" data-action="diff" aria-label="查看变更" title="查看变更">${DIFF_ICON}<span>变更</span></button><button type="button" class="button ghost" data-action="discard">${RESTORE}<span>放弃</span></button><button type="button" class="button primary" data-action="save">${SAVE_ICON}<span>保存</span></button>` : ''}</div></footer><dialog class="drawer-backdrop" aria-labelledby="rules-drawer-title"></dialog><div class="toast" role="status" aria-live="polite" hidden></div>`;
     dialog = q('dialog');
     dialog.addEventListener('close', () => { state.editor = null; });
     dialog.addEventListener('click', event => { if (event.target === dialog) closeDrawer(); });

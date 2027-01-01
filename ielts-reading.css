@@ -1682,3 +1682,205 @@ dialog.ir-dialog::backdrop {
     transition: none !important;
   }
 }
+
+
+/* =========================================================================
+   Microsoft Word for Mac · Fluent 2 Office Ribbon & A4 Paper Sheet Layer
+   Track 8 Redesign (Canvas #EEF2F7 / Dark #13161B · Word Blue #0F6CBD / #185ABD)
+   ========================================================================= */
+:root {
+  --ir-canvas-light: #eef2f7;
+  --ir-canvas-dark: #13161b;
+  --ir-surface-light: #ffffff;
+  --ir-surface-dark: #1d222b;
+  --ir-elevated-light: #f6f8fb;
+  --ir-elevated-dark: #252b36;
+  --ir-blue-light: #0f6cbd;
+  --ir-blue-dark: #479ef5;
+  --ir-line-light: rgba(15, 35, 65, 0.08);
+  --ir-line-dark: rgba(255, 255, 255, 0.10);
+  --ir-line-strong-light: rgba(15, 35, 65, 0.14);
+  --ir-line-strong-dark: rgba(255, 255, 255, 0.18);
+  --ir-word-tab: #185abd;
+  --ir-paper-border: #d8e0ea;
+  --ir-paper-shadow: 0 4px 16px rgba(15, 35, 65, 0.05);
+  --ir-ribbon-shadow: 0 3px 10px rgba(15, 35, 65, 0.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ir-word-tab: #60a5fa;
+    --ir-paper-border: rgba(255, 255, 255, 0.09);
+    --ir-paper-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    --ir-ribbon-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+  }
+}
+:root[data-theme="dark"] {
+  --ir-word-tab: #60a5fa;
+  --ir-paper-border: rgba(255, 255, 255, 0.09);
+  --ir-paper-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+  --ir-ribbon-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+}
+
+.ir-standalone-head {
+  background: var(--ir-canvas);
+  border-bottom: 1px solid var(--ir-line);
+  padding: 8px 16px;
+}
+.ir-word-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+.ir-back-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+}
+
+/* Floating Pure-White Word Ribbon Pill Toolbar */
+.ir-ws-bar {
+  background: var(--ir-surface);
+  border: 1px solid var(--ir-line);
+  border-radius: 14px;
+  box-shadow: var(--ir-ribbon-shadow);
+  padding: 6px 12px;
+  gap: 10px;
+}
+.ir-ws-bar .ir-ws-group {
+  gap: 8px;
+}
+.ir-ws-bar .ir-seg {
+  background: transparent;
+  border: none;
+  padding: 0 4px;
+  gap: 2px;
+  position: relative;
+}
+.ir-ws-bar .ir-seg::before {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 18px;
+  background: var(--ir-line-strong);
+  margin-right: 8px;
+  align-self: center;
+}
+.ir-ws-bar .ir-seg button {
+  background: transparent;
+  border-radius: 6px;
+  padding: 5px 10px;
+  position: relative;
+  color: var(--ir-fg2);
+  font-weight: 500;
+  transition: color 140ms ease, background 140ms ease;
+}
+.ir-ws-bar .ir-seg button:hover {
+  background: var(--ir-elevated);
+  color: var(--ir-fg);
+}
+.ir-ws-bar .ir-seg button.on {
+  background: transparent;
+  color: var(--ir-fg);
+  font-weight: 600;
+  box-shadow: none;
+}
+.ir-ws-bar .ir-seg button.on::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -2px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: var(--ir-word-tab);
+}
+
+/* Primary Word Blue Share/Submit Pill */
+.ir-btn.pri {
+  background: #0f6cbd;
+  border-color: #0f6cbd;
+  color: #ffffff;
+  border-radius: 999px;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(15, 108, 189, 0.25);
+}
+.ir-btn.pri:hover {
+  background: #115ea3;
+  border-color: #115ea3;
+}
+
+/* Authentic Word A4 Paper Sheet Panes */
+.ir-pane {
+  background: var(--ir-surface);
+  border: 1px solid var(--ir-paper-border);
+  border-radius: 12px;
+  box-shadow: var(--ir-paper-shadow);
+}
+.ir-split {
+  gap: 8px;
+  padding: 8px 4px;
+}
+
+/* Timer & Draw-tab Eraser / Review Icons */
+.ir-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-variant-numeric: tabular-nums;
+  background: var(--ir-elevated);
+  border: 1px solid var(--ir-line);
+}
+.ir-timer.is-running {
+  border-color: rgba(15, 108, 189, 0.35);
+  color: var(--ir-blue);
+  background: rgba(15, 108, 189, 0.08);
+}
+.ir-timer-ic svg, .ir-fb-ic svg, .ir-rev-head .ir-ic svg, .ir-rev-sum .ir-ic svg, .ir-eraser-btn .ir-ic svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+.ir-rev-head, .ir-rev-sum {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ir-ans-ok, .ir-ans-bad {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Sleek 28px Word Bottom Status Bar */
+.ir-statusbar {
+  height: 28px;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  background: var(--ir-surface);
+  border-top: 1px solid var(--ir-line);
+  border-radius: 0 0 10px 10px;
+  font-size: 11.5px;
+  color: var(--ir-muted);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+  margin-top: 4px;
+}
+.ir-sb-left, .ir-sb-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.ir-sb-sep {
+  width: 1px;
+  height: 12px;
+  background: var(--ir-line-strong);
+}
