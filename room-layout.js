@@ -527,7 +527,7 @@
   /* Microsoft Word for Mac (Fluent 2 Office Ribbon & Calendar Matrix) overrides */
   html.wayon-room-root,body.wayon-room{
     --rm-sans:"Segoe UI Variable","Segoe UI",-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
-    --rm-canvas-light:#EEF2F7;--rm-canvas-dark:#14181F;
+    --rm-canvas-light:#F4F5F8;--rm-canvas-dark:#14181F;
     --rm-surface-light:#FFFFFF;--rm-surface-dark:#1E242E;
     --rm-elevated-light:#FFFFFF;--rm-elevated-dark:#252C38;
     --rm-fg-light:#242424;--rm-fg-dark:#F3F4F6;
@@ -547,16 +547,33 @@
     --wayon-r-panel:16px;--wayon-r-card:12px;--wayon-r-inner:8px;
   }
   body.wayon-room{background:var(--rm-canvas)!important;padding:12px 16px!important;gap:10px!important}
-  /* Floating White Ribbon Pill Bar */
+  /* Floating White Ribbon Bar — clean 1-row desktop / 2-row mobile without orphaned | | separators */
   .wayon-room .top{
-    background:var(--rm-surface);border-radius:16px;padding:7px 12px!important;min-height:48px;
-    gap:6px 10px!important;box-shadow:0 2px 6px rgba(15,23,42,.06),0 0 0 1px rgba(15,23,42,.06);
+    background:var(--rm-surface);border-radius:14px;padding:8px 12px!important;min-height:46px;
+    gap:6px 8px!important;box-shadow:0 2px 8px rgba(15,23,42,.05),0 0 0 1px rgba(15,23,42,.06);
   }
-  .wayon-room .top .legend{padding-right:8px;border-right:1px solid var(--rm-hairline)}
+  .wayon-room .top .room-brand-ico,.wayon-room .top .ribbon-sep{display:none!important}
+  .wayon-room .top .legend{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0 4px 0 0!important}
   .wayon-room .top .tl-refresh,.wayon-room .top .tl-fullscreen,.wayon-room .top .room-info>summary{
-    background:var(--rm-accent-sub);color:var(--rm-accent);border-radius:8px;width:30px;height:30px;
-    box-shadow:0 0 0 1px rgba(15,108,189,.12);
+    background:transparent;color:var(--rm-fg2);border-radius:8px;width:32px;height:32px;
+    box-shadow:inset 0 0 0 1px var(--rm-hairline);
     transition:background-color .14s ease,color .14s ease,transform .1s ease;
+  }
+  .wayon-room .top .tl-refresh:hover,.wayon-room .top .tl-fullscreen:hover,.wayon-room .top .room-info>summary:hover{
+    background:var(--rm-accent-sub);color:var(--rm-accent);
+  }
+  @media(max-width:700px){
+    .wayon-room .top{padding:8px 10px!important;gap:7px 6px!important}
+    .wayon-room .top .days{order:1!important;flex:1 1 auto!important;min-width:0!important;margin-left:0!important}
+    .wayon-room .top .days button{height:30px!important;min-height:30px!important;padding:0 8px!important;font-size:12.5px!important}
+    .wayon-room .top .tl-view-toggle{order:2!important;flex:none!important;margin-left:0!important}
+    .wayon-room .top .tl-view-btn{width:30px!important;height:30px!important;min-height:30px!important}
+    .wayon-room .top .tl-refresh{order:3!important;margin-left:0!important;width:32px!important;height:32px!important}
+    .wayon-room.is-embedded .top .tl-fullscreen{display:none!important}
+    .wayon-room .top .tl-fullscreen{order:3!important;margin-left:0!important;width:32px!important;height:32px!important}
+    .wayon-room .top .room-info{order:4!important;margin-left:0!important}
+    .wayon-room .top .room-info>summary{width:32px!important;height:32px!important}
+    .wayon-room .top .legend{order:6!important;flex:1 0 100%!important;padding:6px 2px 0!important;border-top:1px solid var(--rm-hairline-soft)!important;gap:4px 10px!important;font-size:11.5px!important}
   }
   .wayon-room .top .tl-refresh:active,.wayon-room .top .tl-fullscreen:active,.wayon-room .top .room-info>summary:active{transform:scale(.96)}
   .wayon-room .top .room-info>summary svg{width:15px;height:15px;display:block;pointer-events:none}

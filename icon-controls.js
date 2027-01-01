@@ -5,8 +5,8 @@
   globalThis.wayonIconControls = true;
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
-  const BLUE = '#0F6CBD';
-  const BLUE_TINT = 'rgba(15,108,189,0.14)';
+  const BLUE = 'currentColor';
+  const BLUE_TINT = 'rgba(15,23,42,0.06)';
   const GREEN = '#107C41';
   const GREEN_TINT = 'rgba(16,124,65,0.15)';
   const RED = '#D13438';
@@ -109,9 +109,8 @@
       ['path', { d: 'M13.5 14h3.5', stroke: BLUE, 'stroke-width': '1.6' }]
     ],
     bell: [
-      ['path', { d: 'M6 9.5a6 6 0 0 1 12 0c0 5.5 2.5 7.5 2.5 7.5h-17S6 15 6 9.5z', fill: AMBER_TINT, stroke: 'currentColor' }],
-      ['path', { d: 'M9.8 20a2.4 2.4 0 0 0 4.4 0', stroke: AMBER, 'stroke-width': '1.75' }],
-      ['circle', { cx: '17.5', cy: '5.5', r: '2.2', fill: BLUE, stroke: 'none' }]
+      ['path', { d: 'M6 9.5a6 6 0 0 1 12 0c0 5.5 2.5 7.5 2.5 7.5h-17S6 15 6 9.5z', fill: SLATE_TINT, stroke: 'currentColor' }],
+      ['path', { d: 'M9.8 19.8a2.4 2.4 0 0 0 4.4 0', stroke: 'currentColor', 'stroke-width': '1.75' }]
     ],
     list: [
       ['rect', { x: '3.5', y: '4', width: '17', height: '16', rx: '2', fill: SLATE_TINT, stroke: 'currentColor' }],

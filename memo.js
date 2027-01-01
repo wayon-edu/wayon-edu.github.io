@@ -1035,7 +1035,7 @@
       }
       if (!document.getElementById('nav-memo')) {
         const b = make('button', 'wayon-icon-control' + (open ? ' on' : '')); b.id = 'nav-memo'; b.type = 'button'; b.title = '备忘录'; b.setAttribute('aria-label', '备忘录'); b.setAttribute('aria-pressed', String(open));
-        b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2" fill="#EBF3FC"/><path d="M9 4h6v3H9z" fill="#DCEBFA" stroke="#0F6CBD"/><path d="M8.5 12.2l1.7 1.7 3.3-3.3" stroke="#107C41"/><path d="M8.5 17h7" stroke="#0F6CBD"/></svg>';
+        b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2" fill="currentColor" fill-opacity=".09"/><path d="M9 3.8h6v3H9z" fill="currentColor" fill-opacity=".14"/><path d="M8.5 12.2l1.8 1.8 3.4-3.4"/><path d="M8.5 17h7"/></svg>';
         b.onclick = () => openPanel();
         tabs.append(b);
         changed = true;

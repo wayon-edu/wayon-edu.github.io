@@ -6,10 +6,10 @@
   const IFRAME_SRC = './mock-exams.html?embed=1&v=' + STAMP;
   const MIN_FRAME_HEIGHT = 360;
   const MAX_FRAME_HEIGHT = 50000;
-  const OPEN_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="6" width="14" height="14" rx="2.5" fill="#0F6CBD" fill-opacity=".12" stroke="#0F6CBD" stroke-width="1.7"/><path d="M15 3h6v6M10 14L21 3" stroke="#0F6CBD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const OPEN_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="6" width="14" height="14" rx="2.5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.7"/><path d="M15 3h6v6M10 14L21 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.2" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.75"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>';
   const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path class="mocks-check-path" d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const NAV_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z" fill="#0F6CBD" fill-opacity=".16" stroke="#0F6CBD" stroke-width="1.7" stroke-linejoin="round"/><path d="M6 12v5c0 1.6 2.7 3 6 3s6-1.4 6-3v-5M22 10v5" stroke="#0F6CBD" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const NAV_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M6 12v5c0 1.6 2.7 3 6 3s6-1.4 6-3v-5M22 10v5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const make = (tag, cls, text) => {
     const el = document.createElement(tag);
     if (cls) el.className = cls;

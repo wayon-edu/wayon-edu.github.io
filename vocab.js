@@ -4701,7 +4701,7 @@
     .fb-manual-panel{padding:16px 18px!important;margin-bottom:12px}
     .fb-manual-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
     .fb-manual-head b{font-size:15px;font-weight:650;color:var(--fg)}
-    @media (max-width:640px){.fb-collect-body{padding-left:16px}.fb-time{width:56px}.fb-collect-head{gap:8px;padding:10px 12px}.fb-collect-head .fb-teacher{display:none}}
+    @media (max-width:640px){.fb-collect-body{padding-left:16px}.fb-time{width:54px;padding:10px 4px 10px 10px}.fb-collect-head{flex-wrap:wrap;gap:6px 8px;padding:10px 12px}.fb-collect-head .fb-who{flex:1 1 auto;min-width:92px}.fb-collect-head .fb-teacher{display:none}}
     @media (max-width:540px){.fb-head.fb-topbar{gap:6px;padding:6px 8px}.fb-kind-bar{padding-right:9px}.fb-entry.fb-lesson>summary,.fb-gap{padding-right:8px}.fb-tabs button{padding:0 10px;font-size:12.5px}.fb-topbar .fb-date-pill{padding:0 10px;font-size:12.5px;gap:5px}}
     @media (max-width:370px){.fb-head.fb-topbar{flex-wrap:wrap}}
     .fb-chip{font-size:12px;font-weight:550;padding:3px 8px;border-radius:6px;line-height:1.3}

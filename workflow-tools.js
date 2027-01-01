@@ -4,10 +4,10 @@
   window.wayonWorkflowTools = true;
   const workflowUrl = 'https://github.com/wjdeggzh0316-tech/Wayon/actions/workflows/wayon_completion_refresh.yml';
   const svg = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
-  const refreshIcon = svg('<circle cx="12" cy="12" r="8" fill="#DCEBFA" stroke="none"/><path d="M20 7v5h-5M4 17v-5h5" stroke="#0F6CBD"/><path d="M6.1 6a8 8 0 0 1 13.2 3M4.7 15A8 8 0 0 0 18 18"/>');
-  const listIcon = svg('<rect x="2.5" y="3.5" width="19" height="17" rx="3" fill="#EBF3FC" stroke="none"/><path d="m4.5 7 1.2 1.2L8 5.8M10.5 7H19.5M4.5 12l1.2 1.2L8 10.8M10.5 12H19.5M4.5 17l1.2 1.2L8 15.8M10.5 17H19.5"/><path d="m4.5 7 1.2 1.2L8 5.8M4.5 12l1.2 1.2L8 10.8M4.5 17l1.2 1.2L8 15.8" stroke="#0F6CBD"/>');
+  const refreshIcon = svg('<circle cx="12" cy="12" r="8" fill="currentColor" fill-opacity=".08" stroke="none"/><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 6a8 8 0 0 1 13.2 3M4.7 15A8 8 0 0 0 18 18"/>');
+  const listIcon = svg('<rect x="2.5" y="3.5" width="19" height="17" rx="3" fill="currentColor" fill-opacity=".08" stroke="none"/><path d="m4.5 7 1.2 1.2L8 5.8M10.5 7H19.5M4.5 12l1.2 1.2L8 10.8M10.5 12H19.5M4.5 17l1.2 1.2L8 15.8M10.5 17H19.5"/>');
   const closeIcon = svg('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>');
-  const infoIcon = svg('<circle cx="12" cy="12" r="9" fill="#EBF3FC" stroke="#185ABD"/><path d="M12 11v5.5" stroke="#185ABD"/><circle cx="12" cy="7.6" r="1" fill="#185ABD" stroke="none"/>');
+  const infoIcon = svg('<circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".08"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r="1" fill="currentColor" stroke="none"/>');
   const guideIconMap = {
     'tab-plan': svg('<rect x="3" y="4" width="18" height="16" rx="2.5" fill="#EBF3FC" stroke="currentColor"/><path d="M8 2.5v3M16 2.5v3M3 9.5h18" stroke="#0F6CBD"/><path d="M8 13.5h8M8 16.8h5"/>'),
     'tab-chasing': svg('<circle cx="12" cy="12" r="8.5" fill="#FEF3C7" stroke="#C26B00"/><path d="M12 7.5v4.8l3 2" stroke="#C26B00"/>'),

@@ -265,8 +265,8 @@
     .aircon-pill-status svg{width:14px;height:14px;flex:none}
     .aircon-head-title{display:inline-flex;align-items:center;gap:7px}
     .aircon-head-title svg{width:18px;height:18px;flex:none}
-    body.wayon-workbench .ux-aircon{border-radius:12px!important;border:1px solid #DCE2EC!important;border-left:3px solid #0F6CBD!important}
-    body.wayon-workbench .ux-aircon .ux-aircon-copy{border-radius:8px!important;background:#0F6CBD!important;color:#FFFFFF!important}
+    body.wayon-workbench .ux-aircon{border-radius:0!important;border:0!important;border-bottom:1px solid #E5E9F0!important;background:transparent!important;box-shadow:none!important}
+    body.wayon-workbench .ux-aircon .ux-aircon-copy{border-radius:8px!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important}
     @media(hover:hover){body.wayon-workbench .ux-aircon .ux-aircon-copy:hover{background:#115EA3!important}}
   `;document.head.append(style);
   function copyText(text,ok,fail) {

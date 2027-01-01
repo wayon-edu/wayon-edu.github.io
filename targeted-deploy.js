@@ -87,7 +87,7 @@
   }
 
   const tdSvg = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
-  const targetIcon = tdSvg('<circle cx="12" cy="12" r="8" fill="#EBF3FC"/><circle cx="12" cy="12" r="3" fill="#0F6CBD" stroke="#0F6CBD"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="#185ABD"/>');
+  const targetIcon = tdSvg('<circle cx="12" cy="12" r="8" fill="currentColor" fill-opacity=".09"/><circle cx="12" cy="12" r="2.6" fill="currentColor" fill-opacity=".22"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>');
   const closeIcon = tdSvg('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>');
   const previewIcon = tdSvg('<path d="M2.5 12s3.8-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.8 6.5-9.5 6.5S2.5 12 2.5 12Z" fill="rgba(255,255,255,.22)"/><circle cx="12" cy="12" r="2.8" fill="#FFFFFF"/>');
   const deployIcon = tdSvg('<path d="M21 3 10 14" stroke="#0F6CBD"/><path d="M21 3l-7 18-4-7-7-4z" fill="#EBF3FC" stroke="#0F6CBD"/>');

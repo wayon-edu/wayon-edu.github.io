@@ -6737,79 +6737,228 @@
       color:#FFFFFF!important;
     }
 
-    /* Circular Search (⌘K) Trigger Button in Ribbon Bar */
-    body.wayon-workbench #ux-cmdk-btn{
-      order:-1!important;
-      flex:0 0 auto!important;
+    /* Unified Sans-Serif Typography & Calm macOS Neutral Paper-Grey Canvas */
+    body.wayon-workbench{
+      --wayon-name-font:var(--sans,-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC",sans-serif)!important;
+      --wayon-canvas:#F5F6F8!important;
+      background:#F5F6F8!important;
+    }
+    @media(prefers-color-scheme:dark){
+      :root:not([data-theme="light"]) body.wayon-workbench{
+        --wayon-canvas:#13161B!important;
+        background:#13161B!important;
+      }
+    }
+    :root[data-theme="dark"] body.wayon-workbench{
+      --wayon-canvas:#13161B!important;
+      background:#13161B!important;
+    }
+
+    /* Unified Top/Side Navigation: 100% calm neutral slate when inactive, Office Blue ONLY when active */
+    body.wayon-workbench .sidebar #tabs button,
+    body.wayon-workbench .sidebar #nav-ledger,
+    body.wayon-workbench .sidebar #wayon-rules-btn,
+    body.wayon-workbench .sidebar #account-settings>summary{
+      color:var(--word-muted)!important;
+      background:transparent!important;
+      border-color:transparent!important;
+      box-shadow:none!important;
+    }
+    body.wayon-workbench .sidebar #tabs button:hover,
+    body.wayon-workbench .sidebar #nav-ledger:hover,
+    body.wayon-workbench .sidebar #wayon-rules-btn:hover,
+    body.wayon-workbench .sidebar #account-settings>summary:hover{
+      background:rgba(15,23,42,0.045)!important;
+      color:var(--word-text)!important;
+    }
+    body.wayon-workbench:not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) .sidebar #tabs button.on,
+    body.wayon-workbench[data-feedback-open] .sidebar #tabs #nav-feedback,
+    body.wayon-workbench[data-library-open] .sidebar #tabs #nav-library,
+    body.wayon-workbench[data-memo-open] .sidebar #tabs #nav-memo,
+    body.wayon-workbench[data-mocks-open] .sidebar #tabs #nav-mocks,
+    body.wayon-workbench[data-aircon-open] .sidebar #tabs #nav-notice,
+    body.wayon-workbench[data-ledger-open] .sidebar #nav-ledger{
+      background:var(--word-blue-soft)!important;
+      color:var(--word-blue)!important;
+      font-weight:600!important;
+      box-shadow:none!important;
+      border-radius:10px!important;
+    }
+    body.wayon-workbench:not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) .sidebar #tabs button.on svg,
+    body.wayon-workbench[data-feedback-open] .sidebar #tabs #nav-feedback svg,
+    body.wayon-workbench[data-library-open] .sidebar #tabs #nav-library svg,
+    body.wayon-workbench[data-memo-open] .sidebar #tabs #nav-memo svg,
+    body.wayon-workbench[data-mocks-open] .sidebar #tabs #nav-mocks svg,
+    body.wayon-workbench[data-aircon-open] .sidebar #tabs #nav-notice svg,
+    body.wayon-workbench[data-ledger-open] .sidebar #nav-ledger svg{
+      color:var(--word-blue)!important;
+    }
+
+    /* Eliminate Double Pill + Underline in 考勤 (#feedback-panel) & 资料 (#library-panel) */
+    body.wayon-workbench #feedback-panel .fb-topbar .fb-tabs,
+    body.wayon-workbench #library-panel .fb-topbar .fb-tabs,
+    body.wayon-workbench #feedback-panel .fb-tabs,
+    body.wayon-workbench #library-panel .fb-tabs{
+      background:transparent!important;
+      border:0!important;
+      border-bottom:1px solid var(--word-divider)!important;
+      border-radius:0!important;
+      box-shadow:none!important;
+      padding:0!important;
+      gap:8px!important;
+    }
+    body.wayon-workbench #feedback-panel .fb-topbar .fb-tabs button,
+    body.wayon-workbench #library-panel .fb-topbar .fb-tabs button,
+    body.wayon-workbench #feedback-panel .fb-tabs button,
+    body.wayon-workbench #library-panel .fb-tabs button{
+      background:transparent!important;
+      border:0!important;
+      border-radius:6px 6px 0 0!important;
+      box-shadow:none!important;
+      height:36px!important;
+      min-height:36px!important;
+      padding:0 10px!important;
+      color:var(--word-muted)!important;
+      font-weight:500!important;
+    }
+    body.wayon-workbench #feedback-panel .fb-topbar .fb-tabs button.on,
+    body.wayon-workbench #library-panel .fb-topbar .fb-tabs button.on,
+    body.wayon-workbench #feedback-panel .fb-tabs button.on,
+    body.wayon-workbench #library-panel .fb-tabs button.on{
+      background:transparent!important;
+      box-shadow:none!important;
+      color:var(--word-text)!important;
+      font-weight:700!important;
+    }
+    body.wayon-workbench #feedback-panel .fb-topbar .fb-icon-btn,
+    body.wayon-workbench #library-panel .fb-topbar .fb-icon-btn{
+      border-radius:8px!important;
+      width:34px!important;
+      min-width:34px!important;
+      height:34px!important;
+      min-height:34px!important;
+    }
+    body.wayon-workbench #feedback-panel .fb-topbar .fb-date-pill{
+      border-radius:8px!important;
+      height:34px!important;
+      min-height:34px!important;
+    }
+
+    /* Fix #study-add text clipping ("斤增自") — show ONLY crisp '+' icon inside compact Ribbon button */
+    body.wayon-workbench .main-content>.ux-topbar-panel #study-add{
+      font-size:0!important;
+      gap:0!important;
+      padding:0!important;
+      overflow:hidden!important;
+    }
+    body.wayon-workbench .main-content>.ux-topbar-panel #study-add>span:not(.study-ico):not([aria-hidden]){
+      position:absolute!important;
+      width:1px!important;
+      height:1px!important;
+      padding:0!important;
+      margin:-1px!important;
+      overflow:hidden!important;
+      clip:rect(0,0,0,0)!important;
+      white-space:nowrap!important;
+      border:0!important;
+    }
+    body.wayon-workbench .main-content>.ux-topbar-panel #study-add>:is(.study-ico,.st-ico-wrap,span[aria-hidden]){
+      display:inline-flex!important;
+      align-items:center!important;
+      justify-content:center!important;
+      width:17px!important;
+      height:17px!important;
+      margin:0!important;
+    }
+
+    /* Unified Ribbon Control Geometry: 34px desktop / 32px mobile, 8px radius across ALL toolbar buttons */
+    body.wayon-workbench #ux-cmdk-btn,
+    body.wayon-workbench .main-content>.ux-topbar-panel .workflow-icon,
+    body.wayon-workbench .main-content>.ux-topbar-panel .targeted-deploy-trigger,
+    body.wayon-workbench .main-content>.ux-topbar-panel .schedule-refresh-btn{
       width:34px!important;
       height:34px!important;
       min-width:34px!important;
       min-height:34px!important;
       padding:0!important;
-      border-radius:999px!important;
-      border:1px solid var(--word-divider)!important;
-      background:var(--card,var(--word-zebra-a))!important;
-      color:var(--word-text)!important;
-      box-shadow:0 1px 3px rgba(15,35,65,0.06)!important;
+      border-radius:8px!important;
+      border:1px solid transparent!important;
+      background:transparent!important;
+      color:var(--word-muted)!important;
+      box-shadow:none!important;
       display:inline-flex!important;
       align-items:center!important;
       justify-content:center!important;
       cursor:pointer!important;
       transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease,transform 120ms ease!important;
     }
-    body.wayon-workbench #ux-cmdk-btn:hover{
+    body.wayon-workbench #ux-cmdk-btn{
+      order:-1!important;
+      flex:0 0 auto!important;
+    }
+    body.wayon-workbench #ux-cmdk-btn:hover,
+    body.wayon-workbench .main-content>.ux-topbar-panel .workflow-icon:hover,
+    body.wayon-workbench .main-content>.ux-topbar-panel .targeted-deploy-trigger:hover:not(:disabled),
+    body.wayon-workbench .main-content>.ux-topbar-panel .schedule-refresh-btn:hover:not(:disabled){
       background:var(--word-blue-soft)!important;
-      border-color:var(--word-blue)!important;
-      color:var(--word-blue-deep)!important;
+      border-color:rgba(15,108,189,0.16)!important;
+      color:var(--word-blue)!important;
     }
     body.wayon-workbench #ux-cmdk-btn:active{transform:scale(0.96)!important}
     body.wayon-workbench #ux-cmdk-btn svg{width:17px!important;height:17px!important;display:block!important}
 
-    /* Primary Word Blue Action Pills */
+    /* Soft Tinted Primary '+' Button (replaces loud solid dark-blue circle) */
     body.wayon-workbench .main-content>.ux-topbar-panel #study-add,
-    body.wayon-workbench[data-mode=quiz] .ux-topbar-panel .ux-quiz-add:not([hidden]),
-    body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel>.ux-aircon button{
-      background:var(--word-blue)!important;
-      color:#FFFFFF!important;
-      border:0!important;
-      border-radius:999px!important;
-      box-shadow:0 1px 2px rgba(15,108,189,0.22)!important;
+    body.wayon-workbench[data-mode=quiz] .ux-topbar-panel .ux-quiz-add:not([hidden]){
+      width:34px!important;
+      height:34px!important;
+      min-width:34px!important;
+      min-height:34px!important;
+      background:var(--word-blue-soft)!important;
+      color:var(--word-blue)!important;
+      border:1px solid rgba(15,108,189,0.18)!important;
+      border-radius:8px!important;
+      box-shadow:none!important;
     }
     body.wayon-workbench .main-content>.ux-topbar-panel #study-add:hover,
-    body.wayon-workbench[data-mode=quiz] .ux-topbar-panel .ux-quiz-add:not([hidden]):hover,
-    body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel>.ux-aircon button:hover{
-      background:var(--word-blue-hover)!important;
+    body.wayon-workbench[data-mode=quiz] .ux-topbar-panel .ux-quiz-add:not([hidden]):hover{
+      background:var(--word-blue)!important;
+      color:#FFFFFF!important;
+    }
+    body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel>.ux-aircon{
+      border-left:0!important;
+      border-radius:10px!important;
+    }
+    body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel>.ux-aircon button{
+      background:var(--word-blue-soft)!important;
+      color:var(--word-blue)!important;
+      border:1px solid rgba(15,108,189,0.18)!important;
+      border-radius:8px!important;
+      box-shadow:none!important;
+    }
+    /* Remove harsh dark-green top stripe on copied cards so cards look clean & unified */
+    body.wayon-workbench #list .item.copied::before{
+      display:none!important;
     }
     body.wayon-workbench .main-content>.ux-topbar-panel #workflow-tools{
       display:inline-flex!important;
       align-items:center!important;
-      gap:6px!important;
+      gap:4px!important;
       padding-left:10px!important;
       border-left:1px solid var(--word-divider)!important;
     }
-    body.wayon-workbench .main-content>.ux-topbar-panel .workflow-icon,
-    body.wayon-workbench .main-content>.ux-topbar-panel .schedule-refresh-btn{
-      border-radius:8px!important;
-      border:1px solid transparent!important;
-      background:transparent!important;
-      color:var(--word-muted)!important;
-      box-shadow:none!important;
-    }
-    body.wayon-workbench .main-content>.ux-topbar-panel .workflow-icon:hover,
-    body.wayon-workbench .main-content>.ux-topbar-panel .schedule-refresh-btn:hover:not(:disabled){
-      background:var(--word-blue-soft)!important;
-      color:var(--word-blue-deep)!important;
-      border-color:rgba(15,108,189,0.16)!important;
-    }
-    /* Word Date Picker Pill */
+    /* Word Date Picker Rounded-8px Control */
     body.wayon-workbench #day-picker,
     body.wayon-workbench #aircon-day-picker{
-      border-radius:999px!important;
+      height:34px!important;
+      min-height:34px!important;
+      border-radius:8px!important;
       border:1px solid var(--word-divider)!important;
-      background:var(--card,var(--word-zebra-a))!important;
+      background:rgba(15,23,42,0.025)!important;
       color:var(--word-text)!important;
-      font-weight:500!important;
-      box-shadow:0 1px 2px rgba(15,35,65,0.04)!important;
+      font-weight:550!important;
+      font-size:13px!important;
+      box-shadow:none!important;
     }
     body.wayon-workbench #day-picker:focus,
     body.wayon-workbench #aircon-day-picker:focus{
@@ -6907,16 +7056,100 @@
       background:var(--word-blue-hover)!important;
     }
 
+    @media(max-width:859px){
+      /* Seamless unified white top header + 10-column nav bar without floating green #sync dot in the middle */
+      body.wayon-workbench .app-brand{
+        background:var(--card,#FFFFFF)!important;
+        padding:10px 16px 2px!important;
+        border-bottom:0!important;
+        box-shadow:none!important;
+        border-radius:0!important;
+      }
+      body.wayon-workbench .app-brand .brand-title{
+        font-size:32px!important;
+      }
+      body.wayon-workbench .sidebar{
+        position:relative!important;
+        background:var(--card,#FFFFFF)!important;
+        border-bottom:1px solid var(--word-divider)!important;
+        box-shadow:0 1px 4px rgba(15,23,42,0.04)!important;
+        padding:4px 6px 6px!important;
+      }
+      body.wayon-workbench .sidebar #sync{
+        position:absolute!important;
+        top:-28px!important;
+        right:16px!important;
+        width:auto!important;
+        min-width:14px!important;
+        height:18px!important;
+        flex:none!important;
+        margin:0!important;
+        z-index:5!important;
+      }
+    }
     @media(max-width:739px){
+      /* Clean 2-tier Ribbon Card on phones: Row 1 = Underline Tabs, Row 2 = ALL tools on ONE single horizontal line */
       body.wayon-workbench .main-content>.ux-topbar-panel{
         flex-wrap:wrap!important;
-        padding:6px 8px!important;
-        border-radius:12px!important;
+        padding:6px 10px 8px!important;
+        gap:6px 5px!important;
+        border-radius:14px!important;
+      }
+      body.wayon-workbench .main-content>.ux-topbar-panel #subtabs{
+        flex:1 0 100%!important;
+        width:100%!important;
+        height:36px!important;
+        min-height:36px!important;
+        border-bottom:1px solid var(--word-divider)!important;
+        margin:0 0 2px!important;
       }
       body.wayon-workbench .main-content>.ux-topbar-panel .date-section,
       body.wayon-workbench .main-content>.ux-topbar-panel #workflow-tools{
         border-left:0!important;
         padding-left:0!important;
+      }
+      body.wayon-workbench .main-content>.ux-topbar-panel .date-section{
+        order:-5!important;
+        flex:0 1 auto!important;
+        min-width:98px!important;
+        max-width:132px!important;
+        margin:0!important;
+      }
+      body.wayon-workbench .main-content>.ux-topbar-panel #day-picker,
+      body.wayon-workbench .main-content>.ux-topbar-panel #aircon-day-picker{
+        height:32px!important;
+        min-height:32px!important;
+        padding:0 24px 0 10px!important;
+        font-size:12.5px!important;
+        background-position:right 8px center!important;
+      }
+      body.wayon-workbench .main-content>.ux-topbar-panel #study-slot{
+        order:-4!important;
+        flex:0 0 auto!important;
+        margin:0!important;
+      }
+      body.wayon-workbench .main-content>.ux-topbar-panel #workflow-tools{
+        order:-3!important;
+        flex:0 0 auto!important;
+        margin:0 0 0 auto!important;
+        gap:2px!important;
+      }
+      body.wayon-workbench .main-content>.ux-topbar-panel #ux-cmdk-btn{
+        order:-2!important;
+        flex:0 0 auto!important;
+        margin:0!important;
+      }
+      body.wayon-workbench .main-content>.ux-topbar-panel #study-add,
+      body.wayon-workbench[data-mode=quiz] .ux-topbar-panel .ux-quiz-add:not([hidden]),
+      body.wayon-workbench .main-content>.ux-topbar-panel .workflow-icon,
+      body.wayon-workbench .main-content>.ux-topbar-panel .targeted-deploy-trigger,
+      body.wayon-workbench .main-content>.ux-topbar-panel .schedule-refresh-btn,
+      body.wayon-workbench .main-content>.ux-topbar-panel #ux-cmdk-btn{
+        width:32px!important;
+        min-width:32px!important;
+        height:32px!important;
+        min-height:32px!important;
+        border-radius:8px!important;
       }
     }
   `;
