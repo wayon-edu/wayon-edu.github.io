@@ -5121,7 +5121,14 @@
     .fb-student-menu-meta{font-size:11px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:5px}
     .fb-student-menu-empty{padding:16px 10px;text-align:center;font-size:12.5px;color:var(--muted)}
     /* Sources pill track embedded inside detail topbar */
-    .fb-vocab-sources{gap:2px;flex:none;margin:0}
+    .fb-seg-sm.fb-vocab-sources{gap:2px;flex:0 1 auto;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0}
+    .fb-seg-sm.fb-vocab-sources::-webkit-scrollbar{display:none}
+    .fb-sel-acts[hidden]{display:none!important}
+    .fb-sel-acts .fb-sel-count{white-space:nowrap;flex:none}
+    body.wayon-workbench #library-panel .fb-head.fb-topbar:has(.fb-student-switcher) .fb-topbar-right,
+    .fb-head.fb-topbar:has(.fb-student-switcher) .fb-topbar-right{flex:0 0 auto;min-width:0}
+    body.wayon-workbench #library-panel .fb-head.fb-topbar:has(.fb-student-switcher) .fb-search.fb-top-search:not(button),
+    .fb-head.fb-topbar:has(.fb-student-switcher) .fb-top-search{flex:0 1 180px;min-width:136px!important;width:180px}
     /* Single-row compact flat primary toolbar */
     .fb-recite-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:nowrap;margin:0 0 12px;padding:0 2px 8px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;min-width:0}
     .fb-recite-toolbar-left{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -5240,9 +5247,12 @@
       .fb-vocab-subjects .fb-btn,.fb-vocab-filters .fb-btn,.fb-rail-item,.fb-stage-mount-link,.fb-stage-acts .fb-btn,.vq-mount-add-btn,.vq-mount-card-acts .fb-btn{transition:none!important}
     }
     @media(max-width:899px){
-      .fb-head.fb-topbar:has(.fb-student-switcher){flex-wrap:wrap;row-gap:8px;padding:8px 10px;border-radius:18px}
+      body.wayon-workbench #library-panel .fb-head.fb-topbar:has(.fb-student-switcher),
+      .fb-head.fb-topbar:has(.fb-student-switcher){flex-wrap:wrap!important;row-gap:8px;padding:8px 10px;border-radius:18px}
+      body.wayon-workbench #library-panel .fb-head.fb-topbar:has(.fb-student-switcher) .fb-topbar-right,
       .fb-head.fb-topbar:has(.fb-student-switcher) .fb-topbar-right{width:100%;margin-left:0}
-      .fb-head.fb-topbar:has(.fb-student-switcher) .fb-top-search{flex:1 1 auto;min-width:0;width:auto!important;max-width:none!important}
+      body.wayon-workbench #library-panel .fb-head.fb-topbar:has(.fb-student-switcher) .fb-search.fb-top-search:not(button),
+      .fb-head.fb-topbar:has(.fb-student-switcher) .fb-top-search{flex:1 1 auto;min-width:0!important;width:auto!important;max-width:none!important}
       .fb-recite-toolbar{flex-wrap:wrap;padding:0 2px 8px;gap:8px}
       .fb-recite-toolbar-left{width:100%}
       .fb-recite-toolbar-right{width:100%;margin-left:0;justify-content:flex-end}
@@ -5356,9 +5366,13 @@
     .fb-sat-save-state{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .fb-sat-save-state.saved{color:var(--done-dark,#1f7a3a);font-weight:550}
     .fb-sat-bar-acts{display:inline-flex;align-items:center;gap:4px;flex:none}
+    body.wayon-workbench .fb-sat-bar-acts .fb-icon-btn.wayon-icon-btn,
     .fb-sat-bar-acts .fb-icon-btn{width:30px;min-width:30px;height:30px;min-height:30px;border-radius:8px;background:transparent;box-shadow:none;color:var(--muted)}
+    body.wayon-workbench .fb-sat-bar-acts .fb-icon-btn.wayon-icon-btn svg,
     .fb-sat-bar-acts .fb-icon-btn svg{width:15px;height:15px}
-    .fb-sat-bar-acts .fb-icon-btn:hover{background:color-mix(in srgb,var(--fg,#18181b) 7%,transparent);color:var(--fg)}
+    body.wayon-workbench .fb-sat-bar-acts .fb-icon-btn.wayon-icon-btn:hover:not(:disabled),
+    .fb-sat-bar-acts .fb-icon-btn:hover{background:color-mix(in srgb,var(--fg,#18181b) 7%,transparent);color:var(--fg);box-shadow:none}
+    body.wayon-workbench .fb-sat-bar-acts .fb-icon-btn.wayon-icon-btn[data-copied="1"],
     .fb-sat-bar-acts .fb-icon-btn[data-copied="1"]{color:var(--done-dark,#1f7a3a)}
     .fb-sat-table-wrap{overflow-x:auto}
     .fb-sat-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.5;background:var(--card,#fff);min-width:540px}
@@ -5367,10 +5381,11 @@
     .fb-sat-table th:last-child,.fb-sat-table td:last-child{border-right:0}
     .fb-sat-table thead th{padding:11px 14px;font-size:14px;font-weight:650;color:var(--fg,#111827);background:var(--card,#fff)}
     .fb-sat-table th.col-pick,.fb-sat-table td.col-pick{width:38px;padding:0;text-align:center}
+    .fb-sat-table td.col-pick{cursor:pointer}
     .fb-sat-table th.col-word,.fb-sat-table td.col-word{width:25%}
     .fb-sat-table th.col-pos,.fb-sat-table td.col-pos{width:26%}
     .fb-sat-table th.col-mean,.fb-sat-table td.col-mean{border-right:0}
-    .fb-sat-table th.col-ops,.fb-sat-table td.col-ops{width:64px;padding:0 6px 0 0;text-align:right}
+    .fb-sat-table th.col-ops,.fb-sat-table td.col-ops{width:68px;padding:0 6px;text-align:right}
     .fb-sat-table input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--wayon-ink,#18181b);cursor:pointer;vertical-align:middle;touch-action:none}
     .fb-sat-inp,.fb-sat-ta{width:100%;box-sizing:border-box;border:0;border-radius:0;background:transparent;color:var(--fg,#111827);font:inherit;line-height:1.5;padding:11px 14px;margin:0;outline:none;display:block;transition:background-color .12s ease}
     .fb-sat-ta{resize:none;overflow:hidden;min-height:44px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -5380,9 +5395,12 @@
     .fb-sat-row.is-draft td{background:color-mix(in srgb,var(--code-bg) 35%,var(--card))}
     .fb-sat-ops{display:inline-flex;align-items:center;justify-content:center;gap:2px;opacity:0;transition:opacity .15s ease}
     .fb-sat-row:hover .fb-sat-ops,.fb-sat-row:focus-within .fb-sat-ops,.fb-sat-row.is-draft .fb-sat-ops{opacity:1}
+    body.wayon-workbench .fb-sat-ops .fb-icon-btn.wayon-icon-btn,
     .fb-sat-ops .fb-icon-btn{width:28px;min-width:28px;height:28px;min-height:28px;border-radius:7px;background:transparent;box-shadow:none}
+    body.wayon-workbench .fb-sat-ops .fb-icon-btn.wayon-icon-btn svg,
     .fb-sat-ops .fb-icon-btn svg{width:14px;height:14px}
-    .fb-sat-ops .fb-icon-btn:hover{background:color-mix(in srgb,var(--fg,#18181b) 7%,transparent)}
+    body.wayon-workbench .fb-sat-ops .fb-icon-btn.wayon-icon-btn:hover:not(:disabled),
+    .fb-sat-ops .fb-icon-btn:hover{background:color-mix(in srgb,var(--fg,#18181b) 7%,transparent);box-shadow:none}
     .fb-sat-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-top:1px solid var(--line-strong,#e5e7eb);background:color-mix(in srgb,var(--code-bg,#f7f7f8) 55%,var(--card,#fff))}
     .fb-sat-add-btn{min-height:28px;height:28px;padding:0 11px;font-size:12.5px}
     body:has(.fb-vocab-dock:not([hidden])) .vx-toast{bottom:82px}
@@ -5603,6 +5621,7 @@
     }
     @media (hover:hover) and (pointer:fine){
       .fb-topbar .fb-topbar-right :is(button.fb-icon-btn,a.fb-icon-btn,.ir-icon-btn,.ir-sync-btn){opacity:0;transition:opacity .16s ease,background-color .16s ease,color .16s ease,box-shadow .16s ease}
+      .fb-topbar:has(.fb-student-switcher) .fb-topbar-right button.fb-icon-btn{opacity:1}
       .fb-topbar:hover .fb-topbar-right :is(button.fb-icon-btn,a.fb-icon-btn,.ir-icon-btn,.ir-sync-btn),.fb-topbar:focus-within .fb-topbar-right :is(button.fb-icon-btn,a.fb-icon-btn,.ir-icon-btn,.ir-sync-btn),.fb-topbar .fb-topbar-right :is(button.fb-icon-btn,a.fb-icon-btn,.ir-icon-btn,.ir-sync-btn):is([aria-expanded="true"],[data-copied="1"],[aria-busy="true"],:disabled){opacity:1}
       .fb-vrow:has([data-speaking="1"]) .fb-vrow-acts,.fb-vrow:has(.fb-vrow-edit) .fb-vrow-acts{opacity:1}
       .fb-vlesson-dispatch{opacity:0;transition:opacity .15s ease,background-color .15s ease,color .15s ease,border-color .15s ease}
@@ -9809,7 +9828,16 @@
     }
   }
   function bindDragWordSelect(container, {rowSelector, ignoreSelector, getRowChecked, setRowChecked, getSelectedCount, onFinish}) {
-    let active = null, lastAnchorRow = null, suppressClick = false, rafId = 0, syncGuard = false;
+    let active = null, lastAnchorRow = null, suppressClick = false, suppressClickTimer = 0, rafId = 0, syncGuard = false;
+    const clearSuppressClick = () => {
+      suppressClick = false;
+      if (suppressClickTimer) { clearTimeout(suppressClickTimer); suppressClickTimer = 0; }
+    };
+    const armSuppressClick = pointerType => {
+      suppressClick = true;
+      if (suppressClickTimer) clearTimeout(suppressClickTimer);
+      suppressClickTimer = setTimeout(() => { suppressClick = false; suppressClickTimer = 0; }, pointerType === 'touch' ? 360 : 120);
+    };
     const getRows = () => [...(container.querySelectorAll?.(rowSelector) || [])];
     const readSelectedTotal = rows => typeof getSelectedCount === 'function'
       ? getSelectedCount()
@@ -9942,8 +9970,7 @@
       globalThis.window?.removeEventListener?.('pointerup', endDrag, true);
       globalThis.window?.removeEventListener?.('pointercancel', endDrag, true);
       lastAnchorRow = finished.rows[finished.curIdx] || finished.startRow;
-      suppressClick = true;
-      Promise.resolve().then(() => { suppressClick = false; });
+      armSuppressClick(e?.pointerType || finished.pointerType);
     };
     container.addEventListener?.('pointerdown', e => {
       if (e.button !== undefined && e.button !== 0) return;
@@ -9963,16 +9990,17 @@
           e.preventDefault?.();
           applyRange(rows, anchorIdx, startIdx, targetVal, null);
           lastAnchorRow = row;
-          suppressClick = true;
-          Promise.resolve().then(() => { suppressClick = false; });
+          armSuppressClick(e.pointerType);
           return;
         }
       }
       e.preventDefault?.();
+      clearSuppressClick();
       const beforeCount = readSelectedTotal(rows);
       const snapshot = new Map(rows.map(r => [r, getRowChecked(r)]));
       active = {
         pointerId: e.pointerId,
+        pointerType: e.pointerType,
         rows,
         startRow: row,
         startIdx,
@@ -9995,15 +10023,17 @@
     });
     container.addEventListener?.('click', e => {
       if (!suppressClick) return;
-      suppressClick = false;
       const row = findRowFromTarget(e.target);
+      if (!row || (ignoreSelector && e.target?.closest?.(ignoreSelector))) {
+        clearSuppressClick();
+        return;
+      }
+      clearSuppressClick();
       e.preventDefault?.();
       e.stopPropagation?.();
-      if (row) {
-        const want = getRowChecked(row);
-        setRowChecked(row, want);
-        Promise.resolve().then(() => setRowChecked(row, want));
-      }
+      const want = getRowChecked(row);
+      setRowChecked(row, want);
+      Promise.resolve().then(() => setRowChecked(row, want));
     }, true);
   }
   const isSentenceVocabRow = r => {
@@ -10147,7 +10177,7 @@
     sourceBar.setAttribute('aria-label', '来源筛选');
     const right = make('div', 'fb-topbar-right fb-search-group');
     right.setAttribute('role', 'search');
-    const selActs = make('span', 'fb-row'); selActs.style.gap = '6px'; selActs.style.flexWrap = 'nowrap';
+    const selActs = make('span', 'fb-row fb-sel-acts'); selActs.style.gap = '6px'; selActs.style.flexWrap = 'nowrap'; selActs.hidden = true;
     const search = prepSearchInput(make('input'), '搜单词 / 释义', '搜单词 / 释义');
     search.className = 'fb-search fb-top-search';
     search.value = vocabDetailQuery;
@@ -10456,6 +10486,7 @@
       selActs.textContent = '';
       dock.textContent = '';
       if (!selectedIds.size) {
+        selActs.hidden = true;
         dock.hidden = true;
         listWrap.classList.remove('has-dock');
         return;
@@ -10463,7 +10494,8 @@
       const rows = [...selectedIds].map(id => selectedRowById.get(id)).filter(Boolean);
       warmLessonBodies(rows);
       const allVisPicked = lastVisibleRows.length > 0 && lastVisibleRows.every(r => selectedIds.has(r.id));
-      selActs.append(make('span', 'fb-pill fb-sel-count', '已选 ' + rows.length), ...buildSelectionButtons(rows, allVisPicked));
+      selActs.hidden = false;
+      selActs.append(make('span', 'fb-pill fb-sel-count', '已选 ' + rows.length));
       const dockActs = make('div', 'fb-vocab-dock-acts');
       dockActs.append(...buildSelectionButtons(rows, allVisPicked));
       dock.append(make('span', 'fb-vocab-dock-count', '已选 ' + rows.length + ' 词'), make('span', 'fb-vocab-dock-sep'), dockActs);
