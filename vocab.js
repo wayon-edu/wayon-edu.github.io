@@ -532,7 +532,7 @@
   const LIST_INTRO = /(?:比如|例如)\s*[:：👇⬇️]?\s*$|以下|如下|[:：👇⬇️]\s*$/u;
   const LEADING_I_TYPO = /^l(?=\s+(?:am|['’]m)\b)/;
   const RAW_LINE_I_TYPO = /^(\s*(?:(?:\d\uFE0F?\u20E3|\d+[.、)）])\s*|[-–•·*]\s*)?)l(?=\s+(?:am|['’]m)\b)/u;
-  const WRONG_REASON_PAT = '(?:\\s*(?:[（(]\\s*(?:拼写?|意思|发音|音)(?:\\s*[、,，+/＋]\\s*(?:拼写?|意思|发音|音))*\\s*[）)]|(?:拼写?|意思|发音|音))(?:\\s*[+＋/、]?\\s*(?:[（(]\\s*(?:拼写?|意思|发音|音)\\s*[）)]|(?:拼写?|意思|发音|音)))*)?';
+  const WRONG_REASON_PAT = '(?:\\s*(?:[（(]\\s*(?:拼写?|意思|发音|音|词性)(?:\\s*[、,，+/＋]\\s*(?:拼写?|意思|发音|音|词性))*\\s*[）)]|(?:拼写?|意思|发音|音|词性))(?:\\s*[+＋/、]?\\s*(?:[（(]\\s*(?:拼写?|意思|发音|音|词性)\\s*[）)]|(?:拼写?|意思|发音|音|词性)))*)?';
   const WRONG = new RegExp('❌' + WRONG_REASON_PAT, 'g');
   const SECTION_END = /^\s*(?:📌|📚|🙋|👨|🌟|⚠|💡|【用法】|【纠错】|【发音】|【句子|课后作业|\d️⃣|作业[:：]|📝课后)/u;
   const SENTENCE_SECTION_LABEL = /^(?:(?:(?:生词|词汇|单词)\s*[+＋/、&和与]\s*)?(?:句子|句型|例句)背诵|(?:句子|句型|例句)\s*[+＋/、&和与]\s*(?:生词|词汇|单词)背诵|(?:词汇|生词|单词)(?:句子|句型)背诵|背诵(?:以下|如下|下列)?(?:句子|句型|例句)|(?:重点|核心|高频|必背)(?:句子|例句)(?:背诵|补充)?|(?:句子|例句)补充)$/;
@@ -900,7 +900,12 @@
     if (np && LEADING_POS_RE.test(it.meaning || '')) return it.word + ' ' + it.meaning;
     return it.word + (np ? ' ' + np + '.' : '') + (it.meaning ? (np ? '' : ' ') + it.meaning : '');
   }
-  const QUIZ_REASON_ORDER = ['拼写', '意思', '发音'];
+  const QUIZ_REASON_ORDER = ['拼写', '意思', '发音', '词性'];
+  const RPC_SAFE_QUIZ_REASONS = new Set(['拼写', '意思', '发音', '其他']);
+  function rpcSafeQuizReason(rs) {
+    if (!Array.isArray(rs) || !rs.length) return null;
+    return rs.find(r => RPC_SAFE_QUIZ_REASONS.has(r)) || '其他';
+  }
   function normQuizReasons(m) {
     if (!m || m.result !== 'wrong') return [];
     const raw = Array.isArray(m.reasons)
@@ -1239,7 +1244,7 @@
       const opts = {phase: p.phase, ...(lessons.length ? {lessons} : {})};
       return quizCopyText(p.student, course, courseNo, p.day, p.items, new Map(p.marks.map(m => {
         const rs = normQuizReasons(m);
-        return [m.index, m.result === 'wrong' ? {result: 'wrong', reasons: rs, reason: rs[0] || ''} : {result: m.result}];
+        return [m.index, m.result === 'wrong' ? {result: 'wrong', reasons: rs, reason: rpcSafeQuizReason(rs) || ''} : {result: m.result}];
       })), opts);
     } catch { return p.text || ''; }
   }
@@ -2256,7 +2261,7 @@
   const PASTE_RIGHT_MARK_RE = /✅|✔️?|☑️|✓/u;
   const PASTE_RIGHT_STRIP_RE = /✅|✔️?|☑️|✓/gu;
   const PASTE_ALL_MARKS_RE = /❌|✖️?|✗|✘|⭕️?|◯|○|✅|✔️?|☑️|✓/gu;
-  const PASTE_WRONG_REASON_LEAD_RE = /^(?:[（(]\s*(?:拼写?|意思?|发音|音)(?:\s*[、,，+/＋]\s*(?:拼写?|意思?|发音|音))*\s*[）)]|(?:拼写?|意思?|发音|音)(?=$|[\s,，、;；+/＋(（]))+/;
+  const PASTE_WRONG_REASON_LEAD_RE = /^(?:[（(]\s*(?:拼写?|意思?|发音|音|词性)(?:\s*[、,，+/＋]\s*(?:拼写?|意思?|发音|音|词性))*\s*[）)]|(?:拼写?|意思?|发音|音|词性)(?=$|[\s,，、;；+/＋(（]))+/;
   function extractPastedLineMark(rawLine) {
     const line = String(rawLine || '').trim();
     if (!line) return {cleaned: '', mark: 'unmarked', markSymbol: '', note: ''};
@@ -15587,7 +15592,7 @@
     }
     const marks = new Map((resume?.payload?.marks || []).map(m => {
       const rs = normQuizReasons(m);
-      return [m.index, m.result === 'wrong' ? {result: 'wrong', reasons: rs, reason: rs[0] || ''} : {result: m.result}];
+      return [m.index, m.result === 'wrong' ? {result: 'wrong', reasons: rs, reason: rpcSafeQuizReason(rs) || ''} : {result: m.result}];
     }));
     const sessionId = resume?.session_id || uuid(), listDay = resume?.payload?.list_day || curDay();
     let revision = resume?.revision || 0;
@@ -15808,7 +15813,7 @@
                 const b = btn(active ? 'on' : '', r, () => {
                   const next = active ? cur.filter(v => v !== r) : QUIZ_REASON_ORDER.filter(v => v === r || cur.includes(v));
                   m.reasons = next;
-                  m.reason = next[0] || '';
+                  m.reason = rpcSafeQuizReason(next) || '';
                   paintRow();
                 });
                 b.setAttribute('aria-pressed', String(active));
@@ -15873,7 +15878,7 @@
         items: JSON.parse(JSON.stringify(items)), marks: [...marks].map(([index, m]) => {
           if (m.result !== 'wrong') return {index, result: m.result, reason: null};
           const rs = normQuizReasons(m);
-          return {index, result: 'wrong', reason: rs[0] || null, ...(rs.length ? {reasons: rs} : {})};
+          return {index, result: 'wrong', reason: rpcSafeQuizReason(rs), ...(rs.length ? {reasons: rs} : {})};
         }),
         text, course, course_no: courseNo, ...(courseLessons.length ? {course_lessons: courseLessons} : {}),
         hide, direction: hide === 'zh' ? 'en-zh' : 'zh-en', scroll_top: o.body.scrollTop, ...(reQuiz ? {re_quiz: true} : {})};
