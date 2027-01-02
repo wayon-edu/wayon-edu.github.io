@@ -2933,6 +2933,7 @@
     body.wayon-workbench #list>.ux-past,
     body.wayon-workbench #list>.chasing-stopped,
     body.wayon-workbench #list>.online-shelf,
+    body.wayon-workbench #list>.removed-shelf,
     body.wayon-workbench #list>.study-form,
     body.wayon-workbench #list>.assigned-status{
       grid-column:1/-1!important;
@@ -2962,7 +2963,7 @@
         gap:16px!important;
         align-items:stretch!important;
       }
-      body.wayon-workbench #list.ux-focus-layout:has(>.ux-past,>.chasing-stopped,>.online-shelf){
+      body.wayon-workbench #list.ux-focus-layout:has(>.ux-past,>.chasing-stopped,>.online-shelf,>.removed-shelf){
         grid-template-rows:minmax(max(420px,calc(100dvh - 248px)),auto) auto!important;
         align-content:start!important;
       }
@@ -2970,7 +2971,7 @@
         grid-template-rows:auto minmax(0,1fr)!important;
         align-content:start!important;
       }
-      body.wayon-workbench #list.ux-focus-layout:has(>.study-form):has(>.ux-past,>.chasing-stopped,>.online-shelf){
+      body.wayon-workbench #list.ux-focus-layout:has(>.study-form):has(>.ux-past,>.chasing-stopped,>.online-shelf,>.removed-shelf){
         grid-template-rows:auto minmax(max(420px,calc(100dvh - 248px)),auto) auto!important;
       }
       body.wayon-workbench #list.ux-focus-layout>.study-form{
@@ -3007,7 +3008,8 @@
       }
       body.wayon-workbench #list.ux-focus-layout>.ux-past,
       body.wayon-workbench #list.ux-focus-layout>.chasing-stopped,
-      body.wayon-workbench #list.ux-focus-layout>.online-shelf{
+      body.wayon-workbench #list.ux-focus-layout>.online-shelf,
+      body.wayon-workbench #list.ux-focus-layout>.removed-shelf{
         grid-column:1/-1!important;
         margin-top:0!important;
         background:var(--wayon-panel-bg)!important;
@@ -6277,7 +6279,8 @@
       body.wayon-workbench #list .ux-all-done>.ux-stage-empty{display:flex!important}
       body.wayon-workbench #list>.ux-past,
       body.wayon-workbench #list>.chasing-stopped,
-      body.wayon-workbench #list>.online-shelf{order:3;min-width:0;max-width:100%}
+      body.wayon-workbench #list>.online-shelf,
+      body.wayon-workbench #list>.removed-shelf{order:3;min-width:0;max-width:100%}
       body.wayon-workbench #list .ux-folded-rail>.item.folded,
       body.wayon-workbench[data-mode=quiz] #list .quiz .ux-quiz-rail>.qgroup.vq-collapsed{
         flex:0 0 auto!important;
@@ -6650,6 +6653,40 @@
       font-size:11.5px;color:var(--muted,#6e6e73);white-space:nowrap;
       padding:2px 8px;border-radius:999px;border:1px solid var(--line,rgba(29,29,31,.1));
     }
+
+    /* Schedule / task-list removal trace shelf & left-rail jump chip */
+    body.wayon-workbench .removed-shelf{
+      display:flex;flex-direction:column;gap:8px;margin-top:10px;padding:10px 14px;
+      border-radius:var(--wayon-r-panel,24px);border:1px solid var(--line,rgba(29,29,31,.08));
+      background:var(--card,#fff);
+    }
+    body.wayon-workbench .removed-shelf-group{border:0;margin:0;padding:0}
+    body.wayon-workbench .removed-shelf-group>summary{
+      cursor:pointer;font-size:13px;font-weight:600;color:var(--warning-fg,#8A5300);
+      padding:6px 4px;min-height:36px;display:flex;align-items:center;gap:7px;
+      list-style-position:inside;border-radius:10px;
+    }
+    body.wayon-workbench .removed-shelf-group>summary:hover{color:var(--fg,#1d1d1f)}
+    body.wayon-workbench .removed-shelf-group>summary:focus-visible{outline:2px solid var(--wayon-ink,#18181b);outline-offset:2px}
+    body.wayon-workbench .removed-shelf-rows{display:flex;flex-direction:column;gap:8px;padding:6px 4px 4px}
+    body.wayon-workbench .removed-shelf-row{
+      display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;
+      background:var(--code-bg,rgba(118,118,128,.08));border:1px solid var(--line,rgba(29,29,31,.08));
+      font-size:13px;line-height:1.5;color:var(--fg-secondary,#515154);
+    }
+    body.wayon-workbench #list .ux-rail-divider.is-removed{color:var(--warning-fg,#8A5300)}
+    body.wayon-workbench #list .ux-removed-jump{
+      width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+      padding:7px 10px;border:1px dashed var(--line-strong,rgba(15,35,65,.18));border-radius:10px;
+      background:var(--warning-bg,#FEF7E6);color:var(--warning-fg,#8A5300);
+      font-size:12.5px;line-height:1.35;text-align:left;cursor:pointer;
+      transition:background-color .15s ease,border-color .15s ease,transform .12s ease;
+    }
+    body.wayon-workbench #list .ux-removed-jump:hover{
+      border-color:var(--accent,#0F6CBD);background:var(--accent-subtle,#EBF3FC);color:var(--accent,#0F6CBD);
+    }
+    body.wayon-workbench #list .ux-removed-jump-name{font-weight:600;color:var(--fg,#1B2430)}
+    body.wayon-workbench #list .ux-removed-jump-sub{font-size:11px;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 
     /* Full-page overlay panels (反馈 / 资料 / 备忘 / 模考 / 教务 / 空调) must always hide #list regardless of underlying data-mode on desktop and mobile */
     body.wayon-workbench[data-feedback-open] .main-content #list,
@@ -8804,7 +8841,7 @@
     assignCardKeys([...activeCards, ...folded]);
     const pendingCards = activeCards.filter(c => !c.classList?.contains('copied'));
     const expandedCopied = activeCards.filter(c => c.classList?.contains('copied'));
-    const shelfAnchor = direct.find(c => c.classList?.contains('ux-past') || c.classList?.contains('chasing-stopped') || c.classList?.contains('online-shelf'));
+    const shelfAnchor = direct.find(c => c.classList?.contains('ux-past') || c.classList?.contains('chasing-stopped') || c.classList?.contains('online-shelf') || c.classList?.contains('removed-shelf'));
 
     // Ensure 3-column order: .ux-pending-rail -> .ux-focus-stage -> .ux-folded-rail
     if (!pendingRail) {
@@ -8863,7 +8900,11 @@
     const regularRoster = rosterData.filter(r => !r.isOnline);
     const onlineRoster = rosterData.filter(r => r.isOnline);
     const orderedRoster = [...regularRoster, ...onlineRoster];
-    const leftSig = leftTitle + '|' + orderedRoster.map(r => [r.key, r.displayName, r.isOnline ? 1 : 0, r.isStudy ? 1 : 0, r.urgent ? 1 : 0, r.badgeText, r.badgeKind, members(r.displayName).length].join('~')).join(';');
+    const removedForDay = (m === 'plan' || m === 'done') && Array.isArray(page.data?._removed?.[page.cur])
+      ? page.data._removed[page.cur].filter(x => x && typeof x.name === 'string' && x.name.trim())
+      : [];
+    const removedSig = removedForDay.map(x => [x.name, x.old_time || '', x.moved_to?.day || '', x.moved_to?.time || '', x.published_count || 0].join('~')).join(';');
+    const leftSig = leftTitle + '|' + orderedRoster.map(r => [r.key, r.displayName, r.isOnline ? 1 : 0, r.isStudy ? 1 : 0, r.urgent ? 1 : 0, r.badgeText, r.badgeKind, members(r.displayName).length].join('~')).join(';') + (removedSig ? '|R:' + removedSig : '');
     if (pendingRail.dataset?.sig !== leftSig) {
       pendingRail.dataset.sig = leftSig;
       const head = make('div', 'ux-rail-head');
@@ -8906,6 +8947,35 @@
           divider.append(make('span', '', '线上'), make('span', 'ux-rail-count', String(onlineRoster.length)));
           nodes.push(divider);
           for (const r of onlineRoster) nodes.push(buildRosterBtn(r));
+        }
+      }
+      if (removedForDay.length) {
+        const divider = make('div', 'ux-rail-divider is-removed');
+        divider.setAttribute('role', 'separator');
+        divider.append(make('span', '', '变动移出'), make('span', 'ux-rail-count', String(removedForDay.length)));
+        nodes.push(divider);
+        const mdShort = d => { const p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || '')); return p ? (Number(p[2]) + '/' + Number(p[3])) : String(d || ''); };
+        for (const item of removedForDay) {
+          const btn = make('button', 'ux-removed-jump');
+          btn.type = 'button';
+          btn.append(make('span', 'ux-removed-jump-name', shown(item.name) || item.name));
+          const subText = item.moved_to?.day
+            ? ('改至 ' + mdShort(item.moved_to.day) + (item.moved_to.time ? ' ' + item.moved_to.time : ''))
+            : (item.old_time ? ('原 ' + item.old_time + ' · 已移出') : '当日已移出');
+          btn.append(make('span', 'ux-removed-jump-sub', subText));
+          btn.title = '查看「' + (shown(item.name) || item.name) + '」变动留痕';
+          btn.onclick = () => {
+            const shelf = list.querySelector?.(':scope > .removed-shelf') || list.querySelector?.('.removed-shelf');
+            if (!shelf) return;
+            const grp = shelf.querySelector?.('.removed-shelf-group');
+            if (grp) grp.open = true;
+            try { shelf.scrollIntoView?.({behavior: 'smooth', block: 'nearest'}); } catch {}
+            shelf.classList?.remove('is-flash');
+            try { void shelf.offsetWidth; } catch {}
+            shelf.classList?.add('is-flash');
+            setTimeout(() => shelf.classList?.remove('is-flash'), 1200);
+          };
+          nodes.push(btn);
         }
       }
       pendingRail.replaceChildren(...nodes);
@@ -9021,7 +9091,7 @@
       scrollExpandedMobileCard(activeCards, focusScope());
       return;
     }
-    const shelfAnchor = direct.find(c => c.classList?.contains('ux-past') || c.classList?.contains('chasing-stopped') || c.classList?.contains('online-shelf'));
+    const shelfAnchor = direct.find(c => c.classList?.contains('ux-past') || c.classList?.contains('chasing-stopped') || c.classList?.contains('online-shelf') || c.classList?.contains('removed-shelf'));
     if (activeCards.length) {
       allDone?.remove();
       if (!activeGrid) {
@@ -10725,7 +10795,7 @@
     }, true));
     const inList = n => (n.nodeType === 1 ? n : n.parentElement)?.closest?.('#list');
     const inNav = n => (n.nodeType === 1 ? n : n.parentElement)?.closest?.('#tabs, #subtabs, .sidebar-footer');
-    const UX_IGNORE_SEL = '#wayon-hover-tip, #ux-cmdk, #ux-shortcuts, #feedback-panel, #library-panel, #memo-panel, #mocks-panel, #ledger-panel, .vx-overlay, .vx-toast, .wayon-vshare-toast, #wayon-rules-dialog, .ldg-dialog, .mr-dialog, .sp-dialog, .is-dialog, .ux-plan-quiz, .ux-notice-prequiz, .ux-past';
+    const UX_IGNORE_SEL = '#wayon-hover-tip, #ux-cmdk, #ux-shortcuts, #feedback-panel, #library-panel, #memo-panel, #mocks-panel, #ledger-panel, .vx-overlay, .vx-toast, .wayon-vshare-toast, #wayon-rules-dialog, .ldg-dialog, .mr-dialog, .sp-dialog, .is-dialog, .ux-plan-quiz, .ux-notice-prequiz, .ux-past, .removed-shelf';
     const isIgnoredTarget = n => Boolean((n?.nodeType === 1 ? n : n?.parentElement)?.closest?.(UX_IGNORE_SEL));
     const isIgnoredBodyOverlayRecord = r => {
       if (!r || r.type !== 'childList' || r.target !== document.body) return false;
