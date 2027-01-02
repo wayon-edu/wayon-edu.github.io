@@ -1,192 +1,244 @@
+<!doctype html>
+<html lang="zh-CN" data-skin="spatial">
+<head>
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png"><link rel="apple-touch-icon" href="./favicon-180.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wayon 课程通知 1/3</title>
 <style>
 /* 本页由 wayon_agent.py sync-notes 自动生成（模板在代码 NOTICE_PAGE_TEMPLATE），不要手改 */
-:root{
+:root,:root[data-skin="spatial"]{
   color-scheme:light;
-  --bg:#EEF2F7;
-  --card:#FFFFFF;
-  --fg:#1B2430;
-  --fg-secondary:#3E4C5E;
-  --muted:#607085;
-  --line:rgba(15,35,65,0.09);
-  --line-strong:rgba(15,35,65,0.18);
-  --sheet-border:#DCE3EC;
-  --zebra:#F7F9FC;
-  --accent:#0F6CBD;
-  --accent-hover:#115EA3;
-  --accent-active:#185ABD;
-  --accent-fg:#FFFFFF;
-  --accent-subtle:#EBF3FC;
-  --accent-border:rgba(15,108,189,0.22);
-  --item-hover-border:rgba(24,90,189,0.28);
-  --done:#107C41;
-  --done-dark:#0C5E31;
-  --done-bg:#EBF6F0;
-  --done-border:#BFE3CE;
-  --bad:#D13438;
-  --bad-dark:#A4262C;
-  --bad-bg:#FDF2F2;
-  --bad-border:#F3C6C8;
-  --warning-bg:#FEF7E6;
-  --warning-fg:#7C4A03;
-  --warning-border:rgba(138,83,0,0.22);
-  --code-bg:#F4F7FB;
-  --shadow-card:0 2px 8px rgba(15,35,65,0.045);
-  --shadow-card-hover:0 4px 14px rgba(15,35,65,0.08);
-  --shadow-ribbon:0 2px 10px rgba(15,35,65,0.06);
-  --shadow-brand:0 2px 6px rgba(24,90,189,0.32),inset 0 1px 0 rgba(255,255,255,0.22);
-  --ease-fluent:cubic-bezier(0.23,1,0.32,1);
-  --sans:"Segoe UI Variable","Segoe UI",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;
+  --wayon-skin-canvas:#EEF2F7;
+  --wayon-skin-canvas-bg:radial-gradient(1200px 680px at 14% -8%,rgba(214,228,248,0.68),transparent 62%),radial-gradient(960px 620px at 88% 12%,rgba(235,232,248,0.44),transparent 58%),linear-gradient(180deg,#EBF0F6 0%,#F4F6FA 55%,#EEF2F7 100%);
+  --wayon-skin-glass-bg:rgba(255,255,255,0.74);
+  --wayon-skin-glass-strong:rgba(255,255,255,0.88);
+  --wayon-skin-glass-subtle:rgba(255,255,255,0.54);
+  --wayon-skin-glass-blur:blur(22px) saturate(170%);
+  --wayon-skin-border:rgba(255,255,255,0.72);
+  --wayon-skin-hairline:rgba(15,23,42,0.075);
+  --wayon-skin-rim:inset 0 1px 0 rgba(255,255,255,0.94);
+  --wayon-skin-shadow-panel:0 10px 32px -12px rgba(15,23,42,0.08),0 2px 8px -2px rgba(15,23,42,0.04);
+  --wayon-skin-shadow-float:0 16px 44px -14px rgba(15,23,42,0.11),0 4px 12px -4px rgba(15,23,42,0.05);
+  --wayon-skin-ink:#14171F;
+  --wayon-skin-ink-2:#3A4252;
+  --wayon-skin-muted:#636E82;
+  --wayon-skin-cta-bg:#181C24;
+  --wayon-skin-cta-hover:#252B37;
+  --wayon-skin-cta-fg:#FFFFFF;
+  --wayon-skin-cta-rim:inset 0 1px 0 rgba(255,255,255,0.16);
+  --wayon-skin-accent:#181C24;
+  --wayon-skin-accent-soft:rgba(20,23,31,0.065);
+  --wayon-r-panel:22px;
+  --wayon-r-card:18px;
+  --wayon-r-inner:12px;
+  --wayon-r-btn:999px;
+
+  --bg:var(--wayon-skin-canvas);
+  --card:var(--wayon-skin-glass-bg);
+  --fg:var(--wayon-skin-ink);
+  --fg-secondary:var(--wayon-skin-ink-2);
+  --muted:var(--wayon-skin-muted);
+  --brand-mark-fg:#2855a3;
+  --line:var(--wayon-skin-hairline);
+  --line-strong:rgba(15,23,42,0.14);
+  --sheet-border:var(--wayon-skin-border);
+  --accent:var(--wayon-skin-cta-bg);
+  --accent-hover:var(--wayon-skin-cta-hover);
+  --accent-fg:var(--wayon-skin-cta-fg);
+  --accent-subtle:var(--wayon-skin-accent-soft);
+  --link-fg:#2855a3;
+  --done:#15803D;
+  --done-dark:#116A32;
+  --done-bg:rgba(21,128,61,0.10);
+  --done-card-bg:rgba(232,247,238,0.72);
+  --done-border:rgba(21,128,61,0.24);
+  --bad:#DC2626;
+  --bad-dark:#B91C1C;
+  --bad-bg:rgba(220,38,38,0.09);
+  --bad-border:rgba(220,38,38,0.26);
+  --warning-bg:rgba(254,243,199,0.78);
+  --warning-fg:#92400E;
+  --warning-border:rgba(180,83,9,0.24);
+  --code-bg:rgba(255,255,255,0.58);
+  --btn-bg:rgba(255,255,255,0.68);
+  --btn-hover:rgba(255,255,255,0.92);
+  --shadow-card:var(--wayon-skin-rim),var(--wayon-skin-shadow-panel);
+  --shadow-card-hover:var(--wayon-skin-rim),var(--wayon-skin-shadow-float);
+  --shadow-ribbon:var(--wayon-skin-rim),var(--wayon-skin-shadow-panel);
+  --shadow-cta:var(--wayon-skin-cta-rim),0 4px 12px -4px rgba(15,23,42,0.28);
+  --ease-spatial:cubic-bezier(0.23,1,0.32,1);
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI Variable","Segoe UI","Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;
   --mono:"SF Mono",Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     color-scheme:dark;
-    --bg:#13161B;
-    --card:#1E222A;
-    --fg:#F1F5F9;
-    --fg-secondary:#CBD5E1;
-    --muted:#94A3B8;
-    --line:rgba(255,255,255,0.09);
-    --line-strong:rgba(255,255,255,0.18);
-    --sheet-border:rgba(255,255,255,0.11);
-    --zebra:rgba(255,255,255,0.035);
-    --accent:#58A6FF;
-    --accent-hover:#79B8FF;
-    --accent-active:#58A6FF;
-    --accent-fg:#0B1220;
-    --accent-subtle:#1D324A;
-    --accent-border:rgba(88,166,255,0.34);
-    --item-hover-border:rgba(88,166,255,0.36);
-    --done:#56D38C;
-    --done-dark:#7CE0A7;
-    --done-bg:#162E22;
-    --done-border:#26533B;
-    --bad:#FF7B7E;
-    --bad-dark:#FFA3A5;
-    --bad-bg:#3A1F21;
-    --bad-border:#693034;
-    --warning-bg:#2C2415;
-    --warning-fg:#F5CE7A;
-    --warning-border:rgba(245,206,122,0.26);
-    --code-bg:#171B22;
-    --shadow-card:0 2px 10px rgba(0,0,0,0.24);
-    --shadow-card-hover:0 4px 16px rgba(0,0,0,0.36);
-    --shadow-ribbon:0 2px 12px rgba(0,0,0,0.32);
-    --shadow-brand:0 2px 8px rgba(15,76,129,0.5),inset 0 1px 0 rgba(255,255,255,0.18);
+    --wayon-skin-canvas:#0D1117;
+    --wayon-skin-canvas-bg:radial-gradient(1100px 640px at 14% -10%,rgba(56,92,148,0.22),transparent 62%),radial-gradient(900px 560px at 88% 10%,rgba(92,76,140,0.14),transparent 58%),linear-gradient(180deg,#0C1016 0%,#11161F 100%);
+    --wayon-skin-glass-bg:rgba(24,29,39,0.76);
+    --wayon-skin-glass-strong:rgba(31,38,50,0.88);
+    --wayon-skin-glass-subtle:rgba(24,29,39,0.56);
+    --wayon-skin-border:rgba(255,255,255,0.10);
+    --wayon-skin-hairline:rgba(255,255,255,0.085);
+    --wayon-skin-rim:inset 0 1px 0 rgba(255,255,255,0.13);
+    --wayon-skin-shadow-panel:0 12px 34px -12px rgba(0,0,0,0.46),0 2px 8px -2px rgba(0,0,0,0.32);
+    --wayon-skin-shadow-float:0 18px 46px -14px rgba(0,0,0,0.56),0 4px 14px -4px rgba(0,0,0,0.38);
+    --wayon-skin-ink:#F2F5F9;
+    --wayon-skin-ink-2:#C8D1DF;
+    --wayon-skin-muted:#8E9AB0;
+    --wayon-skin-cta-bg:#F2F5F9;
+    --wayon-skin-cta-hover:#FFFFFF;
+    --wayon-skin-cta-fg:#11151D;
+    --wayon-skin-cta-rim:inset 0 1px 0 rgba(255,255,255,0.65);
+    --wayon-skin-accent:#E8EEF8;
+    --wayon-skin-accent-soft:rgba(232,238,248,0.10);
+    --brand-mark-fg:#E8EEF8;
+    --line-strong:rgba(255,255,255,0.16);
+    --link-fg:#93C5FD;
+    --done:#4ADE80;
+    --done-dark:#6EE7B7;
+    --done-bg:rgba(74,222,128,0.15);
+    --done-card-bg:rgba(20,44,34,0.72);
+    --done-border:rgba(110,231,183,0.28);
+    --bad:#F87171;
+    --bad-dark:#FCA5A5;
+    --bad-bg:rgba(248,113,113,0.16);
+    --bad-border:rgba(248,113,113,0.32);
+    --warning-bg:rgba(62,45,20,0.78);
+    --warning-fg:#FDE68A;
+    --warning-border:rgba(253,230,138,0.26);
+    --code-bg:rgba(13,17,23,0.52);
+    --btn-bg:rgba(255,255,255,0.08);
+    --btn-hover:rgba(255,255,255,0.15);
+    --shadow-cta:var(--wayon-skin-cta-rim),0 4px 14px -4px rgba(0,0,0,0.50);
   }
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#13161B;
-  --card:#1E222A;
-  --fg:#F1F5F9;
-  --fg-secondary:#CBD5E1;
-  --muted:#94A3B8;
-  --line:rgba(255,255,255,0.09);
-  --line-strong:rgba(255,255,255,0.18);
-  --sheet-border:rgba(255,255,255,0.11);
-  --zebra:rgba(255,255,255,0.035);
-  --accent:#58A6FF;
-  --accent-hover:#79B8FF;
-  --accent-active:#58A6FF;
-  --accent-fg:#0B1220;
-  --accent-subtle:#1D324A;
-  --accent-border:rgba(88,166,255,0.34);
-  --item-hover-border:rgba(88,166,255,0.36);
-  --done:#56D38C;
-  --done-dark:#7CE0A7;
-  --done-bg:#162E22;
-  --done-border:#26533B;
-  --bad:#FF7B7E;
-  --bad-dark:#FFA3A5;
-  --bad-bg:#3A1F21;
-  --bad-border:#693034;
-  --warning-bg:#2C2415;
-  --warning-fg:#F5CE7A;
-  --warning-border:rgba(245,206,122,0.26);
-  --code-bg:#171B22;
-  --shadow-card:0 2px 10px rgba(0,0,0,0.24);
-  --shadow-card-hover:0 4px 16px rgba(0,0,0,0.36);
-  --shadow-ribbon:0 2px 12px rgba(0,0,0,0.32);
-  --shadow-brand:0 2px 8px rgba(15,76,129,0.5),inset 0 1px 0 rgba(255,255,255,0.18);
+  --wayon-skin-canvas:#0D1117;
+  --wayon-skin-canvas-bg:radial-gradient(1100px 640px at 14% -10%,rgba(56,92,148,0.22),transparent 62%),radial-gradient(900px 560px at 88% 10%,rgba(92,76,140,0.14),transparent 58%),linear-gradient(180deg,#0C1016 0%,#11161F 100%);
+  --wayon-skin-glass-bg:rgba(24,29,39,0.76);
+  --wayon-skin-glass-strong:rgba(31,38,50,0.88);
+  --wayon-skin-glass-subtle:rgba(24,29,39,0.56);
+  --wayon-skin-border:rgba(255,255,255,0.10);
+  --wayon-skin-hairline:rgba(255,255,255,0.085);
+  --wayon-skin-rim:inset 0 1px 0 rgba(255,255,255,0.13);
+  --wayon-skin-shadow-panel:0 12px 34px -12px rgba(0,0,0,0.46),0 2px 8px -2px rgba(0,0,0,0.32);
+  --wayon-skin-shadow-float:0 18px 46px -14px rgba(0,0,0,0.56),0 4px 14px -4px rgba(0,0,0,0.38);
+  --wayon-skin-ink:#F2F5F9;
+  --wayon-skin-ink-2:#C8D1DF;
+  --wayon-skin-muted:#8E9AB0;
+  --wayon-skin-cta-bg:#F2F5F9;
+  --wayon-skin-cta-hover:#FFFFFF;
+  --wayon-skin-cta-fg:#11151D;
+  --wayon-skin-cta-rim:inset 0 1px 0 rgba(255,255,255,0.65);
+  --wayon-skin-accent:#E8EEF8;
+  --wayon-skin-accent-soft:rgba(232,238,248,0.10);
+  --brand-mark-fg:#E8EEF8;
+  --line-strong:rgba(255,255,255,0.16);
+  --link-fg:#93C5FD;
+  --done:#4ADE80;
+  --done-dark:#6EE7B7;
+  --done-bg:rgba(74,222,128,0.15);
+  --done-card-bg:rgba(20,44,34,0.72);
+  --done-border:rgba(110,231,183,0.28);
+  --bad:#F87171;
+  --bad-dark:#FCA5A5;
+  --bad-bg:rgba(248,113,113,0.16);
+  --bad-border:rgba(248,113,113,0.32);
+  --warning-bg:rgba(62,45,20,0.78);
+  --warning-fg:#FDE68A;
+  --warning-border:rgba(253,230,138,0.26);
+  --code-bg:rgba(13,17,23,0.52);
+  --btn-bg:rgba(255,255,255,0.08);
+  --btn-hover:rgba(255,255,255,0.15);
+  --shadow-cta:var(--wayon-skin-cta-rim),0 4px 14px -4px rgba(0,0,0,0.50);
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;padding-inline:16px;padding-block:22px 48px}
+body{margin:0;min-height:100dvh;background-color:var(--bg);background-image:var(--wayon-skin-canvas-bg);background-attachment:fixed;color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;padding-inline:16px;padding-block:24px 52px}
 .wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 
-/* Fluent 2 Ribbon Header Card */
-header{background:var(--card);border:1px solid var(--sheet-border);border-radius:12px;box-shadow:var(--shadow-ribbon);padding:18px 20px;display:flex;flex-direction:column;gap:14px}
-.title-row{display:flex;align-items:center;gap:11px;min-width:0}
-.brand-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#2B7CD3 0%,#185ABD 55%,#0F4C81 100%);color:#fff;display:grid;place-items:center;font-weight:750;font-size:17px;letter-spacing:-.04em;box-shadow:var(--shadow-brand);flex:none}
-h1{font-size:21px;line-height:1.25;letter-spacing:-.02em;margin:0;font-weight:650;color:var(--fg)}
+/* Spatial Frosted Glass Header Panel */
+header{background:var(--card);backdrop-filter:var(--wayon-skin-glass-blur);-webkit-backdrop-filter:var(--wayon-skin-glass-blur);border:1px solid var(--sheet-border);border-radius:var(--wayon-r-panel);box-shadow:var(--shadow-ribbon);padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.title-row{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{display:inline-flex;align-items:center;justify-content:center;background:transparent;border-radius:0;box-shadow:none;color:var(--brand-mark-fg);flex:none;line-height:0}
+.brand-mark-svg{display:block;width:36px;height:22px}
+h1{font-size:21px;line-height:1.25;letter-spacing:-.022em;margin:0;font-weight:650;color:var(--fg)}
 .meta-lines{display:flex;flex-direction:column;gap:5px}
 .sub{color:var(--muted);font-size:12.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.45}
-.sub a{color:var(--accent);font-weight:550;text-decoration:none;border-bottom:1px solid transparent;transition:border-color 150ms var(--ease-fluent)}
-.sub a:hover{border-bottom-color:var(--accent)}
+.sub a{color:var(--link-fg);font-weight:600;text-decoration:none;border-bottom:1px solid transparent;transition:border-color 150ms var(--ease-spatial)}
+.sub a:hover{border-bottom-color:var(--link-fg)}
 .icon{width:14px;height:14px;flex:none;display:inline-block;vertical-align:middle}
-.badge-icon{color:var(--accent)}
+.badge-icon{color:var(--fg-secondary)}
 
-/* Progress Ribbon Bar */
+/* Progress Bar */
 .bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)}
-.track{flex:1;min-width:140px;height:6px;border-radius:999px;background:var(--line);overflow:hidden}
-.fill{height:100%;background:linear-gradient(90deg,var(--done) 0%,#18A058 100%);border-radius:999px;width:0;transition:width 240ms var(--ease-fluent)}
+.track{flex:1;min-width:140px;height:6px;border-radius:999px;background:var(--accent-subtle);overflow:hidden}
+.fill{height:100%;background:var(--done);border-radius:999px;width:0;transition:width 240ms var(--ease-spatial)}
 .count{font-variant-numeric:tabular-nums;font-weight:650;font-size:13px;color:var(--fg);white-space:nowrap}
 
-/* Word Pill & Ribbon Buttons */
-button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line-strong);background:var(--card);color:var(--fg-secondary);padding:6px 12px;min-height:34px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:550;transition:background-color 150ms var(--ease-fluent),color 150ms var(--ease-fluent),border-color 150ms var(--ease-fluent),box-shadow 150ms var(--ease-fluent),transform 150ms var(--ease-fluent);-webkit-tap-highlight-color:transparent}
-button:hover{background:var(--accent-subtle);color:var(--accent);border-color:var(--accent-border)}
+/* Frosted Pill Buttons & Graphite Charcoal CTA */
+button{font:inherit;cursor:pointer;border-radius:var(--wayon-r-btn);border:1px solid var(--line);background:var(--btn-bg);color:var(--fg-secondary);padding:6px 14px;min-height:34px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:550;box-shadow:var(--wayon-skin-rim);transition:background-color 150ms var(--ease-spatial),color 150ms var(--ease-spatial),border-color 150ms var(--ease-spatial),box-shadow 150ms var(--ease-spatial),transform 150ms var(--ease-spatial);-webkit-tap-highlight-color:transparent}
+button:hover{background:var(--btn-hover);color:var(--fg);border-color:var(--line-strong)}
 button:active{transform:scale(0.97)}
-button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
-#reset{color:var(--muted);border-color:var(--line)}
-#reset:hover{background:var(--bad-bg);color:var(--bad);border-color:var(--bad-border)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#reset{color:var(--muted)}
+#reset:hover{background:var(--bad-bg);color:var(--bad-dark);border-color:var(--bad-border)}
 
-/* Document-Sheet Notice Cards */
+/* Spatial Frosted Glass Notice Cards */
 .list{display:flex;flex-direction:column;gap:12px}
-.item{position:relative;background:var(--card);border:1px solid var(--sheet-border);border-radius:12px;box-shadow:var(--shadow-card);padding:16px 18px;display:flex;flex-direction:column;gap:11px;transition:border-color 180ms var(--ease-fluent),box-shadow 180ms var(--ease-fluent),background-color 180ms var(--ease-fluent)}
-.item:focus-within{border-color:var(--item-hover-border);box-shadow:var(--shadow-card-hover)}
+.item{position:relative;background:var(--card);backdrop-filter:var(--wayon-skin-glass-blur);-webkit-backdrop-filter:var(--wayon-skin-glass-blur);border:1px solid var(--sheet-border);border-radius:var(--wayon-r-card);box-shadow:var(--shadow-card);padding:18px 20px;display:flex;flex-direction:column;gap:12px;transition:border-color 180ms var(--ease-spatial),box-shadow 180ms var(--ease-spatial),background-color 180ms var(--ease-spatial)}
+.item:focus-within{box-shadow:var(--shadow-card-hover)}
 @media (hover: hover) and (pointer: fine){
-  .item:hover{border-color:var(--item-hover-border);box-shadow:var(--shadow-card-hover)}
+  .item:hover{box-shadow:var(--shadow-card-hover)}
 }
-.item.done{background:var(--done-bg);border-color:var(--done-border)}
-.head{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.item.done{background:var(--done-card-bg);border-color:var(--done-border)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;padding-bottom:9px;border-bottom:1px solid var(--line)}
 .name{font-weight:650;font-size:16px;line-height:1.4;letter-spacing:-.015em;flex:1 1 100%;min-width:0;word-break:break-word;color:var(--fg)}
 .time{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums;flex:1 1 auto;margin-right:auto;display:inline-flex;align-items:center;gap:5px}
-.state{font-size:11.5px;color:var(--done-dark);background:var(--done-bg);border:1px solid var(--done-border);padding:3px 9px;border-radius:999px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
-.copy{border-radius:999px;background:var(--accent);border-color:transparent;color:var(--accent-fg);font-weight:600;white-space:nowrap;padding:6px 14px;box-shadow:0 1px 3px rgba(15,108,189,0.22)}
+.state{font-size:11.5px;color:var(--done-dark);background:var(--done-bg);border:1px solid var(--done-border);padding:3px 10px;border-radius:999px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.copy{border-radius:999px;background:var(--accent);border-color:transparent;color:var(--accent-fg);font-weight:600;white-space:nowrap;padding:6px 16px;box-shadow:var(--shadow-cta)}
 .copy:hover{background:var(--accent-hover);color:var(--accent-fg);border-color:transparent}
-.item.done .copy{background:var(--card);color:var(--done-dark);border-color:var(--done-border);box-shadow:none}
-.item.done .copy:hover{background:var(--done-bg);color:var(--done-dark);border-color:var(--done)}
-.undo{font-size:12px;padding:5px 10px;color:var(--muted);white-space:nowrap;border-color:var(--line)}
-.undo:hover{background:var(--bad-bg);color:var(--bad);border-color:var(--bad-border)}
-pre{margin:0;background:var(--code-bg);border:1px solid var(--sheet-border);border-radius:8px;padding:12px 14px;font-family:var(--mono);font-size:13px;line-height:1.65;color:var(--fg-secondary);white-space:pre-wrap;word-break:break-word;user-select:all}
-.item.done pre{background:rgba(255,255,255,0.68);border-color:var(--done-border)}
+.item.done .copy{background:var(--done-bg);color:var(--done-dark);border-color:var(--done-border);box-shadow:none}
+.item.done .copy:hover{background:var(--btn-hover);color:var(--done-dark);border-color:var(--done)}
+.undo{font-size:12px;padding:5px 12px;color:var(--muted);white-space:nowrap}
+.undo:hover{background:var(--bad-bg);color:var(--bad-dark);border-color:var(--bad-border)}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--wayon-r-inner);padding:12px 14px;font-family:var(--mono);font-size:13px;line-height:1.68;color:var(--fg-secondary);white-space:pre-wrap;word-break:break-word;user-select:all}
+.item.done pre{background:rgba(255,255,255,0.62);border-color:var(--done-border)}
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]) .item.done pre{background:rgba(0,0,0,0.18)}
+  :root:not([data-theme="light"]) .item.done pre{background:rgba(13,17,23,0.42)}
 }
-:root[data-theme="dark"] .item.done pre{background:rgba(0,0,0,0.18)}
+:root[data-theme="dark"] .item.done pre{background:rgba(13,17,23,0.42)}
 
-/* Schedule health banner injected at publish time (constrained to 760px & dual-mode dark) */
-body>div[role="status"],.wrap>div[role="status"]{max-width:760px!important;width:100%!important;margin:14px auto 0!important;padding:10px 14px!important;border-radius:10px!important;border:1px solid var(--warning-border)!important;background:var(--warning-bg)!important;color:var(--warning-fg)!important;font-size:12.5px!important;line-height:1.5!important;font-variant-numeric:tabular-nums;box-shadow:var(--shadow-card)!important}
+/* Schedule health banner injected at publish time */
+body>div[role="status"],.wrap>div[role="status"]{max-width:760px!important;width:100%!important;margin:14px auto 0!important;padding:11px 15px!important;border-radius:var(--wayon-r-inner)!important;border:1px solid var(--warning-border)!important;background:var(--warning-bg)!important;color:var(--warning-fg)!important;font-size:12.5px!important;line-height:1.5!important;font-variant-numeric:tabular-nums;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--shadow-card)!important}
 .wrap>div[role="status"]{margin:0!important}
 
 @media (min-width: 640px){.name{flex:1 1 auto;min-width:240px}}
 @media (max-width: 599px){
-  body{padding-inline:12px;padding-block:14px 32px}
-  header{padding:14px 15px}
-  .item{padding:13px 14px}
+  body{padding-inline:12px;padding-block:14px 36px}
+  header{padding:16px;border-radius:18px}
+  .item{padding:15px 16px;border-radius:16px}
   h1{font-size:19px}
   button,.copy,.undo,#reset{min-height:44px}
 }
 @media (prefers-reduced-motion: reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+@media print{
+  body{background:#FFFFFF!important;background-image:none!important;color:#000000!important;padding:0!important}
+  .wrap{max-width:none!important;gap:10px!important}
+  header,.item,.item.done{background:#FFFFFF!important;color:#000000!important;border:1px solid #CCCCCC!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;break-inside:avoid;page-break-inside:avoid}
+  .brand-mark{color:#111111!important}
+  pre,.item.done pre{background:#FFFFFF!important;color:#000000!important;border:1px solid #DDDDDD!important}
+  button,.bar,body>div[role="status"],.wrap>div[role="status"]{display:none!important}
+}
 </style>
+</head>
+<body>
 <div class="wrap">
   <header>
     <div class="title-row">
-      <span class="brand-mark" aria-hidden="true">W</span>
+      <span class="brand-mark"><svg class="brand-mark-svg" viewBox="0 0 350 217" width="36" height="22" role="img" aria-label="Wayon" focusable="false"><path fill="currentColor" d="M0 0H11.26L110.63 191.83A28 28 0 0 0 160.35 166.07L74.33 0H153.83L221.26 130.18A28 28 0 0 0 270.98 104.42L216.89 0H349.68L279.86 134.78A38 38 0 0 1 212.38 134.78L206.77 123.96L169.23 196.43A38 38 0 0 1 101.75 196.43Z"/></svg></span>
       <h1><span id="h-title">明日课程提醒</span> · <span id="d"></span></h1>
     </div>
     <div class="meta-lines">
@@ -368,4 +420,5 @@ function adoptHealthBanner(){
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", adoptHealthBanner, {once: true});
 else adoptHealthBanner();
 </script>
-<!--WAYON-SCHEDULE-HEALTH--><div role="status" style="padding:8px;color:#854d0e;background:#fef3c7;font-size:13px">2027-01-03 课表核对时间：2027-01-02T18:12:54.424238+08:00</div><!--/WAYON-SCHEDULE-HEALTH-->
+<!--WAYON-SCHEDULE-HEALTH--><div role="status" style="padding:8px;color:#854d0e;background:#fef3c7;font-size:13px">2027-01-03 课表核对时间：2027-01-02T18:26:20.940701+08:00</div><!--/WAYON-SCHEDULE-HEALTH--></body>
+</html>
