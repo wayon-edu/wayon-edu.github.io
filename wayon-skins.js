@@ -22,6 +22,38 @@
   const SKIN_MAP = Object.create(null);
   for (const item of SKINS) SKIN_MAP[item.id] = item;
 
+  const SKIN_SHORT_NAMES = Object.freeze({
+    spatial:      '冰川磨砂',
+    'retro-cobalt': '复古钴蓝',
+    'retro-zine':   '复古明黄',
+    'retro-mono':   '复古黑黄',
+    editorial:    '黑白画廊',
+    neobrutalist: '新粗野',
+  });
+
+  const WAYON_LOGO_PATH = 'M0 0H11.26L110.63 191.83A28 28 0 0 0 160.35 166.07L74.33 0H153.83L221.26 130.18A28 28 0 0 0 270.98 104.42L216.89 0H349.68L279.86 134.78A38 38 0 0 1 212.38 134.78L206.77 123.96L169.23 196.43A38 38 0 0 1 101.75 196.43Z';
+  const RETRO_CLOCK_MS = 30000;
+  const RETRO_BODY_ATTRS = Object.freeze([
+    'data-mode',
+    'data-feedback-open',
+    'data-library-open',
+    'data-memo-open',
+    'data-mocks-open',
+    'data-ledger-open',
+    'data-aircon-open',
+  ]);
+  const RETRO_MENU_ITEMS = Object.freeze([
+    Object.freeze({ target: 'plan',     label: '安排', navId: 'nav-today',    tabId: 'tab-plan',    badgeTabId: 'tab-plan' }),
+    Object.freeze({ target: 'done',     label: '完成', navId: 'nav-today',    tabId: 'tab-done',    badgeTabId: 'tab-done' }),
+    Object.freeze({ target: 'chasing',  label: '待催', navId: 'nav-today',    tabId: 'tab-chasing', badgeTabId: 'tab-chasing' }),
+    Object.freeze({ target: 'notice',   label: '通知', navId: 'nav-notice',   tabId: '',            badgeTabId: '' }),
+    Object.freeze({ target: 'rooms',    label: '教室', navId: 'nav-rooms',    tabId: '',            badgeTabId: '' }),
+    Object.freeze({ target: 'feedback', label: '考勤', navId: 'nav-feedback', tabId: '',            badgeTabId: '' }),
+    Object.freeze({ target: 'library',  label: '资料', navId: 'nav-library',  tabId: '',            badgeTabId: '' }),
+    Object.freeze({ target: 'memo',     label: '备忘', navId: 'nav-memo',     tabId: '',            badgeTabId: '' }),
+    Object.freeze({ target: 'mocks',    label: '模考', navId: 'nav-mocks',    tabId: '',            badgeTabId: '' }),
+  ]);
+
   const THEME_OPTIONS = Object.freeze([
     Object.freeze({ id: 'light', label: '浅色' }),
     Object.freeze({ id: 'dark',  label: '深色' }),
@@ -34,6 +66,9 @@
   let listObserver = null;
   let mocksObserver = null;
   let mainObserver = null;
+  let retroBodyObserver = null;
+  let retroSubtabsObserver = null;
+  let retroClockTimer = 0;
   let mountRetryTimer = 0;
   let mountRetries = 0;
   let listenersBound = false;
@@ -307,6 +342,7 @@
     const theme = getTheme();
     const meta = SKIN_MAP[skin] || SKIN_MAP[DEFAULT_SKIN];
     updateTriggerLabel(skin);
+    syncRetroSkinBtn(skin);
 
     const curName = document.getElementById?.('wayon-skin-current-name');
     if (curName) curName.textContent = meta.name;
@@ -353,6 +389,7 @@
     }
     syncFrames({ skin: next, syncTheme: isWorkbench(), flash: options.flash !== false });
     syncDialogState();
+    syncRetroMenubar({ skin: next });
     if (options.emit !== false) emitSkinChange(next);
     return next;
   };
@@ -381,6 +418,8 @@
     dialogWasOpen = false;
     const trigger = getTrigger();
     trigger?.setAttribute?.('aria-expanded', 'false');
+    const rmSkinBtn = getRetroMenubar()?.querySelector?.('.ws-rm-skin-btn');
+    rmSkinBtn?.setAttribute?.('aria-expanded', 'false');
     try {
       trigger?.focus?.({ preventScroll: true });
     } catch {
@@ -589,6 +628,8 @@
     dialogWasOpen = true;
     const trigger = getTrigger();
     trigger?.setAttribute?.('aria-expanded', 'true');
+    const rmSkinBtn = getRetroMenubar()?.querySelector?.('.ws-rm-skin-btn');
+    rmSkinBtn?.setAttribute?.('aria-expanded', 'true');
     if (!isDialogOpen(dialog)) {
       if (typeof dialog.showModal === 'function') {
         try {
@@ -799,13 +840,321 @@
     }
   };
 
+  const makeWayonLogo = () => {
+    const svg = svgEl('svg', {
+      class: 'ws-rm-logo',
+      viewBox: '0 0 350 217',
+      width: '22',
+      height: '14',
+      'aria-hidden': 'true',
+    });
+    svg.append(svgEl('path', { fill: 'currentColor', d: WAYON_LOGO_PATH }));
+    return svg;
+  };
+
+  const makeWifiIcon = () => {
+    const svg = svgEl('svg', {
+      class: 'ws-rm-icon ws-rm-wifi',
+      viewBox: '0 0 18 14',
+      width: '15',
+      height: '12',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': '1.6',
+      'stroke-linecap': 'round',
+      'aria-hidden': 'true',
+    });
+    svg.append(
+      svgEl('path', { d: 'M1.5 5.2a11.2 11.2 0 0 1 15 0' }),
+      svgEl('path', { d: 'M4.4 8.2a7.1 7.1 0 0 1 9.2 0' }),
+      svgEl('circle', { cx: '9', cy: '11.4', r: '1.15', fill: 'currentColor', stroke: 'none' }),
+    );
+    return svg;
+  };
+
+  const makeBatteryIcon = () => {
+    const svg = svgEl('svg', {
+      class: 'ws-rm-icon ws-rm-battery',
+      viewBox: '0 0 24 12',
+      width: '20',
+      height: '11',
+      fill: 'none',
+      'aria-hidden': 'true',
+    });
+    svg.append(
+      svgEl('rect', { x: '1', y: '1.5', width: '19', height: '9', rx: '1.8', stroke: 'currentColor', 'stroke-width': '1.4' }),
+      svgEl('rect', { x: '3.2', y: '3.5', width: '13.2', height: '5', rx: '0.8', fill: 'currentColor' }),
+      svgEl('path', { d: 'M21.4 4.2v3.6a1.1 1.1 0 0 0 1.1-1.1V5.3a1.1 1.1 0 0 0-1.1-1.1Z', fill: 'currentColor' }),
+    );
+    return svg;
+  };
+
+  const pad2 = (n) => (n < 10 ? `0${n}` : String(n));
+
+  const formatRetroClock = (date) => {
+    const now = date || new Date();
+    const y = now.getFullYear();
+    const m = pad2(now.getMonth() + 1);
+    const d = pad2(now.getDate());
+    const hh = pad2(now.getHours());
+    const mm = pad2(now.getMinutes());
+    return `${y}/${m}/${d} ${hh}:${mm}`;
+  };
+
+  const isRetroSkin = (skin) => String(skin || getSkin()).startsWith('retro-');
+
+  const getRetroMenubar = () => document.getElementById?.('wayon-retro-menubar') || null;
+
+  const hasBodyFlag = (body, attr, camel) => {
+    if (!body) return false;
+    try {
+      if (typeof body.hasAttribute === 'function' && body.hasAttribute(attr)) return true;
+      if (body.dataset && Object.prototype.hasOwnProperty.call(body.dataset, camel)) {
+        const val = body.dataset[camel];
+        return val !== undefined && val !== null && val !== 'false';
+      }
+    } catch {}
+    return false;
+  };
+
+  const getBodyMode = (body) => {
+    if (!body) return '';
+    try {
+      if (typeof body.getAttribute === 'function') {
+        const attr = body.getAttribute('data-mode');
+        if (attr !== null && attr !== undefined && attr !== '') return String(attr);
+      }
+      if (body.dataset && body.dataset.mode) return String(body.dataset.mode);
+    } catch {}
+    return '';
+  };
+
+  const getActiveRetroTarget = () => {
+    const body = document.body;
+    if (!body) return '';
+    if (hasBodyFlag(body, 'data-feedback-open', 'feedbackOpen')) return 'feedback';
+    if (hasBodyFlag(body, 'data-library-open', 'libraryOpen')) return 'library';
+    if (hasBodyFlag(body, 'data-memo-open', 'memoOpen')) return 'memo';
+    if (hasBodyFlag(body, 'data-mocks-open', 'mocksOpen')) return 'mocks';
+    if (hasBodyFlag(body, 'data-aircon-open', 'airconOpen')) return 'notice';
+    if (hasBodyFlag(body, 'data-ledger-open', 'ledgerOpen')) return '';
+    const mode = getBodyMode(body);
+    if (mode === 'plan' || mode === 'done' || mode === 'chasing' || mode === 'notice') return mode;
+    if (mode === 'classroom') return 'rooms';
+    return '';
+  };
+
+  const readSubtabCount = (tabId) => {
+    if (!tabId) return '';
+    const tab = document.getElementById?.(tabId);
+    if (!tab) return '';
+    const badge = tab.querySelector?.('.ux-badge');
+    if (!badge) return '';
+    if (badge.hasAttribute?.('data-zero')) return '';
+    const txt = String(badge.textContent || '').trim();
+    if (!txt || txt === '0') return '';
+    return txt;
+  };
+
+  const stopRetroClock = () => {
+    if (!retroClockTimer) return;
+    try {
+      if (typeof window !== 'undefined' && typeof window.clearInterval === 'function') {
+        window.clearInterval(retroClockTimer);
+      }
+    } catch {}
+    retroClockTimer = 0;
+  };
+
+  const updateRetroClock = () => {
+    const bar = getRetroMenubar();
+    const clock = bar?.querySelector?.('.ws-rm-clock');
+    if (!clock) return;
+    const next = formatRetroClock();
+    if (clock.textContent !== next) clock.textContent = next;
+  };
+
+  const syncRetroClockTimer = (skin) => {
+    if (!isWorkbench() || !isRetroSkin(skin)) {
+      stopRetroClock();
+      return;
+    }
+    if (retroClockTimer) return;
+    if (typeof window === 'undefined' || typeof window.setInterval !== 'function') return;
+    try {
+      const handle = window.setInterval(() => {
+        if (!isWorkbench() || !isRetroSkin()) {
+          stopRetroClock();
+          return;
+        }
+        updateRetroClock();
+      }, RETRO_CLOCK_MS);
+      if (handle && typeof handle.unref === 'function') handle.unref();
+      retroClockTimer = handle || 0;
+    } catch {}
+  };
+
+  const syncRetroSkinBtn = (skin) => {
+    const bar = getRetroMenubar();
+    const btn = bar?.querySelector?.('.ws-rm-skin-btn');
+    if (!btn) return;
+    const cur = skin ? normalizeSkin(skin) : getSkin();
+    const meta = SKIN_MAP[cur] || SKIN_MAP[DEFAULT_SKIN];
+    const shortName = SKIN_SHORT_NAMES[cur] || meta.name;
+    if (btn.textContent !== shortName) btn.textContent = shortName;
+    const label = `切换界面皮肤（当前：${meta.name}）`;
+    btn.setAttribute?.('aria-label', label);
+    btn.setAttribute?.('title', label);
+    btn.setAttribute?.('data-skin-current', cur);
+  };
+
+  const syncRetroMenuItems = () => {
+    const bar = getRetroMenubar();
+    if (!bar || typeof bar.querySelectorAll !== 'function') return;
+    const activeTarget = getActiveRetroTarget();
+    const buttons = Array.from(bar.querySelectorAll('.ws-rm-item') || []);
+    for (const btn of buttons) {
+      const target = btn.getAttribute?.('data-rm-target') || '';
+      const item = RETRO_MENU_ITEMS.find((entry) => entry.target === target);
+      const isActive = Boolean(target && target === activeTarget);
+      setPressedClass(btn, isActive);
+      if (isActive) btn.setAttribute?.('aria-current', 'page');
+      else btn.removeAttribute?.('aria-current');
+      if (item) {
+        const count = item.badgeTabId ? readSubtabCount(item.badgeTabId) : '';
+        const nextText = count ? `${item.label} (${count})` : item.label;
+        const lbl = btn.querySelector?.('.ws-rm-lbl') || btn;
+        if (lbl.textContent !== nextText) lbl.textContent = nextText;
+      }
+    }
+  };
+
+  const observeSubtabs = () => {
+    if (typeof MutationObserver !== 'function') return;
+    const subtabs = document.getElementById?.('subtabs');
+    if (!subtabs || retroSubtabsObserver) return;
+    retroSubtabsObserver = new MutationObserver(() => {
+      if (!isWorkbench() || !isRetroSkin()) return;
+      syncRetroMenuItems();
+    });
+    try {
+      retroSubtabsObserver.observe(subtabs, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: ['data-zero'],
+      });
+    } catch {}
+  };
+
+  const observeRetroMenubarState = () => {
+    if (typeof MutationObserver !== 'function') return;
+    if (document.body && !retroBodyObserver) {
+      retroBodyObserver = new MutationObserver(() => {
+        if (!isWorkbench() || !isRetroSkin()) return;
+        observeSubtabs();
+        syncRetroMenuItems();
+      });
+      try {
+        retroBodyObserver.observe(document.body, {
+          attributes: true,
+          attributeFilter: Array.from(RETRO_BODY_ATTRS),
+        });
+      } catch {}
+    }
+    observeSubtabs();
+  };
+
+  const syncRetroMenubar = (opts) => {
+    if (!isWorkbench()) {
+      stopRetroClock();
+      return;
+    }
+    const options = opts && typeof opts === 'object' ? opts : {};
+    const skin = options.skin ? normalizeSkin(options.skin) : getSkin();
+    const bar = getRetroMenubar();
+    if (!bar) {
+      stopRetroClock();
+      return;
+    }
+    syncRetroSkinBtn(skin);
+    if (options.force || isRetroSkin(skin)) {
+      observeSubtabs();
+      syncRetroMenuItems();
+      updateRetroClock();
+    }
+    syncRetroClockTimer(skin);
+  };
+
+  const buildRetroMenubar = () => {
+    const bar = el('header', 'ws-retro-menubar');
+    bar.id = 'wayon-retro-menubar';
+    bar.setAttribute?.('aria-label', 'Wayon OS 菜单栏');
+    bar.setAttribute?.('data-icon-lock', '1');
+
+    const left = el('div', 'ws-rm-left');
+    const brand = el('span', 'ws-rm-brand', 'leo · Wayon OS');
+    const sep = el('span', 'ws-rm-sep', '|');
+    sep.setAttribute?.('aria-hidden', 'true');
+
+    const nav = el('nav', 'ws-rm-nav');
+    nav.setAttribute?.('aria-label', '系统菜单导航');
+    for (const item of RETRO_MENU_ITEMS) {
+      const btn = el('button', 'ws-rm-item');
+      btn.type = 'button';
+      btn.setAttribute?.('data-rm-target', item.target);
+      btn.setAttribute?.('data-icon-lock', '1');
+      btn.append(el('span', 'ws-rm-lbl', item.label));
+      btn.addEventListener?.('click', () => {
+        if (item.navId) document.getElementById?.(item.navId)?.click?.();
+        if (item.tabId) document.getElementById?.(item.tabId)?.click?.();
+      });
+      nav.append(btn);
+    }
+    left.append(makeWayonLogo(), brand, sep, nav);
+
+    const right = el('div', 'ws-rm-right');
+    const skinBtn = el('button', 'ws-rm-skin-btn');
+    skinBtn.type = 'button';
+    skinBtn.setAttribute?.('aria-haspopup', 'dialog');
+    skinBtn.setAttribute?.('aria-expanded', 'false');
+    skinBtn.addEventListener?.('click', () => {
+      openDialog();
+    });
+
+    const clock = el('span', 'ws-rm-clock');
+    right.append(skinBtn, makeWifiIcon(), makeBatteryIcon(), clock);
+
+    bar.append(left, right);
+    return bar;
+  };
+
+  const mountRetroMenubar = () => {
+    if (!isWorkbench() || !document.body) return false;
+    let bar = getRetroMenubar();
+    if (!bar) {
+      bar = buildRetroMenubar();
+      if (typeof document.body.insertBefore === 'function') {
+        document.body.insertBefore(bar, document.body.firstChild || null);
+      } else {
+        document.body.append?.(bar);
+      }
+      syncRetroMenubar({ force: true });
+    }
+    return true;
+  };
+
   const mountUI = () => {
     if (!isWorkbench()) return false;
     const triggerOk = mountTriggerForViewport();
     const settingsOk = mountSettingsRow();
+    mountRetroMenubar();
     buildDialog();
     observeIframeContainers();
+    observeRetroMenubarState();
     syncDialogState();
+    syncRetroMenubar();
     return triggerOk && settingsOk;
   };
 
@@ -838,6 +1187,13 @@
       window.addEventListener('load', () => {
         mountUI();
         syncFrames({ syncTheme: isWorkbench(), flash: false });
+      });
+    } catch {}
+    try {
+      window.addEventListener('pagehide', stopRetroClock);
+      window.addEventListener('beforeunload', stopRetroClock);
+      window.addEventListener('pageshow', () => {
+        if (isWorkbench() && isRetroSkin()) syncRetroMenubar();
       });
     } catch {}
   };
