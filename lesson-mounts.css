@@ -1594,8 +1594,8 @@ dialog.lm-dialog.lm-confirm-dlg {
   position: absolute;
   left: 8px;
   right: 8px;
-  bottom: -1px;
-  height: 2.5px;
+  bottom: 0;
+  height: 2px;
   border-radius: 2px;
   background: var(--lm-word-underline);
 }

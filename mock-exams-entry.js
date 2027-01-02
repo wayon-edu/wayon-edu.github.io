@@ -2,7 +2,7 @@
 // with a one-click colleague share link and zero interference from workbench sync/translation.
 (() => {
   if (globalThis.wayonMockExams || typeof document === 'undefined') return;
-  const STAMP = '20270102-01';
+  const STAMP = '20270102-02';
   const IFRAME_SRC = './mock-exams.html?embed=1&v=' + STAMP;
   const MIN_FRAME_HEIGHT = 360;
   const MAX_FRAME_HEIGHT = 50000;
@@ -92,9 +92,9 @@
     }
 
     /* Fluent 2 Word Floating Ribbon Pill Bar */
-    .mocks-bar{border-radius:16px!important;padding:8px 12px 8px 16px!important;background:var(--mocks-panel)!important;border:1px solid var(--mocks-panel-border)!important;box-shadow:var(--mocks-panel-shadow)!important}
+    .mocks-bar{border-radius:14px!important;min-height:50px!important;padding:6px 12px!important;margin-bottom:4px!important;background:var(--mocks-panel)!important;border:1px solid var(--mocks-panel-border)!important;box-shadow:var(--mocks-panel-shadow)!important}
     .mocks-actions{padding-left:10px;border-left:1px solid var(--mocks-panel-border);opacity:1!important}
-    .mocks-link,.mocks-btn{border-radius:8px!important}
+    .mocks-link,.mocks-btn{border-radius:8px!important;width:34px;min-width:34px;height:34px;min-height:34px}
     .mocks-link{background:var(--mocks-pill-bg)!important;border-color:var(--mocks-panel-border)!important;color:var(--fg,var(--mocks-fg))!important}
     @media(hover:hover){.mocks-link:hover{background:var(--mocks-pill-hover)!important;border-color:var(--mocks-ring)!important;color:var(--fg,var(--mocks-fg))!important}}
     .mocks-btn-copy:not([data-copied]):not([data-failed]){background:var(--mocks-accent)!important;color:var(--mocks-accent-fg)!important}

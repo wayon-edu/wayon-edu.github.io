@@ -404,7 +404,6 @@ export const STYLE = String.raw`
   scrollbar-width: thin; scrollbar-color: var(--sb-thumb) transparent;
 }
 .rules-studio .roster-list .empty-state { padding: 24px 10px; }
-.rules-studio .roster-list > li:nth-child(even) .roster-item:not(.active) { background: var(--zebra); }
 .rules-studio .roster-item {
   width: 100%; display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 6px 10px;
   border: 0; border-radius: 8px; background: transparent; text-align: left; color: var(--ink);

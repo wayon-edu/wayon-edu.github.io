@@ -24,25 +24,25 @@
   }
 
   const SVG = {
-    link: '<svg viewBox="0 0 24 24" fill="none" stroke="#0F6CBD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="#107C41" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-    plus: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#107C41" fill-opacity="0.14"/><path d="M12 7.5v9M7.5 12h9" stroke="#107C41" stroke-width="2" stroke-linecap="round"/></svg>',
-    history: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="#0F6CBD" fill-opacity="0.11" stroke="#0F6CBD" stroke-width="1.7"/><path d="M12 7.5V12l3 2" stroke="#0F6CBD" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    play: '<svg viewBox="0 0 24 24" fill="#0F6CBD" stroke="none" aria-hidden="true"><path d="M8.5 6.2c0-.9.98-1.45 1.75-.98l8.6 5.3a1.15 1.15 0 0 1 0 1.96l-8.6 5.3c-.77.47-1.75-.08-1.75-.98V6.2z"/></svg>',
-    pause: '<svg viewBox="0 0 24 24" fill="#0F6CBD" stroke="none" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>',
-    external: '<svg viewBox="0 0 24 24" fill="none" stroke="#0F6CBD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5"/><path d="M10 14L19 5"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg>',
-    edit: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" fill="#0F6CBD" fill-opacity="0.14" stroke="#0F6CBD" stroke-width="1.7" stroke-linejoin="round"/></svg>',
-    view: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" fill="#0F6CBD" fill-opacity="0.10" stroke="#0F6CBD" stroke-width="1.7"/><circle cx="12" cy="12" r="2.8" fill="#0F6CBD"/></svg>',
-    trash: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6h18" stroke="#C4314B" stroke-width="1.75" stroke-linecap="round"/><path d="M8 6V4h8v2" stroke="#C4314B" stroke-width="1.7" stroke-linejoin="round"/><path d="M18 6l-1 14H7L6 6" fill="#C4314B" fill-opacity="0.10" stroke="#C4314B" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 11v5M14 11v5" stroke="#C4314B" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.10" stroke="none"/><path d="M12 5v14M5 12h14"/></svg>',
+    history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity="0.09"/><path d="M12 7.5V12l3 2"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M8.5 6.2c0-.9.98-1.45 1.75-.98l8.6 5.3a1.15 1.15 0 0 1 0 1.96l-8.6 5.3c-.77.47-1.75-.08-1.75-.98V6.2z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>',
+    external: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5"/><path d="M10 14L19 5"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" fill="currentColor" fill-opacity="0.10"/></svg>',
+    view: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" fill="currentColor" fill-opacity="0.09"/><circle cx="12" cy="12" r="2.8" fill="currentColor" fill-opacity="0.2"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M18 6l-1 14H7L6 6" fill="currentColor" fill-opacity="0.08"/><path d="M10 11v5M14 11v5"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-    speaker: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 5L6.5 9H3.5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3L11 19V5z" fill="#0F6CBD" fill-opacity="0.14" stroke="#0F6CBD" stroke-width="1.7" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="#0F6CBD" stroke-width="1.7" stroke-linecap="round"/></svg>',
-    copy: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2" fill="#0F6CBD" fill-opacity="0.12" stroke="#0F6CBD" stroke-width="1.7"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5" stroke="#0F6CBD" stroke-width="1.7" stroke-linecap="round"/></svg>',
-    download: '<svg viewBox="0 0 24 24" fill="none" stroke="#0F6CBD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
-    book: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z" fill="#0F6CBD" fill-opacity="0.12" stroke="#0F6CBD" stroke-width="1.7" stroke-linejoin="round"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" stroke="#0F6CBD" stroke-width="1.7"/></svg>',
-    bookPlus: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z" fill="#0F6CBD" fill-opacity="0.10" stroke="#0F6CBD" stroke-width="1.7" stroke-linejoin="round"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19" stroke="#0F6CBD" stroke-width="1.7"/><path d="M12 7.5v5M9.5 10h5" stroke="#107C41" stroke-width="1.9" stroke-linecap="round"/></svg>',
+    speaker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6.5 9H3.5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3L11 19V5z" fill="currentColor" fill-opacity="0.11"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2" fill="currentColor" fill-opacity="0.10"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>',
+    download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z" fill="currentColor" fill-opacity="0.10"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg>',
+    bookPlus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z" fill="currentColor" fill-opacity="0.09"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19"/><path d="M12 7.5v5M9.5 10h5"/></svg>',
     save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3h9.4a1.5 1.5 0 0 1 1.06.44l2.6 2.6a1.5 1.5 0 0 1 .44 1.06V19.5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 5 19.5z"/><path d="M8.5 3v5h6.5V3"/><path d="M8.5 21v-6.5h7V21"/></svg>',
-    note: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8A2.5 2.5 0 0 1 17.5 16H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z" fill="#D97706" fill-opacity="0.12" stroke="#B45309" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 7v4.5M9.75 9.25h4.5" stroke="#107C41" stroke-width="1.9" stroke-linecap="round"/></svg>',
-    sparkle: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l1.7 5L19 9.7l-5.3 1.7L12 16.5l-1.7-5.1L5 9.7 10.3 8z" fill="#D97706" fill-opacity="0.18" stroke="#D97706" stroke-width="1.65" stroke-linejoin="round"/></svg>',
+    note: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8A2.5 2.5 0 0 1 17.5 16H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z" fill="currentColor" fill-opacity="0.10"/><path d="M12 7v4.5M9.75 9.25h4.5"/></svg>',
+    sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.7 5L19 9.7l-5.3 1.7L12 16.5l-1.7-5.1L5 9.7 10.3 8z" fill="currentColor" fill-opacity="0.14"/></svg>',
   };
 
   // ---------- Basic DOM & String Utilities ----------
@@ -2566,7 +2566,7 @@
       void openPassagePicker(d, cleanStudent, redraw);
     }, '选择晨读篇目', '选篇');
 
-    actions.append(bundleBtn, histBtn, pickBtn);
+    actions.append(histBtn, bundleBtn, pickBtn);
     bar.append(actions);
     vq.append(bar);
 
@@ -2581,7 +2581,7 @@
         const empty = make('div', 'mr-pane-empty');
         empty.append(
           make('span', 'mr-pane-empty-txt', '今日暂未安排晨读'),
-          makeBtn('mr-btn pri sm mr-empty-pick', '选择今日篇目', () => void openPassagePicker(d, cleanStudent, redraw))
+          makeIconBtn('pri mr-empty-pick', SVG.plus, () => void openPassagePicker(d, cleanStudent, redraw), '选择今日篇目', '选择今日晨读篇目')
         );
         container.append(empty);
         return;
@@ -3268,8 +3268,9 @@
 
       /* Inside student card 晨读 pane (flush 0px right-edge alignment matching .vq-ready:not(.vq-done)) */
       .mr-pane{width:100%;margin-top:2px;padding:0;box-sizing:border-box}
-      .mr-pane-empty{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 0 2px 0;border:0;border-top:1px solid var(--line,rgba(0,0,0,.07));border-radius:0;background:transparent;box-sizing:border-box}
-      .mr-pane-empty-txt{font-size:13px;color:var(--muted,#6e6e73)}
+      .mr-pane-empty{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:6px;padding:9px 9px 9px 12px;border:1px dashed var(--line-strong,rgba(15,35,65,.14));border-radius:12px;background:color-mix(in srgb,var(--code-bg,#f5f5f7) 52%,transparent);box-sizing:border-box}
+      .mr-pane-empty-txt{font-size:12.5px;color:var(--muted,#6e6e73)}
+      .mr-pane-empty .mr-empty-pick.fb-icon-btn{width:28px!important;min-width:28px!important;height:28px!important;min-height:28px!important;border-radius:999px!important}
       .mr-rows{display:flex;flex-direction:column;gap:0;width:100%;margin:0;padding:0;box-sizing:border-box}
       .mr-row,.mr-item-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:10px 0 2px 0;border:0;border-top:1px solid var(--line,rgba(0,0,0,.07));border-radius:0;background:transparent;box-shadow:none;box-sizing:border-box}
       .mr-row+.mr-row,.mr-item-row+.mr-item-row{margin-top:8px}

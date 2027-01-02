@@ -10,51 +10,55 @@
   let isDragSelectingWords = false;
   const isMultiBatchPhase = p => p === '补充' || p === '错词';
   const SVG_ICON = {
-    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#0F6CBD" fill-opacity=".10" stroke="none"/><path d="M12 5v14M5 12h14"/></svg>',
-    import: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="15" width="16" height="5" rx="1.8" fill="#0F6CBD" fill-opacity=".14" stroke="none"/><path d="M12 3.5v11.5m0 0-4-4m4 4 4-4"/><path d="M4 17v1.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V17"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".09" stroke="none"/><path d="M12 5v14M5 12h14"/></svg>',
+    import: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="15" width="16" height="5" rx="1.8" fill="currentColor" fill-opacity=".10" stroke="none"/><path d="M12 3.5v11.5m0 0-4-4m4 4 4-4"/><path d="M4 17v1.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V17"/></svg>',
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
-    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" fill="#0F6CBD" fill-opacity=".14"/></svg>',
-    paste: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2" fill="#D97706" fill-opacity=".12" stroke="none"/><rect x="8" y="2.5" width="8" height="4" rx="1" fill="#D97706" fill-opacity=".22"/><path d="M16 4.5h2a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2h2"/><path d="M12 10.5v6m-2.5-2.5L12 16.5l2.5-2.5" stroke="#0F6CBD"/></svg>',
-    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2" fill="#0F6CBD" fill-opacity=".12"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>',
-    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#107C41" fill-opacity=".12" stroke="none"/><path d="M6 12.5l4 4L18.5 8"/></svg>',
-    checkAll: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13l4 4L15 8.5" stroke="#107C41"/><path d="M10.5 13l4 4L22 9.5"/></svg>',
-    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4" fill="#0F6CBD" fill-opacity=".15"/><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" fill="currentColor" fill-opacity=".10"/></svg>',
+    paste: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2" fill="currentColor" fill-opacity=".08" stroke="none"/><rect x="8" y="2.5" width="8" height="4" rx="1" fill="currentColor" fill-opacity=".14"/><path d="M16 4.5h2a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2h2"/><path d="M12 10.5v6m-2.5-2.5L12 16.5l2.5-2.5"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2" fill="currentColor" fill-opacity=".09"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#107C41" fill-opacity=".12" stroke="none"/><path d="M6 12.5l4 4L18.5 8"/></svg>',
+    checkAll: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13l4 4L15 8.5"/><path d="M10.5 13l4 4L22 9.5"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4" fill="currentColor" fill-opacity=".12"/><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    usersCheck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="7.5" r="3.5" fill="currentColor" fill-opacity=".14"/><path d="M2.5 19.5v-1.5a3.5 3.5 0 0 1 3.5-3.5h5a3.5 3.5 0 0 1 3.5 3.5v1.5"/><path d="M15.5 11.5l2.2 2.2 4.3-4.4" stroke-width="1.95"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-    sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="#0F6CBD" fill-opacity=".22" stroke="#0F6CBD"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="#D97706" fill-opacity=".28" stroke="#D97706"/></svg>',
-    reparse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="#0F6CBD" fill-opacity=".08" stroke="none"/><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+    sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="currentColor" fill-opacity=".13"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="currentColor" fill-opacity=".18"/></svg>',
+    reparse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="currentColor" fill-opacity=".08" stroke="none"/><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
     undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
-    batch: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="#0F6CBD" fill-opacity=".08" stroke="none"/><path d="M4 6h16M4 12h11M4 18h14"/></svg>',
-    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h12l-1 14H7L6 6z" fill="#D13438" fill-opacity=".12" stroke="none"/><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M18 6l-1 14H7L6 6"/><path d="M10 11v5M14 11v5"/></svg>',
-    folderPlus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#D97706" fill-opacity=".14"/><path d="M12 10.5v5M9.5 13h5" stroke="#107C41"/></svg>',
-    notePlus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8A2.5 2.5 0 0 1 17.5 16H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z" fill="#0F6CBD" fill-opacity=".10"/><path d="M12 7v5M9.5 9.5h5" stroke="#107C41"/></svg>',
-    move: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6l2 2h10v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" fill="#D97706" fill-opacity=".13"/><path d="M12 14h6M15 11l3 3-3 3" stroke="#0F6CBD"/></svg>',
-    organize: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h7M15 7h5M4 17h3M11 17h9"/><circle cx="13" cy="7" r="2" fill="#0F6CBD" fill-opacity=".22"/><circle cx="9" cy="17" r="2" fill="#107C41" fill-opacity=".22"/></svg>',
-    userMove: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="#0F6CBD" fill-opacity=".16"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M15.5 12h5.5m-2.5-2.5L21 12l-2.5 2.5" stroke="#0F6CBD"/></svg>',
-    quizAdd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h6M4 6l1.2 1.2L7 5M4 12l1.2 1.2L7 11"/><path d="M18.5 15.5v5M16 18h5" stroke="#107C41"/></svg>',
-    pick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l1.5 1.5L8.5 4.5M4 12l1.5 1.5L8.5 10.5M4 18l1.5 1.5L8.5 16.5" stroke="#107C41"/><path d="M11 6h9M11 12h9M11 18h9"/></svg>',
-    rec: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.6 4.8L18.5 9.5l-4.9 1.7L12 16l-1.6-4.8-4.9-1.7 4.9-1.7z" fill="#0F6CBD" fill-opacity=".20" stroke="#0F6CBD"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" fill="#D97706" fill-opacity=".25" stroke="#D97706"/></svg>',
-    bookAll: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4L3 8.5 12 13l9-4.5z" fill="#0F6CBD" fill-opacity=".16"/><path d="M3 13l9 4.5 9-4.5"/><path d="M3 17.5L12 22l9-4.5"/></svg>',
-    history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="#0F6CBD" fill-opacity=".09"/><path d="M12 7.5V12l3 2"/></svg>',
+    batch: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="currentColor" fill-opacity=".08" stroke="none"/><path d="M4 6h16M4 12h11M4 18h14"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h12l-1 14H7L6 6z" fill="currentColor" fill-opacity=".08" stroke="none"/><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M18 6l-1 14H7L6 6"/><path d="M10 11v5M14 11v5"/></svg>',
+    folderPlus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="currentColor" fill-opacity=".10"/><path d="M12 10.5v5M9.5 13h5"/></svg>',
+    notePlus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8A2.5 2.5 0 0 1 17.5 16H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z" fill="currentColor" fill-opacity=".09"/><path d="M12 7v5M9.5 9.5h5"/></svg>',
+    move: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6l2 2h10v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" fill="currentColor" fill-opacity=".10"/><path d="M12 14h6M15 11l3 3-3 3"/></svg>',
+    organize: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h7M15 7h5M4 17h3M11 17h9"/><circle cx="13" cy="7" r="2" fill="currentColor" fill-opacity=".16"/><circle cx="9" cy="17" r="2" fill="currentColor" fill-opacity=".16"/></svg>',
+    userMove: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="currentColor" fill-opacity=".12"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M15.5 12h5.5m-2.5-2.5L21 12l-2.5 2.5"/></svg>',
+    quizAdd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h6M4 6l1.2 1.2L7 5M4 12l1.2 1.2L7 11"/><path d="M18.5 15.5v5M16 18h5"/></svg>',
+    quizDispatched: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor" fill-opacity=".14" stroke="none"/><path d="M8 7.2h8M8 11.2h5"/><path d="M8.5 15.8l2.4 2.4 5.2-5.2" stroke-width="2"/></svg>',
+    pick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l1.5 1.5L8.5 4.5M4 12l1.5 1.5L8.5 10.5M4 18l1.5 1.5L8.5 16.5"/><path d="M11 6h9M11 12h9M11 18h9"/></svg>',
+    rec: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.6 4.8L18.5 9.5l-4.9 1.7L12 16l-1.6-4.8-4.9-1.7 4.9-1.7z" fill="currentColor" fill-opacity=".13"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" fill="currentColor" fill-opacity=".18"/></svg>',
+    bookAll: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4L3 8.5 12 13l9-4.5z" fill="currentColor" fill-opacity=".12"/><path d="M3 13l9 4.5 9-4.5"/><path d="M3 17.5L12 22l9-4.5"/></svg>',
+    history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity=".08"/><path d="M12 7.5V12l3 2"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M8.5 6.2c0-.9.98-1.45 1.75-.98l8.6 5.3a1.15 1.15 0 0 1 0 1.96l-8.6 5.3c-.77.47-1.75-.08-1.75-.98V6.2z"/></svg>',
-    retryWrong: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#D13438" fill-opacity=".10" stroke="none"/><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/><path d="M12 8v4.5M12 16h.01" stroke="#D13438"/></svg>',
+    retryWrong: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".08" stroke="none"/><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/><path d="M12 8v4.5M12 16h.01"/></svg>',
     again: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
-    view: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" fill="#0F6CBD" fill-opacity=".10"/><circle cx="12" cy="12" r="2.8" fill="#0F6CBD" fill-opacity=".22"/></svg>',
-    skip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="#D97706" fill-opacity=".10"/><path d="M6.2 6.2l11.6 11.6"/></svg>',
-    dropDraft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="#D13438" fill-opacity=".10"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5" stroke="#D13438"/></svg>',
-    speaker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6.5 9H3.5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3L11 19V5z" fill="#0F6CBD" fill-opacity=".18"/><path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="#0F6CBD"/><path d="M18.8 5.8a9 9 0 0 1 0 12.4"/></svg>',
-    shareLink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" stroke="#0F6CBD"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
-    portalLink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#0F6CBD" fill-opacity=".10"/><path d="M3 12h18"/><path d="M12 3a14.5 14.5 0 0 1 0 18"/><path d="M12 3a14.5 14.5 0 0 0 0 18"/></svg>',
-    library: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v15a2.5 2.5 0 0 0-2.5-2.5H2z" fill="#0F6CBD" fill-opacity=".14"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v15a2.5 2.5 0 0 1 2.5-2.5H22z"/></svg>',
+    view: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" fill="currentColor" fill-opacity=".09"/><circle cx="12" cy="12" r="2.8" fill="currentColor" fill-opacity=".18"/></svg>',
+    skip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity=".08"/><path d="M6.2 6.2l11.6 11.6"/></svg>',
+    dropDraft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity=".08"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/></svg>',
+    speaker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6.5 9H3.5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3L11 19V5z" fill="currentColor" fill-opacity=".12"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.8a9 9 0 0 1 0 12.4"/></svg>',
+    shareLink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+    portalLink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".08"/><path d="M3 12h18"/><path d="M12 3a14.5 14.5 0 0 1 0 18"/><path d="M12 3a14.5 14.5 0 0 0 0 18"/></svg>',
+    library: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v15a2.5 2.5 0 0 0-2.5-2.5H2z" fill="currentColor" fill-opacity=".10"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v15a2.5 2.5 0 0 1 2.5-2.5H22z"/></svg>',
     chevronDown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
-    copyEn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7.5h5.2M4.5 12h4.2M4.5 16.5h5.2M4.5 7.5v9"/><path d="M13.3 16.5v-9l6.2 9v-9" stroke="#0F6CBD"/></svg>',
-    copyZh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="7.5" rx="1.5" fill="#107C41" fill-opacity=".14"/><path d="M12 4.5v15"/></svg>',
-    hideEn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 17.5L12 6.2l4.8 11.3M8.9 13.8h6.2" opacity=".42"/><path d="M4.5 4.5l15 15" stroke="#D13438"/></svg>',
-    hideZh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.8v2.4M6 7.2h12M15.4 7.2c-.9 4.2-3.9 7.6-8.4 9.9M8.6 7.2c1.2 3.7 4.2 7.1 8.6 9.7" opacity=".42"/><path d="M4.5 4.5l15 15" stroke="#D13438"/></svg>',
-    saveDraft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.5h10.5l3.5 3.5v11a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-13.5a1 1 0 0 1 1-1z" fill="#0F6CBD" fill-opacity=".12"/><path d="M8.5 4.5v4.5h6V4.5"/><path d="M8 20v-5.5h8V20" fill="#0F6CBD" fill-opacity=".18"/></svg>',
-    download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4" stroke="#0F6CBD"/><path d="M5 19h14"/></svg>',
+    copyEn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7.5h5.2M4.5 12h4.2M4.5 16.5h5.2M4.5 7.5v9"/><path d="M13.3 16.5v-9l6.2 9v-9"/></svg>',
+    copyZh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="7.5" rx="1.5" fill="currentColor" fill-opacity=".10"/><path d="M12 4.5v15"/></svg>',
+    hideEn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 17.5L12 6.2l4.8 11.3M8.9 13.8h6.2" opacity=".42"/><path d="M4.5 4.5l15 15"/></svg>',
+    hideZh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.8v2.4M6 7.2h12M15.4 7.2c-.9 4.2-3.9 7.6-8.4 9.9M8.6 7.2c1.2 3.7 4.2 7.1 8.6 9.7" opacity=".42"/><path d="M4.5 4.5l15 15"/></svg>',
+    saveDraft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.5h10.5l3.5 3.5v11a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-13.5a1 1 0 0 1 1-1z" fill="currentColor" fill-opacity=".10"/><path d="M8.5 4.5v4.5h6V4.5"/><path d="M8 20v-5.5h8V20" fill="currentColor" fill-opacity=".14"/></svg>',
+    download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4"/><path d="M5 19h14"/></svg>',
     expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H5a1 1 0 0 0-1 1v3m12-4h3a1 1 0 0 1 1 1v3M4 16v3a1 1 0 0 0 1 1h3m12-4v3a1 1 0 0 1-1 1h-3"/></svg>',
-    image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="#0F6CBD" fill-opacity=".10"/><circle cx="9" cy="10" r="1.5" fill="#D97706" fill-opacity=".35" stroke="#D97706"/><path d="M20.5 15.5l-4.5-4.5-6.5 6.5" stroke="#107C41"/></svg>',
-    shuffle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3" stroke="#0F6CBD"/><path d="M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>',
+    image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="currentColor" fill-opacity=".09"/><circle cx="9" cy="10" r="1.5" fill="currentColor" fill-opacity=".24"/><path d="M20.5 15.5l-4.5-4.5-6.5 6.5"/></svg>',
+    shuffle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3"/><path d="M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>',
+    pickWrong: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".09"/><path d="M9.4 9.4l5.2 5.2M14.6 9.4l-5.2 5.2"/></svg>',
+    sortQuizTime: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.2" cy="12" r="6.4" fill="currentColor" fill-opacity=".09"/><path d="M9.2 8.7V12l2.3 1.5"/><path d="M19 6v12m0 0l-2.6-2.6M19 18l2.6-2.6"/></svg>',
   };
   const iconBtn = (cls, svg, onclick, label, tip) => {
     const b = make('button', ('wayon-icon-btn fb-icon-btn ' + (cls || '')).trim());
@@ -65,6 +69,79 @@
     const t = tip || label || '';
     if (t) { b.dataset.tip = t; b.title = t; }
     return b;
+  };
+  const DISPATCHED_LESSONS_KEY = 'wayon-dispatched-lessons-v1';
+  const dispatchedLessonIds = (() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(DISPATCHED_LESSONS_KEY) || '[]');
+      return new Set(Array.isArray(raw) ? raw.map(x => String(x || '').trim()).filter(Boolean) : []);
+    } catch {
+      return new Set();
+    }
+  })();
+  const areLessonsDispatched = ids => {
+    const cleanIds = (Array.isArray(ids) ? ids : [ids]).map(x => String(x || '').trim()).filter(Boolean);
+    if (!cleanIds.length) return false;
+    if (cleanIds.some(id => dispatchedLessonIds.has(id))) return true;
+    try {
+      if (typeof listCache !== 'undefined' && listCache?.size) {
+        const idSet = new Set(cleanIds);
+        for (const entry of listCache.values()) {
+          if (!entry || typeof entry !== 'object') continue;
+          for (const ph of ['课前', '课后', '补充', '错词']) {
+            const arr = entry[ph];
+            if (Array.isArray(arr) && arr.some(it => it?.lesson_id && idSet.has(String(it.lesson_id)))) return true;
+          }
+        }
+      }
+    } catch {}
+    return false;
+  };
+  const applyDispatchBtnVisual = (btnEl, dispatched, wordCount = 0, customPendingTip = '', customDoneTip = '') => {
+    if (!btnEl) return;
+    const n = Number(wordCount) || Number(btnEl.dataset?.wordCount) || 0;
+    const pendingTip = customPendingTip || (n > 0 ? ('一键派发本节 ' + n + ' 词到抽背清单') : '一键派发本节生词到抽背清单');
+    const doneTip = customDoneTip || (n > 0 ? ('已派发本节 ' + n + ' 词（点击可再次派发）') : '已派发本节生词（点击可再次派发）');
+    const tip = dispatched ? doneTip : pendingTip;
+    btnEl.classList.toggle('is-dispatched', Boolean(dispatched));
+    if (dispatched) btnEl.classList.remove('is-fresh');
+    btnEl.dataset.dispatched = dispatched ? '1' : '0';
+    btnEl.innerHTML = dispatched ? SVG_ICON.quizDispatched : SVG_ICON.quizAdd;
+    btnEl.dataset.tip = tip;
+    btnEl.title = tip;
+    btnEl.setAttribute('aria-label', tip);
+  };
+  const syncLiveDispatchButtons = () => {
+    if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return;
+    for (const el of document.querySelectorAll('[data-lesson-ids]')) {
+      const ids = String(el.dataset?.lessonIds || '').split(',').filter(Boolean);
+      if (!ids.length) continue;
+      applyDispatchBtnVisual(
+        el,
+        areLessonsDispatched(ids),
+        Number(el.dataset?.wordCount) || 0,
+        el.dataset?.pendingTip || '',
+        el.dataset?.doneTip || ''
+      );
+    }
+  };
+  const markLessonsDispatched = ids => {
+    const cleanIds = (Array.isArray(ids) ? ids : [ids]).map(x => String(x || '').trim()).filter(Boolean);
+    if (!cleanIds.length) return;
+    let changed = false;
+    for (const id of cleanIds) {
+      if (!dispatchedLessonIds.has(id)) {
+        dispatchedLessonIds.add(id);
+        changed = true;
+      }
+    }
+    if (changed) {
+      try {
+        const trimmed = [...dispatchedLessonIds].slice(-500);
+        localStorage.setItem(DISPATCHED_LESSONS_KEY, JSON.stringify(trimmed));
+      } catch {}
+    }
+    syncLiveDispatchButtons();
   };
   const bjDay = (d = new Date()) => new Date((d instanceof Date ? d : new Date(d)).getTime() + 8 * 3600000).toISOString().slice(0, 10);
   const today = () => bjDay();
@@ -4693,11 +4770,14 @@
     .fb-wait{margin-left:auto;font-size:12.5px;color:var(--warning-fg,#9a6700)}.fb-wait:empty{display:none}.fb-done-note{margin-left:auto;font-size:12.5px;color:var(--done-dark,#1f7a3a);font-weight:550}
     .fb-collect-acts{margin-left:auto;display:inline-flex;align-items:center;gap:6px;flex:none}
     .fb-wait:not(:empty)+.fb-collect-acts{margin-left:0}
-    .fb-collect-head>.fb-att-btn{margin-left:auto}
-    .fb-att-btn+.fb-done-note,.fb-collect-acts .fb-done-note{margin-left:0}
+    .fb-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .fb-collect-head>:is(.fb-att-quick-full,.fb-att-btn,.fb-collect-dispatch,.fb-done-note){margin-left:auto}
+    .fb-collect-head>:is(.fb-att-quick-full,.fb-att-btn,.fb-collect-dispatch)~:is(.fb-att-btn,.fb-collect-dispatch,.fb-done-note),
+    .fb-collect-acts .fb-done-note{margin-left:0}
     .fb-group-tag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:var(--code-bg,#f2f2f7);color:var(--fg-secondary,var(--muted));font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.35;white-space:nowrap;flex:none}
-    .fb-att-btn{display:inline-flex;align-items:center;gap:5px;height:30px;min-height:30px;padding:0 10px;border-radius:var(--wayon-r-pill,999px);border:1px solid var(--line);background:var(--apple-surface,var(--card));color:var(--fg);font:600 12px/1 inherit;font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap;flex:none;transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease}
-    .fb-att-btn svg{width:13.5px;height:13.5px;flex:none;pointer-events:none}
+    .fb-att-btn{display:inline-flex;align-items:center;justify-content:center;width:30px;min-width:30px;height:30px;min-height:30px;padding:0;border-radius:999px;border:1px solid var(--line);background:var(--apple-surface,var(--card));color:var(--fg);cursor:pointer;flex:none;transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .12s cubic-bezier(.23,1,.32,1)}
+    .fb-att-btn:active:not(:disabled){transform:scale(.96)}
+    .fb-att-btn svg{width:15px;height:15px;flex:none;pointer-events:none}
     .fb-att-btn.todo{background:var(--warning-bg,#fff7e6);border-color:color-mix(in srgb,var(--warning-fg,#9a6700) 28%,transparent);color:var(--warning-fg,#9a6700)}
     .fb-att-btn.todo:hover{background:color-mix(in srgb,var(--warning-fg,#9a6700) 14%,var(--card))}
     .fb-att-btn.ok{background:var(--done-bg,#edf7ef);border-color:var(--done-border,#cce6d2);color:var(--done-dark,#1f7a3a)}
@@ -5136,10 +5216,10 @@
     .vx-quizov .vx-summary{background:var(--vl-card);border:1px solid var(--vl-line);border-radius:18px;padding:16px}
     .vx-sum-next-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--vl-line)}
     .vx-sum-next-acts{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
-    .vq-empty-cta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;padding:9px 11px;border:1px dashed var(--line-strong,rgba(15,35,65,.14));border-radius:11px;background:color-mix(in srgb,var(--code-bg,#f5f5f7) 48%,transparent)}
-    .vq-empty-cta-txt{font-size:12px;color:var(--muted)}
-    .vq-empty-cta-acts{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
-    .vq-empty-cta .fb-btn{min-height:28px;height:28px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+    .vq-empty-cta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap;margin-top:6px;padding:9px 9px 9px 12px;border:1px dashed var(--line-strong,rgba(15,35,65,.14));border-radius:12px;background:color-mix(in srgb,var(--code-bg,#f5f5f7) 52%,transparent)}
+    .vq-empty-cta-txt{font-size:12.5px;color:var(--muted)}
+    .vq-empty-cta-acts{display:inline-flex;align-items:center;gap:6px;flex:none}
+    .vq-empty-cta .fb-icon-btn{width:28px!important;min-width:28px!important;height:28px!important;min-height:28px!important;border-radius:999px!important}
     @media (pointer:coarse){.vx-quizov .vx-speak{width:38px;height:38px;min-width:38px;min-height:38px}.vx-quizov :is(.vx-ok,.vx-x){width:40px;height:40px}.vx-quizov .vx-q{grid-template-columns:24px minmax(0,1fr) 38px 40px 40px}.vx-quizov .vx-main{min-height:40px}.vx-quizov .vx-why{margin-top:7px}}
     @media(max-width:599px){.vx-quizov .vx-body{padding:12px 12px 20px}.vx-quizov .vx-q{padding:12px 12px;gap:4px 7px;grid-template-columns:22px minmax(0,1fr) 34px 36px 36px}.vx-quizov .vx-main{flex-direction:column;align-items:stretch;gap:6px;min-height:0}.vx-quizov .vx-text{flex:none;width:100%}.vx-quizov .vx-why{margin:0;flex-wrap:wrap}}
     @media(max-width:599px){.vx-quizov .vx-why:not(:empty){display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;margin:4px 0 0}.vx-quizov .vx-why button{padding:0 4px;font-size:11.5px;min-width:0;display:inline-flex;align-items:center;justify-content:center;text-align:center}}
@@ -5642,12 +5722,32 @@
     .vx-picker-box .vx-filters{margin:0;gap:4px;flex-wrap:nowrap;align-items:center}
     .vx-picker-box .vx-filters .fb-btn{min-height:27px;height:27px;padding:0 10px;font-size:12px;border-radius:999px;white-space:nowrap;flex:none}
     .vx-picker-box .vx-filters select.fb-search{min-height:27px!important;height:27px!important;padding:0 10px!important;font-size:12px!important;border-radius:999px!important;flex:none}
-    .vx-quick-picks{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0;padding:0;flex:none}
-    .vx-quick-picks::-webkit-scrollbar{display:none}
+    .vx-quick-picks{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow:visible;margin:0;padding:0;flex:none}
     .vx-quick-pill{flex:none;white-space:nowrap;min-height:26px;height:26px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg-secondary);font:550 11.5px/1 var(--sans);cursor:pointer;font-variant-numeric:tabular-nums;transition:border-color .15s cubic-bezier(.23,1,.32,1),background-color .15s cubic-bezier(.23,1,.32,1),color .15s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}
-    .vx-quick-pill:active:not(:disabled){transform:scale(.97)}
-    .vx-quick-pill.on{background:var(--wayon-ink,#18181b);border-color:var(--wayon-ink,#18181b);color:var(--wayon-ink-fg,#fff)}
-    .vx-quick-pill:disabled{opacity:.4;cursor:default}
+    .vx-quick-pill.is-icon{width:30px;min-width:30px;height:30px;min-height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-color:var(--line-strong,rgba(15,35,65,.15))}
+    .vx-quick-pill.is-icon svg{width:15.5px;height:15.5px;pointer-events:none;flex:none}
+    .vx-quick-pill:active:not(:disabled){transform:scale(.96)}
+    .vx-quick-pill.on{background:var(--w-blue,#0F6CBD);border-color:var(--w-blue,#0F6CBD);color:var(--w-blue-fg,#fff)}
+    .vx-quick-pill.vx-quick-wrong.on{background:var(--bad-dark,#b42318);border-color:var(--bad-dark,#b42318);color:#fff}
+    .vx-quick-pill:disabled{opacity:.38;cursor:default}
+    @media(min-width:760px){
+      .vx-picker-chrome{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:9px 16px}
+      .vx-picker-box .vx-banks{flex:1 0 100%;order:0}
+      .vx-picker-bar,.vx-picker-sub{display:contents}
+      .vx-picker-sub[hidden]{display:none!important}
+      .vx-picker-bar .fb-tabs{order:1;flex:none}
+      .vx-picker-sub-left{order:2;flex:1 1 auto;min-width:0}
+      .vx-picker-search-wrap{order:3;flex:0 0 154px;width:154px;max-width:196px;transition:width .16s cubic-bezier(.23,1,.32,1),flex-basis .16s cubic-bezier(.23,1,.32,1)}
+      .vx-picker-search-wrap:focus-within{flex-basis:192px;width:192px}
+      .vx-picker-search-wrap .fb-search{height:30px!important;min-height:30px!important;border-radius:999px!important;font-size:12.5px!important;padding:0 26px 0 30px!important}
+      .vx-picker-filter-toggle{display:none!important}
+      .vx-quick-picks{order:4;flex:none}
+    }
+    .vx-last-quiz{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:540;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,var(--code-bg,#f3f4f6) 85%,transparent);flex:none}
+    .vx-last-quiz[hidden]{display:none!important}
+    .vx-last-quiz.is-stale,.vx-stage-stale{background:var(--warning-bg,#fff7e6);color:var(--warning-fg,#9a6700);border:1px solid color-mix(in srgb,var(--warning-fg,#9a6700) 24%,transparent);font-weight:620}
+    .vx-stage-stale{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:11px;white-space:nowrap}
+    .vx-rail-item.fb-lesson.is-stale:not(.is-active){background:color-mix(in srgb,var(--warning-bg,#fff8e8) 38%,transparent)}
     /* Split body */
     .vx-picker-main{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:292px minmax(0,1fr);overflow:hidden;background:var(--card)}
     .vx-picker-main.is-flat{grid-template-columns:minmax(0,1fr)}
@@ -5802,14 +5902,19 @@
       body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-share.fb-icon-btn.wayon-icon-btn,
       body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-start.fb-icon-btn.wayon-icon-btn{width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important}
     }
-    .fb-att-quick-full{appearance:none;display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 9px;border:1px solid color-mix(in srgb,var(--w-green,#107C41) 34%,transparent);border-radius:999px;background:color-mix(in srgb,var(--w-green,#107C41) 12%,var(--card,#fff));color:var(--w-green,#107C41);font:620 11.5px/1 var(--sans);cursor:pointer;white-space:nowrap;transition:background-color .14s ease,border-color .14s ease,transform .12s ease}
-    .fb-att-quick-full:hover:not(:disabled){background:color-mix(in srgb,var(--w-green,#107C41) 20%,var(--card,#fff));border-color:var(--w-green,#107C41)}
+    .fb-att-quick-full{appearance:none;display:inline-flex;align-items:center;justify-content:center;width:30px;min-width:30px;height:30px;min-height:30px;padding:0;border:1px solid color-mix(in srgb,var(--w-green,#107C41) 30%,var(--line));border-radius:999px;background:color-mix(in srgb,var(--w-green,#107C41) 10%,var(--card,#fff));color:var(--w-green,#107C41);cursor:pointer;flex:none;transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .12s cubic-bezier(.23,1,.32,1)}
+    .fb-att-quick-full svg{width:15px;height:15px;pointer-events:none}
+    .fb-att-quick-full:hover:not(:disabled){background:color-mix(in srgb,var(--w-green,#107C41) 19%,var(--card,#fff));border-color:var(--w-green,#107C41)}
     .fb-att-quick-full:active:not(:disabled){transform:scale(.96)}
     .fb-att-quick-full:disabled{opacity:.55;cursor:default}
-    .fb-collect-dispatch{appearance:none;display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px;border:1px solid color-mix(in srgb,var(--w-blue,#0F6CBD) 30%,transparent);border-radius:999px;background:color-mix(in srgb,var(--w-blue,#0F6CBD) 10%,var(--card,#fff));color:var(--w-blue,#0F6CBD);font:620 11.5px/1 var(--sans);cursor:pointer;white-space:nowrap;transition:background-color .14s ease,border-color .14s ease,transform .12s ease}
-    .fb-collect-dispatch:hover:not(:disabled){background:color-mix(in srgb,var(--w-blue,#0F6CBD) 18%,var(--card,#fff));border-color:var(--w-blue,#0F6CBD)}
+    .fb-collect-dispatch{appearance:none;display:inline-flex;align-items:center;justify-content:center;width:30px;min-width:30px;height:30px;min-height:30px;padding:0;border:1px solid var(--line-strong,rgba(15,35,65,.15));border-radius:999px;background:var(--card,#fff);color:var(--fg-secondary,#525866);cursor:pointer;flex:none;transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .12s cubic-bezier(.23,1,.32,1)}
+    .fb-collect-dispatch svg{width:15px;height:15px;pointer-events:none}
+    .fb-collect-dispatch:hover:not(:disabled){background:color-mix(in srgb,var(--w-blue,#0F6CBD) 12%,var(--card,#fff));border-color:color-mix(in srgb,var(--w-blue,#0F6CBD) 42%,transparent);color:var(--w-blue,#0F6CBD)}
     .fb-collect-dispatch:active:not(:disabled){transform:scale(.96)}
-    .fb-collect-dispatch.is-fresh{background:var(--w-blue,#0F6CBD);border-color:var(--w-blue,#0F6CBD);color:var(--w-blue-fg,#fff)}
+    .fb-collect-dispatch.is-fresh:not(.is-dispatched){background:color-mix(in srgb,var(--w-blue,#0F6CBD) 13%,var(--card,#fff));border-color:color-mix(in srgb,var(--w-blue,#0F6CBD) 42%,transparent);color:var(--w-blue,#0F6CBD)}
+    .fb-collect-dispatch.is-dispatched,.fb-stage-dispatch.is-dispatched,.fb-vlesson-dispatch.is-dispatched{background:color-mix(in srgb,var(--w-green,#107C41) 14%,var(--card,#fff))!important;border-color:color-mix(in srgb,var(--w-green,#107C41) 42%,transparent)!important;color:var(--w-green,#107C41)!important}
+    .fb-collect-dispatch.is-dispatched:hover:not(:disabled),.fb-stage-dispatch.is-dispatched:hover:not(:disabled),.fb-vlesson-dispatch.is-dispatched:hover:not(:disabled){background:color-mix(in srgb,var(--w-green,#107C41) 22%,var(--card,#fff))!important;border-color:var(--w-green,#107C41)!important;color:var(--w-green,#107C41)!important}
+    .fb-vlesson-dispatch.is-dispatched{opacity:1!important}
     @media (hover:hover) and (pointer:fine){
       .fb-topbar .fb-topbar-right :is(button.fb-icon-btn,a.fb-icon-btn,.ir-icon-btn,.ir-sync-btn){opacity:.78;transition:opacity .16s ease,background-color .16s ease,color .16s ease,box-shadow .16s ease}
       .fb-topbar:has(.fb-student-switcher) .fb-topbar-right button.fb-icon-btn{opacity:1}
@@ -5876,7 +5981,8 @@
       box-shadow:var(--w-shadow,0 3px 10px rgba(15,35,65,0.06));
       backdrop-filter:none;
       -webkit-backdrop-filter:none;
-      padding:8px 12px;
+      min-height:50px;
+      padding:6px 12px;
     }
     /* Vertical 1px group dividers between Ribbon clusters */
     .fb-subj-sep,
@@ -5888,69 +5994,62 @@
       margin:0 4px;
       flex:none;
     }
-    /* Microsoft Word Underline Tabs (zero bulky box fills) */
+    /* Unified Topbar Underline Tabs (#feedback-panel & #library-panel match #subtabs 1:1; inner .vq-tabs stay clean pills with zero protruding bars) */
     #feedback-panel .fb-tabs,
-    #library-panel .fb-tabs,
-    .vq-bar .vq-tabs,
-    .vx-picker-bar .fb-tabs{
+    #library-panel .fb-tabs{
       background:transparent!important;
       border:0!important;
-      border-bottom:1px solid var(--w-divider,#DCE2EC)!important;
       border-radius:0!important;
       padding:0!important;
-      gap:16px!important;
+      gap:4px!important;
       box-shadow:none!important;
     }
     #feedback-panel .fb-tabs button,
-    #library-panel .fb-tabs button,
-    .vq-bar .vq-tabs button,
-    .vx-picker-bar .fb-tabs button{
+    #library-panel .fb-tabs button{
       position:relative;
       background:transparent!important;
       border:0!important;
-      border-radius:0!important;
+      border-radius:6px 6px 0 0!important;
       box-shadow:none!important;
-      padding:0 2px 6px!important;
-      min-height:32px;
-      height:32px;
+      padding:0 12px!important;
+      min-height:36px;
+      height:36px;
       color:#4B5563;
       font-weight:500;
-      transition:color .14s ease,transform .1s ease;
+      transition:color .14s ease,background-color .14s ease,transform .1s ease;
     }
     #feedback-panel .fb-tabs button:hover,
-    #library-panel .fb-tabs button:hover,
-    .vq-bar .vq-tabs button:hover,
-    .vx-picker-bar .fb-tabs button:hover{
+    #library-panel .fb-tabs button:hover{
       color:var(--w-ink,#111827);
     }
     #feedback-panel .fb-tabs button.on,
-    #library-panel .fb-tabs button.on,
-    .vq-bar .vq-tabs button.on,
-    .vx-picker-bar .fb-tabs button.on{
+    #library-panel .fb-tabs button.on{
       color:var(--w-ink,#111827)!important;
       font-weight:700!important;
       background:transparent!important;
       box-shadow:none!important;
     }
     #feedback-panel .fb-tabs button.on::after,
-    #library-panel .fb-tabs button.on::after,
-    .vq-bar .vq-tabs button.on::after,
-    .vx-picker-bar .fb-tabs button.on::after{
+    #library-panel .fb-tabs button.on::after{
       content:'';
       position:absolute;
-      left:0;
-      right:0;
-      bottom:-1px;
+      left:8px;
+      right:8px;
+      bottom:0;
       height:2.5px;
-      border-radius:999px;
+      border-radius:2px 2px 0 0;
       background:var(--w-underline,#185ABD);
     }
-    body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs button.on::after{
+    .vq-bar .vq-tabs button::after,
+    .vq-bar .vq-tabs button.on::after,
+    .vx-picker-bar .fb-tabs button::after,
+    .vx-picker-bar .fb-tabs button.on::after{
       content:none!important;
       display:none!important;
     }
     /* Sub-tabs underline alignment */
     .fb-vocab-filters .fb-btn.on::after{
+      bottom:0;
       height:2.5px;
       border-radius:999px;
       background:var(--w-underline,#185ABD);
@@ -5960,11 +6059,6 @@
       border-color:var(--w-blue,#0F6CBD);
       color:var(--w-blue-fg,#FFFFFF);
     }
-    /* Preserve quiz pending/done semantic cues without boxy fills */
-    .vq-bar .vq-tabs button[data-quiz-state="pending"]{color:var(--w-danger,#D13438)!important;background:transparent!important}
-    .vq-bar .vq-tabs button[data-quiz-state="done"]{color:var(--w-green,#107C41)!important;background:transparent!important}
-    .vq-bar .vq-tabs button.on[data-quiz-state="pending"]::after{background:var(--w-danger,#D13438)}
-    .vq-bar .vq-tabs button.on[data-quiz-state="done"]::after{background:var(--w-green,#107C41)}
     /* Word Blue primary buttons, active tint, emerald & danger */
     #feedback-panel .fb-btn.pri,
     #library-panel .fb-btn.pri,
@@ -6080,8 +6174,7 @@
     .ux-plan-quiz .vx-row:hover{
       background:var(--w-tint,#EBF3FC);
     }
-    .fb-entry.fb-lesson:nth-child(odd){background:var(--w-zebra,#F7F9FC)}
-    .fb-entry.fb-lesson:nth-child(even){background:var(--w-ribbon,#FFFFFF)}
+    .fb-entry.fb-lesson{background:var(--w-ribbon,#FFFFFF)}
     .fb-entry.fb-lesson:hover{background:var(--w-tint,#EBF3FC)}
     /* Dark mode harmony for Word Fluent 2 tokens — dual-mode (explicit data-theme="dark" + system prefers-color-scheme:dark) */
     :root[data-theme="dark"] #feedback-panel,
@@ -6136,7 +6229,7 @@
     :root[data-theme="dark"] .fb-vocab-list .vx-row:nth-child(odd),
     :root[data-theme="dark"] .vq-items .vx-row:nth-child(odd),
     :root[data-theme="dark"] .ux-plan-quiz .vx-row:nth-child(odd),
-    :root[data-theme="dark"] .fb-entry.fb-lesson:nth-child(odd){
+    :root[data-theme="dark"] .fb-entry.fb-lesson[data-never-zebra]{
       background:var(--w-zebra,rgba(255,255,255,0.035));
     }
     :root[data-theme="dark"] .fb-vocab-list .vx-row:nth-child(even),
@@ -6235,7 +6328,7 @@
       :root:not([data-theme="light"]) .fb-vocab-list .vx-row:nth-child(odd),
       :root:not([data-theme="light"]) .vq-items .vx-row:nth-child(odd),
       :root:not([data-theme="light"]) .ux-plan-quiz .vx-row:nth-child(odd),
-      :root:not([data-theme="light"]) .fb-entry.fb-lesson:nth-child(odd){
+      :root:not([data-theme="light"]) .fb-entry.fb-lesson[data-never-zebra]{
         background:var(--w-zebra,rgba(255,255,255,0.035));
       }
       :root:not([data-theme="light"]) .fb-vocab-list .vx-row:nth-child(even),
@@ -7727,17 +7820,17 @@
     b.type = 'button';
     b.setAttribute('aria-expanded', 'false');
     if (!attCheck) {
-      const ico = make('span', '');
-      ico.innerHTML = SVG_ICON.users;
-      b.append(ico, document.createTextNode('核实人数'));
+      b.innerHTML = SVG_ICON.users;
+      b.append(make('span', 'fb-sr-only', '核实人数'));
       b.setAttribute('aria-label', `核实班课人数（排课 1对${scheduledCount}）`);
-      b.dataset.tip = b.title = `班课 1对${scheduledCount} · 点击核实实到人数并同步教务课时`;
+      b.dataset.tip = b.title = `核实人数 · 班课 1对${scheduledCount}（点击核实实到人数并同步教务课时）`;
     } else {
       const actual = Math.max(0, Math.round(Number(attCheck.actual_count ?? scheduledCount)));
       const absent = Array.isArray(attCheck.absent) ? attCheck.absent : [];
       const full = actual === scheduledCount && absent.length === 0;
       const label = full ? `✓ 实到 ${actual}人` : `✓ 实到 ${actual}/${scheduledCount}人`;
-      b.append(document.createTextNode(label));
+      b.innerHTML = SVG_ICON.usersCheck;
+      b.append(make('span', 'fb-sr-only', label));
       const tipParts = [`已核实实到 ${actual}/${scheduledCount} 人`];
       if (Array.isArray(attCheck.present) && attCheck.present.length) tipParts.push(`到课：${attCheck.present.join('、')}`);
       if (absent.length) tipParts.push(`缺席：${absent.join('、')}`);
@@ -7762,8 +7855,10 @@
     const ym = dayIso.slice(0, 7);
     const slotKey = normalizeSlotKey(info.slotKey || info.slot_key || makeScheduleSlotKey(info));
     const roster = sessionRoster(info);
-    const b = make('button', 'fb-att-quick-full', '✓ 全到');
+    const b = make('button', 'wayon-icon-btn fb-icon-btn fb-att-quick-full');
     b.type = 'button';
+    b.innerHTML = SVG_ICON.checkAll;
+    b.append(make('span', 'fb-sr-only', '✓ 全到'));
     b.setAttribute('aria-label', `一键确认全到（${scheduledCount}人）`);
     b.dataset.tip = b.title = `一键确认 1对${scheduledCount} 全员到齐并同步教务课时`;
     b.onclick = async e => {
@@ -8205,12 +8300,13 @@
         () => { if (!card.open) { openedByAtt = true; card.open = true; } },
         () => { if (openedByAtt) { openedByAtt = false; card.open = false; } }
       );
-      const isFreshSaved = Boolean(lastSavedFeedbackLessonId && s.done.some(l => l.id === lastSavedFeedbackLessonId));
-      const dispatchPill = make('button', 'fb-collect-dispatch' + (isFreshSaved ? ' is-fresh' : ''), '');
+      const doneLessonIds = s.done.map(l => String(l?.id || '').trim()).filter(Boolean);
+      const isFreshSaved = Boolean(lastSavedFeedbackLessonId && doneLessonIds.includes(String(lastSavedFeedbackLessonId)));
+      const dispatchPill = make('button', 'wayon-icon-btn fb-icon-btn fb-collect-dispatch' + (isFreshSaved ? ' is-fresh' : ''), '');
       dispatchPill.type = 'button';
       dispatchPill.hidden = true;
-      dispatchPill.dataset.tip = '一键派发本节生词到抽背清单';
-      dispatchPill.title = dispatchPill.dataset.tip;
+      dispatchPill.dataset.lessonIds = doneLessonIds.join(',');
+      applyDispatchBtnVisual(dispatchPill, areLessonsDispatched(doneLessonIds), 0);
       let cachedCollectWords = [];
       dispatchPill.onclick = async e => {
         e.preventDefault();
@@ -8229,7 +8325,13 @@
           } catch {}
         }
         if (!dispatchRows.length) { flash('本节暂无可派发的生词'); return; }
-        void openAddToTodayQuizModal(formatGroupDisplay(s.learner), s.learner, dispatchRows, {lessonLabel: label, lessonObj: primaryLesson});
+        void openAddToTodayQuizModal(formatGroupDisplay(s.learner), s.learner, dispatchRows, {
+          lessonLabel: label,
+          lessonObj: primaryLesson,
+          onDispatched: () => {
+            applyDispatchBtnVisual(dispatchPill, true, Number(dispatchPill.dataset.wordCount) || dispatchRows.length);
+          },
+        });
       };
       sum.append(timeCol(), headLine([...(quickFullBtn ? [quickFullBtn] : []), ...(attBtn ? [attBtn] : []), dispatchPill, words, make('span', 'fb-chev', '')]));
       card.append(sum);
@@ -8242,9 +8344,9 @@
           const n = ls.reduce((k, w) => k + w.length, 0);
           words.lastChild.textContent = ' ' + curNoLabel + (mountOnly ? ('已挂载' + (n ? ' · ' + n + ' 词' : ' · 待补反馈')) : (n + ' 词'));
           cachedCollectWords = [];
+          dispatchPill.dataset.wordCount = String(n);
           if (n > 0) {
-            dispatchPill.textContent = '派发本节 ' + n + ' 词 →';
-            dispatchPill.setAttribute('aria-label', '派发本节 ' + n + ' 词');
+            applyDispatchBtnVisual(dispatchPill, areLessonsDispatched(doneLessonIds), n);
             dispatchPill.hidden = false;
           } else {
             dispatchPill.hidden = true;
@@ -10412,6 +10514,13 @@
           return;
         }
 
+        const dispatchedIds = [
+          srcLesson?.id,
+          ...selectedRows.map(r => r?.lesson_id),
+          ...stagedItems.map(it => it?.lesson_id),
+        ];
+        markLessonsDispatched(dispatchedIds);
+        try { opts.onDispatched?.({added: totalAddedAcrossDays, alreadyPresent: alreadyPresentCount, days: [...succeededDays]}); } catch {}
         o.close();
         const namesLabel = targets.map(t => t.name).join('、');
         const syncNote = syncedBankCount ? '，已同步写入词库' : '';
@@ -12466,14 +12575,8 @@
         };
         if (!isSpecialMountView && subjectRows.length > 1) {
           const sampleScope = vocabDetailSubject || '全部';
-          const sampleBtn = make('button', 'fb-btn fb-stage-sample');
-          sampleBtn.type = 'button';
-          sampleBtn.innerHTML = SVG_ICON.shuffle;
-          sampleBtn.append(make('span', '', '随机抽词'));
-          const sampleTip = '从整个' + sampleScope + '词库（' + subjectRows.length + ' 词）随机抽选指定数量单词去抽背';
-          sampleBtn.title = sampleTip;
-          sampleBtn.dataset.tip = sampleTip;
-          sampleBtn.onclick = e => {
+          const sampleTip = '随机抽词 · 从' + sampleScope + '词库（' + subjectRows.length + ' 词）随机抽选指定数量单词';
+          const sampleBtn = iconBtn('fb-stage-sample', SVG_ICON.shuffle, e => {
             e?.preventDefault?.(); e?.stopPropagation?.();
             openVocabSampleModal(group.display, group.primary, subjectRows, {
               subjectLabel: vocabDetailSubject || '',
@@ -12487,18 +12590,26 @@
                 flash('已选中随机抽取的 ' + pickedRows.length + ' 词（可复制表格图 / 生成发音链接 / 派发抽背）');
               },
             });
-          };
+          }, '随机抽词', sampleTip);
           acts.append(sampleBtn);
         }
         if (showWordActs && words.length > 0) {
-          const dispBtn = make('button', 'fb-btn pri fb-stage-dispatch');
-          dispBtn.type = 'button';
-          dispBtn.innerHTML = SVG_ICON.quizAdd;
-          dispBtn.append(make('span', '', '派发抽背'));
-          dispBtn.onclick = e => {
+          const stageLessonIds = lessonObj?.id ? [String(lessonObj.id)] : [...new Set(words.map(r => String(r?.lesson_id || '').trim()).filter(Boolean))];
+          const dispBtn = iconBtn('pri fb-stage-dispatch', SVG_ICON.quizAdd, e => {
             e?.preventDefault?.(); e?.stopPropagation?.();
-            void openAddToTodayQuizModal(group.display, group.primary, getTargets(), {lessonLabel, lessonObj});
-          };
+            void openAddToTodayQuizModal(group.display, group.primary, getTargets(), {
+              lessonLabel,
+              lessonObj,
+              onDispatched: () => applyDispatchBtnVisual(dispBtn, true, words.length, '派发本节单词到抽背清单', '已派发本节单词（点击可再次派发）'),
+            });
+          }, '派发抽背', '派发本节单词到抽背清单');
+          if (stageLessonIds.length) {
+            dispBtn.dataset.lessonIds = stageLessonIds.join(',');
+            dispBtn.dataset.wordCount = String(words.length);
+            dispBtn.dataset.pendingTip = '派发本节 ' + words.length + ' 词到抽背清单';
+            dispBtn.dataset.doneTip = '已派发本节 ' + words.length + ' 词（点击可再次派发）';
+            applyDispatchBtnVisual(dispBtn, areLessonsDispatched(stageLessonIds), words.length, dispBtn.dataset.pendingTip, dispBtn.dataset.doneTip);
+          }
           const stageIsTableImg = Boolean(isSatLesson || isTableImageVocabRows(words, lessonById));
           const stageCopyTip = stageIsTableImg ? '复制表格图（可直接粘贴发微信）' : '复制本节词表';
           const copyBtn = iconBtn('fb-stage-copy', SVG_ICON.copy, async e => {
@@ -12765,11 +12876,21 @@
             if (ok) { copyLessonBtn.dataset.copied = '1'; setTimeout(() => { delete copyLessonBtn.dataset.copied; }, 1600); }
             flash(ok ? '已复制 ' + orderedRows.length + ' 词' : '复制失败', !ok);
           }, vlessonCopyTip, vlessonCopyTip);
+          const bucketLessonIds = (b.lessons || []).map(l => String(l?.id || '').trim()).filter(Boolean);
           const dispatchBtn = iconBtn('fb-vlesson-dispatch', SVG_ICON.quizAdd, e => {
             e?.preventDefault?.(); e?.stopPropagation?.();
             const pickedInLesson = lRows.filter(r => selectedIds.has(r.id));
-            void openAddToTodayQuizModal(group.display, group.primary, pickedInLesson.length ? pickedInLesson : lRows, {lessonLabel, lessonObj: b.lessonObj});
+            void openAddToTodayQuizModal(group.display, group.primary, pickedInLesson.length ? pickedInLesson : lRows, {
+              lessonLabel,
+              lessonObj: b.lessonObj,
+              onDispatched: () => applyDispatchBtnVisual(dispatchBtn, true, lRows.length),
+            });
           }, '派发本节单词给任意同学', '派发给学生');
+          if (bucketLessonIds.length) {
+            dispatchBtn.dataset.lessonIds = bucketLessonIds.join(',');
+            dispatchBtn.dataset.wordCount = String(lRows.length);
+            applyDispatchBtnVisual(dispatchBtn, areLessonsDispatched(bucketLessonIds), lRows.length);
+          }
           tags.append(copyLessonBtn, dispatchBtn);
         } else if (hasMounts) {
           const mSt = mountStatusBadge(lMounts);
@@ -14986,9 +15107,54 @@
     }
     if (isMountPhase && hasMountSurface) {
       ensureLessonMountsStyles();
+      const openMountPickerTop = () => {
+        if (typeof globalThis.wayonDailyMounts?.openPicker === 'function') {
+          globalThis.wayonDailyMounts.openPicker({
+            student,
+            day,
+            client: client(),
+            mode,
+            getOwnerId: () => activeOwner,
+            flash,
+            getLessons: matchStudentLessons,
+            getLessonMounts: async (force = false) => {
+              try {
+                if (!index) await lessonIndex().catch(() => []);
+                return await loadAllLessonMounts(force);
+              } catch {
+                return mode === 'preview' ? (preview?.mounts || []) : [];
+              }
+            },
+            onMounted: () => { void fillLists(vq, student); },
+            onMorningAssigned: () => {
+              decorateQuiz();
+              syncExtraQuizCards();
+              void fillLists(vq, student);
+            },
+          });
+          return;
+        }
+        flash('挂载选择器加载中，请稍候重试', true);
+      };
       const mountActions = make('div', 'vq-actions');
+      const mountBundleBtn = iconBtn(
+        'vq-bundle-share',
+        SVG_ICON.portalLink,
+        () => shareDailyBundleForStudent(student, day, listsLoadFailed ? null : lists, mountBundleBtn),
+        '复制学生常驻链接',
+        '复制学生常驻链接（收藏后每天刷新自动更新）'
+      );
+      const mountAddTopBtn = iconBtn(
+        'pri vq-pick vq-mount-top-add vq-mount-add-btn is-icon vq-primary-add',
+        SVG_ICON.plus,
+        openMountPickerTop,
+        '选择挂载任务',
+        '从资料库选择挂载任务'
+      );
+      mountActions.append(mountBundleBtn, mountAddTopBtn);
       if (embedHeadActs) {
         embedHeadActs.textContent = '';
+        embedHeadActs.append(mountActions);
         bar.append(tabs);
       } else {
         bar.append(tabs, mountActions);
@@ -14999,6 +15165,7 @@
         void dmApi.renderMountPane(pane, {
           student,
           day,
+          hideHeader: true,
           client: client(),
           mode,
           getOwnerId: () => activeOwner,
@@ -15063,30 +15230,12 @@
           flash('挂载选择器加载中，请稍候重试', true);
         };
 
-        const headRow = make('div', 'vq-mount-head');
-        const metaText = studentMounts.length ? (studentMounts.length + ' 项挂载') : '暂无挂载';
-        headRow.append(make('span', 'vq-mount-meta', metaText));
-        const headActs = make('div', 'vq-mount-head-acts');
-        const addMountBtn = make('button', 'fb-btn vq-mount-add-btn is-icon');
-        addMountBtn.type = 'button';
-        addMountBtn.innerHTML = SVG_ICON.plus;
-        addMountBtn.setAttribute('aria-label', '选择挂载任务');
-        addMountBtn.dataset.tip = '从资料库选择挂载任务';
-        addMountBtn.title = '从资料库选择挂载任务';
-        addMountBtn.onclick = openPick;
-        headActs.append(addMountBtn);
-        headRow.append(headActs);
-        pane.append(headRow);
-
         if (!studentMounts.length) {
-          const empty = make('div', 'vq-mount-empty');
-          empty.append(make('span', '', '当天暂无挂载任务，可从资料库选择。'));
-          const emptyBtn = make('button', 'fb-btn pri vq-mount-add-btn');
-          emptyBtn.type = 'button';
-          emptyBtn.innerHTML = SVG_ICON.plus;
-          emptyBtn.append(make('span', '', '选择任务'));
-          emptyBtn.onclick = openPick;
-          empty.append(emptyBtn);
+          const empty = make('div', 'vq-mount-empty vq-empty-cta');
+          empty.append(make('span', 'vq-empty-cta-txt', '今日暂未安排挂载任务'));
+          const emptyActs = make('div', 'vq-empty-cta-acts');
+          emptyActs.append(iconBtn('pri vq-mount-add-btn', SVG_ICON.plus, openPick, '选择挂载任务', '从资料库选择挂载任务'));
+          empty.append(emptyActs);
           pane.append(empty);
           return;
         }
@@ -15129,11 +15278,8 @@
           main.append(chips, tRow);
 
           const acts = make('div', 'vq-mount-card-acts');
-          const startBtn = make('button', 'fb-btn pri vq-mount-start-btn');
-          startBtn.type = 'button';
-          startBtn.innerHTML = m.mount_type === 'sentence_build' ? SVG_ICON.play : SVG_ICON.check;
-          startBtn.append(make('span', '', m.mount_type === 'sentence_build' ? '开始抽背' : '核查'));
-          startBtn.onclick = () => {
+          const startTip = m.mount_type === 'sentence_build' ? '开始抽背' : '核查背诵情况';
+          const startBtn = iconBtn('pri vq-mount-start-btn', m.mount_type === 'sentence_build' ? SVG_ICON.play : SVG_ICON.check, () => {
             ensureLessonMountsInit();
             if (typeof globalThis.wayonLessonMounts?.openAssessmentModal === 'function') {
               globalThis.wayonLessonMounts.openAssessmentModal(m, targetLesson, {
@@ -15146,12 +15292,8 @@
             } else {
               flash('挂载考察组件加载中，请稍候重试', true);
             }
-          };
-          const cardBtn = make('button', 'fb-btn vq-mount-card-btn');
-          cardBtn.type = 'button';
-          cardBtn.innerHTML = SVG_ICON.image;
-          cardBtn.append(make('span', '', '战报卡'));
-          cardBtn.onclick = async () => {
+          }, startTip, startTip);
+          const cardBtn = iconBtn('vq-mount-card-btn', SVG_ICON.image, async () => {
             ensureLessonMountsInit();
             const apiObj = globalThis.wayonLessonMounts;
             if (typeof apiObj?.openBattleCardModal !== 'function') {
@@ -15178,7 +15320,7 @@
               fixedNo: b.hasFixed ? b.fixedNo : null,
               lessonCode: m.lesson_code || b.code || '',
             });
-          };
+          }, '战报卡', '查看战报卡');
           acts.append(startBtn, cardBtn);
           row.append(main, acts);
           card.append(row);
@@ -15252,7 +15394,6 @@
       '复制学生常驻链接',
       '复制学生常驻链接（收藏后每天刷新自动更新）'
     );
-    actions.append(bundleShareBtn);
     const prevShownInMulti = (phase === '补充' && previousResult?.value && suppCompleted.some(r => sessionKey(r) === sessionKey(previousResult.value)))
       || (phase === '错词' && previousResult?.value && wrongCompleted.some(r => sessionKey(r) === sessionKey(previousResult.value)));
     if (previousResult && !(isMultiBatchPhase(phase) ? prevShownInMulti : doneNow)) {
@@ -15312,12 +15453,13 @@
       allActionBtn = allBtn;
       actions.append(allBtn);
     }
-    if (phase === '错词') {
+    if (phase === '错词' && (hasPendingWrong || wrongCompleted.length > 0 || wrongPanelOpen.has(wrongPanelKey))) {
       const tip = isWrongPanelOpen ? '收起错词编辑' : '展开错词筛选与编辑';
       wrongToggleBtn = iconBtn('vq-wrong-toggle' + (isWrongPanelOpen ? ' is-open' : ''), SVG_ICON.chevronDown, toggleWrongPanel, tip, tip);
       wrongToggleBtn.setAttribute('aria-expanded', String(isWrongPanelOpen));
       actions.append(wrongToggleBtn);
     }
+    actions.append(bundleShareBtn);
     const primaryPickBtn = iconBtn(
       phase === '错词' ? 'pri vq-pick vq-wrong-pick vq-primary-add' : 'pri vq-pick vq-primary-add',
       SVG_ICON.plus,
@@ -16083,17 +16225,11 @@
       emptyGuide.append(make('span', 'vq-empty-cta-txt', phase === '课前' ? '暂无课前词单' : '暂无课后词单'));
       const ctaActs = make('div', 'vq-empty-cta-acts');
       if (phase === '课前' && recActionBtn) {
-        const quickRec = btnSpan('fb-btn', '✨ 一键推荐', () => recActionBtn.onclick?.());
-        quickRec.title = '一键推荐上节课生词与历史错词';
-        ctaActs.append(quickRec);
+        ctaActs.append(iconBtn('vq-empty-rec', SVG_ICON.rec, () => recActionBtn.onclick?.(), '一键推荐生词', '一键推荐上节课生词与历史错词'));
       } else if (phase === '课后' && allActionBtn) {
-        const quickAll = btnSpan('fb-btn', '本节全部', () => allActionBtn.onclick?.());
-        quickAll.title = '一键载入今日已收课堂反馈全部生词';
-        ctaActs.append(quickAll);
+        ctaActs.append(iconBtn('vq-empty-all', SVG_ICON.bookAll, () => allActionBtn.onclick?.(), '载入本节全部生词', '一键载入今日已收课堂反馈全部生词'));
       }
-      const quickPick = btnSpan('fb-btn pri', '+ 选词', () => primaryPickBtn.onclick?.());
-      quickPick.title = '从词库挑选抽背单词';
-      ctaActs.append(quickPick);
+      ctaActs.append(iconBtn('pri vq-empty-pick', SVG_ICON.plus, () => primaryPickBtn.onclick?.(), '从词库挑选单词', '从词库挑选抽背单词'));
       emptyGuide.append(ctaActs);
       vq.append(emptyGuide);
     }
@@ -16609,7 +16745,7 @@
     const subjectTone = name => 'tone-' + (['blue', 'green', 'amber', 'purple', 'teal', 'pink', 'coral', 'gray'][Math.abs([...String(name || '')].reduce((h, c) => h + c.charCodeAt(0), 0)) % 8]);
 
     let mode = 'lesson', pickedView = false, filter = 'all', lessonSubject = '', subject = '', pickerWordLimit = 150;
-    let activeLessonId = null, stageLoadSeq = 0, mobileFiltersOpen = false;
+    let activeLessonId = null, stageLoadSeq = 0, mobileFiltersOpen = false, sortByQuizTime = false;
 
     // Top chrome (compact 2-row controls; collapsible secondary filters on mobile <=759px)
     const chrome = make('div', 'vx-picker-chrome is-mobile-collapsed');
@@ -16737,6 +16873,89 @@
           if (Boolean(a.pseudo) !== Boolean(b.pseudo)) return a.pseudo ? 1 : -1;
           return compareLessonsByFixedCode(a, b);
         });
+    };
+
+    const pickerDayDiff = (fromIso, toIso) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(fromIso || '')) || !/^\d{4}-\d{2}-\d{2}$/.test(String(toIso || ''))) return null;
+      return Math.max(0, Math.round((Date.parse(toIso + 'T00:00:00Z') - Date.parse(fromIso + 'T00:00:00Z')) / 86400000));
+    };
+    const dedupPickerSlotRows = l => {
+      if (!l) return [];
+      if (l.pseudo) return l.rows || [];
+      const cachedRows = lessonWordCache.get(l.id);
+      if (cachedRows && cachedRows.length) return cachedRows;
+      const slotTargets = pickerSlotLessons.get(l) || [l];
+      if (slotTargets.length <= 1) return allLoadedRows.filter(r => r.lesson_id === l.id);
+      const slotIds = new Set(slotTargets.map(x => x.id));
+      const byKey = new Map();
+      for (const r of allLoadedRows) {
+        if (!slotIds.has(r.lesson_id)) continue;
+        const k = entryKey(r) || cleanWord(r.word) || String(r.id || '');
+        const prev = byKey.get(k);
+        if (!prev) {
+          byKey.set(k, {...r});
+        } else {
+          prev.right_count = Math.max(prev.right_count || 0, r.right_count || 0);
+          prev.wrong_count = Math.max(prev.wrong_count || 0, r.wrong_count || 0);
+          const qa = String(prev.last_quizzed_at || '').trim();
+          const qb = String(r.last_quizzed_at || '').trim();
+          if (qb && (!qa || qb > qa)) prev.last_quizzed_at = qb;
+        }
+      }
+      return [...byKey.values()];
+    };
+    const lessonQuizRecency = l => {
+      const day = opts?.day || curDay();
+      if (!l) return {latestQuizAt: '', lastQuizDay: '', quizzedN: 0, wrongN: 0, hasQuizzed: false, daysSinceQuiz: null, daysSinceLesson: null, isStale: false, badgeText: '', tipText: ''};
+      const lRows = dedupPickerSlotRows(l);
+      let latestQuizAt = '';
+      let quizzedN = 0;
+      let wrongN = 0;
+      for (const r of lRows) {
+        const qAt = String(r?.last_quizzed_at || '').trim();
+        if (qAt && (!latestQuizAt || qAt > latestQuizAt)) latestQuizAt = qAt;
+        if ((r?.wrong_count || 0) > 0) wrongN++;
+        if ((r?.right_count || 0) > 0 || (r?.wrong_count || 0) > 0 || qAt) quizzedN++;
+      }
+      const lastQuizDay = latestQuizAt
+        ? (/^\d{4}-\d{2}-\d{2}$/.test(latestQuizAt) ? latestQuizAt : bjDay(latestQuizAt))
+        : '';
+      const hasQuizzed = Boolean(lastQuizDay || quizzedN > 0);
+      const daysSinceQuiz = lastQuizDay ? pickerDayDiff(lastQuizDay, day) : null;
+      const daysSinceLesson = l.lesson_date ? pickerDayDiff(l.lesson_date, day) : null;
+      const isStale = !l.pseudo && lRows.length > 0 && (
+        (lastQuizDay && daysSinceQuiz !== null && daysSinceQuiz >= 14)
+        || (!hasQuizzed && daysSinceLesson !== null && daysSinceLesson >= 7)
+      );
+      let badgeText = '';
+      let tipText = '';
+      if (lastQuizDay && isStale) {
+        badgeText = md(lastQuizDay) + '抽 · 久未复习';
+        tipText = '最近抽背：' + lastQuizDay + '（已 ' + daysSinceQuiz + ' 天未复习，建议安排复抽）';
+      } else if (lastQuizDay) {
+        badgeText = md(lastQuizDay) + '抽';
+        tipText = '最近抽背：' + lastQuizDay + (daysSinceQuiz === 0 ? '（今日已抽）' : (daysSinceQuiz !== null ? ('（' + daysSinceQuiz + ' 天前）') : ''));
+      } else if (isStale) {
+        badgeText = '久未复习';
+        tipText = '上课日期：' + (l.lesson_date || '') + '（已 ' + daysSinceLesson + ' 天未抽背，建议优先安排）';
+      }
+      return {latestQuizAt, lastQuizDay, quizzedN, wrongN, hasQuizzed, daysSinceQuiz, daysSinceLesson, isStale, badgeText, tipText};
+    };
+    const compareLessonsByQuizRecency = (a, b) => {
+      if (Boolean(a.pseudo) !== Boolean(b.pseudo)) return a.pseudo ? 1 : -1;
+      const ra = lessonQuizRecency(a);
+      const rb = lessonQuizRecency(b);
+      if (ra.hasQuizzed !== rb.hasQuizzed) return ra.hasQuizzed ? 1 : -1;
+      if (!ra.hasQuizzed && !rb.hasQuizzed) {
+        const da = a.lesson_date || '9999-99-99';
+        const db = b.lesson_date || '9999-99-99';
+        if (da !== db) return da.localeCompare(db);
+        return compareLessonsByFixedCode(a, b);
+      }
+      const ka = ra.latestQuizAt || ra.lastQuizDay || a.lesson_date || '';
+      const kb = rb.latestQuizAt || rb.lastQuizDay || b.lesson_date || '';
+      if (ka !== kb) return ka.localeCompare(kb);
+      return compareLessonsByFixedCode(a, b);
     };
 
     const lessonWordCache = new Map();
@@ -16962,6 +17181,17 @@
       if (metaEl.textContent) infoWrap.append(metaEl);
       if (!l.pseudo && bInfo.code) infoWrap.append(make('span', 'vx-code-tag', bInfo.code));
       infoWrap.append(countMetaEl);
+      const recStage = lessonQuizRecency(l);
+      if (recStage.lastQuizDay) {
+        const qMeta = make('span', 'vx-stage-meta vx-stage-last-quiz', '最近抽背 ' + md(recStage.lastQuizDay));
+        if (recStage.tipText) qMeta.title = recStage.tipText;
+        infoWrap.append(qMeta);
+      }
+      if (recStage.isStale) {
+        const stBadge = make('span', 'vx-stage-stale', '久未复习');
+        if (recStage.tipText) { stBadge.title = recStage.tipText; stBadge.dataset.tip = recStage.tipText; }
+        infoWrap.append(stBadge);
+      }
 
       const actsWrap = make('div', 'vx-stage-acts');
       const allBtn = make('button', 'vx-stage-act', '全选本节');
@@ -17068,15 +17298,22 @@
       if (l.lesson_date) when.append(make('small', '', '周' + '日一二三四五六'[new Date(l.lesson_date + 'T12:00:00').getDay()]));
       row1.append(when);
 
+      const rec = lessonQuizRecency(l);
+      if (rec.isStale) card.classList.add('is-stale');
       const row2 = make('div', 'vx-rail-row2');
       const n = make('small', 'vx-sub', '');
+      const lastQuizEl = make('span', 'vx-last-quiz' + (rec.isStale ? ' is-stale' : ''), rec.badgeText);
+      lastQuizEl.hidden = !rec.badgeText;
+      if (rec.tipText) {
+        lastQuizEl.title = rec.tipText;
+        lastQuizEl.dataset.tip = rec.tipText;
+      }
       const tags = make('span', 'vx-tags');
       const {sGroups} = activeScope();
       let wrongBtn = null;
       if (!l.pseudo) {
-        const lRows = allLoadedRows.filter(r => r.lesson_id === l.id);
-        const quizzedN = lRows.filter(r => (r.right_count || 0) > 0 || (r.wrong_count || 0) > 0 || r.last_quizzed_at).length;
-        const wrongN = lRows.filter(r => (r.wrong_count || 0) > 0).length;
+        const quizzedN = rec.quizzedN;
+        const wrongN = rec.wrongN;
         if (!quizzedN) tags.append(make('span', 'fb-pill vx-qstat', '未抽'));
         else if (wrongN > 0) {
           wrongBtn = make('button', 'vx-pick-wrong-btn', '选错词');
@@ -17092,7 +17329,7 @@
       } else {
         tags.append(make('span', 'fb-pill todo', '缺反馈'));
       }
-      row2.append(n, tags);
+      row2.append(n, lastQuizEl, tags);
       card.append(row1, row2);
 
       const slotTargets = () => (!l.pseudo && pickerSlotLessons.get(l)) || [l];
@@ -17303,35 +17540,45 @@
       quickBar.textContent = '';
       const {activeLearners, activeLib} = activeScope();
       if (!activeLearners.length) return;
-      const day = opts?.day || curDay();
-      const scopedLessons = buildScopedLessons(activeLearners, activeLib, '').filter(l => !l.pseudo);
-      const latestLesson = scopedLessons[0] || null;
-      const latestCached = latestLesson ? (lessonWordCache.get(latestLesson.id) || activeLib.filter(r => r.lesson_id === latestLesson.id)) : [];
-      const latestAllOn = latestCached.length > 0 && latestCached.every(r => chosen.has(r.id));
-      const latestBtn = btn('vx-quick-pill' + (latestAllOn ? ' on' : ''), '最近一节' + (latestCached.length ? ' · ' + latestCached.length : ''), async () => {
-        if (!latestLesson) return;
-        latestBtn.disabled = true;
-        try {
-          await trackSelectionOp((async () => {
-            const ws = await wordsOf(latestLesson);
-            toggleWordBatch(ws, latestLesson.id);
-          })());
-        } catch (e) { flash('读取失败：' + (e.message || e), true); }
-        finally { latestBtn.disabled = false; }
-      });
-      if (!latestLesson) latestBtn.disabled = true;
-
-      const wrongRows = activeLib.filter(r => (r.wrong_count || 0) > 0);
+      const curSubj = mode === 'lesson' ? lessonSubject : subject;
+      const scopeName = curSubj ? ('「' + curSubj + '」') : '当前';
+      const wrongRows = activeLib.filter(r => (r.wrong_count || 0) > 0 && (!curSubj || subjectOf(r.subject) === curSubj));
       const wrongOn = wrongRows.length > 0 && wrongRows.every(r => chosen.has(r.id));
-      const wrongBtn = btn('vx-quick-pill' + (wrongOn ? ' on' : ''), '全部错词' + (wrongRows.length ? ' · ' + wrongRows.length : ''), () => toggleWordBatch(wrongRows));
+      const wrongTip = wrongRows.length > 0
+        ? ((wrongOn ? '取消已选' : '选择') + scopeName + '全部错词（' + wrongRows.length + ' 词）')
+        : (scopeName + '暂无历史错词');
+      const wrongBtn = make('button', 'wayon-icon-btn fb-icon-btn vx-quick-pill vx-quick-wrong is-icon' + (wrongOn ? ' on' : ''));
+      wrongBtn.type = 'button';
+      wrongBtn.innerHTML = SVG_ICON.pickWrong;
+      wrongBtn.append(make('span', 'fb-sr-only', '全部错词'));
+      wrongBtn.dataset.tip = wrongTip;
+      wrongBtn.title = wrongTip;
+      wrongBtn.setAttribute('aria-label', wrongTip);
+      wrongBtn.setAttribute('aria-pressed', String(wrongOn));
       if (!wrongRows.length) wrongBtn.disabled = true;
+      wrongBtn.onclick = () => toggleWordBatch(wrongRows);
 
-      const dueRows = activeLib.filter(r => r.due_date && r.due_date <= day);
-      const dueOn = dueRows.length > 0 && dueRows.every(r => chosen.has(r.id));
-      const dueBtn = btn('vx-quick-pill' + (dueOn ? ' on' : ''), '到期复习' + (dueRows.length ? ' · ' + dueRows.length : ''), () => toggleWordBatch(dueRows));
-      if (!dueRows.length) dueBtn.disabled = true;
+      const scopedLessonsForStale = buildScopedLessons(activeLearners, activeLib, '').filter(l => !l.pseudo && (!curSubj || subjectOf(l.subject) === curSubj));
+      const staleCount = scopedLessonsForStale.filter(l => lessonQuizRecency(l).isStale).length;
+      const sortTip = sortByQuizTime
+        ? ('已按最近抽背时间排序：久未复习优先、最近抽过放最后（点击恢复按课次顺序）')
+        : ('按最近抽背时间排序（越久未抽排越前，最近抽过放最后' + (staleCount > 0 ? (' · ' + staleCount + ' 节课久未复习') : '') + '）');
+      const sortBtn = make('button', 'wayon-icon-btn fb-icon-btn vx-quick-pill vx-quick-stale-sort is-icon' + (sortByQuizTime ? ' on' : ''));
+      sortBtn.type = 'button';
+      sortBtn.innerHTML = SVG_ICON.sortQuizTime;
+      sortBtn.append(make('span', 'fb-sr-only', '按抽背时间排序'));
+      sortBtn.dataset.tip = sortTip;
+      sortBtn.title = sortTip;
+      sortBtn.setAttribute('aria-label', sortTip);
+      sortBtn.setAttribute('aria-pressed', String(sortByQuizTime));
+      sortBtn.onclick = () => {
+        sortByQuizTime = !sortByQuizTime;
+        activeLessonId = null;
+        pickerWordLimit = 150;
+        paint();
+      };
 
-      quickBar.append(latestBtn, wrongBtn, dueBtn);
+      quickBar.append(wrongBtn, sortBtn);
     };
 
     const paintPickedView = () => {
@@ -17467,7 +17714,8 @@
           }
         };
 
-        const visibleLessons = lessonSubject ? (subjGroups.get(lessonSubject) || []) : allScopedLessons;
+        const baseVisibleLessons = lessonSubject ? (subjGroups.get(lessonSubject) || []) : allScopedLessons;
+        const visibleLessons = sortByQuizTime ? baseVisibleLessons.slice().sort(compareLessonsByQuizRecency) : baseVisibleLessons;
         if (!visibleLessons.length) {
           main.classList.add('is-flat');
           currentStageLesson = null;
@@ -17514,8 +17762,16 @@
       subLeft.append(filters);
       refreshSubjectPickedDots = () => {};
 
-      const rows = activeLib.filter(r => matchWordQuery(r, rawQ) && (!subject || subjectOf(r.subject) === subject)
+      const baseRows = activeLib.filter(r => matchWordQuery(r, rawQ) && (!subject || subjectOf(r.subject) === subject)
         && (filter === 'all' || (filter === 'wrong' && (r.wrong_count || 0) > 0) || (filter === 'due' && r.due_date && r.due_date <= day)));
+      const rows = sortByQuizTime ? baseRows.slice().sort((a, b) => {
+        const aq = String(a?.last_quizzed_at || '').trim(), bq = String(b?.last_quizzed_at || '').trim();
+        const aHas = Boolean(aq || (a?.right_count || 0) > 0 || (a?.wrong_count || 0) > 0);
+        const bHas = Boolean(bq || (b?.right_count || 0) > 0 || (b?.wrong_count || 0) > 0);
+        if (aHas !== bHas) return aHas ? 1 : -1;
+        if (aq !== bq) return aq.localeCompare(bq);
+        return String(a?.lesson_date || '').localeCompare(String(b?.lesson_date || ''));
+      }) : baseRows;
       rows.slice(0, pickerWordLimit).forEach(r => stageBody.append(wordRow(r)));
       if (rows.length > pickerWordLimit) {
         const moreWrap = make('div', 'fb-load-more-wrap');
@@ -18086,7 +18342,8 @@
         const nextBar = make('div', 'vx-sum-next-bar');
         const nextActs = make('div', 'vx-sum-next-acts');
         if (wrong.length > 0) {
-          const poolBtn = btnSpan('fb-btn vx-sum-pill vx-sum-wrong-pool', '加入错词池 (' + wrong.length + ')', async () => {
+          const poolTip = '将本轮 ' + wrong.length + ' 个错词加入今日错词池';
+          const poolBtn = iconBtn('vx-sum-pill vx-sum-wrong-pool', SVG_ICON.folderPlus, async () => {
             poolBtn.disabled = true;
             let rollbackWrong = null;
             try {
@@ -18122,38 +18379,42 @@
                 rollbackWrong = null;
                 freshWrongLists.add(cacheKey);
               }
-              poolBtn.textContent = '✓ 已入错词池';
+              poolBtn.innerHTML = SVG_ICON.check;
+              poolBtn.dataset.copied = '1';
+              poolBtn.dataset.tip = poolBtn.title = '已加入今日错词池';
               flash(addedW > 0 ? ('已将 ' + addedW + ' 个错词加入今日错词池') : '本轮错词已在今日错词池中');
             } catch (err) {
               rollbackWrong?.();
               poolBtn.disabled = false;
               flash('加入错词池失败：' + (err?.message || err), true);
             }
-          });
-          const dispWrongBtn = btnSpan('fb-btn vx-sum-pill vx-sum-wrong-dispatch', '派发错词', () => {
+          }, '加入错词池', poolTip);
+          const dispWrongBtn = iconBtn('vx-sum-pill vx-sum-wrong-dispatch', SVG_ICON.quizAdd, () => {
             void openAddToTodayQuizModal(displayStudent(student), student, wrong.map(w => ({...w, wrong: true})), {
               defaultPhase: '错词',
               lessonLabel: (extraQuizLabel || phase) + ' 错词',
+              onDispatched: () => applyDispatchBtnVisual(dispWrongBtn, true, wrong.length, '派发本轮错词', '已派发本轮错词'),
             });
-          });
+          }, '派发错词', '派发本轮 ' + wrong.length + ' 个错词');
           nextActs.append(poolBtn, dispWrongBtn);
           if (isTableImageVocabRows(items)) {
-            const imgBtn = btnSpan('fb-btn vx-sum-pill vx-sum-wrong-img', '复制错词表图', async () => {
+            const imgBtn = iconBtn('vx-sum-pill vx-sum-wrong-img', SVG_ICON.image, async () => {
               const ok = await copySatTableImage(wrong, vocabTableImageOpts(displayStudent(student) + ' · ' + (extraQuizLabel || phase) + ' 错词', wrong.length));
               if (!ok) flash('复制表图失败', true);
-            });
+            }, '复制错词表图', '复制本轮错词表格图');
             nextActs.append(imgBtn);
           }
         }
         if (nextBatch && Array.isArray(nextBatch.items) && nextBatch.items.length) {
-          const nextBtn = btnSpan('fb-btn pri vx-sum-pill vx-sum-next', '▶ 继续抽下一课（' + nextBatch.label + '）', () => {
+          const nextTip = '继续抽下一课：' + nextBatch.label;
+          const nextBtn = iconBtn('pri vx-sum-pill vx-sum-next', SVG_ICON.play, () => {
             o.close();
             done();
             void startQuiz(student, phase, nextBatch.items.slice(), done, {
               batchKey: nextBatch.batchKey,
               partialGroup: nextBatch.partialGroup,
             });
-          });
+          }, nextTip, nextTip);
           nextActs.append(nextBtn);
         }
         nextBar.append(make('span', 'fb-meta', nextBatch?.items?.length ? '同页签还有待抽课次' : '错词跟进'), nextActs);
@@ -18349,7 +18610,7 @@
       const link = document.createElement('link');
       link.id = 'wayon-lesson-mounts-css';
       link.rel = 'stylesheet';
-      link.href = './lesson-mounts.css?v=20270102-01';
+      link.href = './lesson-mounts.css?v=20270102-02';
       if (typeof document.head.appendChild === 'function') document.head.appendChild(link);
       else document.head.append?.(link);
     } catch {}

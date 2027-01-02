@@ -787,46 +787,7 @@
         will-change:transform,opacity;
       }
       body.wayon-workbench .ux-topbar-crumb-sep{color:var(--muted);font-weight:400;opacity:.65}
-      @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)){
-        @media(prefers-reduced-motion:no-preference){
-          @keyframes wayon-brand-dock{
-            from{transform:translate3d(0,8px,0) scale(1)}
-            to{transform:translate3d(4px,13px,0) scale(.45)}
-          }
-          @keyframes wayon-bar-scrim{
-            from{opacity:0}
-            to{opacity:1}
-          }
-          @keyframes wayon-bar-glass{
-            from{opacity:0;transform:translate3d(0,-4px,0) scale(.985)}
-            to{opacity:1;transform:translate3d(0,0,0) scale(1)}
-          }
-          @keyframes wayon-crumb-in{
-            from{opacity:0;transform:translate3d(-6px,0,0)}
-            to{opacity:1;transform:translate3d(0,0,0)}
-          }
-          body.wayon-workbench .app-brand .brand-title{
-            animation:wayon-brand-dock auto linear both;
-            animation-timeline:scroll(block root);
-            animation-range:0px 64px;
-          }
-          body.wayon-workbench .app-brand::before{
-            animation:wayon-bar-scrim auto linear both;
-            animation-timeline:scroll(block root);
-            animation-range:8px 58px;
-          }
-          body.wayon-workbench .app-brand::after{
-            animation:wayon-bar-glass auto linear both;
-            animation-timeline:scroll(block root);
-            animation-range:8px 64px;
-          }
-          body.wayon-workbench .ux-topbar-crumb{
-            animation:wayon-crumb-in auto linear both;
-            animation-timeline:scroll(block root);
-            animation-range:34px 64px;
-          }
-        }
-      }
+      /* Driven strictly by real scrollY (--apple-scroll-p) so zero-overflow views like 备忘 never collapse .brand-title to scale(.45) */
       @media(prefers-reduced-motion:reduce){
         body.wayon-workbench .app-brand .brand-title{transform:translate3d(0,8px,0) scale(1)}
         body.wayon-workbench .app-brand::before,
@@ -3605,7 +3566,7 @@
       color:var(--wayon-urgent,#DC2626)!important;
     }
     body.wayon-workbench[data-mode=chasing] #list .item:not(.folded):has(>.head>.name[style*="bad"]){
-      border-left:3px solid var(--wayon-urgent,#DC2626)!important;
+      border-color:rgba(220,38,38,0.28)!important;
     }
     @container (inline-size < 270px){
       body.wayon-workbench #list .item:not(.folded) .head>.name{font-size:20px!important}
@@ -3903,7 +3864,7 @@
       body.wayon-workbench .ux-plan-quiz .vq-done{
         margin:0!important;
         width:100%!important;
-        padding:10px 12px!important;
+        padding:10px 9px 10px 12px!important;
         border-radius:12px!important;
         box-sizing:border-box!important;
       }
@@ -4044,6 +4005,10 @@
       gap:6px 8px;
       min-height:30px;
       min-width:0;
+      box-sizing:border-box;
+    }
+    body.wayon-workbench .ux-plan-quiz:not(.is-mobile) .ux-plan-quiz-head{
+      padding:0 10px 0 2px;
     }
     body.wayon-workbench .ux-plan-quiz-title{
       display:inline-flex;
@@ -4212,12 +4177,28 @@
     body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs button.on[data-quiz-state="pending"]{
       background:var(--card)!important;
       color:var(--vq-pending-fg,#D70015)!important;
-      box-shadow:inset 0 0 0 1px var(--vq-pending-border,rgba(255,59,48,.34)),0 1px 3px rgba(0,0,0,.1)!important;
+      box-shadow:0 1px 3px rgba(0,0,0,.1)!important;
     }
     body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs button.on[data-quiz-state="done"]{
       background:var(--card)!important;
       color:var(--done-dark,#1B7F37)!important;
-      box-shadow:inset 0 0 0 1px var(--done-border,rgba(52,199,89,.32)),0 1px 3px rgba(0,0,0,.1)!important;
+      box-shadow:0 1px 3px rgba(0,0,0,.1)!important;
+    }
+    body.wayon-workbench .ux-plan-quiz-head-acts .vq-actions>.vq-bundle-share:not(:first-child),
+    body.wayon-workbench .vq-bar .vq-actions>.vq-bundle-share:not(:first-child){
+      position:relative!important;
+      margin-left:6px!important;
+    }
+    body.wayon-workbench .ux-plan-quiz-head-acts .vq-actions>.vq-bundle-share:not(:first-child)::before,
+    body.wayon-workbench .vq-bar .vq-actions>.vq-bundle-share:not(:first-child)::before{
+      content:''!important;
+      position:absolute!important;
+      left:-5px!important;
+      top:7px!important;
+      bottom:7px!important;
+      width:1px!important;
+      background:var(--word-divider,var(--line))!important;
+      pointer-events:none!important;
     }
     body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs button::after,
     body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs button.on::after{
@@ -4349,16 +4330,20 @@
     }
     body.wayon-workbench .ux-plan-quiz .vq-paste{
       display:flex!important;
-      align-items:flex-end!important;
+      align-items:center!important;
       gap:6px!important;
       width:100%!important;
       min-width:0!important;
-      padding:4px 4px 4px 10px!important;
+      padding:5px 9px 5px 12px!important;
       border-radius:11px!important;
       border:1px solid var(--apple-hairline)!important;
       background:var(--wayon-btn-surface)!important;
       box-sizing:border-box!important;
       transition:border-color .18s cubic-bezier(.23,1,.32,1),background-color .18s cubic-bezier(.23,1,.32,1),box-shadow .18s cubic-bezier(.23,1,.32,1)!important;
+    }
+    body.wayon-workbench .ux-plan-quiz .vq-paste-wrap:focus-within .vq-paste,
+    body.wayon-workbench .ux-plan-quiz .vq-paste-wrap[data-has-text="1"] .vq-paste{
+      align-items:flex-end!important;
     }
     body.wayon-workbench .ux-plan-quiz .vq-paste:focus-within{
       border-color:var(--line-strong)!important;
@@ -4395,7 +4380,7 @@
       min-width:28px!important;
       height:28px!important;
       min-height:28px!important;
-      margin:0 0 1px 0!important;
+      margin:0!important;
       padding:0!important;
       border:0!important;
       border-radius:999px!important;
@@ -4429,7 +4414,7 @@
       gap:6px!important;
       width:100%!important;
       margin:2px 0 0!important;
-      padding:10px 10px 10px 12px!important;
+      padding:10px 8px 10px 12px!important;
       border:0!important;
       border-radius:12px!important;
       background:var(--wayon-btn-surface)!important;
@@ -4557,20 +4542,44 @@
         transition:none!important;
       }
     }
-    body.wayon-workbench .ux-plan-quiz:not(.is-mobile) .vq-done{
-      margin:0 -12px!important;
-      width:calc(100% + 24px)!important;
-      padding:10px 12px!important;
-      border-radius:12px!important;
-      box-sizing:border-box!important;
-    }
+    body.wayon-workbench .ux-plan-quiz:not(.is-mobile) .vq-done,
     body.wayon-workbench .ux-plan-quiz.is-mobile .vq-done{
       margin:0!important;
       width:100%!important;
       max-width:100%!important;
-      padding:10px 12px!important;
+      padding:10px 9px 10px 12px!important;
+      border:0!important;
       border-radius:12px!important;
       box-sizing:border-box!important;
+    }
+    /* Unified 24px right-edge vertical plumb line across all 6 quiz sub-tabs */
+    body.wayon-workbench .ux-plan-quiz :is(.vq-empty-cta,.mr-pane-empty,.dm-empty){
+      padding:9px 9px 9px 12px!important;
+      box-sizing:border-box!important;
+    }
+    body.wayon-workbench .ux-plan-quiz :is(.mr-row,.mr-item-row){
+      padding:10px 8px 2px 2px!important;
+      box-sizing:border-box!important;
+    }
+    body.wayon-workbench .ux-plan-quiz .mr-row-acts button.fb-icon-btn.wayon-icon-btn.pri{
+      width:32px!important;
+      min-width:32px!important;
+      height:32px!important;
+      min-height:32px!important;
+      border-radius:999px!important;
+      background:var(--wayon-ink)!important;
+      color:var(--wayon-ink-fg)!important;
+      box-shadow:0 2px 8px -2px rgba(15,23,42,.22)!important;
+    }
+    body.wayon-workbench .ux-plan-quiz .dm-card{
+      padding:10px 8px 10px 12px!important;
+      box-sizing:border-box!important;
+    }
+    body.wayon-workbench .ux-plan-quiz .dm-card .dm-icon-btn{
+      width:30px!important;
+      min-width:30px!important;
+      height:30px!important;
+      min-height:30px!important;
     }
     body.wayon-workbench .ux-plan-quiz .vq-ready + .vq-ready{
       margin-top:6px!important;
@@ -6410,12 +6419,22 @@
         height:34px!important;
         min-height:34px!important;
       }
-      body.wayon-workbench .ux-plan-quiz .vq-ready:not(.vq-done) .vq-start{
+      body.wayon-workbench .ux-plan-quiz .vq-paste{
+        padding-right:8px!important;
+      }
+      body.wayon-workbench .ux-plan-quiz .vq-ready:not(.vq-done){
+        padding-right:8px!important;
+      }
+      body.wayon-workbench .ux-plan-quiz .vq-ready:not(.vq-done) .vq-start,
+      body.wayon-workbench .ux-plan-quiz .mr-row-acts button.fb-icon-btn.wayon-icon-btn.pri{
         width:34px!important;
         min-width:34px!important;
         height:34px!important;
         min-height:34px!important;
         padding:0!important;
+      }
+      body.wayon-workbench .ux-plan-quiz .vq-done{
+        padding-right:7px!important;
       }
       body.wayon-workbench .ux-plan-quiz .vq-result-actions button.fb-icon-btn{
         width:36px!important;
@@ -7099,24 +7118,81 @@
       --word-nav-hover:rgba(15,23,42,0.045);
     }
 
-    /* Row 2: Floating White Rounded Ribbon Pill Card */
+    /* Unified 50px / 14px Topbar Shell across ALL sections (今天 / 通知 / 考勤 / 资料) */
     body.wayon-workbench .main-content>.ux-topbar-panel{
       background:var(--card,var(--word-zebra-a))!important;
       border-radius:14px!important;
       border:1px solid var(--word-border)!important;
       box-shadow:var(--word-ribbon-shadow)!important;
       padding:6px 12px!important;
-      gap:10px!important;
+      gap:6px!important;
       min-height:50px!important;
+      align-items:center!important;
     }
-    body.wayon-workbench .main-content>.ux-topbar-panel>.ux-aircon,
-    body.wayon-workbench .workspace-sub-bar{
-      border-left:1px solid var(--word-divider)!important;
-      padding-left:10px!important;
+    body.wayon-workbench .main-content>.ux-topbar-panel>.ux-topbar-spacer{
+      order:-5!important;
+      flex:1 1 auto!important;
+      min-width:4px!important;
+      height:1px!important;
+      pointer-events:none!important;
+    }
+    /* Group '+' (#study-slot / .ux-quiz-add) directly alongside right-hand action tools (🎯 ⓘ ☰ ↻) */
+    body.wayon-workbench .main-content>.ux-topbar-panel #study-slot,
+    body.wayon-workbench[data-mode=quiz] .main-content>.ux-topbar-panel .ux-quiz-add:not([hidden]){
+      order:-4!important;
+      flex:0 0 auto!important;
+      margin:0!important;
+      display:inline-flex!important;
+      align-items:center!important;
+    }
+    body.wayon-workbench .main-content>.ux-topbar-panel #study-slot[style*="display: none"],
+    body.wayon-workbench .main-content>.ux-topbar-panel #study-slot:empty,
+    body.wayon-workbench[data-mode="chasing"] .main-content>.ux-topbar-panel #study-slot,
+    body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel #study-slot{
+      display:none!important;
+    }
+    body.wayon-workbench .main-content>.ux-topbar-panel #workflow-tools{
+      order:-3!important;
+      flex:0 0 auto!important;
+      margin:0!important;
+      padding-left:0!important;
+      border-left:0!important;
+      gap:4px!important;
+      display:inline-flex!important;
+      align-items:center!important;
+    }
+    body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel #workflow-tools:not(:has(>#schedule-refresh:not([hidden]))):not(:has(>#workflow-checks[open])){
+      display:none!important;
     }
     body.wayon-workbench .main-content>.ux-topbar-panel .date-section{
+      order:-2!important;
+      flex:0 0 auto!important;
+      margin:0!important;
       padding-left:10px!important;
       border-left:1px solid var(--word-divider)!important;
+      display:inline-flex!important;
+      align-items:center!important;
+    }
+    body.wayon-workbench .main-content>.ux-topbar-panel .date-section[hidden]{
+      display:none!important;
+    }
+    body.wayon-workbench .main-content>.ux-topbar-panel>#ux-cmdk-btn{
+      order:-1!important;
+      flex:0 0 34px!important;
+      margin:0!important;
+    }
+    /* Harmonize desktop scrolled docked header (Wayon / 完成) to 14px card geometry & full-height top scrim so .ux-topbar-panel never pokes out as a double white bar */
+    @media(min-width:1024px){
+      body.wayon-workbench .app-brand::before{
+        height:74px!important;
+        background:linear-gradient(180deg,var(--wayon-canvas) 0%,var(--wayon-canvas) 74%,transparent 100%)!important;
+      }
+      body.wayon-workbench .app-brand::after{
+        border-radius:14px!important;
+        background:color-mix(in srgb,var(--card,#FFFFFF) 92%,transparent)!important;
+        border:1px solid var(--word-border)!important;
+        box-shadow:var(--word-ribbon-shadow)!important;
+      }
     }
 
     /* Row 1: Word Underline Category Tabs (#subtabs.view-switch) */
@@ -7247,18 +7323,32 @@
       color:var(--word-blue)!important;
     }
 
-    /* Eliminate Double Pill + Underline in 考勤 (#feedback-panel) & 资料 (#library-panel) */
+    /* Unify 考勤 (#feedback-panel) & 资料 (#library-panel) Topbar Shell & Underline Tabs 1:1 with 今天 (#subtabs) */
+    body.wayon-workbench #feedback-panel .fb-topbar,
+    body.wayon-workbench #library-panel .fb-topbar{
+      min-height:50px!important;
+      padding:6px 12px!important;
+      margin:0 0 14px!important;
+      border-radius:14px!important;
+      border:1px solid var(--word-border)!important;
+      background:var(--card,var(--word-zebra-a))!important;
+      box-shadow:var(--word-ribbon-shadow)!important;
+      backdrop-filter:none!important;
+      -webkit-backdrop-filter:none!important;
+    }
     body.wayon-workbench #feedback-panel .fb-topbar .fb-tabs,
     body.wayon-workbench #library-panel .fb-topbar .fb-tabs,
     body.wayon-workbench #feedback-panel .fb-tabs,
     body.wayon-workbench #library-panel .fb-tabs{
       background:transparent!important;
       border:0!important;
-      border-bottom:1px solid var(--word-divider)!important;
+      border-bottom:0!important;
       border-radius:0!important;
       box-shadow:none!important;
       padding:0!important;
-      gap:8px!important;
+      gap:4px!important;
+      height:36px!important;
+      min-height:36px!important;
     }
     body.wayon-workbench #feedback-panel .fb-topbar .fb-tabs button,
     body.wayon-workbench #library-panel .fb-topbar .fb-tabs button,
@@ -7270,7 +7360,7 @@
       box-shadow:none!important;
       height:36px!important;
       min-height:36px!important;
-      padding:0 10px!important;
+      padding:0 12px!important;
       color:var(--word-muted)!important;
       font-weight:500!important;
     }
@@ -7291,7 +7381,10 @@
       height:34px!important;
       min-height:34px!important;
     }
-    body.wayon-workbench #feedback-panel .fb-topbar .fb-date-pill{
+    body.wayon-workbench #feedback-panel .fb-topbar .fb-date-pill,
+    body.wayon-workbench #library-panel .fb-topbar .fb-date-pill,
+    body.wayon-workbench #feedback-panel .fb-topbar .fb-search:not(button),
+    body.wayon-workbench #library-panel .fb-topbar .fb-search:not(button){
       border-radius:8px!important;
       height:34px!important;
       min-height:34px!important;
@@ -7384,8 +7477,14 @@
       }
     }
     body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel>.ux-aircon{
-      border-left:0!important;
-      border-radius:10px!important;
+      border:0!important;
+      border-bottom:0!important;
+      border-radius:0!important;
+      min-height:36px!important;
+      padding:0 4px!important;
+      flex:0 1 auto!important;
+      min-width:0!important;
+      overflow:hidden!important;
     }
     body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel>.ux-aircon button{
       background:var(--word-blue-soft)!important;
@@ -7401,31 +7500,46 @@
         border-color:transparent!important;
       }
     }
-    /* Remove harsh dark-green top stripe on copied cards so cards look clean & unified */
-    body.wayon-workbench #list .item.copied::before{
+    /* Suppress ALL protruding top/side/pill pseudo-bars across cards, sidebar & inner quiz segmented pills */
+    body.wayon-workbench #list .item:not(.folded)::before,
+    body.wayon-workbench #list .item.copied::before,
+    body.wayon-workbench #list .quiz::before,
+    body.wayon-workbench .sidebar #tabs button.on:not([data-todo])::after,
+    body.wayon-workbench .vq-bar .vq-tabs button::after,
+    body.wayon-workbench .vq-bar .vq-tabs button.on::after,
+    body.wayon-workbench .vx-picker-bar .fb-tabs button::after,
+    body.wayon-workbench .vx-picker-bar .fb-tabs button.on::after{
       display:none!important;
+      content:none!important;
     }
-    body.wayon-workbench .main-content>.ux-topbar-panel #workflow-tools{
-      display:inline-flex!important;
-      align-items:center!important;
-      gap:4px!important;
-      padding-left:10px!important;
-      border-left:1px solid var(--word-divider)!important;
-    }
-    /* Word Date Picker Rounded-8px Control (use background-color so calendar/chevron icons & no-repeat stay intact) */
+    /* Compact, Horizontally & Vertically Dead-Centered Date Picker */
     body.wayon-workbench #day-picker,
-    body.wayon-workbench #aircon-day-picker{
+    body.wayon-workbench #aircon-day-picker,
+    body.wayon-workbench .main-content>.ux-topbar-panel #day-picker,
+    body.wayon-workbench .main-content>.ux-topbar-panel #aircon-day-picker{
       height:34px!important;
       min-height:34px!important;
+      line-height:32px!important;
+      padding:0 23px 0 11px!important;
+      text-align:center!important;
+      text-align-last:center!important;
       border-radius:8px!important;
       border:1px solid var(--word-divider)!important;
       background-color:var(--word-picker-bg,rgba(15,23,42,0.025))!important;
+      background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235C6773%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E")!important;
+      background-position:right 8px center!important;
+      background-size:11px 11px!important;
       background-repeat:no-repeat!important;
       color:var(--word-text)!important;
       font-weight:550!important;
       font-size:13px!important;
       box-shadow:none!important;
       transition:background-color 150ms cubic-bezier(0.23,1,0.32,1),border-color 150ms cubic-bezier(0.23,1,0.32,1)!important;
+    }
+    body.wayon-workbench #days:has(>.home-btn:not([hidden])) #day-picker,
+    body.wayon-workbench .main-content>.ux-topbar-panel #days:has(>.home-btn:not([hidden])) #day-picker{
+      padding:0 23px 0 33px!important;
+      background-position:right 8px center!important;
     }
     @media(hover:hover) and (pointer:fine){
       body.wayon-workbench #day-picker:hover,
@@ -7441,14 +7555,14 @@
       box-shadow:0 0 0 2px rgba(15,108,189,0.18)!important;
     }
 
-    /* Student Rail & Folded List: Word Recents Zebra Rows (single crisp 3px left accent bar, no ::before double bar) */
+    /* Student Rail & Folded List: Pure Clean Uniform Surface (zero zebra striping, zero crescent left-border clipping, zero black focus ring) */
     body.wayon-workbench #list>.ux-pending-rail,
     body.wayon-workbench #list>.ux-folded-rail{
       background:var(--card,var(--word-zebra-a))!important;
       border:1px solid var(--word-border)!important;
       border-radius:14px!important;
       box-shadow:var(--word-ribbon-shadow)!important;
-      padding:6px!important;
+      padding:8px 6px!important;
     }
     body.wayon-workbench #list .ux-pending-rail .ux-roster-btn::before{
       display:none!important;
@@ -7458,22 +7572,23 @@
     body.wayon-workbench #list .ux-folded-rail>.item.folded{
       border-radius:8px!important;
       border:0!important;
-      border-left:3px solid transparent!important;
+      background:transparent!important;
+      padding:8px 10px!important;
       margin:1px 0!important;
-      transition:background-color 140ms cubic-bezier(0.23,1,0.32,1),border-color 140ms cubic-bezier(0.23,1,0.32,1),color 140ms cubic-bezier(0.23,1,0.32,1),transform 120ms cubic-bezier(0.23,1,0.32,1)!important;
+      box-shadow:none!important;
+      transition:background-color 140ms cubic-bezier(0.23,1,0.32,1),color 140ms cubic-bezier(0.23,1,0.32,1),transform 120ms cubic-bezier(0.23,1,0.32,1)!important;
     }
-    body.wayon-workbench #list .ux-pending-rail .ux-roster-btn:nth-child(odd),
-    body.wayon-workbench #list .ux-folded-rail>.item.folded:nth-child(odd){
-      background:var(--word-zebra-a)!important;
-    }
-    body.wayon-workbench #list .ux-pending-rail .ux-roster-btn:nth-child(even),
-    body.wayon-workbench #list .ux-folded-rail>.item.folded:nth-child(even){
-      background:var(--word-zebra-b)!important;
+    body.wayon-workbench #list .ux-pending-rail .ux-roster-btn:focus-visible,
+    body.wayon-workbench #list .ux-folded-rail>.item.folded:focus-visible,
+    body.wayon-workbench #subtabs button:focus-visible,
+    body.wayon-workbench .sidebar button:focus-visible{
+      outline:none!important;
+      box-shadow:inset 0 0 0 1.5px rgba(15,108,189,0.42)!important;
     }
     @media(hover:hover) and (pointer:fine){
-      body.wayon-workbench #list .ux-pending-rail .ux-roster-btn:hover,
-      body.wayon-workbench #list .ux-folded-rail>.item.folded:hover{
-        background:var(--word-blue-soft)!important;
+      body.wayon-workbench #list .ux-pending-rail .ux-roster-btn:not(.on):hover,
+      body.wayon-workbench #list .ux-folded-rail>.item.folded:not(.on):hover{
+        background:var(--word-nav-hover)!important;
       }
     }
     body.wayon-workbench #list .ux-pending-rail .ux-roster-btn.on,
@@ -7482,16 +7597,11 @@
     body.wayon-workbench #list .ux-folded-rail>.item.folded.on,
     body.wayon-workbench #list .ux-folded-rail>.item.folded[aria-selected="true"]{
       background:var(--word-blue-soft)!important;
-      border-left-color:var(--word-blue)!important;
       color:var(--word-blue-deep)!important;
       font-weight:600!important;
     }
-    body.wayon-workbench #list .ux-pending-rail .ux-roster-btn[data-urgent="1"]{
-      border-left-color:var(--wayon-urgent,#DC2626)!important;
-    }
     body.wayon-workbench #list .ux-pending-rail .ux-roster-btn.on[data-urgent="1"]{
       background:var(--wayon-urgent-soft)!important;
-      border-left-color:var(--wayon-urgent,#DC2626)!important;
       color:var(--wayon-urgent,#DC2626)!important;
     }
     /* Crisp Fluent 2 Duotone SVG Status Icon inside folded rows */
@@ -7602,40 +7712,43 @@
       body.wayon-workbench .main-content>.ux-topbar-panel .date-section{
         order:-5!important;
         flex:0 1 auto!important;
-        min-width:96px!important;
-        max-width:172px!important;
+        min-width:84px!important;
+        max-width:164px!important;
         margin:0!important;
+      }
+      body.wayon-workbench .main-content>.ux-topbar-panel>.ux-topbar-spacer{
+        order:-4!important;
+        flex:1 1 auto!important;
       }
       body.wayon-workbench .main-content>.ux-topbar-panel #day-picker,
       body.wayon-workbench .main-content>.ux-topbar-panel #aircon-day-picker{
-        height:36px!important;
-        min-height:36px!important;
-        line-height:34px!important;
-        padding:0 24px 0 10px!important;
-        background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%236e6e73%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E")!important;
-        background-position:right 8px center!important;
-        background-repeat:no-repeat!important;
-        background-size:11px 11px!important;
+        height:32px!important;
+        min-height:32px!important;
+        line-height:30px!important;
+        padding:0 22px 0 10px!important;
+        text-align:center!important;
+        text-align-last:center!important;
+        background-position:right 7px center!important;
       }
       body.wayon-workbench .main-content>.ux-topbar-panel #days:has(>.home-btn:not([hidden])) #day-picker{
-        padding:0 24px 0 36px!important;
-        background-position:right 8px center!important;
-        background-repeat:no-repeat!important;
+        padding:0 22px 0 32px!important;
+        background-position:right 7px center!important;
       }
-      body.wayon-workbench .main-content>.ux-topbar-panel #study-slot{
-        order:-4!important;
+      body.wayon-workbench .main-content>.ux-topbar-panel #study-slot,
+      body.wayon-workbench[data-mode=quiz] .main-content>.ux-topbar-panel .ux-quiz-add:not([hidden]){
+        order:-3!important;
         flex:0 0 auto!important;
         margin:0!important;
       }
       body.wayon-workbench .main-content>.ux-topbar-panel #workflow-tools{
-        order:-3!important;
-        flex:0 0 auto!important;
-        margin:0 0 0 auto!important;
-        gap:2px!important;
-      }
-      body.wayon-workbench .main-content>.ux-topbar-panel #ux-cmdk-btn{
         order:-2!important;
         flex:0 0 auto!important;
+        margin:0!important;
+        gap:2px!important;
+      }
+      body.wayon-workbench .main-content>.ux-topbar-panel>#ux-cmdk-btn{
+        order:-1!important;
+        flex:0 0 32px!important;
         margin:0!important;
       }
       body.wayon-workbench .main-content>.ux-topbar-panel #study-add,
@@ -9870,6 +9983,31 @@
       if (subBar) wrap.append(subBar);
     }
     if (!wrap) return;
+    if (!$('.ux-topbar-spacer', wrap)) {
+      const spacer = make('span', 'ux-topbar-spacer');
+      spacer.setAttribute('aria-hidden', 'true');
+      wrap.append(spacer);
+    }
+    // Tightly size <select id="day-picker"> / #aircon-day-picker to the currently selected option text (so hidden "选择其他日期…" option never bloats Safari/Chrome box width)
+    const fitCompactSelect = sel => {
+      if (!sel || sel.tagName !== 'SELECT') return;
+      const opt = sel.options?.[sel.selectedIndex] || sel.options?.[0];
+      const label = String(opt?.textContent || '').trim();
+      if (!label) return;
+      let textW = 0;
+      for (const ch of label) textW += ch.charCodeAt(0) > 255 ? 13.5 : 7.6;
+      const hasHome = sel.id === 'day-picker' && Boolean($('#days > .home-btn:not([hidden])'));
+      const padW = (hasHome ? 33 : 11) + 23 + 8;
+      const w = Math.max(82, Math.min(168, Math.ceil(textW + padW)));
+      const target = w + 'px';
+      if (sel.style.width !== target) sel.style.setProperty('width', target, 'important');
+      if (!sel.dataset?.uxAutoFitBound) {
+        if (sel.dataset) sel.dataset.uxAutoFitBound = '1';
+        sel.addEventListener?.('change', () => fitCompactSelect(sel));
+      }
+    };
+    fitCompactSelect($('#day-picker', wrap));
+    fitCompactSelect($('#aircon-day-picker'));
     // Word Ribbon right-aligned circular Search (⌘K) icon button
     if (!$('#ux-cmdk-btn', wrap)) {
       const cmdkBtn = make('button', 'ux-cmdk-btn');
@@ -9975,31 +10113,39 @@
       // The cloud copy has just been applied: count every view once on it, then let the numbers show.
       if (!cloudCounted && cloudReady()) { readyAt ||= Date.now(); if (cloudComplete()) { probe(); cloudCounted = probed > 0 && Date.now() - probed < 50; } }
       if (page.mode && !document.body.dataset.airconOpen && !document.body.dataset.memoOpen && !document.body.dataset.feedbackOpen && !document.body.dataset.libraryOpen && !document.body.dataset.mocksOpen && !document.body.dataset.ledgerOpen) readCount(page.mode);
-      try { decorateNav(); decorateTopBarPanel(); decorateSyncPopup(); decorateCards(); decorateTaskNotes(); decorateNotice(); decorateChasing(); decorateFoldedRail(); decorateQuizRail(); decorateCardFooters(); decorateNoticePreQuiz(); reopen(); resizeVisibleTextareas($('#list')); brandMark(); } catch (e) { console.warn('ux:', e); }
+      try { decorateNav(); decorateTopBarPanel(); decorateSyncPopup(); decorateCards(); decorateTaskNotes(); decorateNotice(); decorateChasing(); decorateFoldedRail(); decorateQuizRail(); decorateCardFooters(); decorateNoticePreQuiz(); reopen(); resizeVisibleTextareas($('#list')); syncScrollDockNow(); brandMark(); } catch (e) { console.warn('ux:', e); }
     } finally {
       isApplying = false;
       mainObserver?.takeRecords?.();
     }
   }
+  let syncScrollDockNow = () => {};
   function initScrollDock() {
     const docEl = document.documentElement;
     if (!docEl || typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
-    const supportsSDA = typeof globalThis.CSS?.supports === 'function'
-      && globalThis.CSS.supports('(animation-timeline: scroll()) and (animation-range: 0% 100%)');
-    const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let rafId = 0;
     const syncScroll = () => {
       rafId = 0;
-      const y = Math.max(0, Number(window.scrollY) || 0);
+      const maxY = Math.max(0, (Number(docEl.scrollHeight) || 0) - (Number(window.innerHeight) || 0));
+      const rawY = Math.max(0, Number(window.scrollY) || 0);
+      const y = maxY > 0 ? Math.min(rawY, maxY) : 0;
       const p = Math.min(1, y / 64);
-      if (!supportsSDA || reduced) docEl.style?.setProperty?.('--apple-scroll-p', p.toFixed(4));
+      docEl.style?.setProperty?.('--apple-scroll-p', p.toFixed(4));
       const docked = y > 28 ? 'true' : 'false';
       if (docEl.dataset && docEl.dataset.scrolled !== docked) docEl.dataset.scrolled = docked;
     };
+    syncScrollDockNow = syncScroll;
     syncScroll();
-    window.addEventListener('scroll', () => {
-      if (!rafId) rafId = requestAnimationFrame(syncScroll);
-    }, {passive: true});
+    const queueSync = () => { if (!rafId) rafId = requestAnimationFrame(syncScroll); };
+    window.addEventListener('scroll', queueSync, {passive: true});
+    window.addEventListener('resize', queueSync, {passive: true});
+    document.addEventListener('click', e => {
+      const nav = e.target?.closest?.('#tabs button');
+      if (nav) {
+        try { if ((Number(window.scrollY) || 0) > 0) window.scrollTo(0, 0); } catch {}
+        queueSync();
+      }
+    }, true);
   }
   function initThemeSync() {
     const docEl = document.documentElement;

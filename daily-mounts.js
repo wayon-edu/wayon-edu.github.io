@@ -4,7 +4,7 @@
 (() => {
   if (globalThis.wayonDailyMounts) return;
 
-  const ASSET_VER = '20270102-01';
+  const ASSET_VER = '20270102-02';
   const DOC_SLUG_PREFIX = 'daily-mounts-v1-';
   const LOCAL_KEY_PREFIX = 'wayon-daily-mounts-v1:';
   const CLOUD_TIMEOUT_MS = 20000;
@@ -1930,23 +1930,28 @@
       },
     });
 
-    // Header row
-    const headRow = make('div', 'vq-mount-head dm-head');
-    headRow.appendChild(make('span', 'vq-mount-meta dm-meta', resolvedItems.length ? `${resolvedItems.length} 项挂载` : '暂无挂载'));
-    const headActs = make('div', 'vq-mount-head-acts dm-head-acts');
-    const addBtn = makeActionBtn('fb-btn vq-mount-add-btn is-icon', '', openPickerForDay, {
-      svg: SVG.plus,
-      tip: '从资料库选择挂载任务',
-    });
-    addBtn.setAttribute('aria-label', '选择挂载任务');
-    headActs.appendChild(addBtn);
-    headRow.appendChild(headActs);
-    paneEl.appendChild(headRow);
+    // Header row (omitted when unified parent 抽背 toolbar already mounts +)
+    if (!ctx.hideHeader) {
+      const headRow = make('div', 'vq-mount-head dm-head');
+      headRow.appendChild(make('span', 'vq-mount-meta dm-meta', resolvedItems.length ? `${resolvedItems.length} 项挂载` : '暂无挂载'));
+      const headActs = make('div', 'vq-mount-head-acts dm-head-acts');
+      const addBtn = makeActionBtn('fb-btn vq-mount-add-btn is-icon', '', openPickerForDay, {
+        svg: SVG.plus,
+        tip: '从资料库选择挂载任务',
+      });
+      addBtn.setAttribute('aria-label', '选择挂载任务');
+      headActs.appendChild(addBtn);
+      headRow.appendChild(headActs);
+      paneEl.appendChild(headRow);
+    }
 
     if (!resolvedItems.length) {
       const empty = make('div', 'vq-mount-empty dm-empty');
-      empty.appendChild(make('span', '', '当天暂无挂载任务，可从资料库选择。'));
-      empty.appendChild(makeActionBtn('dm-empty-btn vq-mount-pick-btn', '选择任务', openPickerForDay, { svg: SVG.plus }));
+      empty.appendChild(make('span', 'dm-empty-txt', '今日暂未安排挂载任务'));
+      empty.appendChild(makeActionBtn('dm-empty-btn vq-mount-pick-btn is-icon', '', openPickerForDay, {
+        svg: SVG.plus,
+        tip: '从资料库选择挂载任务',
+      }));
       paneEl.appendChild(empty);
       return resolvedItems;
     }
@@ -2007,7 +2012,7 @@
         const isChoice = Boolean(item.meta?.is_choice);
         const isPlainPdf = item.meta?.sheet_kind === 'file_sheet' && !isChoice;
 
-        acts.appendChild(makeActionBtn('dm-act-btn pri dm-act-print', '打印', async () => {
+        acts.appendChild(makeActionBtn('dm-act-btn pri dm-act-print is-icon', '', async () => {
           const sheet = await resolveSheet();
           if (!sheet) { notify(flash, '未在补充库中找到该卷子', true); return; }
           if (typeof globalThis.wayonSupplements?.printSheet === 'function') {
@@ -2018,7 +2023,7 @@
         }, { svg: SVG.print, tip: '一键打印学生空白页' }));
 
         if (!isPlainPdf) {
-          acts.appendChild(makeActionBtn('dm-act-btn check dm-act-check', isChoice ? '点选批改' : '在线检查', async () => {
+          acts.appendChild(makeActionBtn('dm-act-btn check dm-act-check is-icon', '', async () => {
             const sheet = await resolveSheet();
             if (!sheet) { notify(flash, '未在补充库中找到该卷子', true); return; }
             if (typeof globalThis.wayonSupplements?.openCheckDialog === 'function') {
@@ -2038,7 +2043,7 @@
           }, { svg: SVG.clipboardCheck, tip: isChoice ? '打开点选批改并自动填入该生姓名' : '打开在线检查并自动填入该生姓名' }));
         }
 
-        acts.appendChild(makeActionBtn('dm-act-btn dm-act-answer', '看答案', async () => {
+        acts.appendChild(makeActionBtn('dm-act-btn dm-act-answer is-icon', '', async () => {
           const sheet = await resolveSheet();
           if (!sheet) { notify(flash, '未在补充库中找到该卷子', true); return; }
           if (typeof globalThis.wayonSupplements?.openAnswerDialog === 'function') {
@@ -2067,7 +2072,7 @@
         };
         const isSentence = (item.meta?.mount_type || 'sentence_build') === 'sentence_build';
 
-        acts.appendChild(makeActionBtn('dm-act-btn pri vq-mount-start-btn', isSentence ? '开始抽背' : '核查', async () => {
+        acts.appendChild(makeActionBtn('dm-act-btn pri vq-mount-start-btn is-icon', '', async () => {
           const m = await resolveLm();
           if (!m) { notify(flash, '未在随课背诵中找到该题', true); return; }
           const lmApi = globalThis.wayonLessonMounts;
@@ -2090,9 +2095,9 @@
           } else {
             notify(flash, '挂载考察组件加载中，请稍候重试', true);
           }
-        }, { svg: isSentence ? SVG.play : SVG.check }));
+        }, { svg: isSentence ? SVG.play : SVG.check, tip: isSentence ? '开始抽背' : '核查背诵情况' }));
 
-        acts.appendChild(makeActionBtn('dm-act-btn vq-mount-card-btn', '战报卡', async () => {
+        acts.appendChild(makeActionBtn('dm-act-btn vq-mount-card-btn is-icon', '', async () => {
           const m = await resolveLm();
           if (!m) { notify(flash, '未在随课背诵中找到该题', true); return; }
           const lmApi = globalThis.wayonLessonMounts;
@@ -2125,18 +2130,18 @@
             lessonCode: m.lesson_code || targetLesson.lesson_code || '',
             flash,
           });
-        }, { svg: SVG.image }));
+        }, { svg: SVG.image, tip: '查看战报卡' }));
 
       } else if (item.source_kind === 'ielts_speaking') {
         const slug = item.ref_slug || item.ref_id;
-        acts.appendChild(makeActionBtn('dm-act-btn pri dm-act-speaking-open', '打开话题卡', () => {
+        acts.appendChild(makeActionBtn('dm-act-btn pri dm-act-speaking-open is-icon', '', () => {
           const url = `./ielts-speaking.html?topic=${encodeURIComponent(slug)}`;
           if (typeof window !== 'undefined' && typeof window.open === 'function') {
             window.open(url, '_blank', 'noopener');
           }
         }, { svg: SVG.external, tip: '新标签打开该口语话题（含范文、计时与朗读）' }));
 
-        acts.appendChild(makeActionBtn('dm-act-btn dm-act-speaking-assign', '推给学生端', async () => {
+        acts.appendChild(makeActionBtn('dm-act-btn dm-act-speaking-assign is-icon', '', async () => {
           try {
             await assignSpeakingToStudent(student, slug, ctx);
             notify(flash, `已推送口语话题至「${student}」学生端`);
@@ -2148,14 +2153,14 @@
       } else if (item.source_kind === 'ielts_reading') {
         const code = item.meta?.test_code || item.ref_slug || item.ref_id.split(':')[0];
         const pNum = Number(item.meta?.passage_num || 1) || 1;
-        acts.appendChild(makeActionBtn('dm-act-btn pri dm-act-reading-practice', '开始做题', () => {
+        acts.appendChild(makeActionBtn('dm-act-btn pri dm-act-reading-practice is-icon', '', () => {
           const url = `./ielts-reading.html?test=${encodeURIComponent(code)}&mode=practice&p=${pNum}`;
           if (typeof window !== 'undefined' && typeof window.open === 'function') {
             window.open(url, '_blank', 'noopener');
           }
         }, { svg: SVG.external, tip: '新标签打开雅思阅读刷题模式' }));
 
-        acts.appendChild(makeActionBtn('dm-act-btn dm-act-reading-analysis', '错题分析', () => {
+        acts.appendChild(makeActionBtn('dm-act-btn dm-act-reading-analysis is-icon', '', () => {
           const url = `./ielts-reading.html?test=${encodeURIComponent(code)}&mode=analysis&p=${pNum}`;
           if (typeof window !== 'undefined' && typeof window.open === 'function') {
             window.open(url, '_blank', 'noopener');

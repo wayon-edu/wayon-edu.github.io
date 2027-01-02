@@ -1357,7 +1357,7 @@ export async function boot({config,capture,apply,status:report,currentDay,refres
       .wayon-workbench .workspace-top-bar .view-switch{margin:0!important}
       .wayon-workbench .workspace-top-bar .date-section{width:auto!important;margin-left:auto}
       .wayon-workbench .workspace-top-bar #days{width:auto;gap:6px}
-      .wayon-workbench #day-picker{min-width:0;width:170px;max-width:100%;font-size:13px}
+      .wayon-workbench #day-picker{min-width:0;width:auto;max-width:100%;font-size:13px}
       .wayon-workbench .workspace-sub-bar{gap:8px;margin-bottom:12px}
       .wayon-workbench #schedule-health{min-width:0;font-size:10px;line-height:1.4;overflow-wrap:anywhere}
     }
@@ -1378,7 +1378,6 @@ export async function boot({config,capture,apply,status:report,currentDay,refres
       .wayon-workbench #tabs button:hover{background:rgba(15,108,189,0.08);color:#0F6CBD}
       .wayon-workbench #tabs button:active{transform:scale(0.96)}
       .wayon-workbench #tabs button.on{background:#CFE0F3;color:#0F6CBD;font-weight:600}
-      .wayon-workbench #tabs button.on:not([data-todo]):after{content:'';position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:3px;height:22px;border-radius:0 3px 3px 0;background:#0F6CBD}
       .wayon-workbench .sidebar-footer{width:100%;margin-top:auto;padding:14px 0 0;border-top:1px solid rgba(15,35,65,0.08);display:flex;flex-direction:column;align-items:center;gap:10px}
       .wayon-workbench .sidebar #account-settings{width:44px;display:flex;justify-content:center}
       .wayon-workbench .sidebar #account-settings>summary{width:44px;height:44px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;color:#3D4A5C}
@@ -1394,7 +1393,6 @@ export async function boot({config,capture,apply,status:report,currentDay,refres
       :root:not([data-theme="light"]) .wayon-workbench #tabs button{color:#B4C0D0}
       :root:not([data-theme="light"]) .wayon-workbench #tabs button:hover{background:rgba(77,166,255,0.14);color:#4DA6FF}
       :root:not([data-theme="light"]) .wayon-workbench #tabs button.on{background:#1E334D;color:#4DA6FF}
-      :root:not([data-theme="light"]) .wayon-workbench #tabs button.on:not([data-todo]):after{background:#4DA6FF}
       :root:not([data-theme="light"]) .wayon-workbench .sidebar #account-settings>summary{color:#B4C0D0}
       :root:not([data-theme="light"]) .wayon-workbench .sidebar #account-settings>summary:hover{background:rgba(77,166,255,0.14);color:#4DA6FF}
       :root:not([data-theme="light"]) .wayon-workbench .sidebar #account-settings[open]{background:#20252E;border-color:rgba(255,255,255,0.10);box-shadow:0 12px 32px rgba(0,0,0,0.42)}
@@ -1405,7 +1403,6 @@ export async function boot({config,capture,apply,status:report,currentDay,refres
     :root[data-theme="dark"] .wayon-workbench #tabs button{color:#B4C0D0}
     :root[data-theme="dark"] .wayon-workbench #tabs button:hover{background:rgba(77,166,255,0.14);color:#4DA6FF}
     :root[data-theme="dark"] .wayon-workbench #tabs button.on{background:#1E334D;color:#4DA6FF}
-    :root[data-theme="dark"] .wayon-workbench #tabs button.on:not([data-todo]):after{background:#4DA6FF}
     :root[data-theme="dark"] .wayon-workbench .sidebar #account-settings>summary{color:#B4C0D0}
     :root[data-theme="dark"] .wayon-workbench .sidebar #account-settings>summary:hover{background:rgba(77,166,255,0.14);color:#4DA6FF}
     :root[data-theme="dark"] .wayon-workbench .sidebar #account-settings[open]{background:#20252E;border-color:rgba(255,255,255,0.10);box-shadow:0 12px 32px rgba(0,0,0,0.42)}

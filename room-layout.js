@@ -411,7 +411,7 @@
   .wayon-room .tl-hallband.over .tl-hallband-meter{background:var(--rm-now);opacity:.85}
   .wayon-room .tl-hallcount{font-size:10.5px;font-weight:600;color:var(--rm-fg2);font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap}
   .wayon-room .tl-hallband.over .tl-hallcount{color:var(--rm-danger-fg);font-weight:700}
-  .wayon-room .tl-hall-confirm-all{pointer-events:auto;height:19px;padding:0 7px;border-radius:999px;border:1px solid var(--rm-pre-border);background:var(--rm-surface);color:var(--rm-accent);font-size:10.5px;font-weight:600;line-height:1;cursor:pointer;white-space:nowrap;touch-action:manipulation;transition:background-color .14s ease,color .14s ease,border-color .14s ease,transform .1s ease}
+  .wayon-room .tl-hall-confirm-all{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;width:22px;min-width:22px;height:22px;padding:0;border-radius:999px;border:1px solid var(--rm-pre-border);background:var(--rm-surface);color:var(--rm-accent);line-height:1;cursor:pointer;touch-action:manipulation;transition:background-color .14s ease,color .14s ease,border-color .14s ease,transform .1s ease}.wayon-room .tl-hall-confirm-all svg,.wayon-room .tl-ag-confirm-all svg{width:12.5px;height:12.5px;pointer-events:none}
   .wayon-room .tl-hall-confirm-all:active{transform:scale(.96)}
   .wayon-room .tl-hallbar{z-index:2;justify-self:start;display:flex;flex-direction:column;gap:2px;margin:24px 0 4px;padding:6px 8px;border-radius:10px;background:var(--rm-ok-bg);border:1px solid var(--rm-ok-border);color:var(--rm-ok-fg);font-size:12px;font-weight:600;line-height:1.25;letter-spacing:-.01em;overflow:hidden;cursor:pointer;min-width:0;box-sizing:border-box;touch-action:manipulation;transition:background-color .16s cubic-bezier(.23,1,.32,1),border-color .16s cubic-bezier(.23,1,.32,1),color .16s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1),filter .16s ease}
   .wayon-room .tl-hallbar.pre{background:var(--rm-pre-bg);border:1.5px dashed var(--rm-pre-border);color:var(--rm-accent)}
@@ -597,8 +597,8 @@
   body.wayon-room{background:var(--rm-canvas)!important;padding:12px 16px!important;gap:10px!important}
   /* Floating Office Ribbon Bar — clean 1-row desktop / 2-row mobile without orphaned | | separators */
   .wayon-room .top{
-    background:var(--rm-surface);border-radius:14px;padding:8px 12px!important;min-height:46px;
-    gap:6px 8px!important;box-shadow:var(--rm-ribbon-shadow);
+    background:var(--rm-surface);border:1px solid var(--rm-hairline);border-radius:14px;padding:6px 12px!important;min-height:50px;
+    gap:6px 8px!important;box-shadow:var(--rm-ribbon-shadow);box-sizing:border-box;
   }
   .wayon-room .top .room-brand-ico,.wayon-room .top .ribbon-sep{display:none!important}
   .wayon-room .top .legend{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0 4px 0 0!important}
@@ -608,13 +608,13 @@
     transition:background-color .14s ease,color .14s ease,transform .1s ease;
   }
   .wayon-room .top .tl-find-free,.wayon-room .top .tl-now-btn{
-    order:3;display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border:0;
-    border-radius:8px;background:transparent;color:var(--rm-fg2);font-size:12px;font-weight:550;
+    order:3;display:inline-flex;align-items:center;justify-content:center;width:32px;min-width:32px;height:32px;padding:0;border:0;
+    border-radius:8px;background:transparent;color:var(--rm-fg2);
     line-height:1;white-space:nowrap;cursor:pointer;flex:none;touch-action:manipulation;
     box-shadow:inset 0 0 0 1px var(--rm-hairline);
     transition:background-color .14s ease,color .14s ease,box-shadow .14s ease,transform .1s ease;
   }
-  .wayon-room .top .tl-find-free svg,.wayon-room .top .tl-now-btn svg{width:14px;height:14px;flex:none;pointer-events:none}
+  .wayon-room .top .tl-find-free svg,.wayon-room .top .tl-now-btn svg{width:15px;height:15px;flex:none;pointer-events:none}
   .wayon-room .top .tl-find-free.on{background:var(--rm-accent-solid);color:#FFFFFF;box-shadow:none}
   .wayon-room .top .tl-find-free:active,.wayon-room .top .tl-now-btn:active{transform:scale(.97)}
   .wayon-room .top .tl-find-free:focus-visible,.wayon-room .top .tl-now-btn:focus-visible,.wayon-room .top .tl-resolve-btn:focus-visible{outline:2px solid var(--rm-accent);outline-offset:2px}
@@ -1051,20 +1051,18 @@
 
     const findFreeBtn = el('button', 'tl-find-free wayon-icon-btn');
     findFreeBtn.type = 'button';
-    findFreeBtn.title = '高亮当前或所选时段空闲教室';
+    findFreeBtn.title = '找空房 · 高亮当前或所选时段空闲教室';
     findFreeBtn.setAttribute('aria-label', '找空房');
     findFreeBtn.setAttribute('aria-pressed', 'false');
-    findFreeBtn.setAttribute('data-tip', '高亮空闲教室');
-    const freeIco = el('span', ''); freeIco.setAttribute('aria-hidden', 'true'); freeIco.innerHTML = FREE_ICON;
-    findFreeBtn.append(freeIco, el('span', '', '找空房'));
+    findFreeBtn.setAttribute('data-tip', '找空房 · 高亮空闲教室');
+    findFreeBtn.innerHTML = FREE_ICON;
 
     const nowBtn = el('button', 'tl-now-btn wayon-icon-btn');
     nowBtn.type = 'button';
     nowBtn.title = '定位到当前时间红线';
     nowBtn.setAttribute('aria-label', '此刻');
-    nowBtn.setAttribute('data-tip', '滚至当前时间');
-    const nowIco = el('span', ''); nowIco.setAttribute('aria-hidden', 'true'); nowIco.innerHTML = NOW_ICON;
-    nowBtn.append(nowIco, el('span', '', '此刻'));
+    nowBtn.setAttribute('data-tip', '定位到当前时间');
+    nowBtn.innerHTML = NOW_ICON;
 
     function syncFreeBar() {
       findFreeBtn.classList.toggle('on', freeFinder.open);
@@ -1349,9 +1347,11 @@
         const cntLabel = s[0] + ' · ' + n + '/' + SEATS + (preCount > 0 ? '（' + preCount + '待确认）' : '');
         bHead.append(el('span', 'tl-hallcount', cntLabel));
         if (preCount > 0) {
-          const cfBtn = el('button', 'tl-hall-confirm-all wayon-icon-btn', '全部确认');
+          const cfBtn = el('button', 'tl-hall-confirm-all wayon-icon-btn');
           cfBtn.type = 'button';
+          cfBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13l4 4L15 8.5"/><path d="M10.5 13l4 4L22 9.5"/></svg>';
           cfBtn.title = '一键确认大厅 ' + s[0] + ' 段全部 ' + preCount + ' 位预占';
+          cfBtn.setAttribute('data-tip', cfBtn.title);
           cfBtn.setAttribute('aria-label', cfBtn.title);
           cfBtn.onclick = e => { e.stopPropagation(); confirmHallPeriod(si); };
           bHead.append(cfBtn);
@@ -1497,7 +1497,8 @@
           pHead.onclick = () => openHall(null, si);
           if (preCount > 0) {
             const pRow = el('div', 'tl-ag-hall-prow');
-            const cfBtn = el('button', 'tl-ag-confirm-all wayon-icon-btn', '全部确认');
+            const cfBtn = el('button', 'tl-ag-confirm-all wayon-icon-btn');
+            cfBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13l4 4L15 8.5"/><path d="M10.5 13l4 4L22 9.5"/></svg>';
             cfBtn.type = 'button';
             cfBtn.title = '一键确认 ' + s[0] + ' 段全部 ' + preCount + ' 位预占';
             cfBtn.onclick = e => { e.stopPropagation(); confirmHallPeriod(si); };

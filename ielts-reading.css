@@ -1856,8 +1856,8 @@ dialog.ir-dialog::backdrop {
   position: absolute;
   left: 8px;
   right: 8px;
-  bottom: -2px;
-  height: 2.5px;
+  bottom: 0;
+  height: 2px;
   border-radius: 999px;
   background: var(--ir-word-tab);
 }

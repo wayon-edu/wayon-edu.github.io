@@ -66,31 +66,37 @@
 
 .dm-empty {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
-  padding: 22px 14px;
-  border: 1px dashed var(--line-strong, rgba(24, 24, 27, 0.16));
+  margin-top: 6px;
+  padding: 9px 9px 9px 12px;
+  border: 1px dashed var(--line-strong, rgba(15, 35, 65, 0.14));
   border-radius: 12px;
-  color: var(--muted, #71717a);
+  background: color-mix(in srgb, var(--code-bg, #f5f5f7) 52%, transparent);
+  color: var(--muted, #6e6e73);
   font-size: 12.5px;
-  text-align: center;
+  text-align: left;
 }
 
 .dm-empty-btn {
   appearance: none;
-  height: 30px;
-  padding: 0 13px;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
   border: 0;
   border-radius: 999px;
-  background: var(--wayon-ink, #18181b);
-  color: var(--wayon-ink-fg, #ffffff);
-  font: 600 12px/1 inherit;
+  background: var(--dm-word-blue, #0F6CBD);
+  color: var(--dm-word-blue-fg, #ffffff);
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  flex: none;
   cursor: pointer;
-  transition: opacity 0.15s ease, transform 0.12s cubic-bezier(0.23, 1, 0.32, 1);
+  transition: background-color 0.15s ease, transform 0.12s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .dm-empty-btn:active {
@@ -1319,8 +1325,8 @@ dialog.dm-dialog.dm-dispatch {
   position: absolute;
   left: 8px;
   right: 8px;
-  bottom: -1px;
-  height: 2.5px;
+  bottom: 0;
+  height: 2px;
   border-radius: 2px;
   background: var(--dm-word-underline);
 }
@@ -1628,4 +1634,19 @@ dialog.dm-dialog.dm-dispatch {
   outline: none;
   border-color: var(--dm-word-blue);
   box-shadow: 0 0 0 2px var(--dm-word-focus-ring);
+}
+
+/* Pure circular icon button geometry for .dm-act-btn.is-icon & .dm-empty-btn.is-icon */
+.dm-act-btn.is-icon {
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  justify-content: center;
+}
+.dm-act-btn.is-icon svg,
+.dm-empty-btn.is-icon svg {
+  width: 14.5px;
+  height: 14.5px;
 }

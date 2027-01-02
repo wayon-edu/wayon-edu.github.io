@@ -219,8 +219,8 @@
     #aircon-panel{width:100%}#aircon-panel[hidden]{display:none!important}
     body.wayon-workbench section#aircon-panel .aircon-heading,#aircon-panel .aircon-heading{
       display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;
-      margin:0 0 14px;padding:8px 12px!important;box-sizing:border-box;
-      border-radius:16px!important;
+      margin:0 0 14px;min-height:50px;padding:6px 12px!important;box-sizing:border-box;
+      border-radius:14px!important;
       background:var(--card,var(--aircon-surface))!important;
       border:1px solid var(--aircon-border)!important;
       box-shadow:var(--aircon-head-shadow)!important
@@ -290,7 +290,7 @@
       }
     }
     body.wayon-workbench section#aircon-panel .aircon-icon-btn:focus-visible,#aircon-panel .aircon-icon-btn:focus-visible{outline:2px solid var(--word-blue,var(--aircon-accent))!important;outline-offset:2px!important}
-    body.wayon-workbench .ux-aircon{border-radius:0!important;border:0!important;border-bottom:1px solid var(--aircon-divider)!important;background:transparent!important;box-shadow:none!important}
+    body.wayon-workbench .ux-aircon{border-radius:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
     body.wayon-workbench .ux-aircon .ux-aircon-copy{
       border-radius:8px!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;
       transition:background-color .16s cubic-bezier(.23,1,.32,1),color .16s cubic-bezier(.23,1,.32,1),border-color .16s cubic-bezier(.23,1,.32,1),transform .16s cubic-bezier(.23,1,.32,1)
@@ -344,7 +344,6 @@
       border-radius:12px!important;
       background:var(--card,var(--aircon-surface))!important;
       border:1px solid var(--aircon-border)!important;
-      border-left:3px solid var(--word-blue,var(--aircon-accent))!important;
       box-shadow:var(--aircon-card-shadow)!important
     }
     body.wayon-workbench section#aircon-panel .aircon-empty,#aircon-panel .aircon-empty{
