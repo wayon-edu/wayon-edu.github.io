@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-skin="spatial">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#eef2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
   <title>Wayon-edu · 雅思阅读题库</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="./favicon-180.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20180%20180'%3E%3Crect%20width='180'%20height='180'%20rx='38'%20fill='%232855a3'/%3E%3Cg%20transform='translate(22%2050)%20scale(0.3889)'%3E%3Cpath%20fill='%23fff'%20d='M0%200H11.26L110.63%20191.83A28%2028%200%200%200%20160.35%20166.07L74.33%200H153.83L221.26%20130.18A28%2028%200%200%200%20270.98%20104.42L216.89%200H349.68L279.86%20134.78A38%2038%200%200%201%20212.38%20134.78L206.77%20123.96L169.23%20196.43A38%2038%200%200%201%20101.75%20196.43Z'/%3E%3C/g%3E%3C/svg%3E">
   <script>
     (function () {
       try {
@@ -19,15 +20,13 @@
       } catch (_) {}
     })();
   </script>
-  <link id="wayon-ielts-reading-css" rel="stylesheet" href="./ielts-reading.css?v=20270102-03">
+  <link id="wayon-ielts-reading-css" rel="stylesheet" href="./ielts-reading.css?v=20270102-06">
 </head>
 <body class="ir-standalone-page">
   <div class="ir-standalone-shell is-catalog">
     <header class="ir-standalone-head">
       <div class="ir-standalone-brand">
-        <span class="ir-word-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><rect x="3" y="2.5" width="18" height="19" rx="3.5" fill="#185ABD"/><rect x="7" y="6.5" width="10" height="2" rx="1" fill="#fff" opacity=".85"/><rect x="7" y="10.5" width="10" height="2" rx="1" fill="#fff" opacity=".68"/><rect x="7" y="14.5" width="6.5" height="2" rx="1" fill="#fff" opacity=".52"/></svg>
-        </span>
+        <span class="brand-mark"><svg class="brand-mark-svg" viewBox="0 0 350 217" width="36" height="22" role="img" aria-label="Wayon" focusable="false"><path fill="currentColor" d="M0 0H11.26L110.63 191.83A28 28 0 0 0 160.35 166.07L74.33 0H153.83L221.26 130.18A28 28 0 0 0 270.98 104.42L216.89 0H349.68L279.86 134.78A38 38 0 0 1 212.38 134.78L206.77 123.96L169.23 196.43A38 38 0 0 1 101.75 196.43Z"/></svg></span>
         <span class="ir-code-badge">雅思阅读题库</span>
       </div>
       <div id="ir-header-right" class="ir-ws-group">
@@ -40,7 +39,7 @@
     <main id="ir-standalone-root" style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column"></main>
   </div>
 
-  <script defer src="./ielts-reading.js?v=20270102-03"></script>
+  <script defer src="./ielts-reading.js?v=20270102-06"></script>
   <script type="module">
     const root = document.getElementById('ir-standalone-root');
     const headerRight = document.getElementById('ir-header-right');

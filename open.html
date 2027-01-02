@@ -1,28 +1,34 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-skin="spatial">
 <meta charset="utf-8"><link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png"><link rel="apple-touch-icon" href="./favicon-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Wayon-edu</title>
 <style>
-  :root{
+  :root,
+  :root[data-skin="spatial"]{
     color-scheme:light dark;
     --mica-bg:#EEF2F7;
-    --shell-bg:#F5F6F8;
-    --ink:#1F2937;
-    --muted:#6B7280;
-    --accent:#0F6CBD;
-    --accent-hover:#115EA3;
-    --accent-pressed:#0C4F89;
-    --warn:#B45309;
-    --warn-soft:#FFF4E5;
-    --track:rgba(15,23,42,.12);
-    --spin-fg:rgba(15,23,42,.48);
+    --shell-bg:#EEF2F7;
+    --shell-grad:radial-gradient(1200px 680px at 14% -8%,rgba(214,228,248,.68),transparent 62%),radial-gradient(960px 620px at 88% 12%,rgba(235,232,248,.44),transparent 58%),linear-gradient(180deg,#EBF0F6 0%,#F4F6FA 55%,#EEF2F7 100%);
+    --ink:#14171F;
+    --muted:#636E82;
+    --accent:#181C24;
+    --accent-hover:#252B37;
+    --accent-pressed:#0F1218;
+    --accent-fg:#FFFFFF;
+    --cta-shadow:0 6px 16px -6px rgba(20,23,31,.34),inset 0 1px 0 rgba(255,255,255,.16);
+    --warn:#92400E;
+    --warn-soft:rgba(180,83,9,.10);
+    --warn-border:rgba(180,83,9,.18);
+    --track:rgba(15,23,42,.11);
+    --spin-fg:#181C24;
   }
   html,body{
     margin:0;
     min-height:100dvh;
-    background:var(--shell-bg);
+    background-color:var(--shell-bg);
+    background-image:var(--shell-grad);
     color:var(--ink);
     font:13px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;
     -webkit-font-smoothing:antialiased;
@@ -75,9 +81,12 @@
   }
   .shell:has(#retry:not([hidden])) .status-row{
     background:var(--warn-soft);
+    border:1px solid var(--warn-border);
     padding:8px 14px;
-    border-radius:10px;
+    border-radius:12px;
     text-align:left;
+    backdrop-filter:blur(16px) saturate(150%);
+    -webkit-backdrop-filter:blur(16px) saturate(150%);
   }
   .shell:has(#retry:not([hidden])) .spin{display:none}
   .shell:has(#retry:not([hidden])) .err-icon{display:block}
@@ -90,9 +99,10 @@
     min-height:34px;
     padding:0 16px;
     border:0;
-    border-radius:8px;
+    border-radius:999px;
     background:var(--accent);
-    color:#FFFFFF;
+    color:var(--accent-fg);
+    box-shadow:var(--cta-shadow);
     font-family:inherit;
     font-weight:600;
     font-size:13px;
@@ -107,18 +117,23 @@
   @keyframes wspin{to{transform:rotate(360deg)}}
   @keyframes wshow{to{opacity:1}}
   @media(prefers-color-scheme:dark){
-    :root{
+    :root,
+    :root[data-skin="spatial"]{
       --mica-bg:#141920;
-      --shell-bg:#13161B;
-      --ink:#F3F6FA;
-      --muted:#9AA7B8;
-      --accent:#2886DE;
-      --accent-hover:#3A96DD;
-      --accent-pressed:#1F75C7;
-      --warn:#FBBF24;
+      --shell-bg:#0D1117;
+      --shell-grad:radial-gradient(1100px 640px at 14% -10%,rgba(56,92,148,.22),transparent 62%),radial-gradient(900px 560px at 88% 10%,rgba(92,76,140,.14),transparent 58%),linear-gradient(180deg,#0C1016 0%,#11161F 100%);
+      --ink:#F2F5F9;
+      --muted:#8E9AB0;
+      --accent:#F2F5F9;
+      --accent-hover:#FFFFFF;
+      --accent-pressed:#E2E8F0;
+      --accent-fg:#11151D;
+      --cta-shadow:0 6px 18px -6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.65);
+      --warn:#FCD34D;
       --warn-soft:rgba(245,158,11,.15);
-      --track:rgba(243,246,250,.15);
-      --spin-fg:rgba(243,246,250,.62);
+      --warn-border:rgba(245,158,11,.24);
+      --track:rgba(242,245,249,.16);
+      --spin-fg:#F2F5F9;
     }
   }
   @media(prefers-reduced-motion:reduce){
@@ -152,13 +167,14 @@
       const response=await fetch('./workspace-source.html?release='+Date.now(),{cache:'no-store'});
       if(!response.ok)throw Error('PAGE_UNAVAILABLE');
       const source=await response.text();
-      const stamp='20270102-05';
+      const stamp='20270102-06';
       const pattern=/import\(\s*(['"])\.\/checks-sync(?:-\d{8}-\d{2})?\.mjs(?:\?[^'"]*)?\1\s*\)/g;
       let replacements=0;
       let next=source.replace(pattern,()=>{replacements++;return "import('./checks-sync-20261024-02.mjs?v="+stamp+"')";});
       if(replacements!==1)throw Error('ENTRY_CHANGED');
       next=next.replace(/(<script\b[^>]*\bsrc=(['"])\.\/[A-Za-z0-9._-]+\.(?:m?js))(?:\?[^'"]*)?\2/g,'$1?v='+stamp+'$2');
       next=next.replace(/(<link\b[^>]*\bhref=(['"])(?:\.\/)?[A-Za-z0-9._-]+\.(?:m?js|css))(?:\?[^'"]*)?\2/g,'$1?v='+stamp+'$2');
+      next=next.replace(/<html\b([^>]*)>/i,(m,attrs)=>/\bdata-skin\s*=/.test(attrs)?m:'<html'+attrs+' data-skin="spatial">');
       next=next.replace(/<title>[\s\S]*?<\/title>/i,'<title>Wayon-edu</title>');
       const colorMeta=!/<meta\b[^>]*name=['"]color-scheme['"]/i.test(next)?'<meta name="color-scheme" content="light dark">':'';
       // Critical spacing and subtitle styles apply even when the cloud SDK is unavailable.

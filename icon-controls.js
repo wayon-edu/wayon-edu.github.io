@@ -360,42 +360,42 @@
   const style = document.createElement('style');
   style.id = 'wayon-icon-controls-style';
   style.textContent = `
-    :root{--wayon-ico-green:#107C41;--wayon-ico-red:#D13438;--wayon-ico-amber:#B45309}
-    .wayon-icon-control.wayon-icon-control{display:inline-flex;align-items:center;justify-content:center;position:relative;width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;line-height:1!important;flex-shrink:0;vertical-align:middle;border-radius:8px;list-style:none;transition:background-color .14s ease,color .14s ease,border-color .14s ease,transform .1s ease}
+    :root{--wayon-ico-green:#15803D;--wayon-ico-red:#DC2626;--wayon-ico-amber:#B45309}
+    .wayon-icon-control.wayon-icon-control{display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;line-height:1!important;flex-shrink:0;vertical-align:middle;border-radius:var(--wayon-r-btn,999px);list-style:none;transition:background-color .15s cubic-bezier(.23,1,.32,1),color .15s cubic-bezier(.23,1,.32,1),border-color .15s cubic-bezier(.23,1,.32,1),box-shadow .15s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}
     .wayon-icon-control:is(.copy,.pri,#bs,button.mark,[data-icon-action="Save"]){--wayon-ico-green:currentColor;--wayon-ico-red:currentColor;--wayon-ico-amber:currentColor}
-    .wayon-icon-control:hover{background:#EBF3FC;color:#0F6CBD}
+    .wayon-icon-control:hover{background:var(--wayon-skin-accent-soft,rgba(20,23,31,0.065));color:var(--wayon-skin-ink,#14171F)}
     .wayon-icon-control:active{transform:scale(0.96)}
-    .del-btn.wayon-icon-control.wayon-icon-control{width:28px!important;min-width:28px!important;height:28px!important;min-height:28px!important;border-radius:8px}
-    .del-btn.wayon-icon-control svg{width:15px;height:15px}
-    .wayon-icon-control[data-icon-action="Retry Copy"]{width:auto!important;min-width:54px!important;padding:0 9px!important;gap:5px;background:rgba(217,119,6,0.10)!important;color:#B45309!important;border:1px solid rgba(217,119,6,0.34)!important;border-radius:8px}
+    .del-btn.wayon-icon-control.wayon-icon-control{width:28px!important;min-width:28px!important;height:28px!important;min-height:28px!important;border-radius:999px}
+    .del-btn.wayon-icon-control svg{width:14px;height:14px}
+    .wayon-icon-control[data-icon-action="Retry Copy"]{width:auto!important;min-width:54px!important;padding:0 10px!important;gap:5px;background:rgba(217,119,6,0.10)!important;color:#B45309!important;border:1px solid rgba(217,119,6,0.34)!important;border-radius:999px}
     .wayon-icon-control[data-icon-action="Retry Copy"]:hover{background:rgba(217,119,6,0.16)!important}
     .wayon-icon-control .wayon-status-text{font-size:12px;font-weight:600;white-space:nowrap}
     #tabs button.wayon-icon-control:before{display:none}
-    .wayon-icon-control:focus-visible{outline:2px solid #0F6CBD;outline-offset:2px}
-    .wayon-icon-control svg{width:20px;height:20px;flex:none;pointer-events:none}
+    .wayon-icon-control:focus-visible{outline:2px solid var(--wayon-skin-accent,#181C24);outline-offset:2px}
+    .wayon-icon-control svg{width:17px;height:17px;flex:none;pointer-events:none}
     .wayon-icon-control svg rect[fill="#fff"]{fill:var(--card,#fff)}
     summary.wayon-icon-control::-webkit-details-marker{display:none}
     .note-disclosure>summary.wayon-icon-control svg{transition:transform .18s cubic-bezier(.23,1,.32,1);transform:rotate(0deg);stroke-width:2}
-    .note-disclosure[open]>summary.wayon-icon-control{background:#EBF3FC;color:#0F6CBD}
+    .note-disclosure[open]>summary.wayon-icon-control{background:var(--wayon-skin-accent-soft,rgba(20,23,31,0.065));color:var(--wayon-skin-ink,#14171F)}
     .note-disclosure[open]>summary.wayon-icon-control svg{transform:rotate(90deg)}
-    .wayon-icon-control.has-note:after{content:'';position:absolute;right:5px;top:5px;width:5px;height:5px;border-radius:50%;background:#0F6CBD}
+    .wayon-icon-control.has-note:after{content:'';position:absolute;right:5px;top:5px;width:5px;height:5px;border-radius:50%;background:var(--wayon-skin-accent,#181C24)}
     @media(prefers-color-scheme:dark){
       :root:not([data-theme="light"]){--wayon-ico-green:#4ADE80;--wayon-ico-red:#F87171;--wayon-ico-amber:#FBBF24}
-      :root:not([data-theme="light"]) .wayon-icon-control:hover{background:#1E334D;color:#4DA6FF}
-      :root:not([data-theme="light"]) .wayon-icon-control:focus-visible{outline-color:#4DA6FF}
-      :root:not([data-theme="light"]) .note-disclosure[open]>summary.wayon-icon-control{background:#1E334D;color:#4DA6FF}
-      :root:not([data-theme="light"]) .wayon-icon-control.has-note:after{background:#4DA6FF}
+      :root:not([data-theme="light"]) .wayon-icon-control:hover{background:var(--wayon-skin-accent-soft,rgba(232,238,248,0.10));color:var(--wayon-skin-ink,#F2F5F9)}
+      :root:not([data-theme="light"]) .wayon-icon-control:focus-visible{outline-color:var(--wayon-skin-accent,#E8EEF8)}
+      :root:not([data-theme="light"]) .note-disclosure[open]>summary.wayon-icon-control{background:var(--wayon-skin-accent-soft,rgba(232,238,248,0.10));color:var(--wayon-skin-ink,#F2F5F9)}
+      :root:not([data-theme="light"]) .wayon-icon-control.has-note:after{background:var(--wayon-skin-accent,#E8EEF8)}
       :root:not([data-theme="light"]) .wayon-icon-control[data-icon-action="Retry Copy"]{background:rgba(245,158,11,0.16)!important;color:#FBBF24!important;border-color:rgba(245,158,11,0.35)!important}
     }
     :root[data-theme="dark"]{--wayon-ico-green:#4ADE80;--wayon-ico-red:#F87171;--wayon-ico-amber:#FBBF24}
-    :root[data-theme="dark"] .wayon-icon-control:hover{background:#1E334D;color:#4DA6FF}
-    :root[data-theme="dark"] .wayon-icon-control:focus-visible{outline-color:#4DA6FF}
-    :root[data-theme="dark"] .note-disclosure[open]>summary.wayon-icon-control{background:#1E334D;color:#4DA6FF}
-    :root[data-theme="dark"] .wayon-icon-control.has-note:after{background:#4DA6FF}
+    :root[data-theme="dark"] .wayon-icon-control:hover{background:var(--wayon-skin-accent-soft,rgba(232,238,248,0.10));color:var(--wayon-skin-ink,#F2F5F9)}
+    :root[data-theme="dark"] .wayon-icon-control:focus-visible{outline-color:var(--wayon-skin-accent,#E8EEF8)}
+    :root[data-theme="dark"] .note-disclosure[open]>summary.wayon-icon-control{background:var(--wayon-skin-accent-soft,rgba(232,238,248,0.10));color:var(--wayon-skin-ink,#F2F5F9)}
+    :root[data-theme="dark"] .wayon-icon-control.has-note:after{background:var(--wayon-skin-accent,#E8EEF8)}
     :root[data-theme="dark"] .wayon-icon-control[data-icon-action="Retry Copy"]{background:rgba(245,158,11,0.16)!important;color:#FBBF24!important;border-color:rgba(245,158,11,0.35)!important}
     @media(prefers-reduced-motion:reduce){.note-disclosure>summary.wayon-icon-control svg{transition:none}}
     @media(prefers-reduced-motion:reduce){.wayon-icon-control{transition:none}}
-    @media(max-width:599px){.wayon-icon-control.wayon-icon-control{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}.del-btn.wayon-icon-control.wayon-icon-control{width:28px!important;min-width:28px!important;height:28px!important;min-height:28px!important}.wayon-icon-control[data-icon-action="Retry Copy"]{width:auto!important;min-width:54px!important;padding:0 9px!important}.wayon-workbench .head>.study-actions{gap:5px}}
+    @media(max-width:599px){.wayon-icon-control.wayon-icon-control{width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important}.del-btn.wayon-icon-control.wayon-icon-control{width:28px!important;min-width:28px!important;height:28px!important;min-height:28px!important}.wayon-icon-control[data-icon-action="Retry Copy"]{width:auto!important;min-width:54px!important;padding:0 10px!important}.wayon-workbench .head>.study-actions{gap:5px}}
   `;
   document.head.append(style);
 

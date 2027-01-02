@@ -314,17 +314,17 @@ body:has(.sp-batch-bar:not([hidden])) .sp-toast {
 }
 
 .sp-btn.sp-icon-only {
-  width: 30px;
-  min-width: 30px;
-  height: 30px;
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
   padding: 0;
   border-radius: 999px;
 }
 
 .sp-btn.sm.sp-icon-only {
-  width: 26px;
-  min-width: 26px;
-  height: 26px;
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
   padding: 0;
 }
 
@@ -1794,27 +1794,27 @@ dialog.sp-summary-dialog {
     color: #fecaca;
   }
   :root:not([data-theme="light"]) .sp-batch-bar {
-    background: linear-gradient(180deg, rgba(36, 36, 40, 0.92) 0%, rgba(28, 28, 32, 0.88) 100%);
-    border-color: rgba(255, 255, 255, 0.14);
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), 0 2px 10px rgba(0, 0, 0, 0.28);
+    background: rgba(24, 29, 39, 0.84);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 18px 48px -14px rgba(0, 0, 0, 0.58);
   }
   :root:not([data-theme="light"]) .sp-batch-sep {
     background: rgba(255, 255, 255, 0.16);
   }
   :root:not([data-theme="light"]) .sp-batch-bar .sp-btn.sp-batch-clear:hover {
     background: rgba(255, 255, 255, 0.09);
-    color: var(--sp-word-ink);
+    color: var(--sp-ink);
   }
   :root:not([data-theme="light"]) .sp-root,
   :root:not([data-theme="light"]) dialog.sp-dialog {
-    --card: var(--sp-word-surface);
-    --bg: var(--sp-word-zebra);
-    --code-bg: var(--sp-word-zebra);
-    --fg: var(--sp-word-ink);
-    --fg-secondary: var(--sp-word-ink-secondary);
-    --muted: var(--sp-word-muted);
-    --line: var(--sp-word-border);
-    --line-strong: var(--sp-word-border-strong);
+    --card: var(--sp-glass-strong);
+    --bg: var(--sp-subtle);
+    --code-bg: var(--sp-subtle);
+    --fg: var(--sp-ink);
+    --fg-secondary: var(--sp-ink-2);
+    --muted: var(--sp-muted);
+    --line: var(--sp-hairline);
+    --line-strong: var(--sp-hairline-strong);
     color-scheme: dark;
   }
 }
@@ -1862,120 +1862,149 @@ dialog.sp-summary-dialog {
   color: #fecaca;
 }
 :root[data-theme="dark"] .sp-batch-bar {
-  background: linear-gradient(180deg, rgba(36, 36, 40, 0.92) 0%, rgba(28, 28, 32, 0.88) 100%);
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), 0 2px 10px rgba(0, 0, 0, 0.28);
+  background: rgba(24, 29, 39, 0.84);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 18px 48px -14px rgba(0, 0, 0, 0.58);
 }
 :root[data-theme="dark"] .sp-batch-sep {
   background: rgba(255, 255, 255, 0.16);
 }
 :root[data-theme="dark"] .sp-batch-bar .sp-btn.sp-batch-clear:hover {
   background: rgba(255, 255, 255, 0.09);
-  color: var(--sp-word-ink);
+  color: var(--sp-ink);
 }
 :root[data-theme="dark"] .sp-root,
 :root[data-theme="dark"] dialog.sp-dialog {
-  --card: var(--sp-word-surface);
-  --bg: var(--sp-word-zebra);
-  --code-bg: var(--sp-word-zebra);
-  --fg: var(--sp-word-ink);
-  --fg-secondary: var(--sp-word-ink-secondary);
-  --muted: var(--sp-word-muted);
-  --line: var(--sp-word-border);
-  --line-strong: var(--sp-word-border-strong);
+  --card: var(--sp-glass-strong);
+  --bg: var(--sp-subtle);
+  --code-bg: var(--sp-subtle);
+  --fg: var(--sp-ink);
+  --fg-secondary: var(--sp-ink-2);
+  --muted: var(--sp-muted);
+  --line: var(--sp-hairline);
+  --line-strong: var(--sp-hairline-strong);
   color-scheme: dark;
 }
 
-/* === Microsoft Word for Mac (Fluent 2 Office Ribbon & Backstage) === */
-:root {
-  --sp-word-canvas: #eef2f7;
-  --sp-word-surface: #ffffff;
-  --sp-word-zebra: #f7f9fc;
-  --sp-word-hover: #ebf3fc;
-  --sp-word-border: #dce2ec;
-  --sp-word-border-strong: #c5d0e0;
-  --sp-word-border-hover: #b7cde6;
-  --sp-word-blue: #0f6cbd;
-  --sp-word-blue-hover: #115ea3;
-  --sp-word-blue-fg: #ffffff;
-  --sp-word-underline: #185abd;
-  --sp-word-ink: #1e293b;
-  --sp-word-ink-secondary: #475569;
-  --sp-word-muted: #64748b;
-  --sp-word-focus-ring: rgba(15, 108, 189, 0.16);
-  --sp-word-green: #107c41;
-  --sp-word-red: #c42b1c;
+/* === Spatial Frosted Glass (module-scoped --sp-* tokens, zero global --word-* pollution) === */
+.sp-root,
+dialog.sp-dialog,
+.sp-batch-bar {
+  --sp-canvas: var(--wayon-skin-canvas, #EEF2F7);
+  --sp-canvas-bg: var(--wayon-skin-canvas-bg, radial-gradient(1100px 620px at 14% -8%, rgba(214, 228, 248, 0.65), transparent 62%), linear-gradient(180deg, #EBF0F6 0%, #EEF2F7 100%));
+  --sp-glass: var(--wayon-skin-glass-bg, rgba(255, 255, 255, 0.74));
+  --sp-glass-strong: var(--wayon-skin-glass-strong, rgba(255, 255, 255, 0.88));
+  --sp-subtle: var(--wayon-skin-glass-subtle, rgba(255, 255, 255, 0.54));
+  --sp-blur: var(--wayon-skin-glass-blur, blur(20px) saturate(165%));
+  --sp-border: var(--wayon-skin-border, rgba(255, 255, 255, 0.72));
+  --sp-hairline: var(--wayon-skin-hairline, rgba(15, 23, 42, 0.075));
+  --sp-hairline-strong: var(--wayon-skin-hairline-strong, rgba(15, 23, 42, 0.14));
+  --sp-rim: var(--wayon-skin-rim, inset 0 1px 0 rgba(255, 255, 255, 0.94));
+  --sp-hover: var(--wayon-skin-accent-soft, rgba(20, 23, 31, 0.065));
+  --sp-cta: var(--wayon-skin-cta-bg, #181C24);
+  --sp-cta-hover: var(--wayon-skin-cta-hover, #252B37);
+  --sp-cta-fg: var(--wayon-skin-cta-fg, #FFFFFF);
+  --sp-cta-shadow: var(--wayon-skin-cta-shadow, 0 6px 16px -6px rgba(20, 23, 31, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.16));
+  --sp-ink: var(--wayon-skin-ink, #14171F);
+  --sp-ink-2: var(--wayon-skin-ink-2, #3A4252);
+  --sp-muted: var(--wayon-skin-muted, #5C677A);
+  --sp-pill-border: var(--wayon-skin-accent-border, rgba(20, 23, 31, 0.16));
+  --sp-focus-ring: var(--wayon-skin-focus-ring, rgba(24, 28, 36, 0.24));
+  --sp-shadow-panel: var(--wayon-skin-shadow-panel, 0 10px 32px -12px rgba(15, 23, 42, 0.08), 0 2px 8px -2px rgba(15, 23, 42, 0.04));
+  --sp-shadow-float: var(--wayon-skin-shadow-float, 0 16px 44px -14px rgba(15, 23, 42, 0.11), 0 4px 12px -4px rgba(15, 23, 42, 0.05));
 }
 
-:root[data-theme="dark"] {
-  --sp-word-canvas: #1b1f26;
-  --sp-word-surface: #252a33;
-  --sp-word-zebra: #20252e;
-  --sp-word-hover: #2d3848;
-  --sp-word-border: #333c4b;
-  --sp-word-border-strong: #465266;
-  --sp-word-border-hover: #537194;
-  --sp-word-blue: #479ef5;
-  --sp-word-blue-hover: #62aef7;
-  --sp-word-blue-fg: #0b1220;
-  --sp-word-underline: #479ef5;
-  --sp-word-ink: #f1f5f9;
-  --sp-word-ink-secondary: #cbd5e1;
-  --sp-word-muted: #94a3b8;
-  --sp-word-focus-ring: rgba(71, 158, 245, 0.28);
-  --sp-word-green: #4ade80;
-  --sp-word-red: #fca5a5;
+:root[data-theme="dark"] .sp-root,
+:root[data-theme="dark"] dialog.sp-dialog,
+:root[data-theme="dark"] .sp-batch-bar {
+  --sp-canvas: var(--wayon-skin-canvas, #0D1117);
+  --sp-canvas-bg: var(--wayon-skin-canvas-bg, radial-gradient(1100px 640px at 14% -10%, rgba(56, 92, 148, 0.22), transparent 62%), linear-gradient(180deg, #0C1016 0%, #11161F 100%));
+  --sp-glass: var(--wayon-skin-glass-bg, rgba(24, 29, 39, 0.76));
+  --sp-glass-strong: var(--wayon-skin-glass-strong, rgba(31, 38, 50, 0.88));
+  --sp-subtle: var(--wayon-skin-glass-subtle, rgba(24, 29, 39, 0.56));
+  --sp-border: var(--wayon-skin-border, rgba(255, 255, 255, 0.10));
+  --sp-hairline: var(--wayon-skin-hairline, rgba(255, 255, 255, 0.085));
+  --sp-hairline-strong: var(--wayon-skin-hairline-strong, rgba(255, 255, 255, 0.16));
+  --sp-rim: var(--wayon-skin-rim, inset 0 1px 0 rgba(255, 255, 255, 0.13));
+  --sp-hover: var(--wayon-skin-accent-soft, rgba(232, 238, 248, 0.10));
+  --sp-cta: var(--wayon-skin-cta-bg, #F2F5F9);
+  --sp-cta-hover: var(--wayon-skin-cta-hover, #FFFFFF);
+  --sp-cta-fg: var(--wayon-skin-cta-fg, #11151D);
+  --sp-cta-shadow: var(--wayon-skin-cta-shadow, 0 6px 18px -6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.65));
+  --sp-ink: var(--wayon-skin-ink, #F2F5F9);
+  --sp-ink-2: var(--wayon-skin-ink-2, #C8D1DF);
+  --sp-muted: var(--wayon-skin-muted, #929EB4);
+  --sp-pill-border: var(--wayon-skin-accent-border, rgba(232, 238, 248, 0.20));
+  --sp-focus-ring: var(--wayon-skin-focus-ring, rgba(232, 238, 248, 0.32));
+  --sp-shadow-panel: var(--wayon-skin-shadow-panel, 0 12px 36px -12px rgba(0, 0, 0, 0.48), 0 2px 10px -2px rgba(0, 0, 0, 0.28));
+  --sp-shadow-float: var(--wayon-skin-shadow-float, 0 18px 48px -14px rgba(0, 0, 0, 0.58), 0 4px 14px -4px rgba(0, 0, 0, 0.34));
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --sp-word-canvas: #1b1f26;
-    --sp-word-surface: #252a33;
-    --sp-word-zebra: #20252e;
-    --sp-word-hover: #2d3848;
-    --sp-word-border: #333c4b;
-    --sp-word-border-strong: #465266;
-    --sp-word-border-hover: #537194;
-    --sp-word-blue: #479ef5;
-    --sp-word-blue-hover: #62aef7;
-    --sp-word-blue-fg: #0b1220;
-    --sp-word-underline: #479ef5;
-    --sp-word-ink: #f1f5f9;
-    --sp-word-ink-secondary: #cbd5e1;
-    --sp-word-muted: #94a3b8;
-    --sp-word-focus-ring: rgba(71, 158, 245, 0.28);
-    --sp-word-green: #4ade80;
-    --sp-word-red: #fca5a5;
+  :root:not([data-theme="light"]) .sp-root,
+  :root:not([data-theme="light"]) dialog.sp-dialog,
+  :root:not([data-theme="light"]) .sp-batch-bar {
+    --sp-canvas: var(--wayon-skin-canvas, #0D1117);
+    --sp-canvas-bg: var(--wayon-skin-canvas-bg, radial-gradient(1100px 640px at 14% -10%, rgba(56, 92, 148, 0.22), transparent 62%), linear-gradient(180deg, #0C1016 0%, #11161F 100%));
+    --sp-glass: var(--wayon-skin-glass-bg, rgba(24, 29, 39, 0.76));
+    --sp-glass-strong: var(--wayon-skin-glass-strong, rgba(31, 38, 50, 0.88));
+    --sp-subtle: var(--wayon-skin-glass-subtle, rgba(24, 29, 39, 0.56));
+    --sp-border: var(--wayon-skin-border, rgba(255, 255, 255, 0.10));
+    --sp-hairline: var(--wayon-skin-hairline, rgba(255, 255, 255, 0.085));
+    --sp-hairline-strong: var(--wayon-skin-hairline-strong, rgba(255, 255, 255, 0.16));
+    --sp-rim: var(--wayon-skin-rim, inset 0 1px 0 rgba(255, 255, 255, 0.13));
+    --sp-hover: var(--wayon-skin-accent-soft, rgba(232, 238, 248, 0.10));
+    --sp-cta: var(--wayon-skin-cta-bg, #F2F5F9);
+    --sp-cta-hover: var(--wayon-skin-cta-hover, #FFFFFF);
+    --sp-cta-fg: var(--wayon-skin-cta-fg, #11151D);
+    --sp-cta-shadow: var(--wayon-skin-cta-shadow, 0 6px 18px -6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.65));
+    --sp-ink: var(--wayon-skin-ink, #F2F5F9);
+    --sp-ink-2: var(--wayon-skin-ink-2, #C8D1DF);
+    --sp-muted: var(--wayon-skin-muted, #929EB4);
+    --sp-pill-border: var(--wayon-skin-accent-border, rgba(232, 238, 248, 0.20));
+    --sp-focus-ring: var(--wayon-skin-focus-ring, rgba(232, 238, 248, 0.32));
+    --sp-shadow-panel: var(--wayon-skin-shadow-panel, 0 12px 36px -12px rgba(0, 0, 0, 0.48), 0 2px 10px -2px rgba(0, 0, 0, 0.28));
+    --sp-shadow-float: var(--wayon-skin-shadow-float, 0 18px 48px -14px rgba(0, 0, 0, 0.58), 0 4px 14px -4px rgba(0, 0, 0, 0.34));
   }
 }
 
 .sp-root {
-  background: var(--sp-word-canvas);
-  color: var(--sp-word-ink);
-  border-radius: 14px;
+  background: transparent;
+  color: var(--sp-ink);
+  border-radius: var(--wayon-r-panel, 22px);
   padding: 14px;
 }
 
-/* Floating White Ribbon Filter & Toolbars */
+/* Floating Frosted Filter & Toolbars */
 .sp-filter-row,
 .sp-chk-bar,
 .sp-sum-toolbar {
-  background: var(--sp-word-surface);
-  border: 1px solid var(--sp-word-border);
-  border-radius: 14px;
+  background: var(--sp-glass);
+  border: 1px solid var(--sp-border);
+  border-radius: var(--wayon-r-bar, 18px);
   padding: 10px 14px;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03);
+  box-shadow: var(--sp-rim), var(--sp-shadow-panel);
+  backdrop-filter: var(--sp-blur);
+  -webkit-backdrop-filter: var(--sp-blur);
+}
+
+.sp-batch-bar {
+  background: var(--sp-glass-strong);
+  border: 1px solid var(--sp-border);
+  box-shadow: var(--sp-rim), var(--sp-shadow-float);
+  backdrop-filter: var(--sp-blur);
+  -webkit-backdrop-filter: var(--sp-blur);
 }
 
 .sp-batch-sep {
-  background: var(--sp-word-border);
+  background: var(--sp-hairline-strong);
   width: 1px;
 }
 
-/* Backstage Category Pills (aligned to real .on class) */
+/* Frosted Category Pills */
 .sp-pill {
   background: transparent;
-  color: var(--sp-word-muted);
+  color: var(--sp-muted);
   border: 1px solid transparent;
   border-radius: 999px;
   font-weight: 600;
@@ -1983,206 +2012,216 @@ dialog.sp-summary-dialog {
 }
 
 .sp-pill:hover {
-  background: var(--sp-word-hover);
-  color: var(--sp-word-ink);
+  background: var(--sp-hover);
+  color: var(--sp-ink);
 }
 
 .sp-pill.on,
 .sp-pill[aria-pressed="true"] {
-  background: var(--sp-word-blue);
-  color: var(--sp-word-blue-fg);
-  border-color: var(--sp-word-blue);
+  background: var(--sp-cta);
+  color: var(--sp-cta-fg);
+  border-color: transparent;
+  box-shadow: var(--sp-cta-shadow);
 }
 
 .sp-pill.on:hover,
 .sp-pill[aria-pressed="true"]:hover {
-  background: var(--sp-word-blue-hover);
-  border-color: var(--sp-word-blue-hover);
-  color: var(--sp-word-blue-fg);
+  background: var(--sp-cta-hover);
+  border-color: transparent;
+  color: var(--sp-cta-fg);
 }
 
-/* Word Backstage Underline Tabs (placed after .sp-pill so no solid pill collides with underline) */
+/* Spatial Frosted Segmented Tabs */
 .sp-form-tabs {
-  background: transparent;
-  border-bottom: 1px solid var(--sp-word-border);
-  border-radius: 0;
-  padding: 0 4px;
-  gap: 6px;
+  display: inline-flex;
+  align-items: center;
+  background: var(--sp-subtle);
+  border: 1px solid var(--sp-hairline);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 3px;
 }
 
 .sp-form-tabs button,
 .sp-form-tabs .sp-pill {
   position: relative;
   height: auto;
-  min-height: 32px;
+  min-height: 30px;
   background: transparent;
-  border: none;
-  color: var(--sp-word-muted);
-  border-radius: 6px 6px 0 0;
-  padding: 7px 14px;
-  font-weight: 500;
+  border: 1px solid transparent;
+  color: var(--sp-muted);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-weight: 550;
   box-shadow: none;
 }
 
 .sp-form-tabs button:hover,
 .sp-form-tabs .sp-pill:hover {
-  background: var(--sp-word-hover);
-  color: var(--sp-word-ink);
+  background: var(--sp-hover);
+  color: var(--sp-ink);
 }
 
 .sp-form-tabs button.on,
 .sp-form-tabs .sp-pill.on,
 .sp-form-tabs button[aria-selected="true"] {
-  color: var(--sp-word-ink);
-  font-weight: 600;
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
+  color: var(--sp-ink);
+  font-weight: 650;
+  background: var(--sp-glass-strong);
+  border-color: var(--sp-border);
+  box-shadow: var(--sp-rim), 0 2px 8px -2px rgba(15, 23, 42, 0.12);
 }
 
 .sp-form-tabs button.on:hover,
 .sp-form-tabs .sp-pill.on:hover,
 .sp-form-tabs button[aria-selected="true"]:hover {
-  background: var(--sp-word-hover);
-  border-color: transparent;
-  color: var(--sp-word-ink);
+  background: var(--sp-glass-strong);
+  border-color: var(--sp-border);
+  color: var(--sp-ink);
 }
 
 .sp-form-tabs button.on::after,
 .sp-form-tabs .sp-pill.on::after,
 .sp-form-tabs button[aria-selected="true"]::after {
-  content: "";
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: 0;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--sp-word-underline);
+  content: none;
 }
 
-/* Word Templates Gallery Cards */
+/* Spatial Frosted Glass Cards */
 .sp-card {
-  background: var(--sp-word-surface);
-  border: 1px solid var(--sp-word-border);
-  border-radius: 10px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  background: var(--sp-glass);
+  border: 1px solid var(--sp-border);
+  border-radius: var(--wayon-r-card, 18px);
+  box-shadow: var(--sp-rim), var(--sp-shadow-panel);
+  backdrop-filter: var(--sp-blur);
+  -webkit-backdrop-filter: var(--sp-blur);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
 }
 
 .sp-card:hover {
-  border-color: var(--sp-word-border-strong);
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.09);
+  background: var(--sp-glass-strong);
+  border-color: var(--sp-pill-border);
+  box-shadow: var(--sp-rim), var(--sp-shadow-float);
 }
 
 .sp-card.selected,
 .sp-card:has(input[type="checkbox"]:checked) {
-  border: 2px solid var(--sp-word-blue);
-  box-shadow: 0 0 0 3px var(--sp-word-focus-ring);
+  border: 1.5px solid var(--sp-cta);
+  box-shadow: var(--sp-rim), 0 0 0 3px var(--sp-focus-ring);
 }
 
 .sp-check-wrap input,
 .sp-rep-toggle input {
-  accent-color: var(--sp-word-blue);
+  accent-color: var(--sp-cta);
 }
 
 .sp-card-title {
-  color: var(--sp-word-ink);
+  color: var(--sp-ink);
   font-weight: 600;
 }
 
 .sp-card-sub {
-  color: var(--sp-word-muted);
+  color: var(--sp-muted);
 }
 
 .sp-card-act-right {
   padding-left: 8px;
-  border-left: 1px solid var(--sp-word-border);
+  border-left: 1px solid var(--sp-hairline);
 }
 
 .sp-empty {
-  background: var(--sp-word-surface);
-  border-color: var(--sp-word-border-strong);
-  color: var(--sp-word-muted);
+  background: var(--sp-glass);
+  border-color: var(--sp-hairline-strong);
+  border-radius: var(--wayon-r-card, 18px);
+  box-shadow: var(--sp-rim);
+  color: var(--sp-muted);
 }
 
-/* Word Dialog Shell */
-.sp-dialog,
-.sp-check-dlg,
-.sp-summary-dialog {
-  background: var(--sp-word-canvas);
-  border: 1px solid var(--sp-word-border);
-  border-radius: 14px;
-  box-shadow: 0 22px 60px rgba(15, 23, 42, 0.2), 0 2px 8px rgba(15, 23, 42, 0.08);
-  color: var(--sp-word-ink);
+/* Spatial Frosted Dialog Shell */
+dialog.sp-dialog,
+dialog.sp-check-dlg,
+dialog.sp-summary-dialog {
+  background-color: var(--sp-canvas);
+  background-image: var(--sp-canvas-bg);
+  border: 1px solid var(--sp-border);
+  border-radius: var(--wayon-r-panel, 22px);
+  box-shadow: var(--sp-rim), var(--sp-shadow-float);
+  backdrop-filter: var(--sp-blur);
+  -webkit-backdrop-filter: var(--sp-blur);
+  color: var(--sp-ink);
 }
 
 .sp-dlg-head {
-  background: var(--sp-word-surface);
-  border-bottom: 1px solid var(--sp-word-border);
+  background: var(--sp-glass);
+  border-bottom: 1px solid var(--sp-hairline);
+  box-shadow: var(--sp-rim);
 }
 
 .sp-dlg-head h1 {
-  color: var(--sp-word-ink);
+  color: var(--sp-ink);
 }
 
 .sp-dlg-close {
-  color: var(--sp-word-muted);
+  width: 34px;
+  height: 34px;
+  background: var(--sp-glass-strong);
+  border: 1px solid var(--sp-border);
+  box-shadow: var(--sp-rim);
+  color: var(--sp-ink-2);
   transition: background-color 0.14s ease, color 0.14s ease, transform 0.12s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .sp-dlg-close:hover {
-  background: var(--sp-word-hover);
-  color: var(--sp-word-ink);
+  background: var(--sp-hover);
+  color: var(--sp-ink);
 }
 
 .sp-dlg-body {
-  background: var(--sp-word-canvas);
+  background: transparent;
 }
 
 .sp-dlg-foot {
-  background: var(--sp-word-surface);
-  border-top: 1px solid var(--sp-word-border);
+  background: var(--sp-glass);
+  border-top: 1px solid var(--sp-hairline);
 }
 
-/* Zebra-striped Recents / Check / Summary Rows */
 .sp-chk-item:not(.is-wrong),
 .sp-sum-row,
 .sp-ans-item {
-  background: var(--sp-word-surface);
-  border-color: var(--sp-word-border);
+  background: var(--sp-glass-strong);
+  border-color: var(--sp-hairline);
   transition: background-color 0.12s ease, border-color 0.12s ease;
 }
 
 .sp-chk-item:not(.is-wrong):nth-child(even),
 .sp-sum-row:nth-child(even),
 .sp-ans-item:nth-child(even) {
-  background: var(--sp-word-zebra);
+  background: var(--sp-subtle);
 }
 
 .sp-chk-item:not(.is-wrong):hover,
 .sp-sum-row:hover,
 .sp-ans-item:hover {
-  background: var(--sp-word-hover);
+  background: var(--sp-hover);
 }
 
 .sp-choice-row {
   background: transparent;
 }
 
-/* Word Blue #0F6CBD Primary Pill Buttons (aligned to real .pri / .on classes) */
+/* Spatial Frosted Pill & Graphite Charcoal Primary Buttons */
 .sp-btn {
   border-radius: 999px;
-  border: 1px solid var(--sp-word-border);
-  background: var(--sp-word-surface);
-  color: var(--sp-word-ink);
+  border: 1px solid var(--sp-hairline-strong);
+  background: var(--sp-glass-strong);
+  box-shadow: var(--sp-rim);
+  color: var(--sp-ink);
   transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.12s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .sp-btn:hover:not(:disabled) {
-  background: var(--sp-word-hover);
-  border-color: var(--sp-word-border-hover);
-  color: var(--sp-word-blue);
+  background: var(--sp-hover);
+  border-color: var(--sp-pill-border);
+  color: var(--sp-ink);
 }
 
 .sp-btn:active:not(:disabled),
@@ -2198,19 +2237,19 @@ dialog.sp-summary-dialog {
 .sp-btn.pri,
 .sp-seg-btn.on,
 .sp-seg-btn[aria-pressed="true"] {
-  background: var(--sp-word-blue);
-  border-color: var(--sp-word-blue);
-  color: var(--sp-word-blue-fg);
+  background: var(--sp-cta);
+  border-color: transparent;
+  color: var(--sp-cta-fg);
   font-weight: 600;
-  box-shadow: none;
+  box-shadow: var(--sp-cta-shadow);
 }
 
 .sp-btn.pri:hover:not(:disabled),
 .sp-seg-btn.on:hover:not(:disabled),
 .sp-seg-btn[aria-pressed="true"]:hover:not(:disabled) {
-  background: var(--sp-word-blue-hover);
-  border-color: var(--sp-word-blue-hover);
-  color: var(--sp-word-blue-fg);
+  background: var(--sp-cta-hover);
+  border-color: transparent;
+  color: var(--sp-cta-fg);
   opacity: 1;
 }
 
@@ -2227,7 +2266,7 @@ dialog.sp-summary-dialog {
 }
 
 .sp-btn.danger {
-  background: var(--sp-word-surface);
+  background: var(--sp-glass-strong);
   color: #dc2626;
   border-color: rgba(220, 38, 38, 0.28);
 }
@@ -2241,18 +2280,18 @@ dialog.sp-summary-dialog {
 .sp-input,
 .sp-textarea,
 .sp-sum-search {
-  background: var(--sp-word-surface);
-  border: 1px solid var(--sp-word-border-strong);
-  border-radius: 8px;
-  color: var(--sp-word-ink);
+  background: var(--sp-glass-strong);
+  border: 1px solid var(--sp-hairline-strong);
+  border-radius: var(--wayon-r-inner, 10px);
+  color: var(--sp-ink);
 }
 
 .sp-input:focus,
 .sp-textarea:focus,
 .sp-sum-search:focus {
   outline: none;
-  border-color: var(--sp-word-blue);
-  box-shadow: 0 0 0 2px var(--sp-word-focus-ring);
+  border-color: var(--sp-cta);
+  box-shadow: 0 0 0 2.5px var(--sp-focus-ring);
 }
 
 @media (prefers-reduced-motion: reduce) {

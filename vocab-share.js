@@ -820,14 +820,14 @@
   let bannerEl = null;
 
   const VSHARE_SVG = {
-    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#107C41" fill-opacity=".14" stroke="none"/><path d="M5.5 12.5l4.2 4.2L19 7"/></svg>',
-    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l2.5-2.5a5 5 0 0 0-7.07-7.07l-1.42 1.41" stroke="#0F6CBD"/><path d="M14 11a5 5 0 0 0-7.54-.54l-2.5 2.5a5 5 0 0 0 7.07 7.07l1.41-1.41"/></svg>',
-    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="#0F6CBD" fill-opacity=".14"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg>',
-    preview: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" fill="#0F6CBD" fill-opacity=".08"/><path d="M14 4h6v6M10 14L20 4" stroke="#0F6CBD"/></svg>',
-    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" fill="#0F6CBD" fill-opacity=".14"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#15803D" fill-opacity=".14" stroke="none"/><path d="M5.5 12.5l4.2 4.2L19 7"/></svg>',
+    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l2.5-2.5a5 5 0 0 0-7.07-7.07l-1.42 1.41"/><path d="M14 11a5 5 0 0 0-7.54-.54l-2.5 2.5a5 5 0 0 0 7.07 7.07l1.41-1.41"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="currentColor" fill-opacity=".12"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg>',
+    preview: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" fill="currentColor" fill-opacity=".08"/><path d="M14 4h6v6M10 14L20 4"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" fill="currentColor" fill-opacity=".12"/></svg>',
     reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="#D97706" fill-opacity=".10" stroke="none"/><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#0F6CBD" fill-opacity=".12"/><path d="M12 11v5M12 8h.01" stroke="#0F6CBD"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".10"/><path d="M12 11v5M12 8h.01"/></svg>',
   };
 
   function ensureBannerStyle() {
@@ -848,13 +848,13 @@
         z-index: 9999;
         width: min(540px, calc(100vw - 24px));
         padding: 10px 12px 10px 13px;
-        border-radius: 24px;
-        background: linear-gradient(180deg, var(--apple-glass-bar-top, rgba(255, 255, 255, 0.90)) 0%, var(--apple-glass-bar-bot, rgba(255, 255, 255, 0.80)) 100%);
-        backdrop-filter: blur(26px) saturate(190%);
-        -webkit-backdrop-filter: blur(26px) saturate(190%);
-        color: var(--fg, #18181b);
-        border: 1px solid var(--wayon-panel-border, rgba(24, 24, 27, 0.10));
-        box-shadow: 0 16px 40px -8px rgba(15, 23, 42, 0.18), 0 2px 10px rgba(15, 23, 42, 0.06), inset 0 1px 0 var(--apple-card-rim, rgba(255, 255, 255, 0.92));
+        border-radius: var(--wayon-r-panel, 22px);
+        background: var(--wayon-skin-glass-strong, rgba(255, 255, 255, 0.88));
+        backdrop-filter: blur(26px) saturate(180%);
+        -webkit-backdrop-filter: blur(26px) saturate(180%);
+        color: var(--wayon-skin-ink, var(--fg, #14171F));
+        border: 1px solid var(--wayon-skin-border, rgba(255, 255, 255, 0.72));
+        box-shadow: var(--wayon-skin-rim, inset 0 1px 0 rgba(255, 255, 255, 0.94)), var(--wayon-skin-shadow-float, 0 16px 44px -14px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.06));
         font-family: var(--sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif);
         font-size: 13px;
         line-height: 1.4;
@@ -892,12 +892,12 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        background: var(--done-bg, rgba(31, 122, 58, 0.12));
-        color: var(--done-dark, #1f7a3a);
+        background: rgba(21, 128, 61, 0.11);
+        color: #15803D;
       }
       .wayon-vshare-badge.is-neutral {
-        background: var(--code-bg, rgba(24, 24, 27, 0.07));
-        color: var(--fg, #18181b);
+        background: var(--wayon-skin-accent-soft, rgba(20, 23, 31, 0.065));
+        color: var(--wayon-skin-ink, #14171F);
       }
       .wayon-vshare-badge svg {
         width: 15px;
@@ -918,7 +918,7 @@
         font-size: 13.5px;
         font-weight: 620;
         letter-spacing: -0.01em;
-        color: var(--fg, #18181b);
+        color: var(--wayon-skin-ink, #14171F);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -933,17 +933,17 @@
         font-size: 10.5px;
         font-weight: 620;
         letter-spacing: 0.01em;
-        background: var(--done-bg, rgba(31, 122, 58, 0.12));
-        color: var(--done-dark, #1f7a3a);
+        background: rgba(21, 128, 61, 0.11);
+        color: #15803D;
       }
       .wayon-vshare-pill.is-muted {
-        background: var(--code-bg, rgba(24, 24, 27, 0.07));
-        color: var(--muted, #6e6e73);
+        background: var(--wayon-skin-accent-soft, rgba(20, 23, 31, 0.065));
+        color: var(--wayon-skin-muted, #636E82);
       }
       .wayon-vshare-sub {
         margin-top: 1px;
         font-size: 12px;
-        color: var(--muted, #6e6e73);
+        color: var(--wayon-skin-muted, #636E82);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -958,7 +958,7 @@
         width: 1px;
         height: 18px;
         margin: 0 1px;
-        background: var(--line-strong, rgba(24, 24, 27, 0.12));
+        background: var(--wayon-skin-hairline, rgba(15, 23, 42, 0.10));
         flex: none;
       }
       .wayon-vshare-icon {
@@ -968,48 +968,58 @@
         height: 34px;
         padding: 0;
         border-radius: 999px;
-        border: 1px solid var(--line, rgba(24, 24, 27, 0.10));
-        background: var(--apple-surface, rgba(255, 255, 255, 0.72));
-        color: var(--fg, #18181b);
+        border: 1px solid var(--wayon-skin-hairline, rgba(15, 23, 42, 0.09));
+        background: var(--wayon-skin-glass-bg, rgba(255, 255, 255, 0.74));
+        box-shadow: var(--wayon-skin-rim, inset 0 1px 0 rgba(255, 255, 255, 0.90)), 0 1px 3px rgba(15, 23, 42, 0.05);
+        color: var(--wayon-skin-ink, #14171F);
         display: inline-flex;
         align-items: center;
         justify-content: center;
         text-decoration: none;
         cursor: pointer;
-        transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+        transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.14s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.16s ease;
       }
       .wayon-vshare-icon svg {
-        width: 15px;
-        height: 15px;
+        width: 15.5px;
+        height: 15.5px;
         display: block;
         pointer-events: none;
       }
       .wayon-vshare-icon:hover {
-        background: var(--wayon-btn-hover, rgba(24, 24, 27, 0.08));
-        border-color: var(--line-strong, rgba(24, 24, 27, 0.18));
+        background: var(--wayon-skin-glass-strong, rgba(255, 255, 255, 0.96));
+        border-color: rgba(15, 23, 42, 0.14);
+        color: var(--wayon-skin-ink, #14171F);
       }
       .wayon-vshare-icon:active {
-        transform: scale(0.94);
+        transform: scale(0.95);
       }
-      .wayon-vshare-icon:focus-visible {
-        outline: 2px solid var(--wayon-ink, #18181b);
+      .wayon-vshare-icon:focus-visible,
+      .wayon-vshare-pill-btn:focus-visible {
+        outline: 2px solid var(--wayon-ink, var(--wayon-skin-ink, #14171F));
         outline-offset: 2px;
       }
-      .wayon-vshare-icon.pri {
-        background: var(--wayon-ink, #18181b);
-        color: var(--wayon-ink-fg, #ffffff);
+      .wayon-vshare-icon.pri,
+      .wayon-vshare-pill-btn.pri {
+        background: var(--wayon-skin-cta-bg, #181C24);
+        color: var(--wayon-skin-cta-fg, #FFFFFF);
         border-color: transparent;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px -4px rgba(15, 23, 42, 0.28);
       }
-      .wayon-vshare-icon.pri:hover {
-        opacity: 0.9;
-        background: var(--wayon-ink, #18181b);
+      .wayon-vshare-icon.pri:hover,
+      .wayon-vshare-pill-btn.pri:hover {
+        background: var(--wayon-skin-cta-hover, #252B37);
+        color: var(--wayon-skin-cta-fg, #FFFFFF);
         border-color: transparent;
+        opacity: 1;
+      }
+      .wayon-vshare-icon.pri svg:not([stroke="none"]) :not([stroke="none"]),
+      .wayon-vshare-pill-btn.pri svg:not([stroke="none"]) :not([stroke="none"]) {
+        stroke: currentColor;
       }
       .wayon-vshare-icon[data-copied="1"] {
-        background: var(--done-bg, #edf7ef);
-        color: var(--done-dark, #1f7a3a);
-        border-color: var(--done-border, rgba(31, 122, 58, 0.24));
+        background: rgba(21, 128, 61, 0.12);
+        color: #15803D;
+        border-color: rgba(21, 128, 61, 0.28);
         box-shadow: none;
       }
       .wayon-vshare-icon.wayon-vshare-close {
@@ -1017,11 +1027,12 @@
         height: 30px;
         border-color: transparent;
         background: transparent;
-        color: var(--muted, #6e6e73);
+        box-shadow: none;
+        color: var(--wayon-skin-muted, #636E82);
       }
       .wayon-vshare-icon.wayon-vshare-close:hover {
-        background: var(--code-bg, rgba(24, 24, 27, 0.08));
-        color: var(--fg, #18181b);
+        background: var(--wayon-skin-accent-soft, rgba(20, 23, 31, 0.065));
+        color: var(--wayon-skin-ink, #14171F);
         border-color: transparent;
       }
       .wayon-vshare-icon[data-tip]::after {
@@ -1032,8 +1043,8 @@
         transform: translateX(-50%) translateY(3px);
         padding: 4px 9px;
         border-radius: 8px;
-        background: rgba(24, 24, 27, 0.92);
-        color: #ffffff;
+        background: rgba(20, 23, 31, 0.92);
+        color: #FFFFFF;
         font-size: 11.5px;
         font-weight: 500;
         line-height: 1.3;
@@ -1041,7 +1052,7 @@
         pointer-events: none;
         opacity: 0;
         transition: opacity 0.14s ease, transform 0.14s ease;
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
         z-index: 2;
       }
       .wayon-vshare-icon[data-tip]:hover::after,
@@ -1053,7 +1064,7 @@
       .wayon-vshare-confirm {
         margin-top: 9px;
         padding-top: 9px;
-        border-top: 1px solid var(--line, rgba(24, 24, 27, 0.09));
+        border-top: 1px solid var(--wayon-skin-hairline, rgba(15, 23, 42, 0.08));
         display: flex;
         gap: 7px;
         align-items: center;
@@ -1068,49 +1079,46 @@
         height: 34px;
         padding: 0 13px;
         border-radius: 999px;
-        border: 1px solid var(--line-strong, rgba(24, 24, 27, 0.16));
-        background: var(--code-bg, rgba(24, 24, 27, 0.05));
-        color: var(--fg, #18181b);
+        border: 1px solid var(--wayon-skin-hairline, rgba(15, 23, 42, 0.12));
+        background: var(--wayon-skin-glass-subtle, rgba(255, 255, 255, 0.62));
+        color: var(--wayon-skin-ink, #14171F);
         font-family: inherit;
         font-size: 13px;
         outline: none;
-        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
       }
       .wayon-vshare-input:focus {
-        border-color: var(--wayon-ink, #18181b);
-        box-shadow: 0 0 0 2.5px rgba(24, 24, 27, 0.10);
+        border-color: var(--wayon-skin-ink, #14171F);
+        background: var(--wayon-skin-glass-strong, rgba(255, 255, 255, 0.94));
+        box-shadow: 0 0 0 3px var(--wayon-skin-accent-soft, rgba(20, 23, 31, 0.08));
       }
       .wayon-vshare-pill-btn {
         flex: none;
         height: 34px;
         padding: 0 14px;
         border-radius: 999px;
-        border: 1px solid var(--line-strong, rgba(24, 24, 27, 0.14));
-        background: var(--apple-surface, rgba(255, 255, 255, 0.72));
-        color: var(--fg, #18181b);
+        border: 1px solid var(--wayon-skin-hairline, rgba(15, 23, 42, 0.11));
+        background: var(--wayon-skin-glass-bg, rgba(255, 255, 255, 0.74));
+        box-shadow: var(--wayon-skin-rim, inset 0 1px 0 rgba(255, 255, 255, 0.90));
+        color: var(--wayon-skin-ink, #14171F);
         font-family: inherit;
         font-size: 12.5px;
         font-weight: 560;
         cursor: pointer;
         white-space: nowrap;
-        transition: background-color 0.15s ease, opacity 0.15s ease;
+        transition: background-color 0.15s ease, opacity 0.15s ease, transform 0.12s cubic-bezier(0.23, 1, 0.32, 1);
       }
       .wayon-vshare-pill-btn:hover {
-        background: var(--wayon-btn-hover, rgba(24, 24, 27, 0.08));
+        background: var(--wayon-skin-glass-strong, rgba(255, 255, 255, 0.96));
       }
-      .wayon-vshare-pill-btn.pri {
-        background: var(--wayon-ink, #18181b);
-        color: var(--wayon-ink-fg, #ffffff);
-        border-color: transparent;
-      }
-      .wayon-vshare-pill-btn.pri:hover {
-        opacity: 0.9;
-        background: var(--wayon-ink, #18181b);
+      .wayon-vshare-pill-btn:active {
+        transform: scale(0.96);
       }
       .wayon-vshare-pill-btn.danger {
-        background: #d93025;
-        color: #ffffff;
+        background: #DC2626;
+        color: #FFFFFF;
         border-color: transparent;
+        box-shadow: none;
       }
       .wayon-vshare-pill-btn.danger:hover {
         opacity: 0.92;
@@ -1119,12 +1127,12 @@
         flex: 1;
         min-width: 0;
         font-size: 12.5px;
-        color: var(--muted, #6e6e73);
+        color: var(--wayon-skin-muted, #636E82);
       }
       @media (max-width: 599px) {
         .wayon-vshare-toast {
           padding: 10px 11px;
-          border-radius: 22px;
+          border-radius: 20px;
         }
         .wayon-vshare-main {
           flex-wrap: wrap;
@@ -1145,281 +1153,161 @@
         }
       }
       :root[data-theme="dark"] .wayon-vshare-toast {
-        background: linear-gradient(180deg, rgba(36, 37, 43, 0.90) 0%, rgba(24, 25, 30, 0.84) 100%);
-        border-color: rgba(255, 255, 255, 0.14);
-        box-shadow: 0 18px 44px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-        color: #f4f4f5;
+        background: var(--wayon-skin-glass-strong, rgba(31, 38, 50, 0.88));
+        border-color: var(--wayon-skin-border, rgba(255, 255, 255, 0.12));
+        box-shadow: var(--wayon-skin-rim, inset 0 1px 0 rgba(255, 255, 255, 0.13)), 0 18px 44px -8px rgba(0, 0, 0, 0.65);
+        color: #F2F5F9;
       }
-      :root[data-theme="dark"] .wayon-vshare-icon {
-        background: rgba(255, 255, 255, 0.08);
-        border-color: rgba(255, 255, 255, 0.12);
-        color: #f4f4f5;
-      }
-      :root[data-theme="dark"] .wayon-vshare-icon.pri,
-      :root[data-theme="dark"] .wayon-vshare-pill-btn.pri {
-        background: #f4f4f5;
-        color: #18181b;
-      }
-      :root[data-theme="dark"] .wayon-vshare-icon[data-tip]::after {
-        background: rgba(244, 244, 245, 0.95);
-        color: #18181b;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root:not([data-theme="light"]) .wayon-vshare-toast {
-          background: linear-gradient(180deg, rgba(36, 37, 43, 0.90) 0%, rgba(24, 25, 30, 0.84) 100%);
-          border-color: rgba(255, 255, 255, 0.14);
-          box-shadow: 0 18px 44px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-          color: #f4f4f5;
-        }
-        :root:not([data-theme="light"]) .wayon-vshare-icon {
-          background: rgba(255, 255, 255, 0.08);
-          border-color: rgba(255, 255, 255, 0.12);
-          color: #f4f4f5;
-        }
-        :root:not([data-theme="light"]) .wayon-vshare-icon.pri,
-        :root:not([data-theme="light"]) .wayon-vshare-pill-btn.pri {
-          background: #f4f4f5;
-          color: #18181b;
-        }
-        :root:not([data-theme="light"]) .wayon-vshare-icon[data-tip]::after {
-          background: rgba(244, 244, 245, 0.95);
-          color: #18181b;
-        }
-      }
-
-      /* === Microsoft Word for Mac (Fluent 2 Office Ribbon Share Dialog) — Track 4 === */
-      .wayon-vshare-toast {
-        border-radius: 14px;
-        background: #FFFFFF;
-        border: 1px solid rgba(15, 35, 65, 0.08);
-        box-shadow: 0 3px 10px rgba(15, 35, 65, 0.06), 0 14px 32px -10px rgba(15, 35, 65, 0.16);
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
-        color: #111827;
-      }
-      .wayon-vshare-toast.is-notice {
-        border-radius: 12px;
-      }
-      .wayon-vshare-sep {
-        background: #DCE2EC;
-      }
-      .wayon-vshare-badge {
-        background: rgba(16, 124, 65, 0.12);
-        color: #107C41;
-      }
-      .wayon-vshare-pill {
-        background: rgba(16, 124, 65, 0.12);
-        color: #107C41;
-      }
-      .wayon-vshare-icon {
-        border-radius: 8px;
-        border-color: rgba(15, 35, 65, 0.10);
-        background: #FFFFFF;
-        color: #111827;
-      }
-      .wayon-vshare-icon:hover {
-        background: #EBF3FC;
-        border-color: rgba(15, 108, 189, 0.25);
-        color: #0F6CBD;
-      }
-      .wayon-vshare-icon:active {
-        transform: scale(0.98);
-      }
-      .wayon-vshare-icon.pri,
-      .wayon-vshare-pill-btn.pri {
-        background: #0F6CBD;
-        color: #FFFFFF;
-        border-color: transparent;
-        box-shadow: 0 2px 6px rgba(15, 108, 189, 0.22);
-      }
-      .wayon-vshare-icon.pri:hover,
-      .wayon-vshare-pill-btn.pri:hover {
-        background: #115EA3;
-        opacity: 1;
-      }
-      .wayon-vshare-icon.pri svg:not([stroke="none"]) :not([stroke="none"]),
-      .wayon-vshare-pill-btn.pri svg:not([stroke="none"]) :not([stroke="none"]) {
-        stroke: currentColor;
-      }
-      .wayon-vshare-icon.pri svg [fill-opacity],
-      .wayon-vshare-pill-btn.pri svg [fill-opacity] {
-        fill: currentColor;
-      }
-      .wayon-vshare-icon[data-copied="1"] {
-        background: rgba(16, 124, 65, 0.12);
-        color: #107C41;
-        border-color: rgba(16, 124, 65, 0.26);
-      }
-      .wayon-vshare-pill-btn {
-        border-radius: 8px;
-        border-color: rgba(15, 35, 65, 0.14);
-      }
-      .wayon-vshare-pill-btn:hover {
-        background: #EBF3FC;
-        color: #0F6CBD;
-      }
-      .wayon-vshare-pill-btn:active {
-        transform: scale(0.98);
-      }
-      .wayon-vshare-pill-btn.danger {
-        background: #D13438;
-        color: #FFFFFF;
-      }
-      .wayon-vshare-input {
-        border-radius: 8px;
-        background: #F7F9FC;
-        border-color: rgba(15, 35, 65, 0.14);
-      }
-      .wayon-vshare-input:focus {
-        border-color: #0F6CBD;
-        box-shadow: 0 0 0 2.5px rgba(15, 108, 189, 0.16);
-      }
-      :root[data-theme="dark"] .wayon-vshare-toast {
-        background: #252C37;
-        border-color: rgba(255, 255, 255, 0.12);
-        box-shadow: 0 18px 44px -8px rgba(0, 0, 0, 0.65), 0 3px 10px rgba(0, 0, 0, 0.36);
-        color: #F3F4F6;
-      }
-      :root[data-theme="dark"] .wayon-vshare-sep {
-        background: rgba(255, 255, 255, 0.14);
-      }
+      :root[data-theme="dark"] .wayon-vshare-title { color: #F2F5F9; }
+      :root[data-theme="dark"] .wayon-vshare-sub,
+      :root[data-theme="dark"] .wayon-vshare-confirm-text { color: #9BA7BC; }
+      :root[data-theme="dark"] .wayon-vshare-sep { background: rgba(255, 255, 255, 0.12); }
       :root[data-theme="dark"] .wayon-vshare-badge,
       :root[data-theme="dark"] .wayon-vshare-pill {
-        background: rgba(92, 224, 146, 0.16);
-        color: #6CE9A6;
+        background: rgba(74, 222, 128, 0.15);
+        color: #4ADE80;
       }
-      :root[data-theme="dark"] .wayon-vshare-toast svg [stroke="#0F6CBD"] {
-        stroke: #62ABF5;
+      :root[data-theme="dark"] .wayon-vshare-badge.is-neutral,
+      :root[data-theme="dark"] .wayon-vshare-pill.is-muted {
+        background: rgba(232, 238, 248, 0.10);
+        color: #C8D1DF;
       }
-      :root[data-theme="dark"] .wayon-vshare-icon {
-        background: #2E3643;
+      :root[data-theme="dark"] .wayon-vshare-icon,
+      :root[data-theme="dark"] .wayon-vshare-pill-btn {
+        background: rgba(255, 255, 255, 0.08);
         border-color: rgba(255, 255, 255, 0.12);
-        color: #F3F4F6;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+        color: #F2F5F9;
       }
-      :root[data-theme="dark"] .wayon-vshare-icon:hover {
-        background: rgba(98, 171, 245, 0.18);
-        border-color: rgba(98, 171, 245, 0.36);
-        color: #93C5FD;
+      :root[data-theme="dark"] .wayon-vshare-icon:hover,
+      :root[data-theme="dark"] .wayon-vshare-pill-btn:hover {
+        background: rgba(255, 255, 255, 0.14);
+        border-color: rgba(255, 255, 255, 0.20);
+        color: #FFFFFF;
       }
       :root[data-theme="dark"] .wayon-vshare-icon.pri,
       :root[data-theme="dark"] .wayon-vshare-pill-btn.pri {
-        background: #62ABF5;
-        color: #0B1220;
+        background: #F2F5F9;
+        color: #11151D;
         border-color: transparent;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.36);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
       }
       :root[data-theme="dark"] .wayon-vshare-icon.pri:hover,
       :root[data-theme="dark"] .wayon-vshare-pill-btn.pri:hover {
-        background: #7CC0FF;
-        color: #0B1220;
-      }
-      :root[data-theme="dark"] .wayon-vshare-icon.pri svg:not([stroke="none"]) :not([stroke="none"]),
-      :root[data-theme="dark"] .wayon-vshare-pill-btn.pri svg:not([stroke="none"]) :not([stroke="none"]) {
-        stroke: currentColor;
+        background: #FFFFFF;
+        color: #11151D;
       }
       :root[data-theme="dark"] .wayon-vshare-icon[data-copied="1"] {
-        background: rgba(92, 224, 146, 0.18);
-        color: #6CE9A6;
-        border-color: rgba(92, 224, 146, 0.34);
+        background: rgba(74, 222, 128, 0.16);
+        color: #4ADE80;
+        border-color: rgba(74, 222, 128, 0.34);
       }
-      :root[data-theme="dark"] .wayon-vshare-pill-btn {
-        background: #2E3643;
-        border-color: rgba(255, 255, 255, 0.14);
-        color: #F3F4F6;
+      :root[data-theme="dark"] .wayon-vshare-icon.wayon-vshare-close {
+        background: transparent;
+        border-color: transparent;
+        box-shadow: none;
+        color: #8E9AB0;
       }
-      :root[data-theme="dark"] .wayon-vshare-pill-btn:hover {
-        background: rgba(98, 171, 245, 0.18);
-        color: #93C5FD;
+      :root[data-theme="dark"] .wayon-vshare-icon.wayon-vshare-close:hover {
+        background: rgba(255, 255, 255, 0.10);
+        color: #F2F5F9;
       }
-      :root[data-theme="dark"] .wayon-vshare-pill-btn.danger {
-        background: #DC3545;
-        color: #FFFFFF;
+      :root[data-theme="dark"] .wayon-vshare-icon[data-tip]::after {
+        background: rgba(242, 245, 249, 0.96);
+        color: #11151D;
+      }
+      :root[data-theme="dark"] .wayon-vshare-edit,
+      :root[data-theme="dark"] .wayon-vshare-confirm {
+        border-top-color: rgba(255, 255, 255, 0.10);
       }
       :root[data-theme="dark"] .wayon-vshare-input {
-        background: #1C222B;
-        border-color: rgba(255, 255, 255, 0.16);
-        color: #F3F4F6;
+        background: rgba(15, 19, 27, 0.65);
+        border-color: rgba(255, 255, 255, 0.14);
+        color: #F2F5F9;
       }
       :root[data-theme="dark"] .wayon-vshare-input:focus {
-        border-color: #62ABF5;
-        box-shadow: 0 0 0 2.5px rgba(98, 171, 245, 0.22);
-      }
-      :root[data-theme="dark"] .wayon-vshare-confirm-text {
-        color: #CBD5E1;
+        border-color: #E8EEF8;
+        background: rgba(20, 25, 35, 0.9);
+        box-shadow: 0 0 0 3px rgba(232, 238, 248, 0.12);
       }
       @media (prefers-color-scheme: dark) {
         :root:not([data-theme="light"]) .wayon-vshare-toast {
-          background: #252C37;
-          border-color: rgba(255, 255, 255, 0.12);
-          box-shadow: 0 18px 44px -8px rgba(0, 0, 0, 0.65), 0 3px 10px rgba(0, 0, 0, 0.36);
-          color: #F3F4F6;
+          background: var(--wayon-skin-glass-strong, rgba(31, 38, 50, 0.88));
+          border-color: var(--wayon-skin-border, rgba(255, 255, 255, 0.12));
+          box-shadow: var(--wayon-skin-rim, inset 0 1px 0 rgba(255, 255, 255, 0.13)), 0 18px 44px -8px rgba(0, 0, 0, 0.65);
+          color: #F2F5F9;
         }
-        :root:not([data-theme="light"]) .wayon-vshare-sep {
-          background: rgba(255, 255, 255, 0.14);
-        }
+        :root:not([data-theme="light"]) .wayon-vshare-title { color: #F2F5F9; }
+        :root:not([data-theme="light"]) .wayon-vshare-sub,
+        :root:not([data-theme="light"]) .wayon-vshare-confirm-text { color: #9BA7BC; }
+        :root:not([data-theme="light"]) .wayon-vshare-sep { background: rgba(255, 255, 255, 0.12); }
         :root:not([data-theme="light"]) .wayon-vshare-badge,
         :root:not([data-theme="light"]) .wayon-vshare-pill {
-          background: rgba(92, 224, 146, 0.16);
-          color: #6CE9A6;
+          background: rgba(74, 222, 128, 0.15);
+          color: #4ADE80;
         }
-        :root:not([data-theme="light"]) .wayon-vshare-toast svg [stroke="#0F6CBD"] {
-          stroke: #62ABF5;
+        :root:not([data-theme="light"]) .wayon-vshare-badge.is-neutral,
+        :root:not([data-theme="light"]) .wayon-vshare-pill.is-muted {
+          background: rgba(232, 238, 248, 0.10);
+          color: #C8D1DF;
         }
-        :root:not([data-theme="light"]) .wayon-vshare-icon {
-          background: #2E3643;
+        :root:not([data-theme="light"]) .wayon-vshare-icon,
+        :root:not([data-theme="light"]) .wayon-vshare-pill-btn {
+          background: rgba(255, 255, 255, 0.08);
           border-color: rgba(255, 255, 255, 0.12);
-          color: #F3F4F6;
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+          color: #F2F5F9;
         }
-        :root:not([data-theme="light"]) .wayon-vshare-icon:hover {
-          background: rgba(98, 171, 245, 0.18);
-          border-color: rgba(98, 171, 245, 0.36);
-          color: #93C5FD;
+        :root:not([data-theme="light"]) .wayon-vshare-icon:hover,
+        :root:not([data-theme="light"]) .wayon-vshare-pill-btn:hover {
+          background: rgba(255, 255, 255, 0.14);
+          border-color: rgba(255, 255, 255, 0.20);
+          color: #FFFFFF;
         }
         :root:not([data-theme="light"]) .wayon-vshare-icon.pri,
         :root:not([data-theme="light"]) .wayon-vshare-pill-btn.pri {
-          background: #62ABF5;
-          color: #0B1220;
+          background: #F2F5F9;
+          color: #11151D;
           border-color: transparent;
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.36);
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
         }
         :root:not([data-theme="light"]) .wayon-vshare-icon.pri:hover,
         :root:not([data-theme="light"]) .wayon-vshare-pill-btn.pri:hover {
-          background: #7CC0FF;
-          color: #0B1220;
-        }
-        :root:not([data-theme="light"]) .wayon-vshare-icon.pri svg:not([stroke="none"]) :not([stroke="none"]),
-        :root:not([data-theme="light"]) .wayon-vshare-pill-btn.pri svg:not([stroke="none"]) :not([stroke="none"]) {
-          stroke: currentColor;
+          background: #FFFFFF;
+          color: #11151D;
         }
         :root:not([data-theme="light"]) .wayon-vshare-icon[data-copied="1"] {
-          background: rgba(92, 224, 146, 0.18);
-          color: #6CE9A6;
-          border-color: rgba(92, 224, 146, 0.34);
+          background: rgba(74, 222, 128, 0.16);
+          color: #4ADE80;
+          border-color: rgba(74, 222, 128, 0.34);
         }
-        :root:not([data-theme="light"]) .wayon-vshare-pill-btn {
-          background: #2E3643;
-          border-color: rgba(255, 255, 255, 0.14);
-          color: #F3F4F6;
+        :root:not([data-theme="light"]) .wayon-vshare-icon.wayon-vshare-close {
+          background: transparent;
+          border-color: transparent;
+          box-shadow: none;
+          color: #8E9AB0;
         }
-        :root:not([data-theme="light"]) .wayon-vshare-pill-btn:hover {
-          background: rgba(98, 171, 245, 0.18);
-          color: #93C5FD;
+        :root:not([data-theme="light"]) .wayon-vshare-icon.wayon-vshare-close:hover {
+          background: rgba(255, 255, 255, 0.10);
+          color: #F2F5F9;
         }
-        :root:not([data-theme="light"]) .wayon-vshare-pill-btn.danger {
-          background: #DC3545;
-          color: #FFFFFF;
+        :root:not([data-theme="light"]) .wayon-vshare-icon[data-tip]::after {
+          background: rgba(242, 245, 249, 0.96);
+          color: #11151D;
+        }
+        :root:not([data-theme="light"]) .wayon-vshare-edit,
+        :root:not([data-theme="light"]) .wayon-vshare-confirm {
+          border-top-color: rgba(255, 255, 255, 0.10);
         }
         :root:not([data-theme="light"]) .wayon-vshare-input {
-          background: #1C222B;
-          border-color: rgba(255, 255, 255, 0.16);
-          color: #F3F4F6;
+          background: rgba(15, 19, 27, 0.65);
+          border-color: rgba(255, 255, 255, 0.14);
+          color: #F2F5F9;
         }
         :root:not([data-theme="light"]) .wayon-vshare-input:focus {
-          border-color: #62ABF5;
-          box-shadow: 0 0 0 2.5px rgba(98, 171, 245, 0.22);
-        }
-        :root:not([data-theme="light"]) .wayon-vshare-confirm-text {
-          color: #CBD5E1;
+          border-color: #E8EEF8;
+          background: rgba(20, 25, 35, 0.9);
+          box-shadow: 0 0 0 3px rgba(232, 238, 248, 0.12);
         }
       }
       @media (prefers-reduced-motion: reduce) {

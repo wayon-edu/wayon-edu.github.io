@@ -7087,90 +7087,177 @@
   `;
   document.head.append(appleStyle);
 
-  /* ---- Microsoft Word for Mac (Fluent 2 Office Ribbon & Backstage) ---- */
+  /* ---- Spatial Frosted Glass (VisionOS / Nordic Glacier Mist, data-skin="spatial") ---- */
   const wordRibbonStyle = make('style');
   wordRibbonStyle.id = 'wayon-word-ribbon';
   wordRibbonStyle.textContent = `
-    :root{
-      --word-blue:#0F6CBD;
-      --word-blue-hover:#115EA3;
-      --word-blue-deep:#185ABD;
-      --word-on-blue:#FFFFFF;
-      --word-blue-soft:#EBF3FC;
-      --word-blue-tint:#E1EBF4;
-      --word-zebra-a:#FFFFFF;
-      --word-zebra-b:#F6F9FC;
-      --word-divider:rgba(15,35,65,0.10);
-      --word-border:rgba(15,35,65,0.08);
-      --word-ribbon-shadow:0 3px 10px rgba(15,35,65,0.06);
-      --word-page-shadow:0 2px 8px rgba(15,35,65,0.05),0 8px 24px rgba(15,35,65,0.04);
-      --word-ok:#107C10;
-      --word-ok-soft:#E6F4E6;
-      --word-text:#1B1B1B;
-      --word-muted:#5C6773;
-      --word-picker-bg:rgba(15,23,42,0.025);
-      --word-nav-hover:rgba(15,23,42,0.045);
+    :root,:root[data-skin="spatial"]{
+      --wayon-frost-bg:var(--wayon-skin-glass-bg,rgba(255,255,255,0.74));
+      --wayon-frost-strong:var(--wayon-skin-glass-strong,rgba(255,255,255,0.90));
+      --wayon-frost-subtle:var(--wayon-skin-glass-subtle,rgba(255,255,255,0.54));
+      --wayon-frost-blur:var(--wayon-skin-glass-blur,blur(22px) saturate(170%));
+      --wayon-frost-edge:var(--wayon-skin-border,rgba(255,255,255,0.72));
+      --wayon-frost-hair:var(--wayon-skin-hairline,rgba(15,23,42,0.075));
+      --wayon-frost-rim:var(--wayon-skin-rim,inset 0 1px 0 rgba(255,255,255,0.94));
+      --wayon-frost-panel-shadow:var(--wayon-skin-shadow-panel,0 10px 32px -12px rgba(15,23,42,0.08),0 2px 8px -2px rgba(15,23,42,0.04));
+      --wayon-frost-float-shadow:var(--wayon-skin-shadow-float,0 16px 44px -14px rgba(15,23,42,0.11),0 4px 12px -4px rgba(15,23,42,0.05));
+      --wayon-frost-btn-bg:rgba(255,255,255,0.62);
+      --wayon-frost-btn-hover:rgba(255,255,255,0.94);
+      --wayon-frost-pill-track:rgba(15,23,42,0.048);
+      --wayon-frost-pill-active:rgba(255,255,255,0.94);
+      --wayon-frost-pill-shadow:inset 0 1px 0 rgba(255,255,255,1),0 3px 10px -2px rgba(15,23,42,0.10),0 1px 2px rgba(15,23,42,0.04);
+      --wayon-frost-cta-bg:var(--wayon-skin-cta-bg,#181C24);
+      --wayon-frost-cta-hover:var(--wayon-skin-cta-hover,#252B37);
+      --wayon-frost-cta-fg:var(--wayon-skin-cta-fg,#FFFFFF);
+      --wayon-frost-cta-rim:inset 0 1px 0 rgba(255,255,255,0.16);
+      --wayon-frost-cta-shadow:0 6px 16px -6px rgba(15,23,42,0.36);
+      --wayon-frost-focus:rgba(20,23,31,0.34);
+      --wayon-frost-canvas:var(--wayon-skin-canvas,#EEF2F7);
+      --wayon-frost-canvas-img:
+        radial-gradient(1200px 680px at 14% -8%,rgba(214,228,248,0.68),transparent 62%),
+        radial-gradient(960px 620px at 88% 12%,rgba(235,232,248,0.44),transparent 58%),
+        linear-gradient(180deg,#EBF0F6 0%,#F4F6FA 55%,#EEF2F7 100%);
+      --wayon-frost-chev:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23525D70%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
+      /* Semantic aliases kept for backward compatibility with inner modules */
+      --word-blue:var(--wayon-skin-accent,#181C24);
+      --word-blue-hover:var(--wayon-skin-cta-hover,#252B37);
+      --word-blue-deep:var(--wayon-skin-ink,#14171F);
+      --word-on-blue:var(--wayon-skin-cta-fg,#FFFFFF);
+      --word-blue-soft:var(--wayon-skin-accent-soft,rgba(20,23,31,0.065));
+      --word-blue-tint:rgba(255,255,255,0.72);
+      --word-zebra-a:var(--wayon-frost-bg);
+      --word-zebra-b:var(--wayon-frost-subtle);
+      --word-divider:var(--wayon-frost-hair);
+      --word-border:var(--wayon-frost-edge);
+      --word-ribbon-shadow:var(--wayon-frost-rim),var(--wayon-frost-panel-shadow);
+      --word-page-shadow:var(--wayon-frost-rim),var(--wayon-frost-float-shadow);
+      --word-ok:#15803D;
+      --word-ok-soft:rgba(21,128,61,0.10);
+      --word-text:var(--wayon-skin-ink,#14171F);
+      --word-muted:var(--wayon-skin-muted,#636E82);
+      --word-picker-bg:var(--wayon-frost-btn-bg);
+      --word-nav-hover:rgba(20,23,31,0.055);
     }
     @media(prefers-color-scheme:dark){
-      :root:not([data-theme="light"]){
-        --word-blue:#479EF5;
-        --word-blue-hover:#62ABF5;
-        --word-blue-deep:#479EF5;
-        --word-on-blue:#0B1220;
-        --word-blue-soft:rgba(71,158,245,0.18);
-        --word-blue-tint:#1C2733;
-        --word-zebra-a:#1F242A;
-        --word-zebra-b:#242B33;
-        --word-divider:rgba(255,255,255,0.12);
-        --word-border:rgba(255,255,255,0.10);
-        --word-ribbon-shadow:0 3px 12px rgba(0,0,0,0.32);
-        --word-page-shadow:0 2px 10px rgba(0,0,0,0.30),0 10px 28px rgba(0,0,0,0.28);
-        --word-ok:#54B054;
-        --word-ok-soft:rgba(84,176,84,0.18);
-        --word-text:#F2F4F7;
-        --word-muted:#A0AAB5;
-        --word-picker-bg:rgba(255,255,255,0.06);
+      :root:not([data-theme="light"]),:root[data-skin="spatial"]:not([data-theme="light"]){
+        --wayon-frost-bg:var(--wayon-skin-glass-bg,rgba(24,29,39,0.76));
+        --wayon-frost-strong:var(--wayon-skin-glass-strong,rgba(31,38,50,0.88));
+        --wayon-frost-subtle:var(--wayon-skin-glass-subtle,rgba(24,29,39,0.56));
+        --wayon-frost-edge:var(--wayon-skin-border,rgba(255,255,255,0.10));
+        --wayon-frost-hair:var(--wayon-skin-hairline,rgba(255,255,255,0.085));
+        --wayon-frost-rim:var(--wayon-skin-rim,inset 0 1px 0 rgba(255,255,255,0.13));
+        --wayon-frost-panel-shadow:0 12px 34px -12px rgba(0,0,0,0.48),0 2px 8px -2px rgba(0,0,0,0.28);
+        --wayon-frost-float-shadow:0 20px 52px -14px rgba(0,0,0,0.58),0 4px 12px -4px rgba(0,0,0,0.32);
+        --wayon-frost-btn-bg:rgba(255,255,255,0.065);
+        --wayon-frost-btn-hover:rgba(255,255,255,0.14);
+        --wayon-frost-pill-track:rgba(255,255,255,0.06);
+        --wayon-frost-pill-active:rgba(52,62,80,0.86);
+        --wayon-frost-pill-shadow:inset 0 1px 0 rgba(255,255,255,0.18),0 4px 12px -4px rgba(0,0,0,0.45),0 0 0 1px rgba(255,255,255,0.09);
+        --wayon-frost-cta-bg:var(--wayon-skin-cta-bg,#F2F5F9);
+        --wayon-frost-cta-hover:var(--wayon-skin-cta-hover,#FFFFFF);
+        --wayon-frost-cta-fg:var(--wayon-skin-cta-fg,#11151D);
+        --wayon-frost-cta-rim:inset 0 1px 0 rgba(255,255,255,0.65);
+        --wayon-frost-cta-shadow:0 6px 18px -6px rgba(0,0,0,0.52);
+        --wayon-frost-focus:rgba(232,238,248,0.40);
+        --wayon-frost-canvas:var(--wayon-skin-canvas,#0D1117);
+        --wayon-frost-canvas-img:
+          radial-gradient(1100px 640px at 14% -10%,rgba(56,92,148,0.22),transparent 62%),
+          radial-gradient(900px 560px at 88% 10%,rgba(92,76,140,0.14),transparent 58%),
+          linear-gradient(180deg,#0C1016 0%,#11161F 100%);
+        --wayon-frost-chev:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23B4C0D0%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
+        --word-blue:var(--wayon-skin-accent,#E8EEF8);
+        --word-blue-hover:#FFFFFF;
+        --word-blue-deep:var(--wayon-skin-ink,#F2F5F9);
+        --word-on-blue:var(--wayon-skin-cta-fg,#11151D);
+        --word-blue-soft:var(--wayon-skin-accent-soft,rgba(232,238,248,0.10));
+        --word-blue-tint:rgba(31,38,50,0.72);
+        --word-ok:#4ADE80;
+        --word-ok-soft:rgba(74,222,128,0.16);
+        --word-text:var(--wayon-skin-ink,#F2F5F9);
+        --word-muted:var(--wayon-skin-muted,#8E9AB0);
         --word-nav-hover:rgba(255,255,255,0.08);
       }
     }
-    :root[data-theme="dark"]{
-      --word-blue:#479EF5;
-      --word-blue-hover:#62ABF5;
-      --word-blue-deep:#479EF5;
-      --word-on-blue:#0B1220;
-      --word-blue-soft:rgba(71,158,245,0.18);
-      --word-blue-tint:#1C2733;
-      --word-zebra-a:#1F242A;
-      --word-zebra-b:#242B33;
-      --word-divider:rgba(255,255,255,0.12);
-      --word-border:rgba(255,255,255,0.10);
-      --word-ribbon-shadow:0 3px 12px rgba(0,0,0,0.32);
-      --word-page-shadow:0 2px 10px rgba(0,0,0,0.30),0 10px 28px rgba(0,0,0,0.28);
-      --word-ok:#54B054;
-      --word-ok-soft:rgba(84,176,84,0.18);
-      --word-text:#F2F4F7;
-      --word-muted:#A0AAB5;
-      --word-picker-bg:rgba(255,255,255,0.06);
+    :root[data-theme="dark"],:root[data-skin="spatial"][data-theme="dark"]{
+      --wayon-frost-bg:var(--wayon-skin-glass-bg,rgba(24,29,39,0.76));
+      --wayon-frost-strong:var(--wayon-skin-glass-strong,rgba(31,38,50,0.88));
+      --wayon-frost-subtle:var(--wayon-skin-glass-subtle,rgba(24,29,39,0.56));
+      --wayon-frost-edge:var(--wayon-skin-border,rgba(255,255,255,0.10));
+      --wayon-frost-hair:var(--wayon-skin-hairline,rgba(255,255,255,0.085));
+      --wayon-frost-rim:var(--wayon-skin-rim,inset 0 1px 0 rgba(255,255,255,0.13));
+      --wayon-frost-panel-shadow:0 12px 34px -12px rgba(0,0,0,0.48),0 2px 8px -2px rgba(0,0,0,0.28);
+      --wayon-frost-float-shadow:0 20px 52px -14px rgba(0,0,0,0.58),0 4px 12px -4px rgba(0,0,0,0.32);
+      --wayon-frost-btn-bg:rgba(255,255,255,0.065);
+      --wayon-frost-btn-hover:rgba(255,255,255,0.14);
+      --wayon-frost-pill-track:rgba(255,255,255,0.06);
+      --wayon-frost-pill-active:rgba(52,62,80,0.86);
+      --wayon-frost-pill-shadow:inset 0 1px 0 rgba(255,255,255,0.18),0 4px 12px -4px rgba(0,0,0,0.45),0 0 0 1px rgba(255,255,255,0.09);
+      --wayon-frost-cta-bg:var(--wayon-skin-cta-bg,#F2F5F9);
+      --wayon-frost-cta-hover:var(--wayon-skin-cta-hover,#FFFFFF);
+      --wayon-frost-cta-fg:var(--wayon-skin-cta-fg,#11151D);
+      --wayon-frost-cta-rim:inset 0 1px 0 rgba(255,255,255,0.65);
+      --wayon-frost-cta-shadow:0 6px 18px -6px rgba(0,0,0,0.52);
+      --wayon-frost-focus:rgba(232,238,248,0.40);
+      --wayon-frost-canvas:var(--wayon-skin-canvas,#0D1117);
+      --wayon-frost-canvas-img:
+        radial-gradient(1100px 640px at 14% -10%,rgba(56,92,148,0.22),transparent 62%),
+        radial-gradient(900px 560px at 88% 10%,rgba(92,76,140,0.14),transparent 58%),
+        linear-gradient(180deg,#0C1016 0%,#11161F 100%);
+      --wayon-frost-chev:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23B4C0D0%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
+      --word-blue:var(--wayon-skin-accent,#E8EEF8);
+      --word-blue-hover:#FFFFFF;
+      --word-blue-deep:var(--wayon-skin-ink,#F2F5F9);
+      --word-on-blue:var(--wayon-skin-cta-fg,#11151D);
+      --word-blue-soft:var(--wayon-skin-accent-soft,rgba(232,238,248,0.10));
+      --word-blue-tint:rgba(31,38,50,0.72);
+      --word-ok:#4ADE80;
+      --word-ok-soft:rgba(74,222,128,0.16);
+      --word-text:var(--wayon-skin-ink,#F2F5F9);
+      --word-muted:var(--wayon-skin-muted,#8E9AB0);
       --word-nav-hover:rgba(255,255,255,0.08);
     }
-    :root[data-theme="light"]{
-      --word-blue:#0F6CBD;
-      --word-blue-hover:#115EA3;
-      --word-blue-deep:#185ABD;
-      --word-on-blue:#FFFFFF;
-      --word-picker-bg:rgba(15,23,42,0.025);
-      --word-nav-hover:rgba(15,23,42,0.045);
+    :root[data-theme="light"],:root[data-skin="spatial"][data-theme="light"]{
+      --wayon-frost-bg:var(--wayon-skin-glass-bg,rgba(255,255,255,0.74));
+      --wayon-frost-strong:var(--wayon-skin-glass-strong,rgba(255,255,255,0.90));
+      --wayon-frost-subtle:var(--wayon-skin-glass-subtle,rgba(255,255,255,0.54));
+      --wayon-frost-edge:var(--wayon-skin-border,rgba(255,255,255,0.72));
+      --wayon-frost-hair:var(--wayon-skin-hairline,rgba(15,23,42,0.075));
+      --wayon-frost-rim:var(--wayon-skin-rim,inset 0 1px 0 rgba(255,255,255,0.94));
+      --wayon-frost-btn-bg:rgba(255,255,255,0.62);
+      --wayon-frost-btn-hover:rgba(255,255,255,0.94);
+      --wayon-frost-pill-track:rgba(15,23,42,0.048);
+      --wayon-frost-pill-active:rgba(255,255,255,0.94);
+      --wayon-frost-pill-shadow:inset 0 1px 0 rgba(255,255,255,1),0 3px 10px -2px rgba(15,23,42,0.10),0 1px 2px rgba(15,23,42,0.04);
+      --wayon-frost-cta-bg:var(--wayon-skin-cta-bg,#181C24);
+      --wayon-frost-cta-hover:var(--wayon-skin-cta-hover,#252B37);
+      --wayon-frost-cta-fg:var(--wayon-skin-cta-fg,#FFFFFF);
+      --wayon-frost-cta-rim:inset 0 1px 0 rgba(255,255,255,0.16);
+      --wayon-frost-focus:rgba(20,23,31,0.34);
+      --wayon-frost-canvas:var(--wayon-skin-canvas,#EEF2F7);
+      --wayon-frost-canvas-img:
+        radial-gradient(1200px 680px at 14% -8%,rgba(214,228,248,0.68),transparent 62%),
+        radial-gradient(960px 620px at 88% 12%,rgba(235,232,248,0.44),transparent 58%),
+        linear-gradient(180deg,#EBF0F6 0%,#F4F6FA 55%,#EEF2F7 100%);
+      --wayon-frost-chev:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23525D70%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
+      --word-blue:var(--wayon-skin-accent,#181C24);
+      --word-blue-hover:var(--wayon-skin-cta-hover,#252B37);
+      --word-blue-deep:var(--wayon-skin-ink,#14171F);
+      --word-on-blue:var(--wayon-skin-cta-fg,#FFFFFF);
+      --word-picker-bg:var(--wayon-frost-btn-bg);
+      --word-nav-hover:rgba(20,23,31,0.055);
     }
 
-    /* Unified 50px / 14px Topbar Shell across ALL sections (今天 / 通知 / 考勤 / 资料) */
+    /* Unified 52px / 18px Spatial Frosted Glass Topbar Shell across ALL sections */
     body.wayon-workbench .main-content>.ux-topbar-panel{
-      background:var(--card,var(--word-zebra-a))!important;
-      border-radius:14px!important;
-      border:1px solid var(--word-border)!important;
-      box-shadow:var(--word-ribbon-shadow)!important;
+      background:var(--wayon-frost-bg)!important;
+      backdrop-filter:blur(22px) saturate(175%)!important;
+      -webkit-backdrop-filter:blur(22px) saturate(175%)!important;
+      border-radius:var(--wayon-r-bar,18px)!important;
+      border:1px solid var(--wayon-frost-edge)!important;
+      box-shadow:var(--wayon-frost-rim),var(--wayon-frost-panel-shadow)!important;
       padding:6px 12px!important;
       gap:6px!important;
-      min-height:50px!important;
+      min-height:52px!important;
       align-items:center!important;
     }
     body.wayon-workbench .main-content>.ux-topbar-panel>.ux-topbar-spacer{
@@ -7213,11 +7300,13 @@
       margin:0!important;
       padding-left:0!important;
       border-left:0!important;
-      gap:4px!important;
+      gap:5px!important;
       display:inline-flex!important;
       align-items:center!important;
     }
-    body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel #workflow-tools:not(:has(>#schedule-refresh:not([hidden]))):not(:has(>#workflow-checks[open])){
+    /* Collapse empty #workflow-tools in notice mode to 0px when no visible button exists */
+    body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel #workflow-tools:not(:has(>#schedule-refresh:not([hidden]):not([style*="display: none"]):not([style*="display:none"]))):not(:has(>#workflow-checks[open])),
+    body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel #workflow-tools[data-ux-empty="1"]{
       display:none!important;
     }
     @media(min-width:860px){
@@ -7235,13 +7324,13 @@
         top:8px!important;
         bottom:8px!important;
         width:1px!important;
-        background:var(--word-divider)!important;
+        background:var(--wayon-frost-hair)!important;
         pointer-events:none!important;
       }
       body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel .date-section:not([hidden]){
         padding-right:10px!important;
         margin-right:2px!important;
-        border-right:1px solid var(--word-divider)!important;
+        border-right:1px solid var(--wayon-frost-hair)!important;
       }
     }
     body.wayon-workbench .main-content>.ux-topbar-panel>#ux-cmdk-btn{
@@ -7249,31 +7338,34 @@
       flex:0 0 34px!important;
       margin:0!important;
     }
-    /* Harmonize desktop scrolled docked header (Wayon / 完成) to 14px card geometry & full-height top scrim so .ux-topbar-panel never pokes out as a double white bar */
+    /* Harmonize desktop scrolled docked header (Wayon / 完成) to 18px frosted glass shell */
     @media(min-width:1024px){
       body.wayon-workbench .app-brand::before{
-        height:74px!important;
-        background:linear-gradient(180deg,var(--wayon-canvas) 0%,var(--wayon-canvas) 74%,transparent 100%)!important;
+        height:78px!important;
+        background:linear-gradient(180deg,var(--wayon-frost-canvas) 0%,color-mix(in srgb,var(--wayon-frost-canvas) 82%,transparent) 72%,transparent 100%)!important;
       }
       body.wayon-workbench .app-brand::after{
-        border-radius:14px!important;
-        background:color-mix(in srgb,var(--card,#FFFFFF) 92%,transparent)!important;
-        border:1px solid var(--word-border)!important;
-        box-shadow:var(--word-ribbon-shadow)!important;
+        border-radius:var(--wayon-r-bar,18px)!important;
+        background:var(--wayon-frost-bg)!important;
+        backdrop-filter:blur(22px) saturate(175%)!important;
+        -webkit-backdrop-filter:blur(22px) saturate(175%)!important;
+        border:1px solid var(--wayon-frost-edge)!important;
+        box-shadow:var(--wayon-frost-rim),var(--wayon-frost-panel-shadow)!important;
       }
     }
 
-    /* Row 1: Word Underline Category Tabs (#subtabs.view-switch) */
+    /* Row 1: Frosted Glass Segmented Pill Tabs (#subtabs.view-switch) */
     body.wayon-workbench #subtabs.view-switch,
     body.wayon-workbench .main-content>.ux-topbar-panel #subtabs{
-      background:transparent!important;
-      border:0!important;
-      box-shadow:none!important;
-      border-radius:0!important;
-      padding:0!important;
-      gap:4px!important;
+      background:var(--wayon-frost-pill-track)!important;
+      border:1px solid var(--wayon-frost-hair)!important;
+      box-shadow:inset 0 1px 2px rgba(15,23,42,0.035)!important;
+      border-radius:999px!important;
+      padding:3px!important;
+      gap:2px!important;
       height:36px!important;
       min-height:36px!important;
+      align-items:center!important;
     }
     body.wayon-workbench #subtabs button,
     body.wayon-workbench #subtabs button.ux-labelled,
@@ -7283,12 +7375,13 @@
       background:transparent!important;
       border:0!important;
       box-shadow:none!important;
-      border-radius:6px 6px 0 0!important;
+      border-radius:999px!important;
       color:var(--word-muted)!important;
       font-weight:500!important;
-      height:36px!important;
+      height:28px!important;
+      min-height:28px!important;
       padding:0 12px!important;
-      transition:color 150ms cubic-bezier(0.23,1,0.32,1),background-color 150ms cubic-bezier(0.23,1,0.32,1),transform 120ms cubic-bezier(0.23,1,0.32,1)!important;
+      transition:color 150ms cubic-bezier(0.23,1,0.32,1),background-color 150ms cubic-bezier(0.23,1,0.32,1),box-shadow 180ms cubic-bezier(0.23,1,0.32,1),transform 120ms cubic-bezier(0.23,1,0.32,1)!important;
     }
     @media(hover:hover) and (pointer:fine){
       body.wayon-workbench #subtabs button:hover,
@@ -7296,60 +7389,73 @@
       body.wayon-workbench .main-content>.ux-topbar-panel #subtabs button:not(.on):hover,
       body.wayon-workbench .main-content>.ux-topbar-panel #subtabs button.ux-labelled:not(.on):hover{
         color:var(--word-text)!important;
-        background-color:var(--word-blue-soft)!important;
+        background-color:var(--word-nav-hover)!important;
       }
+    }
+    body.wayon-workbench #subtabs button:active,
+    body.wayon-workbench .main-content>.ux-topbar-panel #subtabs button:active{
+      transform:scale(0.97)!important;
     }
     body.wayon-workbench #subtabs button.on,
     body.wayon-workbench #subtabs button.ux-labelled.on,
     body.wayon-workbench .main-content>.ux-topbar-panel #subtabs button.on{
-      background:transparent!important;
+      background:var(--wayon-frost-pill-active)!important;
       color:var(--word-text)!important;
       font-weight:700!important;
-      box-shadow:none!important;
+      box-shadow:var(--wayon-frost-pill-shadow)!important;
     }
     body.wayon-workbench #subtabs button.on::after,
     body.wayon-workbench .main-content>.ux-topbar-panel #subtabs button.on::after{
-      content:""!important;
-      position:absolute!important;
-      left:8px!important;
-      right:8px!important;
-      bottom:0!important;
-      height:2.5px!important;
-      border-radius:2px 2px 0 0!important;
-      background:var(--word-blue-deep)!important;
-      pointer-events:none!important;
+      display:none!important;
+      content:none!important;
     }
     body.wayon-workbench #subtabs .ux-badge{
-      background:var(--word-blue-soft)!important;
-      color:var(--word-blue-deep)!important;
+      background:rgba(15,23,42,0.075)!important;
+      color:var(--word-text)!important;
       border-radius:999px!important;
-      font-weight:600!important;
+      font-weight:650!important;
       font-size:11px!important;
+      font-variant-numeric:tabular-nums!important;
       padding:1px 6px!important;
     }
-    body.wayon-workbench #subtabs button.on .ux-badge{
-      background:var(--word-blue)!important;
-      color:var(--word-on-blue,#FFFFFF)!important;
-    }
-
-    /* Unified Sans-Serif Typography & Calm macOS Neutral Paper-Grey Canvas */
-    body.wayon-workbench{
-      --wayon-name-font:var(--sans,-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC",sans-serif)!important;
-      --wayon-canvas:#F5F6F8!important;
-      background:#F5F6F8!important;
-    }
     @media(prefers-color-scheme:dark){
-      :root:not([data-theme="light"]) body.wayon-workbench{
-        --wayon-canvas:#13161B!important;
-        background:#13161B!important;
+      :root:not([data-theme="light"]) body.wayon-workbench #subtabs .ux-badge{
+        background:rgba(255,255,255,0.12)!important;
+        color:#D7DFEC!important;
       }
     }
-    :root[data-theme="dark"] body.wayon-workbench{
-      --wayon-canvas:#13161B!important;
-      background:#13161B!important;
+    :root[data-theme="dark"] body.wayon-workbench #subtabs .ux-badge{
+      background:rgba(255,255,255,0.12)!important;
+      color:#D7DFEC!important;
+    }
+    body.wayon-workbench #subtabs button.on .ux-badge{
+      background:var(--wayon-frost-cta-bg)!important;
+      color:var(--wayon-frost-cta-fg)!important;
     }
 
-    /* Unified Top/Side Navigation: 100% calm neutral slate when inactive, Office Blue ONLY when active */
+    /* Unified Sans-Serif Typography & Glacial Silver-Mist Spatial Canvas */
+    body.wayon-workbench{
+      --wayon-name-font:var(--sans,-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC",sans-serif)!important;
+      --wayon-canvas:var(--wayon-frost-canvas)!important;
+      background-color:var(--wayon-frost-canvas)!important;
+      background-image:var(--wayon-frost-canvas-img)!important;
+      background-attachment:fixed!important;
+    }
+
+    /* Floating Frosted Glass Left Dock (.sidebar) */
+    @media(min-width:1024px){
+      body.wayon-workbench .sidebar::before{
+        border-radius:var(--wayon-r-panel,22px)!important;
+        background:var(--wayon-frost-bg)!important;
+        backdrop-filter:var(--wayon-frost-blur)!important;
+        -webkit-backdrop-filter:var(--wayon-frost-blur)!important;
+        border:1px solid var(--wayon-frost-edge)!important;
+        box-shadow:var(--wayon-frost-rim),var(--wayon-frost-float-shadow)!important;
+      }
+      body.wayon-workbench .sidebar-footer{
+        border-top:1px solid var(--wayon-frost-hair)!important;
+      }
+    }
     body.wayon-workbench .sidebar #tabs button,
     body.wayon-workbench .sidebar #nav-ledger,
     body.wayon-workbench .sidebar #wayon-rules-btn,
@@ -7357,6 +7463,7 @@
       color:var(--word-muted)!important;
       background:transparent!important;
       border-color:transparent!important;
+      border-radius:14px!important;
       box-shadow:none!important;
     }
     @media(hover:hover) and (pointer:fine){
@@ -7375,11 +7482,11 @@
     body.wayon-workbench[data-mocks-open] .sidebar #tabs #nav-mocks,
     body.wayon-workbench[data-aircon-open] .sidebar #tabs #nav-notice,
     body.wayon-workbench[data-ledger-open]:not([data-ledger-space="private"]) .sidebar #nav-ledger{
-      background:var(--word-blue-soft)!important;
-      color:var(--word-blue)!important;
+      background:var(--wayon-frost-pill-active)!important;
+      color:var(--word-text)!important;
       font-weight:600!important;
-      box-shadow:none!important;
-      border-radius:10px!important;
+      box-shadow:var(--wayon-frost-pill-shadow)!important;
+      border-radius:14px!important;
     }
     body.wayon-workbench:not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) .sidebar #tabs button.on svg,
     body.wayon-workbench[data-feedback-open] .sidebar #tabs #nav-feedback svg,
@@ -7388,35 +7495,35 @@
     body.wayon-workbench[data-mocks-open] .sidebar #tabs #nav-mocks svg,
     body.wayon-workbench[data-aircon-open] .sidebar #tabs #nav-notice svg,
     body.wayon-workbench[data-ledger-open]:not([data-ledger-space="private"]) .sidebar #nav-ledger svg{
-      color:var(--word-blue)!important;
+      color:var(--word-text)!important;
     }
 
-    /* Unify 考勤 (#feedback-panel) & 资料 (#library-panel) Topbar Shell & Underline Tabs 1:1 with 今天 (#subtabs) */
+    /* Unify 考勤 (#feedback-panel) & 资料 (#library-panel) Topbar Shell & Pill Tabs 1:1 with 今天 */
     body.wayon-workbench #feedback-panel .fb-topbar,
     body.wayon-workbench #library-panel .fb-topbar{
-      min-height:50px!important;
+      min-height:52px!important;
       padding:6px 12px!important;
       margin:0 0 14px!important;
-      border-radius:14px!important;
-      border:1px solid var(--word-border)!important;
-      background:var(--card,var(--word-zebra-a))!important;
-      box-shadow:var(--word-ribbon-shadow)!important;
-      backdrop-filter:none!important;
-      -webkit-backdrop-filter:none!important;
+      border-radius:var(--wayon-r-bar,18px)!important;
+      border:1px solid var(--wayon-frost-edge)!important;
+      background:var(--wayon-frost-bg)!important;
+      box-shadow:var(--wayon-frost-rim),var(--wayon-frost-panel-shadow)!important;
+      backdrop-filter:blur(22px) saturate(175%)!important;
+      -webkit-backdrop-filter:blur(22px) saturate(175%)!important;
     }
     body.wayon-workbench #feedback-panel .fb-topbar .fb-tabs,
     body.wayon-workbench #library-panel .fb-topbar .fb-tabs,
     body.wayon-workbench #feedback-panel .fb-tabs,
     body.wayon-workbench #library-panel .fb-tabs{
-      background:transparent!important;
-      border:0!important;
-      border-bottom:0!important;
-      border-radius:0!important;
-      box-shadow:none!important;
-      padding:0!important;
-      gap:4px!important;
+      background:var(--wayon-frost-pill-track)!important;
+      border:1px solid var(--wayon-frost-hair)!important;
+      border-radius:999px!important;
+      box-shadow:inset 0 1px 2px rgba(15,23,42,0.035)!important;
+      padding:3px!important;
+      gap:2px!important;
       height:36px!important;
       min-height:36px!important;
+      align-items:center!important;
     }
     body.wayon-workbench #feedback-panel .fb-topbar .fb-tabs button,
     body.wayon-workbench #library-panel .fb-topbar .fb-tabs button,
@@ -7424,10 +7531,10 @@
     body.wayon-workbench #library-panel .fb-tabs button{
       background:transparent!important;
       border:0!important;
-      border-radius:6px 6px 0 0!important;
+      border-radius:999px!important;
       box-shadow:none!important;
-      height:36px!important;
-      min-height:36px!important;
+      height:28px!important;
+      min-height:28px!important;
       padding:0 12px!important;
       color:var(--word-muted)!important;
       font-weight:500!important;
@@ -7436,29 +7543,35 @@
     body.wayon-workbench #library-panel .fb-topbar .fb-tabs button.on,
     body.wayon-workbench #feedback-panel .fb-tabs button.on,
     body.wayon-workbench #library-panel .fb-tabs button.on{
-      background:transparent!important;
-      box-shadow:none!important;
+      background:var(--wayon-frost-pill-active)!important;
+      box-shadow:var(--wayon-frost-pill-shadow)!important;
       color:var(--word-text)!important;
       font-weight:700!important;
     }
     body.wayon-workbench #feedback-panel .fb-topbar .fb-icon-btn,
     body.wayon-workbench #library-panel .fb-topbar .fb-icon-btn{
-      border-radius:8px!important;
+      border-radius:999px!important;
       width:34px!important;
       min-width:34px!important;
       height:34px!important;
       min-height:34px!important;
+      border:1px solid var(--wayon-frost-hair)!important;
+      background:var(--wayon-frost-btn-bg)!important;
+      box-shadow:var(--wayon-frost-rim),0 2px 6px -2px rgba(15,23,42,0.06)!important;
     }
     body.wayon-workbench #feedback-panel .fb-topbar .fb-date-pill,
     body.wayon-workbench #library-panel .fb-topbar .fb-date-pill,
     body.wayon-workbench #feedback-panel .fb-topbar .fb-search:not(button),
     body.wayon-workbench #library-panel .fb-topbar .fb-search:not(button){
-      border-radius:8px!important;
+      border-radius:999px!important;
       height:34px!important;
       min-height:34px!important;
+      border:1px solid var(--wayon-frost-hair)!important;
+      background:var(--wayon-frost-btn-bg)!important;
+      box-shadow:var(--wayon-frost-rim)!important;
     }
 
-    /* Fix #study-add text clipping ("斤增自") — show ONLY crisp '+' icon inside compact Ribbon button */
+    /* Fix #study-add text clipping — show ONLY crisp '+' icon inside compact circular glass button */
     body.wayon-workbench .main-content>.ux-topbar-panel #study-add{
       font-size:0!important;
       gap:0!important;
@@ -7485,63 +7598,90 @@
       margin:0!important;
     }
 
-    /* Unified Ribbon Control Geometry: 34px desktop / 32px mobile, 8px radius across ALL toolbar buttons */
+    /* Unified Topbar Circular Frosted Glass Control Geometry: 34x34px desktop / 32x32px mobile */
     body.wayon-workbench #ux-cmdk-btn,
     body.wayon-workbench .main-content>.ux-topbar-panel .workflow-icon,
-    body.wayon-workbench .main-content>.ux-topbar-panel .targeted-deploy-trigger,
-    body.wayon-workbench .main-content>.ux-topbar-panel .schedule-refresh-btn{
+    body.wayon-workbench .main-content>.ux-topbar-panel .targeted-deploy-trigger:not([hidden]),
+    body.wayon-workbench .main-content>.ux-topbar-panel .schedule-refresh-btn:not([hidden]){
       width:34px!important;
       height:34px!important;
       min-width:34px!important;
       min-height:34px!important;
       padding:0!important;
-      border-radius:8px!important;
-      border:1px solid transparent!important;
-      background:transparent!important;
+      border-radius:999px!important;
+      border:1px solid var(--wayon-frost-hair)!important;
+      background:var(--wayon-frost-btn-bg)!important;
       color:var(--word-muted)!important;
-      box-shadow:none!important;
+      box-shadow:var(--wayon-frost-rim),0 2px 6px -2px rgba(15,23,42,0.06)!important;
       display:inline-flex!important;
       align-items:center!important;
       justify-content:center!important;
       cursor:pointer!important;
-      transition:background-color 150ms cubic-bezier(0.23,1,0.32,1),border-color 150ms cubic-bezier(0.23,1,0.32,1),color 150ms cubic-bezier(0.23,1,0.32,1),transform 120ms cubic-bezier(0.23,1,0.32,1)!important;
+      transition:background-color 150ms cubic-bezier(0.23,1,0.32,1),border-color 150ms cubic-bezier(0.23,1,0.32,1),color 150ms cubic-bezier(0.23,1,0.32,1),box-shadow 150ms cubic-bezier(0.23,1,0.32,1),transform 120ms cubic-bezier(0.23,1,0.32,1)!important;
+    }
+    /* Fix Bug #4: override workflow-tools.js hardcoded white stroke on transparent .schedule-refresh-btn */
+    body.wayon-workbench .main-content>.ux-topbar-panel .schedule-refresh-btn svg circle{
+      fill:currentColor!important;
+      fill-opacity:0.08!important;
+    }
+    body.wayon-workbench .main-content>.ux-topbar-panel .schedule-refresh-btn svg path{
+      stroke:currentColor!important;
     }
     body.wayon-workbench #ux-cmdk-btn{
       order:-1!important;
-      flex:0 0 auto!important;
+      flex:0 0 34px!important;
     }
     @media(hover:hover) and (pointer:fine){
       body.wayon-workbench #ux-cmdk-btn:hover,
       body.wayon-workbench .main-content>.ux-topbar-panel .workflow-icon:hover,
       body.wayon-workbench .main-content>.ux-topbar-panel .targeted-deploy-trigger:hover:not(:disabled),
       body.wayon-workbench .main-content>.ux-topbar-panel .schedule-refresh-btn:hover:not(:disabled){
-        background:var(--word-blue-soft)!important;
-        border-color:rgba(15,108,189,0.18)!important;
-        color:var(--word-blue)!important;
+        background:var(--wayon-frost-btn-hover)!important;
+        border-color:var(--wayon-frost-edge)!important;
+        color:var(--word-text)!important;
+        box-shadow:var(--wayon-frost-rim),0 4px 12px -4px rgba(15,23,42,0.12)!important;
+      }
+      body.wayon-workbench .main-content>.ux-topbar-panel .schedule-refresh-btn:hover:not(:disabled) svg circle{
+        fill:currentColor!important;
+        fill-opacity:0.12!important;
+      }
+      body.wayon-workbench .main-content>.ux-topbar-panel .schedule-refresh-btn:hover:not(:disabled) svg path{
+        stroke:currentColor!important;
       }
     }
-    body.wayon-workbench #ux-cmdk-btn:active{transform:scale(0.97)!important}
-    body.wayon-workbench #ux-cmdk-btn svg{width:17px!important;height:17px!important;display:block!important}
+    body.wayon-workbench #ux-cmdk-btn:active,
+    body.wayon-workbench .main-content>.ux-topbar-panel .workflow-icon:active:not(:disabled),
+    body.wayon-workbench .main-content>.ux-topbar-panel .targeted-deploy-trigger:active:not(:disabled),
+    body.wayon-workbench .main-content>.ux-topbar-panel .schedule-refresh-btn:active:not(:disabled){
+      transform:scale(0.96)!important;
+    }
+    body.wayon-workbench #ux-cmdk-btn svg{width:16px!important;height:16px!important;display:block!important}
 
-    /* Soft Tinted Primary '+' Button (replaces loud solid dark-blue circle) */
+    /* Elevated Frosted '+' Primary Button (graphite charcoal on hover) */
     body.wayon-workbench .main-content>.ux-topbar-panel #study-add,
     body.wayon-workbench[data-mode=quiz] .ux-topbar-panel .ux-quiz-add:not([hidden]){
       width:34px!important;
       height:34px!important;
       min-width:34px!important;
       min-height:34px!important;
-      background:var(--word-blue-soft)!important;
-      color:var(--word-blue)!important;
-      border:1px solid rgba(15,108,189,0.18)!important;
-      border-radius:8px!important;
-      box-shadow:none!important;
+      background:var(--wayon-frost-btn-bg)!important;
+      color:var(--word-text)!important;
+      border:1px solid var(--wayon-frost-hair)!important;
+      border-radius:999px!important;
+      box-shadow:var(--wayon-frost-rim),0 2px 6px -2px rgba(15,23,42,0.08)!important;
+      transition:background-color 150ms cubic-bezier(0.23,1,0.32,1),border-color 150ms cubic-bezier(0.23,1,0.32,1),color 150ms cubic-bezier(0.23,1,0.32,1),transform 120ms cubic-bezier(0.23,1,0.32,1)!important;
+    }
+    body.wayon-workbench .main-content>.ux-topbar-panel #study-add:active,
+    body.wayon-workbench[data-mode=quiz] .ux-topbar-panel .ux-quiz-add:not([hidden]):active{
+      transform:scale(0.96)!important;
     }
     @media(hover:hover) and (pointer:fine){
       body.wayon-workbench .main-content>.ux-topbar-panel #study-add:hover,
       body.wayon-workbench[data-mode=quiz] .ux-topbar-panel .ux-quiz-add:not([hidden]):hover{
-        background:var(--word-blue)!important;
-        color:var(--word-on-blue,#FFFFFF)!important;
+        background:var(--wayon-frost-cta-bg)!important;
+        color:var(--wayon-frost-cta-fg)!important;
         border-color:transparent!important;
+        box-shadow:var(--wayon-frost-cta-rim),var(--wayon-frost-cta-shadow)!important;
       }
     }
     body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel>.ux-aircon{
@@ -7553,18 +7693,20 @@
       flex:0 1 auto!important;
       min-width:0!important;
       overflow:hidden!important;
+      background:transparent!important;
+      box-shadow:none!important;
     }
     body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel>.ux-aircon button{
-      background:var(--word-blue-soft)!important;
-      color:var(--word-blue)!important;
-      border:1px solid rgba(15,108,189,0.18)!important;
-      border-radius:8px!important;
-      box-shadow:none!important;
+      background:var(--wayon-frost-btn-bg)!important;
+      color:var(--word-text)!important;
+      border:1px solid var(--wayon-frost-hair)!important;
+      border-radius:999px!important;
+      box-shadow:var(--wayon-frost-rim),0 2px 6px -2px rgba(15,23,42,0.06)!important;
     }
     @media(hover:hover) and (pointer:fine){
       body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel>.ux-aircon button:hover{
-        background:var(--word-blue)!important;
-        color:var(--word-on-blue,#FFFFFF)!important;
+        background:var(--wayon-frost-cta-bg)!important;
+        color:var(--wayon-frost-cta-fg)!important;
         border-color:transparent!important;
       }
     }
@@ -7580,7 +7722,7 @@
       display:none!important;
       content:none!important;
     }
-    /* Compact, Horizontally & Vertically Dead-Centered Date Picker */
+    /* Compact, Horizontally & Vertically Dead-Centered Frosted Date Picker Pill */
     body.wayon-workbench #day-picker,
     body.wayon-workbench #aircon-day-picker,
     body.wayon-workbench .main-content>.ux-topbar-panel #day-picker,
@@ -7588,48 +7730,55 @@
       height:34px!important;
       min-height:34px!important;
       line-height:32px!important;
-      padding:0 23px 0 11px!important;
+      padding:0 23px 0 12px!important;
       text-align:center!important;
       text-align-last:center!important;
-      border-radius:8px!important;
-      border:1px solid var(--word-divider)!important;
-      background-color:var(--word-picker-bg,rgba(15,23,42,0.025))!important;
-      background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235C6773%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E")!important;
-      background-position:right 8px center!important;
+      border-radius:999px!important;
+      border:1px solid var(--wayon-frost-hair)!important;
+      background-color:var(--wayon-frost-btn-bg)!important;
+      background-image:var(--wayon-frost-chev)!important;
+      background-position:right 9px center!important;
       background-size:11px 11px!important;
       background-repeat:no-repeat!important;
       color:var(--word-text)!important;
-      font-weight:550!important;
+      font-weight:580!important;
       font-size:13px!important;
-      box-shadow:none!important;
-      transition:background-color 150ms cubic-bezier(0.23,1,0.32,1),border-color 150ms cubic-bezier(0.23,1,0.32,1)!important;
+      box-shadow:var(--wayon-frost-rim),0 2px 6px -2px rgba(15,23,42,0.05)!important;
+      transition:background-color 150ms cubic-bezier(0.23,1,0.32,1),border-color 150ms cubic-bezier(0.23,1,0.32,1),box-shadow 150ms cubic-bezier(0.23,1,0.32,1)!important;
     }
     body.wayon-workbench #days:has(>.home-btn:not([hidden])) #day-picker,
     body.wayon-workbench .main-content>.ux-topbar-panel #days:has(>.home-btn:not([hidden])) #day-picker{
       padding:0 23px 0 33px!important;
-      background-position:right 8px center!important;
+      background-position:right 9px center!important;
     }
     @media(hover:hover) and (pointer:fine){
       body.wayon-workbench #day-picker:hover,
       body.wayon-workbench #aircon-day-picker:hover{
-        background-color:var(--word-blue-soft)!important;
-        border-color:rgba(15,108,189,0.28)!important;
+        background-color:var(--wayon-frost-btn-hover)!important;
+        border-color:var(--wayon-frost-edge)!important;
+        box-shadow:var(--wayon-frost-rim),0 4px 12px -4px rgba(15,23,42,0.10)!important;
       }
     }
     body.wayon-workbench #day-picker:focus,
     body.wayon-workbench #aircon-day-picker:focus{
       outline:none!important;
-      border-color:var(--word-blue)!important;
-      box-shadow:0 0 0 2px rgba(15,108,189,0.18)!important;
+      border-color:var(--wayon-frost-focus)!important;
+      box-shadow:0 0 0 3px var(--word-blue-soft)!important;
     }
 
-    /* Student Rail & Folded List: Pure Clean Uniform Surface (zero zebra striping, zero crescent left-border clipping, zero black focus ring) */
+    /* Three-Column Workspace: Spatial Frosted Glass Rails (.ux-pending-rail, .ux-folded-rail, .removed-shelf) */
+    body.wayon-workbench #list>.ux-pending-rail,
+    body.wayon-workbench #list>.ux-folded-rail,
+    body.wayon-workbench .removed-shelf{
+      background:var(--wayon-frost-bg)!important;
+      backdrop-filter:var(--wayon-frost-blur)!important;
+      -webkit-backdrop-filter:var(--wayon-frost-blur)!important;
+      border:1px solid var(--wayon-frost-edge)!important;
+      border-radius:20px!important;
+      box-shadow:var(--wayon-frost-rim),var(--wayon-frost-panel-shadow)!important;
+    }
     body.wayon-workbench #list>.ux-pending-rail,
     body.wayon-workbench #list>.ux-folded-rail{
-      background:var(--card,var(--word-zebra-a))!important;
-      border:1px solid var(--word-border)!important;
-      border-radius:14px!important;
-      box-shadow:var(--word-ribbon-shadow)!important;
       padding:8px 6px!important;
     }
     body.wayon-workbench #list .ux-pending-rail .ux-roster-btn::before{
@@ -7638,20 +7787,20 @@
     }
     body.wayon-workbench #list .ux-pending-rail .ux-roster-btn,
     body.wayon-workbench #list .ux-folded-rail>.item.folded{
-      border-radius:8px!important;
+      border-radius:12px!important;
       border:0!important;
       background:transparent!important;
       padding:8px 10px!important;
-      margin:1px 0!important;
+      margin:2px 0!important;
       box-shadow:none!important;
-      transition:background-color 140ms cubic-bezier(0.23,1,0.32,1),color 140ms cubic-bezier(0.23,1,0.32,1),transform 120ms cubic-bezier(0.23,1,0.32,1)!important;
+      transition:background-color 140ms cubic-bezier(0.23,1,0.32,1),color 140ms cubic-bezier(0.23,1,0.32,1),box-shadow 160ms cubic-bezier(0.23,1,0.32,1),transform 120ms cubic-bezier(0.23,1,0.32,1)!important;
     }
     body.wayon-workbench #list .ux-pending-rail .ux-roster-btn:focus-visible,
     body.wayon-workbench #list .ux-folded-rail>.item.folded:focus-visible,
     body.wayon-workbench #subtabs button:focus-visible,
     body.wayon-workbench .sidebar button:focus-visible{
       outline:none!important;
-      box-shadow:inset 0 0 0 1.5px rgba(15,108,189,0.42)!important;
+      box-shadow:inset 0 0 0 1.5px var(--wayon-frost-focus)!important;
     }
     @media(hover:hover) and (pointer:fine){
       body.wayon-workbench #list .ux-pending-rail .ux-roster-btn:not(.on):hover,
@@ -7664,15 +7813,22 @@
     body.wayon-workbench #list .ux-pending-rail .ux-roster-btn[aria-current="true"],
     body.wayon-workbench #list .ux-folded-rail>.item.folded.on,
     body.wayon-workbench #list .ux-folded-rail>.item.folded[aria-selected="true"]{
-      background:var(--word-blue-soft)!important;
-      color:var(--word-blue-deep)!important;
+      background:var(--wayon-frost-pill-active)!important;
+      color:var(--word-text)!important;
       font-weight:600!important;
+      box-shadow:var(--wayon-frost-pill-shadow)!important;
     }
     body.wayon-workbench #list .ux-pending-rail .ux-roster-btn.on[data-urgent="1"]{
       background:var(--wayon-urgent-soft)!important;
       color:var(--wayon-urgent,#DC2626)!important;
+      box-shadow:inset 0 0 0 1px rgba(220,38,38,0.22)!important;
     }
-    /* Crisp Fluent 2 Duotone SVG Status Icon inside folded rows */
+    body.wayon-workbench #list .ux-removed-jump:hover{
+      border-color:var(--wayon-frost-focus)!important;
+      background:var(--wayon-frost-pill-active)!important;
+      color:var(--word-text)!important;
+    }
+    /* Crisp Duotone SVG Status Icon inside folded rows */
     body.wayon-workbench #list .ux-folded-rail .ux-fp-ico{
       display:inline-flex!important;
       align-items:center!important;
@@ -7680,13 +7836,13 @@
       width:18px!important;
       height:18px!important;
       flex:0 0 18px!important;
-      border-radius:5px!important;
+      border-radius:6px!important;
       margin-right:4px!important;
       color:var(--word-ok)!important;
       background:var(--word-ok-soft)!important;
     }
     body.wayon-workbench #list .ux-folded-rail .ux-fp-ico.is-online{
-      color:var(--word-blue-deep)!important;
+      color:var(--word-text)!important;
       background:var(--word-blue-soft)!important;
     }
     body.wayon-workbench #list .ux-folded-rail .ux-fp-ico.is-study{
@@ -7699,33 +7855,148 @@
       display:block!important;
     }
 
-    /* Focus Stage: Crisp Floating Word Sheet Card */
-    body.wayon-workbench #list.ux-focus-layout>.ux-focus-stage>.item:not(.folded){
-      background:var(--card,var(--word-zebra-a))!important;
-      border:1px solid var(--word-border)!important;
-      border-radius:14px!important;
-      box-shadow:var(--word-page-shadow)!important;
+    /* Focus Stage, Cards & Chasing Cards: Floating Spatial Frosted Glass Panels */
+    body.wayon-workbench #list.ux-focus-layout>.ux-focus-stage>.item:not(.folded),
+    body.wayon-workbench #list .item:not(.folded),
+    body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed){
+      background:var(--wayon-frost-bg)!important;
+      backdrop-filter:var(--wayon-frost-blur)!important;
+      -webkit-backdrop-filter:var(--wayon-frost-blur)!important;
+      border:1px solid var(--wayon-frost-edge)!important;
+      border-radius:20px!important;
+      box-shadow:var(--wayon-frost-rim),var(--wayon-frost-float-shadow)!important;
     }
     body.wayon-workbench #list.ux-focus-layout>.ux-focus-stage>.item:not(.folded) .head{
-      border-bottom:1px solid var(--word-divider)!important;
+      border-bottom:1px solid var(--wayon-frost-hair)!important;
     }
-    body.wayon-workbench #ux-student{
-      border-radius:14px!important;
-      border:1px solid var(--word-border)!important;
-      box-shadow:var(--word-page-shadow)!important;
+
+    /* Deep Graphite Charcoal Glass Primary Copy CTA & Uniform 34px Circular Frosted Card Actions */
+    body.wayon-workbench #list .ux-card-foot button.copy,
+    body.wayon-workbench #list .ux-card-foot button.copy.wayon-icon-control,
+    body.wayon-workbench #list .item:not(.folded) .head button.copy{
+      background:var(--wayon-frost-cta-bg)!important;
+      color:var(--wayon-frost-cta-fg)!important;
+      border:1px solid rgba(255,255,255,0.08)!important;
+      border-radius:999px!important;
+      box-shadow:var(--wayon-frost-cta-rim),var(--wayon-frost-cta-shadow)!important;
+      transition:background-color 150ms cubic-bezier(0.23,1,0.32,1),box-shadow 150ms cubic-bezier(0.23,1,0.32,1),transform 120ms cubic-bezier(0.23,1,0.32,1)!important;
+    }
+    body.wayon-workbench #list .ux-card-foot button.copy:hover,
+    body.wayon-workbench #list .item:not(.folded) .head button.copy:hover{
+      background:var(--wayon-frost-cta-hover)!important;
+      box-shadow:var(--wayon-frost-cta-rim),0 8px 20px -6px rgba(15,23,42,0.44)!important;
+    }
+    body.wayon-workbench #list .ux-card-foot button.copy:active,
+    body.wayon-workbench #list .item:not(.folded) .head button.copy:active{
+      transform:scale(0.96)!important;
+    }
+    body.wayon-workbench #list .item.copied .ux-card-foot button.copy,
+    body.wayon-workbench #list .item.copied .head button.copy{
+      background:var(--wayon-frost-btn-bg)!important;
+      color:var(--word-text)!important;
+      border:1px solid var(--wayon-frost-hair)!important;
+      box-shadow:var(--wayon-frost-rim),0 2px 6px -2px rgba(15,23,42,0.06)!important;
+    }
+    body.wayon-workbench #list .item.copied .ux-card-foot button.copy:hover,
+    body.wayon-workbench #list .item.copied .head button.copy:hover{
+      background:var(--wayon-frost-btn-hover)!important;
+    }
+    body.wayon-workbench #list .ux-card-foot button.small:not([data-icon-action="Resume Reminders"]),
+    body.wayon-workbench #list .ux-card-foot button.small.wayon-icon-control{
+      width:34px!important;
+      min-width:34px!important;
+      height:34px!important;
+      min-height:34px!important;
+      border-radius:999px!important;
+      background:var(--wayon-frost-btn-bg)!important;
+      color:var(--word-muted)!important;
+      border:1px solid var(--wayon-frost-hair)!important;
+      box-shadow:var(--wayon-frost-rim),0 2px 6px -2px rgba(15,23,42,0.05)!important;
+      transition:background-color 150ms cubic-bezier(0.23,1,0.32,1),color 150ms cubic-bezier(0.23,1,0.32,1),border-color 150ms cubic-bezier(0.23,1,0.32,1),transform 120ms cubic-bezier(0.23,1,0.32,1)!important;
+    }
+    @media(hover:hover) and (pointer:fine){
+      body.wayon-workbench #list .ux-card-foot button.small:not([data-icon-action="Resume Reminders"]):hover{
+        background:var(--wayon-frost-btn-hover)!important;
+        color:var(--word-text)!important;
+        border-color:var(--wayon-frost-edge)!important;
+      }
+    }
+    body.wayon-workbench #list .ux-card-foot button.small:active{
+      transform:scale(0.96)!important;
+    }
+
+    /* Embedded 6-tab Quiz Panel: Frosted Pill Track & Graphite Primary Actions (keeps PR #492 24.0px right axis) */
+    body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs{
+      background:var(--wayon-frost-pill-track)!important;
+      border:1px solid var(--wayon-frost-hair)!important;
+      border-radius:999px!important;
+      box-shadow:inset 0 1px 2px rgba(15,23,42,0.035)!important;
+      padding:3px!important;
+    }
+    body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs button{
+      border-radius:999px!important;
+    }
+    body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs button.on{
+      background:var(--wayon-frost-pill-active)!important;
+      color:var(--word-text)!important;
+      box-shadow:var(--wayon-frost-pill-shadow)!important;
+    }
+    body.wayon-workbench .ux-plan-quiz-head-acts button.fb-icon-btn:not(.vq-primary-add),
+    body.wayon-workbench .ux-plan-quiz .vq-actions button.fb-icon-btn:not(.vq-primary-add){
+      border-radius:999px!important;
+      background:var(--wayon-frost-btn-bg)!important;
+      border:1px solid var(--wayon-frost-hair)!important;
+      box-shadow:var(--wayon-frost-rim)!important;
+    }
+    body.wayon-workbench .ux-plan-quiz-head-acts .vq-primary-add,
+    body.wayon-workbench .ux-plan-quiz .ux-plan-quiz-head-acts button.fb-icon-btn.wayon-icon-btn.vq-primary-add,
+    body.wayon-workbench .ux-plan-quiz .vq-bar .vq-actions .vq-primary-add,
+    body.wayon-workbench .ux-plan-quiz .vq-done .vq-copy-res,
+    body.wayon-workbench .ux-plan-quiz .vq-result-actions button.fb-icon-btn.pri{
+      border-radius:999px!important;
+      background:var(--wayon-frost-cta-bg)!important;
+      color:var(--wayon-frost-cta-fg)!important;
+      border:1px solid rgba(255,255,255,0.08)!important;
+      box-shadow:var(--wayon-frost-cta-rim),0 3px 8px -2px rgba(15,23,42,0.28)!important;
+    }
+
+    /* Spatial Frosted Glass Dialogs (#ux-student, #ux-cmdk, #ux-shortcuts) */
+    body.wayon-workbench #ux-student,
+    body.wayon-workbench dialog#ux-cmdk[open],
+    body.wayon-workbench dialog#ux-shortcuts[open]{
+      border-radius:var(--wayon-r-panel,22px)!important;
+      background:var(--wayon-frost-strong)!important;
+      backdrop-filter:blur(26px) saturate(180%)!important;
+      -webkit-backdrop-filter:blur(26px) saturate(180%)!important;
+      border:1px solid var(--wayon-frost-edge)!important;
+      box-shadow:var(--wayon-frost-rim),var(--wayon-frost-float-shadow)!important;
+    }
+    body.wayon-workbench #ux-student .ux-st-head{
+      background:var(--wayon-frost-bg)!important;
+      backdrop-filter:blur(18px) saturate(170%)!important;
+      -webkit-backdrop-filter:blur(18px) saturate(170%)!important;
+      border-bottom:1px solid var(--wayon-frost-hair)!important;
     }
     body.wayon-workbench #ux-student button.pri{
-      background:var(--word-blue)!important;
-      color:var(--word-on-blue,#FFFFFF)!important;
+      background:var(--wayon-frost-cta-bg)!important;
+      color:var(--wayon-frost-cta-fg)!important;
+      border-radius:999px!important;
+      box-shadow:var(--wayon-frost-cta-rim),var(--wayon-frost-cta-shadow)!important;
     }
     body.wayon-workbench #ux-student button.pri:hover:not(:disabled){
-      background:var(--word-blue-hover)!important;
+      background:var(--wayon-frost-cta-hover)!important;
+    }
+    body.wayon-workbench dialog#ux-cmdk .ux-cmdk-item[aria-selected="true"]{
+      background:var(--wayon-frost-cta-bg)!important;
+      color:var(--wayon-frost-cta-fg)!important;
     }
 
     @media(max-width:859px){
-      /* Seamless unified top header + sticky nav bar with #sync neatly in-flow (no floating top:-28px over Logo) */
+      /* Seamless unified frosted top header + sticky nav bar with #sync neatly in-flow */
       body.wayon-workbench .app-brand{
-        background:var(--card,#FFFFFF)!important;
+        background:var(--wayon-frost-bg)!important;
+        backdrop-filter:var(--wayon-frost-blur)!important;
+        -webkit-backdrop-filter:var(--wayon-frost-blur)!important;
         padding:10px 16px 2px!important;
         border-bottom:0!important;
         box-shadow:none!important;
@@ -7738,9 +8009,11 @@
         position:sticky!important;
         top:0!important;
         z-index:40!important;
-        background:var(--card,#FFFFFF)!important;
-        border-bottom:1px solid var(--word-divider)!important;
-        box-shadow:0 1px 4px rgba(15,23,42,0.04)!important;
+        background:var(--wayon-frost-bg)!important;
+        backdrop-filter:var(--wayon-frost-blur)!important;
+        -webkit-backdrop-filter:var(--wayon-frost-blur)!important;
+        border-bottom:1px solid var(--wayon-frost-hair)!important;
+        box-shadow:var(--wayon-frost-rim),0 4px 16px -8px rgba(15,23,42,0.08)!important;
         padding:4px 6px 6px!important;
       }
       body.wayon-workbench .sidebar #sync{
@@ -7757,19 +8030,19 @@
       }
     }
     @media(max-width:739px){
-      /* Clean 2-tier Ribbon Card on phones: Row 1 = Underline Tabs, Row 2 = ALL tools on ONE single horizontal line */
+      /* Clean 2-tier Frosted Card on phones: Row 1 = Pill Tabs, Row 2 = ALL tools on ONE single horizontal line */
       body.wayon-workbench .main-content>.ux-topbar-panel{
         flex-wrap:wrap!important;
         padding:6px 10px 8px!important;
         gap:6px 5px!important;
-        border-radius:14px!important;
+        border-radius:var(--wayon-r-bar,18px)!important;
       }
       body.wayon-workbench .main-content>.ux-topbar-panel #subtabs{
         flex:1 0 100%!important;
         width:100%!important;
         height:36px!important;
         min-height:36px!important;
-        border-bottom:1px solid var(--word-divider)!important;
+        border-radius:999px!important;
         margin:0 0 2px!important;
       }
       body.wayon-workbench .main-content>.ux-topbar-panel .date-section,
@@ -7796,11 +8069,11 @@
         padding:0 22px 0 10px!important;
         text-align:center!important;
         text-align-last:center!important;
-        background-position:right 7px center!important;
+        background-position:right 8px center!important;
       }
       body.wayon-workbench .main-content>.ux-topbar-panel #days:has(>.home-btn:not([hidden])) #day-picker{
         padding:0 22px 0 32px!important;
-        background-position:right 7px center!important;
+        background-position:right 8px center!important;
       }
       body.wayon-workbench .main-content>.ux-topbar-panel #study-slot,
       body.wayon-workbench[data-mode=quiz] .main-content>.ux-topbar-panel .ux-quiz-add:not([hidden]){
@@ -7812,7 +8085,7 @@
         order:-2!important;
         flex:0 0 auto!important;
         margin:0!important;
-        gap:2px!important;
+        gap:3px!important;
       }
       body.wayon-workbench .main-content>.ux-topbar-panel>#ux-cmdk-btn{
         order:-1!important;
@@ -7822,14 +8095,14 @@
       body.wayon-workbench .main-content>.ux-topbar-panel #study-add,
       body.wayon-workbench[data-mode=quiz] .ux-topbar-panel .ux-quiz-add:not([hidden]),
       body.wayon-workbench .main-content>.ux-topbar-panel .workflow-icon,
-      body.wayon-workbench .main-content>.ux-topbar-panel .targeted-deploy-trigger,
-      body.wayon-workbench .main-content>.ux-topbar-panel .schedule-refresh-btn,
+      body.wayon-workbench .main-content>.ux-topbar-panel .targeted-deploy-trigger:not([hidden]),
+      body.wayon-workbench .main-content>.ux-topbar-panel .schedule-refresh-btn:not([hidden]),
       body.wayon-workbench .main-content>.ux-topbar-panel #ux-cmdk-btn{
         width:32px!important;
         min-width:32px!important;
         height:32px!important;
         min-height:32px!important;
-        border-radius:8px!important;
+        border-radius:999px!important;
       }
     }
     /* Mobile & touch 44x44 invisible hit-area extension on high-frequency small controls */
@@ -7901,6 +8174,22 @@
       body.wayon-workbench *::before,
       body.wayon-workbench *::after{
         scroll-behavior:auto!important;
+      }
+    }
+    @media print{
+      body.wayon-workbench,
+      body.wayon-workbench .main-content>.ux-topbar-panel,
+      body.wayon-workbench #list>.ux-pending-rail,
+      body.wayon-workbench #list>.ux-folded-rail,
+      body.wayon-workbench #list .item:not(.folded),
+      body.wayon-workbench .removed-shelf{
+        background:#FFFFFF!important;
+        background-image:none!important;
+        color:#000000!important;
+        backdrop-filter:none!important;
+        -webkit-backdrop-filter:none!important;
+        box-shadow:none!important;
+        border-color:#D0D7DE!important;
       }
     }
   `;
@@ -10153,6 +10442,45 @@
     } else if (proxy && !proxy.hidden) {
       proxy.hidden = true;
     }
+    // Collapse #workflow-tools in notice mode whenever no child control is visible (Bug #4 guard)
+    const wfTools = $('#workflow-tools', wrap);
+    if (wfTools) {
+      const syncWfEmpty = () => {
+        if (page.mode === 'notice') {
+          const hasVisible = [...(wfTools.children || [])].some(el => {
+            if (!el || el.hidden || el.getAttribute?.('aria-hidden') === 'true') return false;
+            const inlineDisplay = String(el.style?.display || '').trim().toLowerCase();
+            if (inlineDisplay === 'none') return false;
+            if (el.id === 'workflow-checks' && !el.hasAttribute?.('open')) return false;
+            if (el.id === 'workflow-guide-open' || el.id === 'completion-refresh' || el.id === 'targeted-deploy-open') return false;
+            try {
+              if (typeof getComputedStyle === 'function') {
+                const cs = getComputedStyle(el);
+                if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+              }
+            } catch {}
+            return true;
+          });
+          if (!hasVisible) {
+            if (wfTools.getAttribute?.('data-ux-empty') !== '1') wfTools.setAttribute?.('data-ux-empty', '1');
+          } else if (wfTools.hasAttribute?.('data-ux-empty')) {
+            wfTools.removeAttribute?.('data-ux-empty');
+          }
+        } else if (wfTools.hasAttribute?.('data-ux-empty')) {
+          wfTools.removeAttribute?.('data-ux-empty');
+        }
+      };
+      syncWfEmpty();
+      if (typeof MutationObserver === 'function' && !wfTools.dataset?.uxWfObs) {
+        if (wfTools.dataset) wfTools.dataset.uxWfObs = '1';
+        new MutationObserver(syncWfEmpty).observe(wfTools, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['hidden', 'style', 'class', 'open'],
+        });
+      }
+    }
   }
   // ---- sync notice popup: present unauthenticated cloud notice as a dismissible modal popup ----
   function decorateSyncPopup() {
@@ -10252,6 +10580,10 @@
     const docEl = document.documentElement;
     if (!docEl) return;
     try {
+      if (!docEl.dataset?.skin && !docEl.getAttribute?.('data-skin')) {
+        if (docEl.dataset) docEl.dataset.skin = 'spatial';
+        else docEl.setAttribute?.('data-skin', 'spatial');
+      }
       if (!docEl.getAttribute?.('data-theme')) {
         const savedTheme = globalThis.sessionStorage?.getItem?.('wayon-theme');
         if (savedTheme === 'light' || savedTheme === 'dark') docEl.setAttribute?.('data-theme', savedTheme);

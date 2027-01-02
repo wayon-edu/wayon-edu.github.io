@@ -3,7 +3,7 @@
 (() => {
   if (globalThis.wayonIeltsSpeaking || typeof document === 'undefined') return;
 
-  const ASSET_VER = '20270102-03';
+  const ASSET_VER = '20270102-06';
   const STANDALONE_URL = './ielts-speaking.html';
   const CLOUD_TIMEOUT_MS = 25000;
   const PREFS_KEY = 'wayon-ielts-speaking-prefs-v1';

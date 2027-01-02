@@ -147,71 +147,106 @@
   const ICON_CHEVRON=iconSvg('<path d="M6 9l6 6 6-6"/>');
   const ICON_AC_DUO='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor" fill-opacity=".14"/><path d="M12 4v16M5.07 8l13.86 8M5.07 16l13.86-8M9.5 5.5L12 8l2.5-2.5M9.5 18.5L12 16l2.5 2.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const ICON_CLOCK_DUO='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.65"/><path d="M12 7.5v4.5l3 1.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const style=make('style');style.textContent=`
-    :root{
-      --aircon-surface:#FFFFFF;
-      --aircon-btn-bg:#F7F9FC;
-      --aircon-btn-hover:#EBF3FC;
-      --aircon-btn-fg:#242424;
-      --aircon-btn-hover-fg:#0F6CBD;
-      --aircon-border:#DCE2EC;
-      --aircon-divider:#E5E9F0;
-      --aircon-accent:#0F6CBD;
-      --aircon-accent-hover:#115EA3;
-      --aircon-accent-shadow:rgba(15,108,189,.30);
-      --aircon-card-shadow:0 2px 6px rgba(15,23,42,.05);
-      --aircon-head-shadow:0 2px 6px rgba(15,23,42,.06);
-      --aircon-done-bg:#EBF6F0;
-      --aircon-done-hover:#D7EFE2;
-      --aircon-done-fg:#0C5E31;
-      --aircon-done-hover-fg:#0C5E31;
-      --aircon-done-border:rgba(12,94,49,.26);
-      --aircon-bad:#D13438;
-      --aircon-bad-hover:#B42327;
+  const style=make('style');style.id='wayon-aircon-spatial';style.textContent=`
+    :root,:root[data-skin="spatial"]{
+      --aircon-surface:var(--wayon-skin-glass-bg,rgba(255,255,255,0.74));
+      --aircon-surface-strong:var(--wayon-skin-glass-strong,rgba(255,255,255,0.88));
+      --aircon-surface-subtle:var(--wayon-skin-glass-subtle,rgba(255,255,255,0.54));
+      --aircon-blur:var(--wayon-skin-glass-blur,blur(22px) saturate(170%));
+      --aircon-btn-bg:rgba(255,255,255,0.68);
+      --aircon-btn-hover:rgba(255,255,255,0.92);
+      --aircon-btn-fg:var(--wayon-skin-ink-2,#2A3242);
+      --aircon-btn-hover-fg:var(--wayon-skin-ink,#14171F);
+      --aircon-border:var(--wayon-skin-border,rgba(255,255,255,0.72));
+      --aircon-hairline:var(--wayon-skin-hairline,rgba(15,23,42,0.08));
+      --aircon-rim:var(--wayon-skin-rim,inset 0 1px 0 rgba(255,255,255,0.94));
+      --aircon-cta-bg:var(--wayon-skin-cta-bg,#181C24);
+      --aircon-cta-hover:var(--wayon-skin-cta-hover,#252B37);
+      --aircon-cta-fg:var(--wayon-skin-cta-fg,#FFFFFF);
+      --aircon-cta-rim:inset 0 1px 0 rgba(255,255,255,0.16);
+      --aircon-accent:var(--wayon-skin-accent,#181C24);
+      --aircon-accent-soft:var(--wayon-skin-accent-soft,rgba(20,23,31,0.065));
+      --aircon-cta-shadow:0 4px 12px -4px rgba(15,23,42,0.28);
+      --aircon-card-shadow:var(--wayon-skin-shadow-panel,0 10px 32px -12px rgba(15,23,42,0.08),0 2px 8px -2px rgba(15,23,42,0.04));
+      --aircon-head-shadow:var(--wayon-skin-shadow-panel,0 10px 32px -12px rgba(15,23,42,0.08),0 2px 8px -2px rgba(15,23,42,0.04));
+      --aircon-done-bg:rgba(21,128,61,0.12);
+      --aircon-done-hover:rgba(21,128,61,0.18);
+      --aircon-done-fg:#116A32;
+      --aircon-done-hover-fg:#0E5428;
+      --aircon-done-border:rgba(21,128,61,0.26);
+      --aircon-bad:#DC2626;
+      --aircon-bad-hover:#B91C1C;
+      --aircon-bad-fg:#FFFFFF;
+      --aircon-chev:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%233A4252%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
+      --aircon-code-bg:rgba(255,255,255,0.58);
+      --aircon-r-bar:var(--wayon-r-bar,18px);
+      --aircon-r-card:var(--wayon-r-card,18px);
+      --aircon-r-inner:var(--wayon-r-inner,12px);
+      --aircon-r-btn:var(--wayon-r-btn,999px);
     }
     @media(prefers-color-scheme:dark){
       :root:not([data-theme="light"]){
-        --aircon-surface:#1E222A;
-        --aircon-btn-bg:#272D37;
-        --aircon-btn-hover:#313A47;
-        --aircon-btn-fg:#E8EEF5;
-        --aircon-btn-hover-fg:#79B8FF;
-        --aircon-border:rgba(255,255,255,.13);
-        --aircon-divider:rgba(255,255,255,.11);
-        --aircon-accent:#1B6EC2;
-        --aircon-accent-hover:#155BA0;
-        --aircon-accent-shadow:rgba(0,0,0,.40);
-        --aircon-card-shadow:0 2px 10px rgba(0,0,0,.28);
-        --aircon-head-shadow:0 2px 12px rgba(0,0,0,.32);
-        --aircon-done-bg:#162E22;
-        --aircon-done-hover:#1F3F2E;
-        --aircon-done-fg:#56D38C;
-        --aircon-done-hover-fg:#7CE0A7;
-        --aircon-done-border:rgba(86,211,140,.30);
-        --aircon-bad:#D13438;
-        --aircon-bad-hover:#B42327;
+        --aircon-surface:var(--wayon-skin-glass-bg,rgba(24,29,39,0.76));
+        --aircon-surface-strong:var(--wayon-skin-glass-strong,rgba(31,38,50,0.88));
+        --aircon-surface-subtle:var(--wayon-skin-glass-subtle,rgba(24,29,39,0.56));
+        --aircon-btn-bg:rgba(255,255,255,0.08);
+        --aircon-btn-hover:rgba(255,255,255,0.15);
+        --aircon-btn-fg:var(--wayon-skin-ink-2,#C8D1DF);
+        --aircon-btn-hover-fg:var(--wayon-skin-ink,#F2F5F9);
+        --aircon-border:var(--wayon-skin-border,rgba(255,255,255,0.10));
+        --aircon-hairline:var(--wayon-skin-hairline,rgba(255,255,255,0.09));
+        --aircon-rim:var(--wayon-skin-rim,inset 0 1px 0 rgba(255,255,255,0.13));
+        --aircon-cta-bg:var(--wayon-skin-cta-bg,#F2F5F9);
+        --aircon-cta-hover:var(--wayon-skin-cta-hover,#FFFFFF);
+        --aircon-cta-fg:var(--wayon-skin-cta-fg,#11151D);
+        --aircon-cta-rim:inset 0 1px 0 rgba(255,255,255,0.65);
+        --aircon-accent:var(--wayon-skin-accent,#E8EEF8);
+        --aircon-accent-soft:var(--wayon-skin-accent-soft,rgba(232,238,248,0.10));
+        --aircon-cta-shadow:0 4px 14px -4px rgba(0,0,0,0.50);
+        --aircon-card-shadow:var(--wayon-skin-shadow-panel,0 12px 34px -12px rgba(0,0,0,0.46),0 2px 8px -2px rgba(0,0,0,0.32));
+        --aircon-head-shadow:var(--wayon-skin-shadow-panel,0 12px 34px -12px rgba(0,0,0,0.46),0 2px 8px -2px rgba(0,0,0,0.32));
+        --aircon-done-bg:rgba(74,222,128,0.16);
+        --aircon-done-hover:rgba(74,222,128,0.24);
+        --aircon-done-fg:#6EE7B7;
+        --aircon-done-hover-fg:#A7F3D0;
+        --aircon-done-border:rgba(110,231,183,0.30);
+        --aircon-bad:#F87171;
+        --aircon-bad-hover:#FCA5A5;
+        --aircon-bad-fg:#11151D;
+        --aircon-chev:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23C8D1DF%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
+        --aircon-code-bg:rgba(13,17,23,0.52);
       }
     }
     :root[data-theme="dark"]{
-      --aircon-surface:#1E222A;
-      --aircon-btn-bg:#272D37;
-      --aircon-btn-hover:#313A47;
-      --aircon-btn-fg:#E8EEF5;
-      --aircon-btn-hover-fg:#79B8FF;
-      --aircon-border:rgba(255,255,255,.13);
-      --aircon-divider:rgba(255,255,255,.11);
-      --aircon-accent:#1B6EC2;
-      --aircon-accent-hover:#155BA0;
-      --aircon-accent-shadow:rgba(0,0,0,.40);
-      --aircon-card-shadow:0 2px 10px rgba(0,0,0,.28);
-      --aircon-head-shadow:0 2px 12px rgba(0,0,0,.32);
-      --aircon-done-bg:#162E22;
-      --aircon-done-hover:#1F3F2E;
-      --aircon-done-fg:#56D38C;
-      --aircon-done-hover-fg:#7CE0A7;
-      --aircon-done-border:rgba(86,211,140,.30);
-      --aircon-bad:#D13438;
-      --aircon-bad-hover:#B42327;
+      --aircon-surface:var(--wayon-skin-glass-bg,rgba(24,29,39,0.76));
+      --aircon-surface-strong:var(--wayon-skin-glass-strong,rgba(31,38,50,0.88));
+      --aircon-surface-subtle:var(--wayon-skin-glass-subtle,rgba(24,29,39,0.56));
+      --aircon-btn-bg:rgba(255,255,255,0.08);
+      --aircon-btn-hover:rgba(255,255,255,0.15);
+      --aircon-btn-fg:var(--wayon-skin-ink-2,#C8D1DF);
+      --aircon-btn-hover-fg:var(--wayon-skin-ink,#F2F5F9);
+      --aircon-border:var(--wayon-skin-border,rgba(255,255,255,0.10));
+      --aircon-hairline:var(--wayon-skin-hairline,rgba(255,255,255,0.09));
+      --aircon-rim:var(--wayon-skin-rim,inset 0 1px 0 rgba(255,255,255,0.13));
+      --aircon-cta-bg:var(--wayon-skin-cta-bg,#F2F5F9);
+      --aircon-cta-hover:var(--wayon-skin-cta-hover,#FFFFFF);
+      --aircon-cta-fg:var(--wayon-skin-cta-fg,#11151D);
+      --aircon-cta-rim:inset 0 1px 0 rgba(255,255,255,0.65);
+      --aircon-accent:var(--wayon-skin-accent,#E8EEF8);
+      --aircon-accent-soft:var(--wayon-skin-accent-soft,rgba(232,238,248,0.10));
+      --aircon-cta-shadow:0 4px 14px -4px rgba(0,0,0,0.50);
+      --aircon-card-shadow:var(--wayon-skin-shadow-panel,0 12px 34px -12px rgba(0,0,0,0.46),0 2px 8px -2px rgba(0,0,0,0.32));
+      --aircon-head-shadow:var(--wayon-skin-shadow-panel,0 12px 34px -12px rgba(0,0,0,0.46),0 2px 8px -2px rgba(0,0,0,0.32));
+      --aircon-done-bg:rgba(74,222,128,0.16);
+      --aircon-done-hover:rgba(74,222,128,0.24);
+      --aircon-done-fg:#6EE7B7;
+      --aircon-done-hover-fg:#A7F3D0;
+      --aircon-done-border:rgba(110,231,183,0.30);
+      --aircon-bad:#F87171;
+      --aircon-bad-hover:#FCA5A5;
+      --aircon-bad-fg:#11151D;
+      --aircon-chev:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23C8D1DF%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
+      --aircon-code-bg:rgba(13,17,23,0.52);
     }
     #nav-aircon:before{display:none!important}#nav-aircon svg{width:19px;height:19px;flex:none}
     body[data-aircon-open] #tabs button:not(#nav-aircon){background:transparent!important;color:var(--fg-secondary)!important}
@@ -219,41 +254,49 @@
     #aircon-panel{width:100%}#aircon-panel[hidden]{display:none!important}
     body.wayon-workbench section#aircon-panel .aircon-heading,#aircon-panel .aircon-heading{
       display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;
-      margin:0 0 14px;min-height:50px;padding:6px 12px!important;box-sizing:border-box;
-      border-radius:14px!important;
-      background:var(--card,var(--aircon-surface))!important;
+      margin:0 0 14px;min-height:52px;padding:8px 12px!important;box-sizing:border-box;
+      border-radius:var(--aircon-r-bar,18px)!important;
+      background:var(--aircon-surface)!important;
+      backdrop-filter:var(--aircon-blur);-webkit-backdrop-filter:var(--aircon-blur);
       border:1px solid var(--aircon-border)!important;
-      box-shadow:var(--aircon-head-shadow)!important
+      box-shadow:var(--aircon-rim),var(--aircon-head-shadow)!important
     }
     .aircon-heading-main{display:inline-flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
-    .aircon-heading-actions{display:inline-flex;align-items:center;gap:6px;flex:none;margin-left:auto;padding-left:8px;border-left:1px solid var(--aircon-border)}
-    .aircon-pill-status{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:550;color:var(--muted,#6e6e73);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;padding:0 4px;font-variant-numeric:tabular-nums}
-    .aircon-pill-status svg{width:14px;height:14px;flex:none;color:var(--word-blue,var(--aircon-accent))}
-    .aircon-pill-status[data-copied]{color:var(--done,var(--aircon-done-fg))}
-    .aircon-pill-status[data-copied] svg{color:var(--done,var(--aircon-done-fg))}
+    .aircon-heading-actions{display:inline-flex;align-items:center;gap:6px;flex:none;margin-left:auto;padding-left:10px;border-left:1px solid var(--aircon-hairline)}
+    .aircon-pill-status{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:550;color:var(--wayon-skin-muted,var(--muted,#636E82));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;padding:0 6px;font-variant-numeric:tabular-nums}
+    .aircon-pill-status svg{width:14px;height:14px;flex:none;color:var(--aircon-btn-fg)}
+    .aircon-pill-status[data-copied]{color:var(--aircon-done-fg)}
+    .aircon-pill-status[data-copied] svg{color:var(--aircon-done-fg)}
     .aircon-heading select{
-      max-width:100%;min-height:36px;height:36px;border:1px solid var(--aircon-border);
-      border-radius:8px;
+      max-width:100%;min-height:34px;height:34px;border:1px solid var(--aircon-hairline);
+      border-radius:var(--aircon-r-btn,999px);
       background-color:var(--aircon-btn-bg);
-      background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%236e6e73%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
+      background-image:var(--aircon-chev);
       background-repeat:no-repeat;background-position:right 12px center;background-size:11px 11px;
-      color:var(--fg);padding:0 30px 0 12px;font:500 13.5px/1 var(--sans,inherit);appearance:none;-webkit-appearance:none
+      color:var(--aircon-btn-hover-fg);padding:0 32px 0 14px;font:550 13px/1 var(--sans,inherit);
+      box-shadow:var(--aircon-rim);appearance:none;-webkit-appearance:none;cursor:pointer;
+      transition:background-color .16s cubic-bezier(.23,1,.32,1),border-color .16s cubic-bezier(.23,1,.32,1)
     }
+    .aircon-heading select:hover{background-color:var(--aircon-btn-hover)}
+    .aircon-heading select:focus-visible{outline:2px solid var(--aircon-accent)!important;outline-offset:2px!important}
+    /* Unified 34x34px circular frosted glass buttons (fixes Bug #5 square-vs-circle clash) */
     body.wayon-workbench section#aircon-panel .aircon-icon-btn,
     body.wayon-workbench section#aircon-panel #aircon-back.aircon-icon-btn,
     body.wayon-workbench section#aircon-panel #aircon-undo.aircon-icon-btn,
     body.wayon-workbench section#aircon-panel #aircon-reset.aircon-icon-btn,
+    body.wayon-workbench section#aircon-panel #aircon-copy.aircon-icon-btn,
     #aircon-panel .aircon-icon-btn{
       display:inline-flex!important;align-items:center!important;justify-content:center!important;
-      width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;
-      padding:0!important;border:0!important;border-radius:8px!important;
+      width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;
+      padding:0!important;border:0!important;border-radius:999px!important;
       background:var(--aircon-btn-bg)!important;color:var(--aircon-btn-fg)!important;
+      backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);
       cursor:pointer;flex:none;
-      box-shadow:0 0 0 1px var(--aircon-border)!important;
+      box-shadow:var(--aircon-rim),0 0 0 1px var(--aircon-hairline)!important;
       transition:background-color .16s cubic-bezier(.23,1,.32,1),color .16s cubic-bezier(.23,1,.32,1),box-shadow .16s cubic-bezier(.23,1,.32,1),transform .16s cubic-bezier(.23,1,.32,1)
     }
     body.wayon-workbench section#aircon-panel .aircon-icon-btn[hidden],#aircon-panel .aircon-icon-btn[hidden]{display:none!important}
-    body.wayon-workbench section#aircon-panel .aircon-icon-btn svg,#aircon-panel .aircon-icon-btn svg{width:17px!important;height:17px!important;stroke-width:1.75!important;pointer-events:none;flex:none}
+    body.wayon-workbench section#aircon-panel .aircon-icon-btn svg,#aircon-panel .aircon-icon-btn svg{width:16px!important;height:16px!important;stroke-width:1.75!important;pointer-events:none;flex:none}
     body.wayon-workbench section#aircon-panel .aircon-icon-btn:active,#aircon-panel .aircon-icon-btn:active{transform:scale(.96)}
     @media(hover:hover){
       body.wayon-workbench section#aircon-panel .aircon-icon-btn:hover,
@@ -263,52 +306,55 @@
       #aircon-panel .aircon-icon-btn:hover{
         background:var(--aircon-btn-hover)!important;
         color:var(--aircon-btn-hover-fg)!important;
-        box-shadow:0 0 0 1px var(--word-blue,var(--aircon-accent))!important
+        box-shadow:var(--aircon-rim),0 0 0 1px var(--aircon-hairline),0 3px 10px -4px rgba(15,23,42,0.16)!important
       }
     }
     body.wayon-workbench section#aircon-panel #aircon-copy.aircon-icon-btn:not([data-state="error"]),
     #aircon-panel #aircon-copy.aircon-icon-btn:not([data-state="error"]){
-      background:var(--aircon-accent)!important;color:#FFFFFF!important;
-      box-shadow:0 1px 4px var(--aircon-accent-shadow)!important
+      background:var(--aircon-cta-bg)!important;color:var(--aircon-cta-fg)!important;
+      box-shadow:var(--aircon-cta-rim),var(--aircon-cta-shadow)!important
     }
     @media(hover:hover){
       body.wayon-workbench section#aircon-panel #aircon-copy.aircon-icon-btn:not([data-state="error"]):hover,
       #aircon-panel #aircon-copy.aircon-icon-btn:not([data-state="error"]):hover{
-        background:var(--aircon-accent-hover)!important;color:#FFFFFF!important;
-        box-shadow:0 2px 6px var(--aircon-accent-shadow)!important
+        background:var(--aircon-cta-hover)!important;color:var(--aircon-cta-fg)!important;
+        box-shadow:var(--aircon-cta-rim),0 6px 16px -4px rgba(15,23,42,0.34)!important
       }
     }
     body.wayon-workbench section#aircon-panel #aircon-copy.aircon-icon-btn[data-state="error"],
     #aircon-panel #aircon-copy.aircon-icon-btn[data-state="error"]{
-      background:var(--aircon-bad)!important;color:#FFFFFF!important;
-      box-shadow:0 1px 4px rgba(209,52,56,.34)!important
+      background:var(--aircon-bad)!important;color:var(--aircon-bad-fg)!important;
+      box-shadow:0 2px 8px -2px rgba(220,38,38,0.38)!important
     }
     @media(hover:hover){
       body.wayon-workbench section#aircon-panel #aircon-copy.aircon-icon-btn[data-state="error"]:hover,
       #aircon-panel #aircon-copy.aircon-icon-btn[data-state="error"]:hover{
-        background:var(--aircon-bad-hover)!important;color:#FFFFFF!important
+        background:var(--aircon-bad-hover)!important;color:var(--aircon-bad-fg)!important
       }
     }
-    body.wayon-workbench section#aircon-panel .aircon-icon-btn:focus-visible,#aircon-panel .aircon-icon-btn:focus-visible{outline:2px solid var(--word-blue,var(--aircon-accent))!important;outline-offset:2px!important}
+    body.wayon-workbench section#aircon-panel .aircon-icon-btn:focus-visible,#aircon-panel .aircon-icon-btn:focus-visible{outline:2px solid var(--aircon-accent)!important;outline-offset:2px!important}
+    /* Inline notice-topbar .ux-aircon-copy unified to 34x34px circular button matching search icon */
     body.wayon-workbench .ux-aircon{border-radius:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
     body.wayon-workbench .ux-aircon .ux-aircon-copy{
-      border-radius:8px!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;
-      transition:background-color .16s cubic-bezier(.23,1,.32,1),color .16s cubic-bezier(.23,1,.32,1),border-color .16s cubic-bezier(.23,1,.32,1),transform .16s cubic-bezier(.23,1,.32,1)
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      border-radius:999px!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;padding:0!important;
+      backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);
+      transition:background-color .16s cubic-bezier(.23,1,.32,1),color .16s cubic-bezier(.23,1,.32,1),border-color .16s cubic-bezier(.23,1,.32,1),box-shadow .16s cubic-bezier(.23,1,.32,1),transform .16s cubic-bezier(.23,1,.32,1)
     }
-    body.wayon-workbench .ux-aircon .ux-aircon-copy svg{stroke-width:1.75!important}
+    body.wayon-workbench .ux-aircon .ux-aircon-copy svg{width:16px!important;height:16px!important;stroke-width:1.75!important;flex:none}
     body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel>.ux-aircon:not([data-multi]):not([data-copied]) button.ux-aircon-copy,
     body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel>.ux-aircon .ux-aircon-item:not([data-copied]) button.ux-aircon-copy,
     body.wayon-workbench .ux-aircon:not([data-multi]):not([data-copied]) button.ux-aircon-copy,
     body.wayon-workbench .ux-aircon .ux-aircon-item:not([data-copied]) button.ux-aircon-copy{
-      background:var(--aircon-accent)!important;color:#FFFFFF!important;border:0!important;
-      box-shadow:0 1px 3px var(--aircon-accent-shadow)!important
+      background:var(--aircon-cta-bg)!important;color:var(--aircon-cta-fg)!important;border:0!important;
+      box-shadow:var(--aircon-cta-rim),var(--aircon-cta-shadow)!important
     }
     @media(hover:hover){
       body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel>.ux-aircon:not([data-multi]):not([data-copied]) button.ux-aircon-copy:hover,
       body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel>.ux-aircon .ux-aircon-item:not([data-copied]) button.ux-aircon-copy:hover,
       body.wayon-workbench .ux-aircon:not([data-multi]):not([data-copied]) button.ux-aircon-copy:hover,
       body.wayon-workbench .ux-aircon .ux-aircon-item:not([data-copied]) button.ux-aircon-copy:hover{
-        background:var(--aircon-accent-hover)!important;color:#FFFFFF!important
+        background:var(--aircon-cta-hover)!important;color:var(--aircon-cta-fg)!important
       }
     }
     body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel>.ux-aircon[data-copied]:not([data-multi]) button.ux-aircon-copy,
@@ -341,32 +387,39 @@
     body.wayon-workbench section#aircon-panel .aircon-card:not(.folded),
     body.wayon-workbench section#aircon-panel .aircon-card.folded,
     #aircon-panel .aircon-card{
-      border-radius:12px!important;
-      background:var(--card,var(--aircon-surface))!important;
+      border-radius:var(--aircon-r-card,18px)!important;
+      background:var(--aircon-surface)!important;
+      backdrop-filter:var(--aircon-blur);-webkit-backdrop-filter:var(--aircon-blur);
       border:1px solid var(--aircon-border)!important;
-      box-shadow:var(--aircon-card-shadow)!important
+      box-shadow:var(--aircon-rim),var(--aircon-card-shadow)!important
     }
     body.wayon-workbench section#aircon-panel .aircon-empty,#aircon-panel .aircon-empty{
-      border-radius:12px!important;padding:24px;border:1px solid var(--aircon-border)!important;
-      background:var(--card,var(--aircon-surface))!important;color:var(--muted);font-size:14px;text-align:center;
-      box-shadow:var(--aircon-card-shadow)!important
+      border-radius:var(--aircon-r-card,18px)!important;padding:26px;border:1px solid var(--aircon-border)!important;
+      background:var(--aircon-surface)!important;color:var(--wayon-skin-muted,var(--muted));font-size:14px;text-align:center;
+      backdrop-filter:var(--aircon-blur);-webkit-backdrop-filter:var(--aircon-blur);
+      box-shadow:var(--aircon-rim),var(--aircon-card-shadow)!important
     }
-    #aircon-panel pre,#aircon-panel .aircon-editor{box-sizing:border-box;width:100%;margin:12px 0 0;padding:14px 16px;border:1px solid var(--aircon-border);border-radius:var(--wayon-r-inner,10px)!important;background:var(--code-bg);color:var(--fg);font:15px/1.8 var(--sans);white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical}
+    #aircon-panel pre,#aircon-panel .aircon-editor{box-sizing:border-box;width:100%;margin:12px 0 0;padding:14px 16px;border:1px solid var(--aircon-hairline);border-radius:var(--aircon-r-inner,12px)!important;background:var(--aircon-code-bg);color:var(--wayon-skin-ink,var(--fg));font:15px/1.8 var(--sans);white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical}
     #aircon-panel .aircon-editor{field-sizing:content;height:auto;min-block-size:5lh;max-block-size:24lh}
-    #aircon-panel .aircon-editor:focus{outline:none;border-color:var(--word-blue,var(--aircon-accent))!important;box-shadow:0 0 0 2.5px var(--word-blue-soft,rgba(15,108,189,.16))!important}
+    #aircon-panel .aircon-editor:focus{outline:none;border-color:var(--aircon-accent)!important;box-shadow:0 0 0 3px var(--aircon-accent-soft)!important}
     #aircon-panel .aircon-card .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
     .aircon-head-title{display:inline-flex;align-items:center;gap:7px}
-    .aircon-head-title svg{width:18px;height:18px;flex:none;color:var(--word-blue,var(--aircon-accent))}
-    #aircon-panel .aircon-card.folded{padding:0!important;display:block!important;height:auto;min-height:48px}
-    #aircon-panel summary.aircon-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;padding:10px 14px 10px 16px;min-height:48px;list-style:none;font-size:14px;font-weight:500;color:var(--fg)}
+    .aircon-head-title svg{width:18px;height:18px;flex:none;color:var(--aircon-btn-fg)}
+    #aircon-panel .aircon-card.folded{padding:0!important;display:block!important;height:auto;min-height:50px}
+    #aircon-panel summary.aircon-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;padding:10px 14px 10px 18px;min-height:50px;list-style:none;font-size:14px;font-weight:550;color:var(--wayon-skin-ink,var(--fg))}
     #aircon-panel summary.aircon-summary::-webkit-details-marker{display:none}
     #aircon-panel .aircon-summary-text{font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-    #aircon-panel .aircon-expand{width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;pointer-events:none}
+    #aircon-panel .aircon-expand{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;pointer-events:none}
     #aircon-panel .aircon-expand svg{transition:transform .18s cubic-bezier(.23,1,.32,1)}
     #aircon-panel details[open] .aircon-expand svg{transform:rotate(180deg)}
-    #aircon-panel .aircon-detail{padding:0 16px 16px}#aircon-panel .aircon-feedback{font-size:13px;color:var(--bad);margin:10px 0 0}
+    #aircon-panel .aircon-detail{padding:0 18px 18px}#aircon-panel .aircon-feedback{font-size:13px;color:var(--aircon-bad);margin:10px 0 0}
     #aircon-panel .aircon-feedback:empty{display:none}
-    #aircon-panel .aircon-shortcut-hint{margin:10px 0 0;font-size:12px;color:var(--muted);line-height:1.4}
+    #aircon-panel .aircon-shortcut-hint{margin:10px 0 0;font-size:12px;color:var(--wayon-skin-muted,var(--muted));line-height:1.4}
+    @media print{
+      #aircon-panel .aircon-heading,#aircon-panel .aircon-card,#aircon-panel .aircon-empty{background:#FFFFFF!important;color:#000000!important;border:1px solid #CCCCCC!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+      #aircon-panel .aircon-editor,#aircon-panel pre{background:#FFFFFF!important;color:#000000!important;border:1px solid #CCCCCC!important}
+      #aircon-panel .aircon-icon-btn,#aircon-panel .aircon-shortcut-hint{display:none!important}
+    }
   `;document.head.append(style);
   function copyText(text,ok,fail) {
     const area=make('textarea');area.value=text;area.setAttribute('aria-label','空调加时申请文本');

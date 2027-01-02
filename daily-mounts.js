@@ -4,7 +4,7 @@
 (() => {
   if (globalThis.wayonDailyMounts) return;
 
-  const ASSET_VER = '20270102-03';
+  const ASSET_VER = '20270102-06';
   const DOC_SLUG_PREFIX = 'daily-mounts-v1-';
   const LOCAL_KEY_PREFIX = 'wayon-daily-mounts-v1:';
   const CLOUD_TIMEOUT_MS = 20000;

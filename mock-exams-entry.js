@@ -2,14 +2,29 @@
 // with a one-click colleague share link and zero interference from workbench sync/translation.
 (() => {
   if (globalThis.wayonMockExams || typeof document === 'undefined') return;
-  const STAMP = '20270102-03';
+  const STAMP = '20270102-06';
   const IFRAME_SRC = './mock-exams.html?embed=1&v=' + STAMP;
   const MIN_FRAME_HEIGHT = 360;
   const MAX_FRAME_HEIGHT = 50000;
-  const OPEN_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="6" width="14" height="14" rx="2.5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.7"/><path d="M15 3h6v6M10 14L21 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.2" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.75"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>';
-  const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path class="mocks-check-path" d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const NAV_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M6 12v5c0 1.6 2.7 3 6 3s6-1.4 6-3v-5M22 10v5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const OPEN_ICON_SPEC = [['rect', {x: 4, y: 6, width: 14, height: 14, rx: 2.5, fill: 'currentColor', 'fill-opacity': '.10', stroke: 'currentColor', 'stroke-width': '1.7'}], ['path', {d: 'M15 3h6v6M10 14L21 3', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}]];
+  const COPY_ICON_SPEC = [['rect', {x: 9, y: 9, width: 11, height: 11, rx: 2.2, fill: 'currentColor', 'fill-opacity': '.18', stroke: 'currentColor', 'stroke-width': '1.75'}], ['path', {d: 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1', stroke: 'currentColor', 'stroke-width': '1.75', 'stroke-linecap': 'round'}]];
+  const CHECK_ICON_SPEC = [['path', {class: 'mocks-check-path', d: 'M5 13l4 4L19 7', stroke: 'currentColor', 'stroke-width': '2.1', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}]];
+  const NAV_ICON_SPEC = [['path', {d: 'M22 10L12 5 2 10l10 5 10-5z', fill: 'currentColor', 'fill-opacity': '.12', stroke: 'currentColor', 'stroke-width': '1.75', 'stroke-linejoin': 'round'}], ['path', {d: 'M6 12v5c0 1.6 2.7 3 6 3s6-1.4 6-3v-5M22 10v5', stroke: 'currentColor', 'stroke-width': '1.75', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}]];
+  const makeSvgEl = (tag, attrs) => {
+    const el = document.createElementNS ? document.createElementNS(SVG_NS, tag) : document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, String(v));
+    return el;
+  };
+  const setSvg = (parent, spec) => {
+    const svg = makeSvgEl('svg', {viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': 'true'});
+    for (const [tag, attrs] of spec) svg.append(makeSvgEl(tag, attrs));
+    if (parent.replaceChildren) parent.replaceChildren(svg);
+    else {
+      if (Array.isArray(parent.childNodes)) parent.childNodes.length = 0;
+      parent.append(svg);
+    }
+  };
   const make = (tag, cls, text) => {
     const el = document.createElement(tag);
     if (cls) el.className = cls;
@@ -30,11 +45,9 @@
   const style = make('style');
   style.id = 'wayon-mocks-style';
   style.textContent = `
-    :root{--mocks-accent:#0F6CBD;--mocks-accent-hover:#115EA3;--mocks-accent-fg:#FFFFFF;--mocks-fg:#1F2937;--mocks-panel:#FFFFFF;--mocks-panel-border:#DCE2EC;--mocks-panel-shadow:0 2px 6px rgba(15,23,42,.06);--mocks-pill-bg:#F3F6FA;--mocks-pill-hover:#EBF3FC;--mocks-ok-bg:rgba(16,124,65,.14);--mocks-ok-fg:#0E6A37;--mocks-bad-bg:rgba(209,52,56,.12);--mocks-bad-fg:#C4314B;--mocks-sheet:#FFFFFF;--mocks-ring:rgba(15,108,189,.32);--mocks-input:#F7F9FC}
-    @supports(color:light-dark(white,black)){:root{--mocks-accent:light-dark(#0F6CBD,#1968B8);--mocks-accent-hover:light-dark(#115EA3,#2278CE);--mocks-accent-fg:#FFFFFF;--mocks-fg:light-dark(#1F2937,#F3F5F8);--mocks-panel:light-dark(#FFFFFF,#1B212B);--mocks-panel-border:light-dark(#DCE2EC,#2E3747);--mocks-panel-shadow:light-dark(0 2px 6px rgba(15,23,42,.06),0 2px 10px rgba(0,0,0,.38));--mocks-pill-bg:light-dark(#F3F6FA,#232B38);--mocks-pill-hover:light-dark(#EBF3FC,#2D3748);--mocks-ok-bg:light-dark(rgba(16,124,65,.14),rgba(52,211,153,.18));--mocks-ok-fg:light-dark(#0E6A37,#6EE7B7);--mocks-bad-bg:light-dark(rgba(209,52,56,.12),rgba(248,113,113,.20));--mocks-bad-fg:light-dark(#C4314B,#FCA5A5);--mocks-sheet:light-dark(#FFFFFF,#1B212B);--mocks-ring:light-dark(rgba(15,108,189,.32),rgba(102,181,255,.40));--mocks-input:light-dark(#F7F9FC,#151A22)}}
-    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--mocks-accent:#1968B8;--mocks-accent-hover:#2278CE;--mocks-accent-fg:#FFFFFF;--mocks-fg:#F3F5F8;--mocks-panel:#1B212B;--mocks-panel-border:#2E3747;--mocks-panel-shadow:0 2px 10px rgba(0,0,0,.38);--mocks-pill-bg:#232B38;--mocks-pill-hover:#2D3748;--mocks-ok-bg:rgba(52,211,153,.18);--mocks-ok-fg:#6EE7B7;--mocks-bad-bg:rgba(248,113,113,.20);--mocks-bad-fg:#FCA5A5;--mocks-sheet:#1B212B;--mocks-ring:rgba(102,181,255,.40);--mocks-input:#151A22}}
-    :root[data-theme="light"]{color-scheme:light;--mocks-accent:#0F6CBD;--mocks-accent-hover:#115EA3;--mocks-accent-fg:#FFFFFF;--mocks-fg:#1F2937;--mocks-panel:#FFFFFF;--mocks-panel-border:#DCE2EC;--mocks-panel-shadow:0 2px 6px rgba(15,23,42,.06);--mocks-pill-bg:#F3F6FA;--mocks-pill-hover:#EBF3FC;--mocks-ok-bg:rgba(16,124,65,.14);--mocks-ok-fg:#0E6A37;--mocks-bad-bg:rgba(209,52,56,.12);--mocks-bad-fg:#C4314B;--mocks-sheet:#FFFFFF;--mocks-ring:rgba(15,108,189,.32);--mocks-input:#F7F9FC}
-    :root[data-theme="dark"]{color-scheme:dark;--mocks-accent:#1968B8;--mocks-accent-hover:#2278CE;--mocks-accent-fg:#FFFFFF;--mocks-fg:#F3F5F8;--mocks-panel:#1B212B;--mocks-panel-border:#2E3747;--mocks-panel-shadow:0 2px 10px rgba(0,0,0,.38);--mocks-pill-bg:#232B38;--mocks-pill-hover:#2D3748;--mocks-ok-bg:rgba(52,211,153,.18);--mocks-ok-fg:#6EE7B7;--mocks-bad-bg:rgba(248,113,113,.20);--mocks-bad-fg:#FCA5A5;--mocks-sheet:#1B212B;--mocks-ring:rgba(102,181,255,.40);--mocks-input:#151A22}
+    :root{--mocks-accent:var(--wayon-skin-cta-bg,#181C24);--mocks-accent-hover:var(--wayon-skin-cta-hover,#252B37);--mocks-accent-fg:var(--wayon-skin-cta-fg,#FFFFFF);--mocks-fg:var(--wayon-skin-ink,#14171F);--mocks-panel:var(--wayon-skin-glass-bg,rgba(255,255,255,.74));--mocks-panel-border:var(--wayon-skin-border,rgba(255,255,255,.72));--mocks-panel-shadow:var(--wayon-skin-rim,inset 0 1px 0 rgba(255,255,255,.94)),var(--wayon-skin-shadow-float,0 16px 44px -14px rgba(15,23,42,.11),0 4px 12px -4px rgba(15,23,42,.05));--mocks-pill-bg:var(--wayon-skin-glass-strong,rgba(255,255,255,.88));--mocks-pill-hover:var(--wayon-skin-accent-soft,rgba(20,23,31,.065));--mocks-ok-bg:var(--wayon-skin-ok-soft,rgba(21,128,61,.10));--mocks-ok-fg:var(--wayon-skin-ok-ink,#146C34);--mocks-bad-bg:var(--wayon-skin-bad-soft,rgba(220,38,38,.09));--mocks-bad-fg:var(--wayon-skin-bad-ink,#B91C1C);--mocks-sheet:var(--wayon-skin-glass-strong,rgba(255,255,255,.88));--mocks-ring:var(--wayon-skin-accent-border,rgba(20,23,31,.18));--mocks-input:var(--wayon-skin-glass-subtle,rgba(255,255,255,.54));--mocks-hairline:var(--wayon-skin-hairline,rgba(15,23,42,.075));--mocks-hairline-strong:var(--wayon-skin-hairline-strong,rgba(15,23,42,.14))}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--mocks-accent:var(--wayon-skin-cta-bg,#F2F5F9);--mocks-accent-hover:var(--wayon-skin-cta-hover,#FFFFFF);--mocks-accent-fg:var(--wayon-skin-cta-fg,#11151D);--mocks-fg:var(--wayon-skin-ink,#F2F5F9);--mocks-panel:var(--wayon-skin-glass-bg,rgba(24,29,39,.76));--mocks-panel-border:var(--wayon-skin-border,rgba(255,255,255,.10));--mocks-panel-shadow:var(--wayon-skin-rim,inset 0 1px 0 rgba(255,255,255,.13)),var(--wayon-skin-shadow-float,0 18px 48px -14px rgba(0,0,0,.58));--mocks-pill-bg:var(--wayon-skin-glass-strong,rgba(31,38,50,.88));--mocks-pill-hover:var(--wayon-skin-accent-soft,rgba(232,238,248,.12));--mocks-ok-bg:var(--wayon-skin-ok-soft,rgba(34,197,94,.14));--mocks-ok-fg:var(--wayon-skin-ok-ink,#86EFAC);--mocks-bad-bg:var(--wayon-skin-bad-soft,rgba(239,68,68,.14));--mocks-bad-fg:var(--wayon-skin-bad-ink,#FCA5A5);--mocks-sheet:var(--wayon-skin-glass-strong,rgba(31,38,50,.88));--mocks-ring:var(--wayon-skin-accent-border,rgba(232,238,248,.24));--mocks-input:var(--wayon-skin-glass-subtle,rgba(24,29,39,.56));--mocks-hairline:var(--wayon-skin-hairline,rgba(255,255,255,.085));--mocks-hairline-strong:var(--wayon-skin-hairline-strong,rgba(255,255,255,.16))}}
+    :root[data-theme="dark"]{color-scheme:dark;--mocks-accent:var(--wayon-skin-cta-bg,#F2F5F9);--mocks-accent-hover:var(--wayon-skin-cta-hover,#FFFFFF);--mocks-accent-fg:var(--wayon-skin-cta-fg,#11151D);--mocks-fg:var(--wayon-skin-ink,#F2F5F9);--mocks-panel:var(--wayon-skin-glass-bg,rgba(24,29,39,.76));--mocks-panel-border:var(--wayon-skin-border,rgba(255,255,255,.10));--mocks-panel-shadow:var(--wayon-skin-rim,inset 0 1px 0 rgba(255,255,255,.13)),var(--wayon-skin-shadow-float,0 18px 48px -14px rgba(0,0,0,.58));--mocks-pill-bg:var(--wayon-skin-glass-strong,rgba(31,38,50,.88));--mocks-pill-hover:var(--wayon-skin-accent-soft,rgba(232,238,248,.12));--mocks-ok-bg:var(--wayon-skin-ok-soft,rgba(34,197,94,.14));--mocks-ok-fg:var(--wayon-skin-ok-ink,#86EFAC);--mocks-bad-bg:var(--wayon-skin-bad-soft,rgba(239,68,68,.14));--mocks-bad-fg:var(--wayon-skin-bad-ink,#FCA5A5);--mocks-sheet:var(--wayon-skin-glass-strong,rgba(31,38,50,.88));--mocks-ring:var(--wayon-skin-accent-border,rgba(232,238,248,.24));--mocks-input:var(--wayon-skin-glass-subtle,rgba(24,29,39,.56));--mocks-hairline:var(--wayon-skin-hairline,rgba(255,255,255,.085));--mocks-hairline-strong:var(--wayon-skin-hairline-strong,rgba(255,255,255,.16))}
     #nav-mocks:before{display:none!important}#nav-mocks svg{width:19px;height:19px;flex:none}
     body[data-mocks-open] #tabs button:not(#nav-mocks){background:transparent!important;color:var(--fg-secondary)!important}
     body[data-mocks-open] #list,body[data-mocks-open] .workspace-top-bar,body[data-mocks-open] .workspace-sub-bar,body[data-mocks-open] #aircon-panel,body[data-mocks-open] #memo-panel,body[data-mocks-open] #feedback-panel,body[data-mocks-open] #ledger-panel,body[data-mocks-open] .sidebar-footer .bar{display:none!important}
@@ -42,66 +55,49 @@
     body[data-mocks-open] .main-content{padding-bottom:24px}
     #mocks-panel{display:flex;flex-direction:column;gap:10px;width:100%;min-width:0}
     #mocks-panel[hidden]{display:none!important}
-    .mocks-bar{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;min-width:0;padding:8px 8px 8px 16px;border-radius:var(--wayon-r-bar,26px);background:var(--wayon-panel-bg,var(--mocks-panel));border:1px solid var(--wayon-panel-border,var(--mocks-panel-border));box-shadow:var(--wayon-panel-shadow,var(--mocks-panel-shadow))}
+    .mocks-bar{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;min-width:0;min-height:52px;padding:8px 12px 8px 16px;margin-bottom:4px;border-radius:var(--wayon-r-bar,18px);background:var(--mocks-panel);backdrop-filter:blur(20px) saturate(165%);-webkit-backdrop-filter:blur(20px) saturate(165%);border:1px solid var(--mocks-panel-border);box-shadow:var(--mocks-panel-shadow)}
     .mocks-bar-head{display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap}
-    .mocks-bar-title{font:650 14px/1.2 var(--sans,-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif);color:var(--fg,var(--mocks-fg));letter-spacing:-.01em;white-space:nowrap}
-    .mocks-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-left:auto;min-width:0}
-    .mocks-link{display:inline-flex;align-items:center;justify-content:center;width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border:1px solid var(--wayon-panel-border,var(--mocks-panel-border));border-radius:999px;background:var(--wayon-btn-surface,var(--mocks-pill-bg));color:var(--fg,var(--mocks-fg));text-decoration:none;cursor:pointer;flex:none;transition:background-color .18s cubic-bezier(.28,.11,.32,1),border-color .18s cubic-bezier(.28,.11,.32,1),color .18s cubic-bezier(.28,.11,.32,1)}
+    .mocks-bar-title{font:650 14.5px/1.2 var(--sans,-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif);color:var(--mocks-fg);letter-spacing:-.015em;white-space:nowrap}
+    .mocks-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-left:auto;min-width:0;padding-left:10px;border-left:1px solid var(--mocks-hairline)}
+    .mocks-link{display:inline-flex;align-items:center;justify-content:center;width:34px;min-width:34px;height:34px;min-height:34px;padding:0;border:1px solid var(--mocks-hairline-strong);border-radius:var(--wayon-r-btn,999px);background:var(--mocks-pill-bg);box-shadow:var(--wayon-skin-rim,inset 0 1px 0 rgba(255,255,255,.94));color:var(--mocks-fg);text-decoration:none;cursor:pointer;flex:none;transition:background-color .16s cubic-bezier(.23,1,.32,1),border-color .16s cubic-bezier(.23,1,.32,1),color .16s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}
     .mocks-link-ico{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex:none;pointer-events:none}
     .mocks-link-ico svg{width:16px;height:16px;display:block;pointer-events:none}
     .mocks-copy-wrap{position:relative;display:inline-flex;align-items:center;gap:8px}
-    .mocks-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border-radius:999px;border:0;background:var(--wayon-brand-cta,var(--mocks-accent));color:var(--wayon-brand-cta-fg,var(--mocks-accent-fg));text-decoration:none;cursor:pointer;flex:none;box-shadow:none;transition:background-color .2s cubic-bezier(.28,.11,.32,1),color .2s cubic-bezier(.28,.11,.32,1),box-shadow .2s cubic-bezier(.28,.11,.32,1)}
-    .mocks-btn-copy[data-copied]{background:var(--mocks-ok-bg);color:var(--mocks-ok-fg);box-shadow:none}
-    .mocks-btn-copy[data-failed]{background:var(--mocks-bad-bg);color:var(--mocks-bad-fg);box-shadow:none}
+    .mocks-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;min-width:34px;height:34px;min-height:34px;padding:0;border-radius:var(--wayon-r-btn,999px);border:0;background:var(--mocks-accent);color:var(--mocks-accent-fg);text-decoration:none;cursor:pointer;flex:none;box-shadow:var(--wayon-skin-cta-shadow,0 6px 16px -6px rgba(20,23,31,.34),inset 0 1px 0 rgba(255,255,255,.16));transition:background-color .16s cubic-bezier(.23,1,.32,1),color .16s cubic-bezier(.23,1,.32,1),box-shadow .16s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}
+    .mocks-btn-copy[data-copied],.mocks-btn-copy[data-copied]:hover{background:var(--mocks-ok-bg);color:var(--mocks-ok-fg);box-shadow:none}
+    .mocks-btn-copy[data-failed],.mocks-btn-copy[data-failed]:hover{background:var(--mocks-bad-bg);color:var(--mocks-bad-fg);box-shadow:none}
     .mocks-btn-ico{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex:none;pointer-events:none}
     .mocks-btn-ico svg{width:16px;height:16px;display:block;pointer-events:none}
     .mocks-btn-txt{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
     .mocks-check-path{stroke-dasharray:26;stroke-dashoffset:0}
-    .mocks-btn:focus-visible,.mocks-link:focus-visible{outline:2px solid var(--wayon-brand,var(--mocks-accent));outline-offset:2px}
+    .mocks-btn:focus-visible,.mocks-link:focus-visible{outline:2.5px solid var(--wayon-skin-focus-ring,rgba(24,28,36,.28));outline-offset:2px}
     @media(prefers-reduced-motion:no-preference){
-      .mocks-btn{transition:background-color .2s cubic-bezier(.28,.11,.32,1),color .2s cubic-bezier(.28,.11,.32,1),box-shadow .2s cubic-bezier(.28,.11,.32,1),transform .16s cubic-bezier(.28,.11,.32,1)}
-      .mocks-btn:active,.mocks-link:active{transform:scale(.95)}
+      .mocks-btn:active,.mocks-link:active{transform:scale(.97)}
       .mocks-link-ico svg{transition:transform .2s cubic-bezier(.28,.11,.32,1)}
       @keyframes mocks-check-draw{from{stroke-dashoffset:26}to{stroke-dashoffset:0}}
       .mocks-btn-copy[data-copied] .mocks-check-path{animation:mocks-check-draw .34s cubic-bezier(.22,1,.36,1) forwards}
     }
     @media(hover:hover){
-      .mocks-btn-copy:hover{background:var(--wayon-brand-cta-hover,var(--mocks-accent-hover))}
-      .mocks-btn-copy[data-copied]:hover{background:var(--mocks-ok-bg);color:var(--mocks-ok-fg)}
-      .mocks-link:hover{background:var(--wayon-btn-hover,var(--mocks-pill-hover));border-color:var(--wayon-brand-ring,var(--mocks-ring));color:var(--fg,var(--mocks-fg));text-decoration:none}
+      .mocks-btn-copy:not([data-copied]):not([data-failed]):hover{background:var(--mocks-accent-hover);color:var(--mocks-accent-fg)}
+      .mocks-link:hover{background:var(--mocks-pill-hover);border-color:var(--mocks-ring);color:var(--mocks-fg);text-decoration:none}
       @media(prefers-reduced-motion:no-preference){.mocks-link:hover .mocks-link-ico svg{transform:translate(1px,-1px)}}
     }
     .mocks-copy-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
-    .mocks-fallback{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border:1px solid var(--wayon-panel-border,var(--mocks-panel-border));border-radius:var(--wayon-r-panel,24px);background:var(--mocks-sheet);box-shadow:var(--mocks-panel-shadow);font-size:12.5px;color:var(--muted,#6e6e73)}
+    .mocks-fallback{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border:1px solid var(--mocks-panel-border);border-radius:var(--wayon-r-card,18px);background:var(--mocks-sheet);backdrop-filter:blur(20px) saturate(165%);-webkit-backdrop-filter:blur(20px) saturate(165%);box-shadow:var(--mocks-panel-shadow);font-size:12.5px;color:var(--wayon-skin-muted,#636E82)}
     .mocks-fallback[hidden]{display:none!important}
-    .mocks-fallback input{flex:1 1 220px;min-width:0;min-block-size:36px;padding:6px 12px;border:0;border-radius:var(--wayon-r-inner,14px);background:var(--mocks-input);color:var(--fg,var(--mocks-fg));font:inherit;font-size:13.5px}
+    .mocks-fallback input{flex:1 1 220px;min-width:0;min-block-size:36px;padding:6px 12px;border:1px solid var(--mocks-hairline-strong);border-radius:var(--wayon-r-inner,12px);background:var(--mocks-input);color:var(--mocks-fg);font:inherit;font-size:13.5px}
     .mocks-frame{display:block;width:calc(100% + 12px);margin-inline:-6px;height:600px;min-height:360px;border:0;border-radius:0;background:transparent;overflow:hidden;overflow:clip}
     @media(pointer:coarse),(max-width:599px){
-      .mocks-bar{padding:8px 8px 8px 14px;border-radius:var(--wayon-r-bar,20px)}
+      .mocks-bar{padding:8px 10px 8px 14px;border-radius:var(--wayon-r-bar,18px)}
       .mocks-actions{gap:8px}
       .mocks-link,.mocks-btn{width:40px;min-width:40px;height:40px;min-height:40px;padding:0}
       .mocks-fallback input{min-block-size:44px;font-size:16px}
       .mocks-frame{min-height:360px;border-radius:0}
     }
-    @media(hover:hover) and (pointer:fine){
-      .mocks-bar .mocks-actions{opacity:0;transition:opacity .16s ease}
-      .mocks-bar:hover .mocks-actions,.mocks-bar:focus-within .mocks-actions,.mocks-bar .mocks-actions:has([data-copied],[data-failed]){opacity:1}
-    }
     @media(prefers-reduced-motion:reduce){
       .mocks-btn,.mocks-link,.mocks-link-ico svg{transition:none}
     }
-
-    /* Fluent 2 Word Floating Ribbon Pill Bar */
-    .mocks-bar{border-radius:14px!important;min-height:50px!important;padding:6px 12px!important;margin-bottom:4px!important;background:var(--mocks-panel)!important;border:1px solid var(--mocks-panel-border)!important;box-shadow:var(--mocks-panel-shadow)!important}
-    .mocks-actions{padding-left:10px;border-left:1px solid var(--mocks-panel-border);opacity:1!important}
-    .mocks-link,.mocks-btn{border-radius:8px!important;width:34px;min-width:34px;height:34px;min-height:34px}
-    .mocks-link{background:var(--mocks-pill-bg)!important;border-color:var(--mocks-panel-border)!important;color:var(--fg,var(--mocks-fg))!important}
-    @media(hover:hover){.mocks-link:hover{background:var(--mocks-pill-hover)!important;border-color:var(--mocks-ring)!important;color:var(--fg,var(--mocks-fg))!important}}
-    .mocks-btn-copy:not([data-copied]):not([data-failed]){background:var(--mocks-accent)!important;color:var(--mocks-accent-fg)!important}
-    @media(hover:hover){.mocks-btn-copy:not([data-copied]):not([data-failed]):hover{background:var(--mocks-accent-hover)!important;color:var(--mocks-accent-fg)!important}}
-    .mocks-btn-copy[data-copied],.mocks-btn-copy[data-copied]:hover{background:var(--mocks-ok-bg)!important;color:var(--mocks-ok-fg)!important}
-    .mocks-btn-copy[data-failed],.mocks-btn-copy[data-failed]:hover{background:var(--mocks-bad-bg)!important;color:var(--mocks-bad-fg)!important}
-    .mocks-fallback{border-radius:12px!important;border:1px solid var(--mocks-panel-border)!important;background:var(--mocks-sheet)!important}
+    @media print{.mocks-bar,.mocks-fallback{background:#FFFFFF!important;color:#000000!important;border-color:#CBD5E1!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
   `;
   document.head.append(style);
 
@@ -133,14 +129,14 @@
     liveEl.textContent = '';
     if (ok) {
       button.setAttribute('data-copied', '');
-      iconEl.innerHTML = CHECK_ICON;
+      setSvg(iconEl, CHECK_ICON_SPEC);
       labelEl.textContent = '已复制';
       button.title = '已复制同事链接';
       button.setAttribute('data-tip', '已复制');
       if (fallbackBox) fallbackBox.hidden = true;
     } else {
       button.setAttribute('data-failed', '');
-      iconEl.innerHTML = COPY_ICON;
+      setSvg(iconEl, COPY_ICON_SPEC);
       labelEl.textContent = '复制失败';
       button.title = '复制失败，请手动复制下方链接';
       button.setAttribute('data-tip', '复制失败');
@@ -157,7 +153,7 @@
     copyTimer = setTimeout(() => {
       button.removeAttribute('data-copied');
       button.removeAttribute('data-failed');
-      iconEl.innerHTML = COPY_ICON;
+      setSvg(iconEl, COPY_ICON_SPEC);
       labelEl.textContent = '复制同事链接';
       button.title = '复制同事链接';
       button.setAttribute('data-tip', '复制同事链接');
@@ -301,7 +297,7 @@
     openLink.setAttribute('data-tip', '新窗口打开');
     const openIco = make('span', 'mocks-link-ico');
     openIco.setAttribute('aria-hidden', 'true');
-    openIco.innerHTML = OPEN_ICON;
+    setSvg(openIco, OPEN_ICON_SPEC);
     openLink.append(openIco, make('span', 'mocks-btn-txt', '新窗口打开'));
 
     const copyWrap = make('span', 'mocks-copy-wrap');
@@ -313,7 +309,7 @@
     copyBtn.setAttribute('data-tip', '复制同事链接');
     const iconEl = make('span', 'mocks-btn-ico');
     iconEl.setAttribute('aria-hidden', 'true');
-    iconEl.innerHTML = COPY_ICON;
+    setSvg(iconEl, COPY_ICON_SPEC);
     const labelEl = make('span', 'mocks-btn-txt', '复制同事链接');
     copyBtn.append(iconEl, labelEl);
     const liveEl = make('span', 'mocks-copy-status');
@@ -395,7 +391,7 @@
         b.title = '模考链接';
         b.setAttribute('aria-label', '模考链接');
         b.setAttribute('aria-pressed', String(open));
-        b.innerHTML = NAV_ICON;
+        setSvg(b, NAV_ICON_SPEC);
         b.onclick = () => openPanel();
         tabs.append(b);
       } else {

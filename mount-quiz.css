@@ -10,76 +10,85 @@
   --header-height: 58px;
   --dock-height: 84px;
 
-  /* Raw Light Tokens */
+  /* Raw Light Tokens (Spatial Frosted Glass) */
   --canvas-light: #eef2f7;
-  --surface-light: #ffffff;
-  --surface-subtle-light: #f7f9fc;
-  --surface-chip-light: #ffffff;
-  --surface-hover-light: #ebf3fc;
-  --fg-light: #1e293b;
-  --fg-secondary-light: #475569;
-  --fg-muted-light: #64748b;
-  --brand-light: #0f6cbd;
-  --brand-hover-light: #115ea3;
+  --canvas-bg-light: radial-gradient(1200px 680px at 14% -8%, rgba(214, 228, 248, 0.68), transparent 62%), radial-gradient(960px 620px at 88% 12%, rgba(235, 232, 248, 0.44), transparent 58%), linear-gradient(180deg, #ebf0f6 0%, #f4f6fa 55%, #eef2f7 100%);
+  --surface-light: rgba(255, 255, 255, 0.76);
+  --surface-subtle-light: rgba(255, 255, 255, 0.56);
+  --surface-chip-light: rgba(255, 255, 255, 0.88);
+  --surface-hover-light: rgba(20, 23, 31, 0.065);
+  --fg-light: #14171f;
+  --fg-secondary-light: #3a4252;
+  --fg-muted-light: #5c677a;
+  --brand-light: #181c24;
+  --brand-hover-light: #252b37;
   --brand-fg-light: #ffffff;
-  --brand-subtle-light: rgba(40, 85, 163, 0.09);
-  --brand-subtle-strong-light: rgba(40, 85, 163, 0.16);
-  --hairline-light: #dce2ec;
-  --hairline-strong-light: #c5d0e0;
-  --glass-bg-light: rgba(255, 255, 255, 0.86);
-  --glass-dock-light: rgba(255, 255, 255, 0.94);
-  --shadow-card-light: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 30px -14px rgba(15, 23, 42, 0.10);
-  --shadow-chip-light: 0 1px 2px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --brand-subtle-light: rgba(20, 23, 31, 0.065);
+  --brand-subtle-strong-light: rgba(20, 23, 31, 0.12);
+  --hairline-light: rgba(15, 23, 42, 0.075);
+  --hairline-strong-light: rgba(15, 23, 42, 0.14);
+  --glass-border-light: rgba(255, 255, 255, 0.72);
+  --glass-rim-light: inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  --glass-bg-light: rgba(255, 255, 255, 0.74);
+  --glass-dock-light: rgba(255, 255, 255, 0.84);
+  --shadow-card-light: 0 10px 32px -12px rgba(15, 23, 42, 0.08), 0 2px 8px -2px rgba(15, 23, 42, 0.04);
+  --shadow-chip-light: 0 2px 8px -2px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --cta-shadow-light: 0 6px 16px -6px rgba(20, 23, 31, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.16);
   --ok-fg-light: #15803d;
   --ok-bg-light: rgba(21, 128, 61, 0.10);
-  --ok-border-light: rgba(21, 128, 61, 0.34);
+  --ok-border-light: rgba(21, 128, 61, 0.28);
   --bad-fg-light: #dc2626;
   --bad-bg-light: rgba(220, 38, 38, 0.09);
-  --bad-border-light: rgba(220, 38, 38, 0.36);
-  --warn-fg-light: #b45309;
+  --bad-border-light: rgba(220, 38, 38, 0.28);
+  --warn-fg-light: #92400e;
   --warn-bg-light: rgba(180, 83, 9, 0.10);
-  --warn-border-light: rgba(180, 83, 9, 0.28);
-  --skeleton-a-light: rgba(24, 24, 27, 0.06);
-  --skeleton-b-light: rgba(24, 24, 27, 0.12);
-  --scrollbar-thumb-light: rgba(24, 24, 27, 0.24);
+  --warn-border-light: rgba(180, 83, 9, 0.26);
+  --skeleton-a-light: rgba(20, 23, 31, 0.055);
+  --skeleton-b-light: rgba(20, 23, 31, 0.11);
+  --scrollbar-thumb-light: rgba(20, 23, 31, 0.24);
   --scrollbar-track-light: transparent;
 
-  /* Raw Dark Tokens */
-  --canvas-dark: #0b0c0e;
-  --surface-dark: #16171b;
-  --surface-subtle-dark: #1f2127;
-  --surface-chip-dark: #23262e;
-  --surface-hover-dark: rgba(255, 255, 255, 0.08);
-  --fg-dark: #f4f4f5;
-  --fg-secondary-dark: #b4b4bd;
-  --fg-muted-dark: #8c8c98;
-  --brand-dark: #6ea3ff;
-  --brand-hover-dark: #8bb6ff;
-  --brand-fg-dark: #0b1220;
-  --brand-subtle-dark: rgba(110, 163, 255, 0.15);
-  --brand-subtle-strong-dark: rgba(110, 163, 255, 0.26);
-  --hairline-dark: rgba(255, 255, 255, 0.10);
-  --hairline-strong-dark: rgba(255, 255, 255, 0.22);
-  --glass-bg-dark: rgba(22, 23, 27, 0.86);
-  --glass-dock-dark: rgba(22, 23, 27, 0.94);
-  --shadow-card-dark: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px -12px rgba(0, 0, 0, 0.56);
-  --shadow-chip-dark: 0 1px 2px rgba(0, 0, 0, 0.45), 0 3px 10px rgba(0, 0, 0, 0.28);
-  --ok-fg-dark: #4ade80;
-  --ok-bg-dark: rgba(74, 222, 128, 0.14);
-  --ok-border-dark: rgba(74, 222, 128, 0.40);
-  --bad-fg-dark: #f87171;
-  --bad-bg-dark: rgba(248, 113, 113, 0.14);
-  --bad-border-dark: rgba(248, 113, 113, 0.42);
-  --warn-fg-dark: #fbbf24;
-  --warn-bg-dark: rgba(251, 191, 36, 0.14);
-  --warn-border-dark: rgba(251, 191, 36, 0.36);
+  /* Raw Dark Tokens (Spatial Frosted Glass) */
+  --canvas-dark: #0d1117;
+  --canvas-bg-dark: radial-gradient(1100px 640px at 14% -10%, rgba(56, 92, 148, 0.22), transparent 62%), radial-gradient(900px 560px at 88% 10%, rgba(92, 76, 140, 0.14), transparent 58%), linear-gradient(180deg, #0c1016 0%, #11161f 100%);
+  --surface-dark: rgba(24, 29, 39, 0.76);
+  --surface-subtle-dark: rgba(24, 29, 39, 0.56);
+  --surface-chip-dark: rgba(31, 38, 50, 0.88);
+  --surface-hover-dark: rgba(232, 238, 248, 0.10);
+  --fg-dark: #f2f5f9;
+  --fg-secondary-dark: #c8d1df;
+  --fg-muted-dark: #929eb4;
+  --brand-dark: #f2f5f9;
+  --brand-hover-dark: #ffffff;
+  --brand-fg-dark: #11151d;
+  --brand-subtle-dark: rgba(232, 238, 248, 0.10);
+  --brand-subtle-strong-dark: rgba(232, 238, 248, 0.18);
+  --hairline-dark: rgba(255, 255, 255, 0.085);
+  --hairline-strong-dark: rgba(255, 255, 255, 0.16);
+  --glass-border-dark: rgba(255, 255, 255, 0.10);
+  --glass-rim-dark: inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  --glass-bg-dark: rgba(24, 29, 39, 0.76);
+  --glass-dock-dark: rgba(24, 29, 39, 0.86);
+  --shadow-card-dark: 0 12px 36px -12px rgba(0, 0, 0, 0.48), 0 2px 10px -2px rgba(0, 0, 0, 0.28);
+  --shadow-chip-dark: 0 3px 10px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  --cta-shadow-dark: 0 6px 18px -6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --ok-fg-dark: #86efac;
+  --ok-bg-dark: rgba(34, 197, 94, 0.14);
+  --ok-border-dark: rgba(74, 222, 128, 0.34);
+  --bad-fg-dark: #fca5a5;
+  --bad-bg-dark: rgba(239, 68, 68, 0.14);
+  --bad-border-dark: rgba(248, 113, 113, 0.36);
+  --warn-fg-dark: #fcd34d;
+  --warn-bg-dark: rgba(245, 158, 11, 0.15);
+  --warn-border-dark: rgba(251, 191, 36, 0.34);
   --skeleton-a-dark: rgba(255, 255, 255, 0.06);
   --skeleton-b-dark: rgba(255, 255, 255, 0.12);
-  --scrollbar-thumb-dark: rgba(244, 244, 245, 0.26);
+  --scrollbar-thumb-dark: rgba(242, 245, 249, 0.26);
   --scrollbar-track-dark: transparent;
 
   /* Active Semantic Tokens (Light fallback) */
   --canvas: var(--canvas-light);
+  --canvas-bg: var(--canvas-bg-light);
   --surface: var(--surface-light);
   --surface-subtle: var(--surface-subtle-light);
   --surface-chip: var(--surface-chip-light);
@@ -94,10 +103,13 @@
   --brand-subtle-strong: var(--brand-subtle-strong-light);
   --hairline: var(--hairline-light);
   --hairline-strong: var(--hairline-strong-light);
+  --glass-border: var(--glass-border-light);
+  --glass-rim: var(--glass-rim-light);
   --glass-bg: var(--glass-bg-light);
   --glass-dock: var(--glass-dock-light);
   --shadow-card: var(--shadow-card-light);
   --shadow-chip: var(--shadow-chip-light);
+  --cta-shadow: var(--cta-shadow-light);
   --ok-fg: var(--ok-fg-light);
   --ok-bg: var(--ok-bg-light);
   --ok-border: var(--ok-border-light);
@@ -140,6 +152,7 @@
     --brand-subtle-strong: light-dark(var(--brand-subtle-strong-light), var(--brand-subtle-strong-dark));
     --hairline: light-dark(var(--hairline-light), var(--hairline-dark));
     --hairline-strong: light-dark(var(--hairline-strong-light), var(--hairline-strong-dark));
+    --glass-border: light-dark(var(--glass-border-light), var(--glass-border-dark));
     --glass-bg: light-dark(var(--glass-bg-light), var(--glass-bg-dark));
     --glass-dock: light-dark(var(--glass-dock-light), var(--glass-dock-dark));
     --ok-fg: light-dark(var(--ok-fg-light), var(--ok-fg-dark));
@@ -162,6 +175,7 @@
   :root:not([data-theme="light"]) {
     color-scheme: dark;
     --canvas: var(--canvas-dark);
+    --canvas-bg: var(--canvas-bg-dark);
     --surface: var(--surface-dark);
     --surface-subtle: var(--surface-subtle-dark);
     --surface-chip: var(--surface-chip-dark);
@@ -176,10 +190,13 @@
     --brand-subtle-strong: var(--brand-subtle-strong-dark);
     --hairline: var(--hairline-dark);
     --hairline-strong: var(--hairline-strong-dark);
+    --glass-border: var(--glass-border-dark);
+    --glass-rim: var(--glass-rim-dark);
     --glass-bg: var(--glass-bg-dark);
     --glass-dock: var(--glass-dock-dark);
     --shadow-card: var(--shadow-card-dark);
     --shadow-chip: var(--shadow-chip-dark);
+    --cta-shadow: var(--cta-shadow-dark);
     --ok-fg: var(--ok-fg-dark);
     --ok-bg: var(--ok-bg-dark);
     --ok-border: var(--ok-border-dark);
@@ -198,14 +215,20 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
+  --canvas-bg: var(--canvas-bg-light);
+  --glass-rim: var(--glass-rim-light);
   --shadow-card: var(--shadow-card-light);
   --shadow-chip: var(--shadow-chip-light);
+  --cta-shadow: var(--cta-shadow-light);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --canvas-bg: var(--canvas-bg-dark);
+  --glass-rim: var(--glass-rim-dark);
   --shadow-card: var(--shadow-card-dark);
   --shadow-chip: var(--shadow-chip-dark);
+  --cta-shadow: var(--cta-shadow-dark);
 }
 
 @supports not (color: light-dark(white, black)) {
@@ -1724,7 +1747,13 @@ body.no-dock .toast {
   }
 }
 
-/* === Document Sheet + Floating Ribbon === */
+/* === Spatial Frosted Glass Surfaces & Floating Header === */
+body {
+  background-color: var(--canvas);
+  background-image: var(--canvas-bg);
+  background-attachment: fixed;
+}
+
 .site-header {
   background: transparent;
   border-bottom: none;
@@ -1738,33 +1767,67 @@ body.no-dock .toast {
 
 .header-inner {
   max-width: 820px;
-  background: var(--surface);
-  border: 1px solid var(--hairline);
-  border-radius: 14px;
-  box-shadow: var(--shadow-card);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  box-shadow: var(--glass-rim), var(--shadow-float);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
   padding: 8px 14px;
 }
 
 .brand-mark {
-  color: var(--brand);
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  color: #2855a3;
 }
 
-.ribbon-action-btn {
+@supports (color: light-dark(white, black)) {
+  .brand-mark {
+    color: light-dark(#2855a3, #7ea8f8);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .brand-mark {
+    color: #7ea8f8;
+  }
+}
+
+:root[data-theme="light"] .brand-mark {
+  color: #2855a3;
+}
+
+:root[data-theme="dark"] .brand-mark {
+  color: #7ea8f8;
+}
+
+.ribbon-action-btn,
+.icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: none;
+  inline-size: 34px;
+  block-size: 34px;
+  min-inline-size: 34px;
+  min-block-size: 34px;
+  margin-block: 0;
+  border: 1px solid var(--glass-border);
+  background: var(--surface);
+  box-shadow: var(--glass-rim);
   padding: 0;
   margin-left: 0;
   border-radius: 999px;
 }
 
-.ribbon-action-btn:hover {
+.ribbon-action-btn:hover,
+.icon-btn:hover {
   background: var(--surface-hover);
-  color: var(--brand);
+  color: var(--fg);
 }
 
-/* Centered Document Paper Sheet */
+/* Centered Spatial Frosted Sheet */
 .page-shell {
   max-width: 860px;
   padding-top: 14px;
@@ -1778,11 +1841,22 @@ body.no-dock .page-shell {
 }
 
 .quiz-article {
-  background: var(--surface);
-  border: 1px solid var(--hairline-strong);
-  border-radius: 12px;
-  box-shadow: var(--shadow-card);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 22px;
+  box-shadow: var(--glass-rim), var(--shadow-card);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
   padding: 32px 36px 40px;
+}
+
+.state-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 22px;
+  box-shadow: var(--glass-rim), var(--shadow-card);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
 }
 
 .hero-card {
@@ -1809,7 +1883,7 @@ body.no-dock .page-shell {
   flex-wrap: wrap;
   margin-top: 8px;
   padding: 7px 12px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--brand-subtle);
   border: 1px solid var(--brand);
   color: var(--fg);
@@ -1855,6 +1929,7 @@ body.no-dock .page-shell {
   background: var(--brand);
   color: var(--brand-fg);
   border-radius: 999px;
+  box-shadow: var(--cta-shadow);
   transition: background-color 150ms var(--ease-out), transform 120ms var(--ease-out);
 }
 
@@ -1868,13 +1943,18 @@ body.no-dock .page-shell {
 
 .action-dock-inner {
   max-width: 820px;
-  background: var(--surface);
-  border: 1px solid var(--hairline);
-  border-radius: 14px;
-  box-shadow: var(--shadow-float);
+  background: var(--glass-dock);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  box-shadow: var(--glass-rim), var(--shadow-float);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
 }
 
 @media (max-width: 640px) {
+  body {
+    background-attachment: scroll;
+  }
   .site-header {
     padding-top: max(8px, env(safe-area-inset-top, 0px));
     padding-bottom: 4px;
@@ -1887,7 +1967,7 @@ body.no-dock .page-shell {
   }
   .quiz-article {
     padding: 20px 16px 28px;
-    border-radius: 10px;
+    border-radius: 18px;
   }
 }
 
@@ -1902,6 +1982,7 @@ body.no-dock .page-shell {
   :root[data-theme="light"] {
     color-scheme: light !important;
     --canvas: #ffffff !important;
+    --canvas-bg: none !important;
     --surface: #ffffff !important;
     --surface-subtle: #f7f8fa !important;
     --surface-hover: #ffffff !important;
@@ -1914,8 +1995,11 @@ body.no-dock .page-shell {
     --brand-subtle: #f3f4f6 !important;
     --hairline: #d1d5db !important;
     --hairline-strong: #9ca3af !important;
+    --glass-border: #d1d5db !important;
+    --glass-rim: none !important;
     --shadow-card: none !important;
     --shadow-float: none !important;
+    --cta-shadow: none !important;
     --ok-bg: #f0fdf4 !important;
     --ok-fg: #166534 !important;
     --bad-bg: #fef2f2 !important;
@@ -1924,11 +2008,17 @@ body.no-dock .page-shell {
   html,
   body {
     background: #ffffff !important;
+    background-image: none !important;
     color: #111111 !important;
     min-block-size: auto !important;
     font-size: 11pt !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+  * {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
   }
   .site-header,
   .action-dock,

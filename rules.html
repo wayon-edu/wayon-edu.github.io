@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-skin="spatial">
 <head>
   <meta charset="utf-8"><link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png"><link rel="apple-touch-icon" href="./favicon-180.png">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -7,66 +7,66 @@
   <title>Wayon-edu · 任务规则</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
-    :root {
+    :root, :root[data-skin="spatial"] {
       color-scheme: light dark;
-      --font-sans: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
       --canvas-light: #EEF2F7;
-      --canvas-dark: #13161B;
-      --surface-light: #FFFFFF;
-      --surface-dark: #1E232B;
-      --fg-light: #1B2430;
-      --fg-dark: #EDF1F7;
-      --fg2-light: #5A6678;
-      --fg2-dark: #9BA7B8;
-      --accent-light: #0F6CBD;
-      --accent-dark: #4EA8F5;
-      --accent-hover-light: #115EA3;
-      --accent-hover-dark: #69B8FF;
+      --canvas-dark: #0D1117;
+      --canvas-bg-light: radial-gradient(1200px 680px at 14% -8%, rgba(214,228,248,0.68), transparent 62%), radial-gradient(960px 620px at 88% 12%, rgba(235,232,248,0.44), transparent 58%), linear-gradient(180deg, #EBF0F6 0%, #F4F6FA 55%, #EEF2F7 100%);
+      --canvas-bg-dark: radial-gradient(1100px 640px at 14% -10%, rgba(56,92,148,0.22), transparent 62%), radial-gradient(900px 560px at 88% 10%, rgba(92,76,140,0.14), transparent 58%), linear-gradient(180deg, #0C1016 0%, #11161F 100%);
+      --surface-light: rgba(255, 255, 255, 0.74);
+      --surface-dark: rgba(24, 29, 39, 0.76);
+      --surface-strong-light: rgba(255, 255, 255, 0.88);
+      --surface-strong-dark: rgba(31, 38, 50, 0.88);
+      --fg-light: #14171F;
+      --fg-dark: #F2F5F9;
+      --fg2-light: #3A4252;
+      --fg2-dark: #C8D1DF;
+      --muted-light: #636E82;
+      --muted-dark: #8E9AB0;
+      --accent-light: #181C24;
+      --accent-dark: #F2F5F9;
+      --accent-hover-light: #252B37;
+      --accent-hover-dark: #FFFFFF;
       --accent-fg-light: #FFFFFF;
-      --accent-fg-dark: #0D1926;
-      --tab-line-light: #185ABD;
-      --tab-line-dark: #5DA9F6;
-      --danger-light: #C4314B;
-      --danger-dark: #FF7B8E;
-      --ok-light: #107C41;
-      --ok-dark: #3CCB7F;
-      --glass-top-light: rgba(244, 247, 251, 0.94);
-      --glass-top-dark: rgba(26, 31, 39, 0.94);
-      --glass-bot-light: rgba(238, 242, 247, 0.90);
-      --glass-bot-dark: rgba(19, 22, 27, 0.92);
-      --hairline-light: rgba(15, 35, 65, 0.10);
-      --hairline-dark: rgba(255, 255, 255, 0.10);
-      --card-rim-light: rgba(255, 255, 255, 0.98);
-      --card-rim-dark: rgba(255, 255, 255, 0.08);
-      --card-ring-light: rgba(15, 35, 65, 0.08);
-      --card-ring-dark: rgba(255, 255, 255, 0.10);
-      --card-shadow-light: rgba(15, 35, 65, 0.08);
-      --card-shadow-dark: rgba(0, 0, 0, 0.52);
-      --glow-key-light: rgba(255, 255, 255, 0.85);
-      --glow-key-dark: rgba(78, 168, 245, 0.07);
-      --glow-sky-light: rgba(15, 108, 189, 0.055);
-      --glow-sky-dark: rgba(24, 90, 189, 0.08);
-      --sb-thumb-light: rgba(15, 35, 65, 0.22);
-      --sb-thumb-dark: rgba(237, 241, 247, 0.24);
+      --accent-fg-dark: #11151D;
+      --tab-line-light: #14171F;
+      --tab-line-dark: #F2F5F9;
+      --danger-light: #DC2626;
+      --danger-dark: #F87171;
+      --ok-light: #15803D;
+      --ok-dark: #4ADE80;
+      --border-light: rgba(255, 255, 255, 0.72);
+      --border-dark: rgba(255, 255, 255, 0.10);
+      --hairline-light: rgba(15, 23, 42, 0.075);
+      --hairline-dark: rgba(255, 255, 255, 0.085);
+      --card-rim-light: rgba(255, 255, 255, 0.94);
+      --card-rim-dark: rgba(255, 255, 255, 0.13);
+      --card-ring-light: rgba(15, 23, 42, 0.10);
+      --card-ring-dark: rgba(255, 255, 255, 0.12);
+      --card-shadow-light: rgba(15, 23, 42, 0.08);
+      --card-shadow-dark: rgba(0, 0, 0, 0.48);
+      --sb-thumb-light: rgba(15, 23, 42, 0.20);
+      --sb-thumb-dark: rgba(242, 245, 249, 0.22);
 
       --canvas: var(--canvas-light);
+      --canvas-bg: var(--canvas-bg-light);
       --surface: var(--surface-light);
+      --surface-strong: var(--surface-strong-light);
       --fg: var(--fg-light);
       --fg2: var(--fg2-light);
+      --muted: var(--muted-light);
       --accent: var(--accent-light);
       --accent-hover: var(--accent-hover-light);
       --accent-fg: var(--accent-fg-light);
       --tab-line: var(--tab-line-light);
       --danger: var(--danger-light);
       --ok: var(--ok-light);
-      --glass-top: var(--glass-top-light);
-      --glass-bot: var(--glass-bot-light);
+      --border: var(--border-light);
       --hairline: var(--hairline-light);
       --card-rim: var(--card-rim-light);
       --card-ring: var(--card-ring-light);
       --card-shadow: var(--card-shadow-light);
-      --glow-key: var(--glow-key-light);
-      --glow-sky: var(--glow-sky-light);
       --sb-thumb: var(--sb-thumb-light);
 
       accent-color: var(--accent);
@@ -79,67 +79,66 @@
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) {
         --canvas: var(--canvas-dark);
+        --canvas-bg: var(--canvas-bg-dark);
         --surface: var(--surface-dark);
+        --surface-strong: var(--surface-strong-dark);
         --fg: var(--fg-dark);
         --fg2: var(--fg2-dark);
+        --muted: var(--muted-dark);
         --accent: var(--accent-dark);
         --accent-hover: var(--accent-hover-dark);
         --accent-fg: var(--accent-fg-dark);
         --tab-line: var(--tab-line-dark);
         --danger: var(--danger-dark);
         --ok: var(--ok-dark);
-        --glass-top: var(--glass-top-dark);
-        --glass-bot: var(--glass-bot-dark);
+        --border: var(--border-dark);
         --hairline: var(--hairline-dark);
         --card-rim: var(--card-rim-dark);
         --card-ring: var(--card-ring-dark);
         --card-shadow: var(--card-shadow-dark);
-        --glow-key: var(--glow-key-dark);
-        --glow-sky: var(--glow-sky-dark);
         --sb-thumb: var(--sb-thumb-dark);
       }
     }
     :root[data-theme="dark"] {
       --canvas: var(--canvas-dark);
+      --canvas-bg: var(--canvas-bg-dark);
       --surface: var(--surface-dark);
+      --surface-strong: var(--surface-strong-dark);
       --fg: var(--fg-dark);
       --fg2: var(--fg2-dark);
+      --muted: var(--muted-dark);
       --accent: var(--accent-dark);
       --accent-hover: var(--accent-hover-dark);
       --accent-fg: var(--accent-fg-dark);
       --tab-line: var(--tab-line-dark);
       --danger: var(--danger-dark);
       --ok: var(--ok-dark);
-      --glass-top: var(--glass-top-dark);
-      --glass-bot: var(--glass-bot-dark);
+      --border: var(--border-dark);
       --hairline: var(--hairline-dark);
       --card-rim: var(--card-rim-dark);
       --card-ring: var(--card-ring-dark);
       --card-shadow: var(--card-shadow-dark);
-      --glow-key: var(--glow-key-dark);
-      --glow-sky: var(--glow-sky-dark);
       --sb-thumb: var(--sb-thumb-dark);
     }
     @supports (color: light-dark(white, black)) {
-      :root {
+      :root, :root[data-skin="spatial"] {
         --canvas: light-dark(var(--canvas-light), var(--canvas-dark));
         --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-strong: light-dark(var(--surface-strong-light), var(--surface-strong-dark));
         --fg: light-dark(var(--fg-light), var(--fg-dark));
         --fg2: light-dark(var(--fg2-light), var(--fg2-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
         --accent: light-dark(var(--accent-light), var(--accent-dark));
         --accent-hover: light-dark(var(--accent-hover-light), var(--accent-hover-dark));
         --accent-fg: light-dark(var(--accent-fg-light), var(--accent-fg-dark));
         --tab-line: light-dark(var(--tab-line-light), var(--tab-line-dark));
         --danger: light-dark(var(--danger-light), var(--danger-dark));
         --ok: light-dark(var(--ok-light), var(--ok-dark));
-        --glass-top: light-dark(var(--glass-top-light), var(--glass-top-dark));
-        --glass-bot: light-dark(var(--glass-bot-light), var(--glass-bot-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
         --hairline: light-dark(var(--hairline-light), var(--hairline-dark));
         --card-rim: light-dark(var(--card-rim-light), var(--card-rim-dark));
         --card-ring: light-dark(var(--card-ring-light), var(--card-ring-dark));
         --card-shadow: light-dark(var(--card-shadow-light), var(--card-shadow-dark));
-        --glow-key: light-dark(var(--glow-key-light), var(--glow-key-dark));
-        --glow-sky: light-dark(var(--glow-sky-light), var(--glow-sky-dark));
         --sb-thumb: light-dark(var(--sb-thumb-light), var(--sb-thumb-dark));
       }
     }
@@ -151,9 +150,7 @@
     body {
       margin: 0;
       background-color: var(--canvas);
-      background-image:
-        radial-gradient(1200px 420px at 16% -12%, var(--glow-key) 0%, transparent 66%),
-        radial-gradient(900px 380px at 88% -8%, var(--glow-sky) 0%, transparent 62%);
+      background-image: var(--canvas-bg);
       background-attachment: fixed;
       color: var(--fg);
       font: 14px/1.5 var(--font-sans);
@@ -167,11 +164,13 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: linear-gradient(180deg, var(--glass-top) 0%, var(--glass-bot) 100%);
-      backdrop-filter: blur(22px) saturate(160%);
-      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      background: var(--surface);
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
       padding: 8px 20px;
+      min-height: 52px;
       border-bottom: 1px solid var(--hairline);
+      box-shadow: inset 0 1px 0 var(--card-rim);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -196,24 +195,25 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 3px 10px;
+      min-height: 28px;
+      padding: 0 11px;
       border-radius: 999px;
-      background: color-mix(in srgb, var(--accent) 10%, var(--surface));
-      color: var(--tab-line);
+      background: color-mix(in srgb, var(--accent) 7%, var(--surface-strong));
+      color: var(--fg2);
       font-size: 12px;
       font-weight: 600;
-      border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+      border: 1px solid var(--hairline);
     }
     .header-status-pill[data-state="error"] {
-      background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+      background: color-mix(in srgb, var(--danger) 10%, var(--surface-strong));
       color: var(--danger);
-      border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+      border-color: color-mix(in srgb, var(--danger) 28%, transparent);
     }
     .header-status-dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: var(--accent);
+      background: var(--fg2);
       flex: none;
     }
     .header-status-pill[data-state="ready"] .header-status-dot {
@@ -225,17 +225,18 @@
     .back-link {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      height: 34px;
       font-size: 13px;
       font-weight: 600;
-      color: var(--accent);
+      color: var(--fg);
       text-decoration: none;
-      padding: 5px 12px;
-      border-radius: 8px;
-      background: var(--surface);
+      padding: 0 13px;
+      border-radius: 999px;
+      background: var(--surface-strong);
       border: 1px solid var(--card-ring);
-      box-shadow: 0 1px 3px rgba(15, 35, 65, 0.05);
-      transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+      box-shadow: inset 0 1px 0 var(--card-rim), 0 2px 6px -2px var(--card-shadow);
+      transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
     }
     .back-link svg {
       width: 15px;
@@ -243,14 +244,14 @@
       flex: none;
     }
     .back-link:hover {
-      color: var(--accent-hover);
-      border-color: color-mix(in srgb, var(--accent) 36%, var(--card-ring));
-      background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+      background: color-mix(in srgb, var(--accent) 7%, var(--surface-strong));
+      border-color: color-mix(in srgb, var(--accent) 22%, transparent);
     }
+    .back-link:active, .rules-retry-btn:active { transform: scale(0.97); }
     .brand-link:focus-visible,
     .back-link:focus-visible,
     .rules-retry-btn:focus-visible {
-      outline: 2px solid var(--accent);
+      outline: 2.5px solid color-mix(in srgb, var(--accent) 32%, transparent);
       outline-offset: 2px;
     }
     body > main {
@@ -260,21 +261,17 @@
       min-height: 0;
       max-width: none;
       width: 100%;
-      margin: 10px auto 12px;
+      margin: 12px auto 14px;
       padding: 0 16px;
     }
     #rules-standalone-root {
       flex: 1;
       display: flex;
       flex-direction: column;
-      background: var(--canvas);
+      background: transparent;
       border: 0;
-      border-radius: 16px;
+      border-radius: 22px;
       overflow: hidden;
-      box-shadow:
-        inset 0 1px 0 var(--card-rim),
-        0 6px 24px -6px var(--card-shadow),
-        0 0 0 1px var(--card-ring);
       min-height: 0;
     }
     #rules-standalone-root .rules-studio.app {
@@ -282,14 +279,17 @@
       max-height: 100%;
     }
     .rules-boot-state {
-      padding: 64px 24px;
+      padding: 56px 24px;
       text-align: center;
       color: var(--fg2);
       background: var(--surface);
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
       margin: auto;
       width: min(460px, calc(100% - 32px));
-      border-radius: 14px;
-      box-shadow: 0 3px 10px rgba(15, 35, 65, 0.06), 0 0 0 1px var(--card-ring);
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 var(--card-rim), 0 16px 44px -14px var(--card-shadow);
     }
     .rules-boot-icon {
       width: 44px;
@@ -314,16 +314,17 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      min-height: 36px;
-      padding: 7px 20px;
+      min-height: 34px;
+      height: 34px;
+      padding: 0 20px;
       border: 0;
-      border-radius: 8px;
+      border-radius: 999px;
       background: var(--accent);
       color: var(--accent-fg);
-      font: 600 13.5px/1 var(--font-sans);
+      font: 600 13px/1 var(--font-sans);
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(15, 108, 189, 0.25);
-      transition: background-color 0.16s ease;
+      box-shadow: 0 6px 16px -6px var(--card-shadow);
+      transition: background-color 0.16s ease, transform 0.12s ease;
     }
     .rules-retry-btn:hover { background: var(--accent-hover); }
     @media (forced-colors: active) {
@@ -333,10 +334,11 @@
       body > header { padding: 8px 12px; }
       .header-status-pill { display: none; }
       body > main { margin: 6px auto 8px; padding: 0 6px; }
-      #rules-standalone-root { border-radius: 12px; }
+      #rules-standalone-root { border-radius: 16px; }
     }
     @media print {
-      body { height: auto; overflow: visible; background: #FFFFFF; }
+      body { height: auto; overflow: visible; background: #FFFFFF !important; background-image: none !important; color: #000000 !important; }
+      body > header, .rules-boot-state { background: #FFFFFF !important; border-color: #CBD5E1 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     }
   </style>
 </head>
@@ -457,7 +459,7 @@
       showLoading();
       try {
         const [{ mountRules }, sdk, response] = await Promise.all([
-          within(import('./rules-editor.mjs?v=20270102-03'), 15000),
+          within(import('./rules-editor.mjs?v=20270102-06'), 15000),
           loadSdk(),
           within(fetch('./checks-public-config.json', { cache: 'no-store' }), 15000)
         ]);

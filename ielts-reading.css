@@ -1697,46 +1697,79 @@ dialog.ir-dialog::backdrop {
 
 
 /* =========================================================================
-   Microsoft Word for Mac · Fluent 2 Office Ribbon & A4 Paper Sheet Layer
-   Track 8 Redesign (Canvas #EEF2F7 / Dark #13161B · Word Blue #0F6CBD / #185ABD)
+   Spatial Frosted Glass · IELTS Reading Bank Layer
+   Canvas #EEF2F7 / Dark #0D1117 · Official Wayon Mark #2855a3 / #7ea8f8
    ========================================================================= */
 :root {
   --ir-canvas-light: #eef2f7;
-  --ir-canvas-dark: #13161b;
-  --ir-surface-light: #ffffff;
-  --ir-surface-dark: #1d222b;
-  --ir-elevated-light: #f6f8fb;
-  --ir-elevated-dark: #252b36;
-  --ir-blue-light: #0f6cbd;
-  --ir-blue-dark: #479ef5;
-  --ir-line-light: rgba(15, 35, 65, 0.08);
-  --ir-line-dark: rgba(255, 255, 255, 0.10);
-  --ir-line-strong-light: rgba(15, 35, 65, 0.14);
-  --ir-line-strong-dark: rgba(255, 255, 255, 0.18);
-  --ir-word-tab: #185abd;
-  --ir-paper-border: #d8e0ea;
-  --ir-paper-shadow: 0 4px 16px rgba(15, 35, 65, 0.05);
-  --ir-ribbon-shadow: 0 3px 10px rgba(15, 35, 65, 0.06);
+  --ir-canvas-dark: #0d1117;
+  --ir-canvas-bg: radial-gradient(1200px 680px at 14% -8%, rgba(214, 228, 248, 0.68), transparent 62%), radial-gradient(960px 620px at 88% 12%, rgba(235, 232, 248, 0.44), transparent 58%), linear-gradient(180deg, #ebf0f6 0%, #f4f6fa 55%, #eef2f7 100%);
+  --ir-surface-light: rgba(255, 255, 255, 0.76);
+  --ir-surface-dark: rgba(24, 29, 39, 0.76);
+  --ir-elevated-light: rgba(255, 255, 255, 0.88);
+  --ir-elevated-dark: rgba(31, 38, 50, 0.88);
+  --ir-subtle: rgba(255, 255, 255, 0.54);
+  --ir-blue-light: #181c24;
+  --ir-blue-dark: #e8eef8;
+  --ir-line-light: rgba(15, 23, 42, 0.075);
+  --ir-line-dark: rgba(255, 255, 255, 0.085);
+  --ir-line-strong-light: rgba(15, 23, 42, 0.14);
+  --ir-line-strong-dark: rgba(255, 255, 255, 0.16);
+  --ir-glass-border: rgba(255, 255, 255, 0.72);
+  --ir-glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  --ir-glass-blur: blur(20px) saturate(165%);
+  --ir-cta: #181c24;
+  --ir-cta-hover: #252b37;
+  --ir-cta-fg: #ffffff;
+  --ir-cta-shadow: 0 6px 16px -6px rgba(20, 23, 31, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --ir-paper-border: rgba(255, 255, 255, 0.72);
+  --ir-paper-shadow: 0 10px 32px -12px rgba(15, 23, 42, 0.08), 0 2px 8px -2px rgba(15, 23, 42, 0.04);
+  --ir-ribbon-shadow: 0 16px 44px -14px rgba(15, 23, 42, 0.12), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --ir-word-tab: #60a5fa;
-    --ir-paper-border: rgba(255, 255, 255, 0.09);
-    --ir-paper-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
-    --ir-ribbon-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+    --ir-canvas-bg: radial-gradient(1100px 640px at 14% -10%, rgba(56, 92, 148, 0.22), transparent 62%), radial-gradient(900px 560px at 88% 10%, rgba(92, 76, 140, 0.14), transparent 58%), linear-gradient(180deg, #0c1016 0%, #11161f 100%);
+    --ir-subtle: rgba(24, 29, 39, 0.56);
+    --ir-glass-border: rgba(255, 255, 255, 0.10);
+    --ir-glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.13);
+    --ir-cta: #f2f5f9;
+    --ir-cta-hover: #ffffff;
+    --ir-cta-fg: #11151d;
+    --ir-cta-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    --ir-paper-border: rgba(255, 255, 255, 0.10);
+    --ir-paper-shadow: 0 12px 36px -12px rgba(0, 0, 0, 0.48), 0 2px 10px -2px rgba(0, 0, 0, 0.28);
+    --ir-ribbon-shadow: 0 18px 48px -14px rgba(0, 0, 0, 0.58), 0 4px 14px -4px rgba(0, 0, 0, 0.34);
   }
 }
 :root[data-theme="dark"] {
-  --ir-word-tab: #60a5fa;
-  --ir-paper-border: rgba(255, 255, 255, 0.09);
-  --ir-paper-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
-  --ir-ribbon-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+  --ir-canvas-bg: radial-gradient(1100px 640px at 14% -10%, rgba(56, 92, 148, 0.22), transparent 62%), radial-gradient(900px 560px at 88% 10%, rgba(92, 76, 140, 0.14), transparent 58%), linear-gradient(180deg, #0c1016 0%, #11161f 100%);
+  --ir-subtle: rgba(24, 29, 39, 0.56);
+  --ir-glass-border: rgba(255, 255, 255, 0.10);
+  --ir-glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  --ir-cta: #f2f5f9;
+  --ir-cta-hover: #ffffff;
+  --ir-cta-fg: #11151d;
+  --ir-cta-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --ir-paper-border: rgba(255, 255, 255, 0.10);
+  --ir-paper-shadow: 0 12px 36px -12px rgba(0, 0, 0, 0.48), 0 2px 10px -2px rgba(0, 0, 0, 0.28);
+  --ir-ribbon-shadow: 0 18px 48px -14px rgba(0, 0, 0, 0.58), 0 4px 14px -4px rgba(0, 0, 0, 0.34);
+}
+
+body.ir-standalone-page {
+  background-color: var(--ir-canvas);
+  background-image: var(--ir-canvas-bg);
+  background-attachment: fixed;
 }
 
 .ir-standalone-head {
-  background: var(--ir-canvas);
-  border-bottom: 1px solid var(--ir-line);
+  background: var(--ir-surface);
+  border: 1px solid var(--ir-glass-border);
+  border-radius: 18px;
+  box-shadow: var(--ir-glass-rim), var(--ir-ribbon-shadow);
+  backdrop-filter: var(--ir-glass-blur);
+  -webkit-backdrop-filter: var(--ir-glass-blur);
   padding: 8px 16px;
+  margin: 10px 12px 0;
   flex-wrap: wrap;
   gap: 8px 12px;
 }
@@ -1750,24 +1783,40 @@ dialog.ir-dialog::backdrop {
 .ir-standalone-brand .ir-code-badge {
   white-space: nowrap;
 }
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  color: #2855a3;
+  line-height: 0;
+  flex: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .brand-mark {
+    color: #7ea8f8;
+  }
+}
+:root[data-theme="dark"] .brand-mark {
+  color: #7ea8f8;
+}
+.brand-mark-svg {
+  display: block;
+  block-size: 22px;
+  inline-size: auto;
+}
 .ir-head-search {
   width: 210px;
   min-width: 0;
   text-align: left;
   cursor: text;
 }
-.ir-word-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  flex: none;
-}
 .ir-back-home {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-height: 34px;
   border-radius: 999px;
   white-space: nowrap;
   flex: none;
@@ -1779,8 +1828,12 @@ dialog.ir-dialog::backdrop {
 }
 
 @media (max-width: 640px) {
+  body.ir-standalone-page {
+    background-attachment: scroll;
+  }
   .ir-standalone-head {
     padding: 8px 12px;
+    margin: 8px 8px 0;
   }
   #ir-header-right.ir-ws-group {
     flex: 1 1 100%;
@@ -1795,12 +1848,14 @@ dialog.ir-dialog::backdrop {
   }
 }
 
-/* Floating Ribbon Pill Toolbar */
+/* Floating Spatial Frosted Pill Toolbar */
 .ir-ws-bar {
   background: var(--ir-surface);
-  border: 1px solid var(--ir-line);
-  border-radius: 14px;
-  box-shadow: var(--ir-ribbon-shadow);
+  border: 1px solid var(--ir-glass-border);
+  border-radius: 18px;
+  box-shadow: var(--ir-glass-rim), var(--ir-ribbon-shadow);
+  backdrop-filter: var(--ir-glass-blur);
+  -webkit-backdrop-filter: var(--ir-glass-blur);
   padding: 6px 12px;
   gap: 8px 10px;
 }
@@ -1808,31 +1863,22 @@ dialog.ir-dialog::backdrop {
   gap: 8px;
 }
 .ir-ws-bar .ir-seg {
-  background: transparent;
-  border: none;
-  padding: 0 2px;
+  background: var(--ir-subtle);
+  border: 1px solid var(--ir-line);
+  border-radius: 999px;
+  padding: 3px;
   gap: 2px;
   position: relative;
 }
-@media (min-width: 761px) {
-  .ir-ws-bar .ir-seg:not(:first-child)::before {
-    content: "";
-    display: inline-block;
-    width: 1px;
-    height: 18px;
-    background: var(--ir-line-strong);
-    margin-right: 8px;
-    align-self: center;
-  }
-}
 .ir-ws-bar .ir-seg button {
   background: transparent;
-  border-radius: 6px;
-  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 5px 11px;
   position: relative;
   color: var(--ir-fg2);
-  font-weight: 500;
-  transition: color 140ms ease, background 140ms ease, transform 120ms ease;
+  font-weight: 550;
+  transition: color 140ms ease, background 140ms ease, box-shadow 140ms ease, transform 120ms ease;
 }
 .ir-ws-bar .ir-seg button:hover {
   background: var(--ir-elevated);
@@ -1846,68 +1892,43 @@ dialog.ir-dialog::backdrop {
   transform: scale(0.97);
 }
 .ir-ws-bar .ir-seg button.on {
-  background: transparent;
+  background: var(--ir-elevated);
+  border-color: var(--ir-glass-border);
   color: var(--ir-fg);
-  font-weight: 600;
-  box-shadow: none;
+  font-weight: 650;
+  box-shadow: var(--ir-glass-rim), 0 2px 8px -2px rgba(15, 23, 42, 0.12);
 }
 .ir-ws-bar .ir-seg button.on::after {
-  content: "";
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: 0;
-  height: 2px;
-  border-radius: 999px;
-  background: var(--ir-word-tab);
+  content: none;
 }
 
-/* Primary Action Pill */
+/* Primary Graphite Charcoal CTA Pill */
 .ir-btn.pri {
-  background: #0f6cbd;
-  border-color: #0f6cbd;
-  color: #ffffff;
+  background: var(--ir-cta);
+  border-color: transparent;
+  color: var(--ir-cta-fg);
   border-radius: 999px;
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(15, 108, 189, 0.25);
+  box-shadow: var(--ir-cta-shadow);
 }
 .ir-btn.pri:hover {
-  background: #115ea3;
-  border-color: #115ea3;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .ir-btn.pri {
-    background: var(--ir-blue-dark);
-    border-color: var(--ir-blue-dark);
-    color: #0b1220;
-    box-shadow: none;
-  }
-  :root:not([data-theme="light"]) .ir-btn.pri:hover {
-    background: #98bdfc;
-    border-color: #98bdfc;
-  }
-}
-:root[data-theme="dark"] .ir-btn.pri {
-  background: var(--ir-blue-dark);
-  border-color: var(--ir-blue-dark);
-  color: #0b1220;
-  box-shadow: none;
-}
-:root[data-theme="dark"] .ir-btn.pri:hover {
-  background: #98bdfc;
-  border-color: #98bdfc;
+  background: var(--ir-cta-hover);
+  border-color: transparent;
+  color: var(--ir-cta-fg);
 }
 
-/* Paper Sheet Panes */
+/* Spatial Frosted Glass Panes */
 .ir-pane {
   background: var(--ir-surface);
   border: 1px solid var(--ir-paper-border);
-  border-radius: 12px;
-  box-shadow: var(--ir-paper-shadow);
+  border-radius: 20px;
+  box-shadow: var(--ir-glass-rim), var(--ir-paper-shadow);
+  backdrop-filter: var(--ir-glass-blur);
+  -webkit-backdrop-filter: var(--ir-glass-blur);
 }
 .ir-split {
-  gap: 8px;
-  padding: 8px 4px;
+  gap: 10px;
+  padding: 10px 4px;
 }
 
 /* Timer & Draw-tab Eraser / Review Icons */
@@ -2021,6 +2042,7 @@ dialog.ir-dialog::backdrop {
   :root[data-theme="light"] {
     color-scheme: light !important;
     --ir-canvas: #ffffff !important;
+    --ir-canvas-bg: none !important;
     --ir-surface: #ffffff !important;
     --ir-elevated: #f8fafc !important;
     --ir-fg: #111111 !important;
@@ -2038,11 +2060,17 @@ dialog.ir-dialog::backdrop {
   .ir-standalone-page,
   .ir-standalone-shell {
     background: #ffffff !important;
+    background-image: none !important;
     color: #111111 !important;
     height: auto !important;
     overflow: visible !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+  * {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
   }
   .ir-standalone-head,
   .ir-ws-bar,
