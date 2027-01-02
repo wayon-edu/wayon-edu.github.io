@@ -152,7 +152,7 @@
       const response=await fetch('./workspace-source.html?release='+Date.now(),{cache:'no-store'});
       if(!response.ok)throw Error('PAGE_UNAVAILABLE');
       const source=await response.text();
-      const stamp='20270102-04';
+      const stamp='20270102-05';
       const pattern=/import\(\s*(['"])\.\/checks-sync(?:-\d{8}-\d{2})?\.mjs(?:\?[^'"]*)?\1\s*\)/g;
       let replacements=0;
       let next=source.replace(pattern,()=>{replacements++;return "import('./checks-sync-20261024-02.mjs?v="+stamp+"')";});
@@ -167,15 +167,17 @@
       const lessonMountsUi=!/src=['"]\.\/lesson-mounts-ui\.js\b/.test(next)?'<script defer src="./lesson-mounts-ui.js?v='+stamp+'"><'+'/script>':'';
       const dailyMountsCss=!/href=['"]\.\/daily-mounts\.css\b/.test(next)?'<link rel="stylesheet" href="./daily-mounts.css?v='+stamp+'">':'';
       const dailyMountsUi=!/src=['"]\.\/daily-mounts\.js\b/.test(next)?'<script defer src="./daily-mounts.js?v='+stamp+'"><'+'/script>':'';
+      const selfQuizInbox=!/src=['"]\.\/vocab-self-quiz-inbox\.js\b/.test(next)?'<script defer src="./vocab-self-quiz-inbox.js?v='+stamp+'"><'+'/script>':'';
       const roomLayout=!/src=['"]\.\/room-layout\.js\b/.test(next)?'<script defer src="./room-layout.js?v='+stamp+'"><'+'/script>':'';
       const ieltsSpeaking=!/src=['"]\.\/ielts-speaking\.js\b/.test(next)?'<script defer src="./ielts-speaking.js?v='+stamp+'"><'+'/script>':'';
       const planView=!/src=['"]\.\/plan-presentation\.mjs\b/.test(next)?'<script type="module" src="./plan-presentation.mjs?v='+stamp+'"><'+'/script>':'';
       const rulesEntry=!(/src=['"]\.\/rules-entry\.js\b/.test(next)||next.includes('wayonRulesEntryMounted'))?'<script src="./rules-entry.js?v='+stamp+'"><'+'/script>':'';
-      if((lessonMountsUi||dailyMountsUi)&&/<script\b[^>]*\bsrc=['"]\.\/vocab\.js\b/.test(next)){
-        next=next.replace(/(<script\b[^>]*\bsrc=['"]\.\/vocab\.js\b)/,lessonMountsUi+dailyMountsUi+'$1');
+      const hasVocabScript=/<script\b[^>]*\bsrc=['"]\.\/vocab\.js\b[^>]*>\s*<\/script>/i.test(next);
+      if((lessonMountsUi||dailyMountsUi||selfQuizInbox)&&hasVocabScript){
+        next=next.replace(/(<script\b[^>]*\bsrc=['"]\.\/vocab\.js\b[^>]*>\s*<\/script>)/i,lessonMountsUi+dailyMountsUi+'$1'+selfQuizInbox);
         next=next.replace('</head>',colorMeta+polish+lessonMountsCss+dailyMountsCss+roomLayout+ieltsSpeaking+rulesEntry+planView+'</head>');
       }else{
-        next=next.replace('</head>',colorMeta+polish+lessonMountsCss+dailyMountsCss+lessonMountsUi+dailyMountsUi+roomLayout+ieltsSpeaking+rulesEntry+planView+'</head>');
+        next=next.replace('</head>',colorMeta+polish+lessonMountsCss+dailyMountsCss+lessonMountsUi+dailyMountsUi+selfQuizInbox+roomLayout+ieltsSpeaking+rulesEntry+planView+'</head>');
       }
       document.open();document.write(next);document.close();
     } catch {

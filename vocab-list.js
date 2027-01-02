@@ -1032,6 +1032,18 @@
     findActiveTiming,
     formatTime,
     buildReadingAudioUrls,
+    getPortalState: () => ({
+      mode: 'none',
+      portalCode: '',
+      activeDay: '',
+      activeTabType: 'vocab',
+      title: '',
+      items: [],
+      accent: 'us',
+      getStarredWords: () => [],
+      playWordText: () => Promise.resolve(false),
+      stopPlayback: () => {},
+    }),
   };
 
   // ---------- Browser Runtime ----------
@@ -1207,6 +1219,7 @@
 
   const state = {
     title: '重点词汇清单',
+    sourceMode: 'none',
     isPortal: false,
     portalCode: '',
     portalToday: '',
@@ -1346,6 +1359,7 @@
     }
     showToast(accent === 'uk' ? '已切换为英音 (UK)' : '已切换为美音 (US)', 1400);
     announce(accent === 'uk' ? '已切换为英音' : '已切换为美音');
+    emitPortalReady();
   }
 
   els.accentUsBtn?.addEventListener('click', () => setAccent('us'));
@@ -1481,6 +1495,7 @@
     } else {
       showToast(wasStarred ? '已取消标星' : '⭐ 已标记为还没记住', 1200);
     }
+    emitPortalReady();
   }
 
   function clearCurrentListStars() {
@@ -1495,6 +1510,7 @@
     state.onlyStarred = false;
     syncStarUi();
     showToast('已清空本单 ' + removed + ' 个标星', 1500);
+    emitPortalReady();
   }
 
   els.starOnlyBtn?.addEventListener('click', () => setOnlyStarred(!state.onlyStarred));
@@ -1915,6 +1931,69 @@
       if (!ok) showToast('发音加载失败，请检查网络或浏览器语音权限', 2200);
     });
   }
+
+  function playWordText(text, opts = {}) {
+    const raw = typeof text === 'string' ? text : String(text?.word || '');
+    const segments = splitSpeakableSegments(raw);
+    if (!segments.length) return Promise.resolve(false);
+    closeDockMenus();
+    state.playToken++;
+    const token = state.playToken;
+    state.playing = false;
+    cancelActiveAudioOnly();
+    setSpeakingRow(-1);
+    syncPlayerControlsUi();
+    const accent = opts?.accent === 'uk' ? 'uk' : (opts?.accent === 'us' ? 'us' : state.accent);
+    const speed = SPEED_OPTIONS.includes(Number(opts?.speed)) ? Number(opts?.speed) : state.speed;
+    const firstPromise = playYoudaoAudioSync(segments[0], token, { accent, speed });
+    if (segments.length === 1) return firstPromise;
+    return firstPromise.then(async (ok) => {
+      for (let i = 1; i < segments.length; i++) {
+        if (token !== state.playToken) return false;
+        await waitMs(PAIR_GAP_MS, token);
+        if (token !== state.playToken) return false;
+        const segOk = await playYoudaoAudioSync(segments[i], token, { accent, speed });
+        ok = ok || segOk;
+      }
+      return ok;
+    });
+  }
+
+  function getPortalState() {
+    const mode = state.isPortal && state.portalCode ? 'portal' : state.sourceMode;
+    const inVocabTab = state.activeTabType === 'vocab';
+    const items = inVocabTab
+      ? state.items.filter(it => it && it.kind !== 'reading').map(it => ({ ...it }))
+      : [];
+    return {
+      mode,
+      portalCode: state.isPortal ? state.portalCode : '',
+      activeDay: state.isPortal ? (state.portalActiveDay || state.portalToday || '') : '',
+      activeTabType: state.activeTabType,
+      title: state.title,
+      items,
+      accent: state.accent,
+      getStarredWords: () => (
+        inVocabTab
+          ? state.items.filter(it => it && it.kind !== 'reading' && isItemStarred(it)).map(it => it.word)
+          : []
+      ),
+      playWordText,
+      stopPlayback: () => stopPlayback({ keepActive: false }),
+    };
+  }
+
+  function emitPortalReady() {
+    try {
+      const detail = getPortalState();
+      const target = typeof window !== 'undefined' ? window : globalThis;
+      if (target && typeof target.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        target.dispatchEvent(new CustomEvent('wayon:vocab-list-ready', { detail }));
+      }
+    } catch {}
+  }
+
+  globalThis.wayonVocabList.getPortalState = getPortalState;
 
   function startAutoRead(startIdx) {
     const scope = getPlayableIndices();
@@ -3592,11 +3671,13 @@
       syncPlayerControlsUi();
       updateStatusBar();
     }
+    emitPortalReady();
   }
 
   function renderVocabList({ title, items, speaking = [], created_at, offline = false, portal = false }) {
     const prevTabId = state.activeTabId;
     state.title = title;
+    state.sourceMode = portal ? 'portal' : (offline ? 'offline' : 'shared');
     const bundle = parseBundlePayload(items, speaking);
     state.isBundle = bundle.isBundle;
     state.bundleTabs = bundle.tabs;
@@ -3717,6 +3798,7 @@
     }
 
     syncAccentUi();
+    emitPortalReady();
   }
 
   // ---------- Live Permanent Student Portal Runtime ----------
@@ -3734,6 +3816,7 @@
 
   function renderPortalData(data) {
     state.isPortal = true;
+    state.sourceMode = 'portal';
     state.portalToday = data.today || '';
     state.portalActiveDay = data.active_day || data.today || '';
     state.portalRecentDays = Array.isArray(data.recent_days) ? data.recent_days : [];
@@ -3874,6 +3957,7 @@
     }
     if (els.portalEmptyState) els.portalEmptyState.hidden = false;
     syncAccentUi();
+    emitPortalReady();
   }
 
   async function loadPortalDay(targetDay = null, { manual = false, initial = false } = {}) {

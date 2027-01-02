@@ -1,0 +1,844 @@
+/* Wayon 词汇自测 · Additive Fluent-aligned student self-quiz & battle report styles.
+ * Reuses vocab-list.css semantic tokens for automatic Light/Dark mode & WeChat safe areas.
+ * Zero external CDNs, zero alterations to existing vocab-list.css selectors. */
+
+/* Hide list content cleanly while self-quiz panel is active without mutating vocab-list.js .hidden flags */
+.list-view.is-vsq-active #vocab-list-root,
+.list-view.is-vsq-active #star-filter-bar,
+.list-view.is-vsq-active #portal-notice,
+body.is-vsq-active #player-dock {
+  display: none !important;
+}
+
+/* Hero Launch Button */
+.vsq-launch-btn {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-block-size: 38px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--brand-fg);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow: 0 2px 10px -2px rgba(15, 108, 189, 0.32);
+  transition: background-color 0.16s var(--ease-out), transform 0.12s var(--ease-out), box-shadow 0.16s var(--ease-out);
+}
+
+.vsq-launch-btn:hover:not(:disabled) {
+  background: var(--brand-hover);
+  box-shadow: 0 4px 14px -3px rgba(15, 108, 189, 0.38);
+}
+
+.vsq-launch-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.vsq-launch-btn.is-active {
+  background: var(--surface-subtle);
+  color: var(--fg);
+  border-color: var(--hairline-strong);
+  box-shadow: none;
+}
+
+.vsq-launch-btn.is-active:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.vsq-launch-btn svg {
+  inline-size: 15px;
+  block-size: 15px;
+  flex: none;
+}
+
+/* Main Self-Quiz Panel */
+.vsq-panel {
+  margin-top: 4px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.vsq-card {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  padding: 18px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.vsq-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.vsq-head-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+}
+
+.vsq-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+
+.vsq-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--brand-subtle);
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.vsq-pill-muted {
+  background: var(--surface-subtle);
+  color: var(--fg-muted);
+}
+
+.vsq-pill-ok {
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+}
+
+.vsq-pill-warn {
+  background: rgba(209, 52, 56, 0.12);
+  color: #c42b1c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .vsq-pill-warn {
+    background: rgba(255, 139, 139, 0.16);
+    color: #ff99a4;
+  }
+}
+
+:root[data-theme="dark"] .vsq-pill-warn {
+  background: rgba(255, 139, 139, 0.16);
+  color: #ff99a4;
+}
+
+/* Section Labels */
+.vsq-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vsq-label {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--fg-secondary);
+}
+
+/* Mode Grid (3 modes) */
+.vsq-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 560px) {
+  .vsq-mode-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.vsq-mode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 13px;
+  border-radius: 13px;
+  border: 1.5px solid var(--hairline);
+  background: var(--surface-subtle);
+  color: var(--fg);
+  text-align: left;
+  transition: background-color 0.15s var(--ease-out), border-color 0.15s var(--ease-out), transform 0.12s var(--ease-out);
+}
+
+.vsq-mode-btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--hairline-strong);
+}
+
+.vsq-mode-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.vsq-mode-btn[aria-pressed="true"] {
+  background: var(--brand-subtle);
+  border-color: var(--brand);
+}
+
+.vsq-mode-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--fg);
+}
+
+.vsq-mode-btn[aria-pressed="true"] .vsq-mode-name {
+  color: var(--brand);
+}
+
+.vsq-mode-desc {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--fg-muted);
+}
+
+/* Scope Selector */
+.vsq-scope-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vsq-scope-btn {
+  min-block-size: 38px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.vsq-scope-btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.vsq-scope-btn[aria-pressed="true"] {
+  background: var(--brand);
+  color: var(--brand-fg);
+  border-color: transparent;
+}
+
+.vsq-scope-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Order Toggle & Recent History Banner */
+.vsq-options-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.vsq-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--fg-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.vsq-history-banner {
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--hairline);
+  font-size: 12.5px;
+  color: var(--fg-secondary);
+  line-height: 1.5;
+}
+
+.vsq-warn-note {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: rgba(209, 52, 56, 0.10);
+  color: #c42b1c;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .vsq-warn-note {
+    background: rgba(255, 139, 139, 0.14);
+    color: #ff99a4;
+  }
+}
+
+:root[data-theme="dark"] .vsq-warn-note {
+  background: rgba(255, 139, 139, 0.14);
+  color: #ff99a4;
+}
+
+/* Buttons */
+.vsq-btn-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vsq-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-block-size: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s var(--ease-out);
+}
+
+.vsq-btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.vsq-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.vsq-btn-pri {
+  background: var(--brand);
+  color: var(--brand-fg);
+  border-color: transparent;
+}
+
+.vsq-btn-pri:hover:not(:disabled) {
+  background: var(--brand-hover);
+}
+
+.vsq-btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--fg-secondary);
+  min-block-size: 34px;
+  padding: 0 11px;
+  font-size: 13px;
+}
+
+.vsq-btn-ghost:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--fg);
+}
+
+.vsq-btn-danger-soft {
+  background: rgba(209, 52, 56, 0.10);
+  color: #c42b1c;
+  border-color: rgba(209, 52, 56, 0.24);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .vsq-btn-danger-soft {
+    background: rgba(255, 139, 139, 0.15);
+    color: #ff99a4;
+    border-color: rgba(255, 139, 139, 0.28);
+  }
+}
+
+:root[data-theme="dark"] .vsq-btn-danger-soft {
+  background: rgba(255, 139, 139, 0.15);
+  color: #ff99a4;
+  border-color: rgba(255, 139, 139, 0.28);
+}
+
+/* Active Quiz Progress */
+.vsq-progress-track {
+  inline-size: 100%;
+  block-size: 5px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  overflow: hidden;
+}
+
+.vsq-progress-fill {
+  block-size: 100%;
+  border-radius: 999px;
+  background: var(--brand);
+  transition: width 0.2s var(--ease-out);
+}
+
+/* Question Prompt Stage */
+.vsq-prompt-box {
+  padding: 20px 16px;
+  border-radius: 14px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.vsq-prompt-word {
+  margin: 0;
+  font-family: var(--font-reading);
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+.vsq-prompt-meaning {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.45;
+  color: var(--fg);
+}
+
+.vsq-prompt-sub {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--fg-muted);
+}
+
+.vsq-audio-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.vsq-play-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-block-size: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--brand-subtle-strong);
+  background: var(--brand-subtle);
+  color: var(--brand);
+  font-size: 14px;
+  font-weight: 650;
+  transition: background-color 0.15s ease, transform 0.12s var(--ease-out);
+}
+
+.vsq-play-btn:hover {
+  background: var(--brand-subtle-strong);
+}
+
+.vsq-play-btn:active {
+  transform: scale(0.96);
+}
+
+.vsq-play-btn svg {
+  inline-size: 18px;
+  block-size: 18px;
+  flex: none;
+}
+
+/* Spelling Form */
+.vsq-spell-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vsq-input {
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--hairline-strong);
+  background: var(--surface);
+  color: var(--fg);
+  font-family: var(--font-reading);
+  font-size: 17px;
+  font-weight: 550;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.vsq-input:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-subtle);
+}
+
+.vsq-quiz-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Multiple Choice Options */
+.vsq-choices {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+}
+
+.vsq-choice-btn {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  inline-size: 100%;
+  min-block-size: 50px;
+  padding: 11px 14px;
+  border-radius: 13px;
+  border: 1.5px solid var(--hairline);
+  background: var(--surface);
+  color: var(--fg);
+  text-align: left;
+  font-size: 14.5px;
+  line-height: 1.45;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s var(--ease-out);
+}
+
+.vsq-choice-btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--brand);
+}
+
+.vsq-choice-btn:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.vsq-choice-key {
+  flex: none;
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--hairline-strong);
+  color: var(--fg-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.vsq-choice-btn.is-selected {
+  background: var(--brand-subtle);
+  border-color: var(--brand);
+}
+
+.vsq-choice-btn.is-selected .vsq-choice-key {
+  background: var(--brand);
+  border-color: transparent;
+  color: var(--brand-fg);
+}
+
+/* Battle Report */
+.vsq-report-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--hairline);
+}
+
+.vsq-score-block {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.vsq-accuracy-num {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--brand);
+}
+
+.vsq-accuracy-num.is-good {
+  color: var(--ok-fg);
+}
+
+.vsq-accuracy-num.is-warn {
+  color: #c42b1c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .vsq-accuracy-num.is-warn {
+    color: #ff99a4;
+  }
+}
+
+:root[data-theme="dark"] .vsq-accuracy-num.is-warn {
+  color: #ff99a4;
+}
+
+.vsq-kpis {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.vsq-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vsq-kpi-val {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.vsq-kpi-lbl {
+  font-size: 11.5px;
+  color: var(--fg-muted);
+}
+
+.vsq-sync-banner {
+  padding: 10px 13px;
+  border-radius: 11px;
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.vsq-sync-banner.has-wrong {
+  background: var(--brand-subtle);
+  color: var(--brand);
+}
+
+/* Battle Card Inline Preview (for WeChat mobile long-press save) */
+.vsq-card-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 13px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--hairline);
+}
+
+.vsq-card-preview-img {
+  max-inline-size: 100%;
+  inline-size: min(440px, 100%);
+  block-size: auto;
+  border-radius: 10px;
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-card);
+}
+
+.vsq-card-preview-tip {
+  margin: 0;
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+/* Result Breakdown List */
+.vsq-result-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.vsq-result-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+}
+
+.vsq-result-item.is-wrong {
+  background: rgba(209, 52, 56, 0.06);
+  border-color: rgba(209, 52, 56, 0.24);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .vsq-result-item.is-wrong {
+    background: rgba(255, 139, 139, 0.09);
+    border-color: rgba(255, 139, 139, 0.26);
+  }
+}
+
+:root[data-theme="dark"] .vsq-result-item.is-wrong {
+  background: rgba(255, 139, 139, 0.09);
+  border-color: rgba(255, 139, 139, 0.26);
+}
+
+.vsq-result-main {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.vsq-result-word-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.vsq-result-mark {
+  font-size: 13px;
+  font-weight: 700;
+  flex: none;
+}
+
+.vsq-result-mark.is-ok {
+  color: var(--ok-fg);
+}
+
+.vsq-result-mark.is-wrong {
+  color: #c42b1c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .vsq-result-mark.is-wrong {
+    color: #ff99a4;
+  }
+}
+
+:root[data-theme="dark"] .vsq-result-mark.is-wrong {
+  color: #ff99a4;
+}
+
+.vsq-result-word {
+  font-family: var(--font-reading);
+  font-size: 15.5px;
+  font-weight: 650;
+  color: var(--fg);
+}
+
+.vsq-result-meaning {
+  font-size: 13px;
+  color: var(--fg-secondary);
+}
+
+.vsq-result-diff {
+  font-size: 12.5px;
+  color: var(--fg-muted);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vsq-result-wrong-ans {
+  color: #c42b1c;
+  text-decoration: line-through;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .vsq-result-wrong-ans {
+    color: #ff99a4;
+  }
+}
+
+:root[data-theme="dark"] .vsq-result-wrong-ans {
+  color: #ff99a4;
+}
+
+.vsq-result-speak {
+  flex: none;
+  inline-size: 34px;
+  block-size: 34px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  color: var(--brand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vsq-result-speak:hover {
+  background: var(--brand-subtle);
+  border-color: transparent;
+}
+
+.vsq-result-speak svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+.vsq-loading-box {
+  padding: 28px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--fg-secondary);
+  font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .vsq-card {
+    padding: 15px 14px 18px;
+    border-radius: 14px;
+  }
+  .vsq-prompt-word {
+    font-size: 22px;
+  }
+  .vsq-prompt-meaning {
+    font-size: 17px;
+  }
+  .vsq-accuracy-num {
+    font-size: 34px;
+  }
+}
+
+@media print {
+  .vsq-launch-btn,
+  .vsq-panel {
+    display: none !important;
+  }
+}
