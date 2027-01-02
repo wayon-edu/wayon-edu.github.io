@@ -1707,17 +1707,18 @@
 
     @media (hover: hover) and (pointer: fine) {
       .exam-card .card-actions {
-        opacity: 0;
+        opacity: 0.9;
         transition: opacity 0.18s var(--ease-apple);
       }
       .exam-card:hover .card-actions,
       .exam-card:focus-within .card-actions,
+      .exam-card.is-kb-active .card-actions,
       .exam-card:has(.is-copied) .card-actions {
         opacity: 1;
       }
       .controls-panel .embed-only-actions,
       .site-header .hero-actions {
-        opacity: 0;
+        opacity: 0.94;
         transition: opacity 0.16s var(--ease-apple);
       }
       .controls-panel:hover .embed-only-actions,
@@ -1808,8 +1809,8 @@
       font-weight: 500;
       display: inline-flex;
       align-items: center;
-      min-block-size: 32px;
-      padding: 0 4px;
+      min-block-size: max(36px, var(--target-size));
+      padding: 0 6px;
     }
 
     .footer-link:hover {
@@ -2144,11 +2145,13 @@
 
       .search-input,
       .inviter-input,
+      .student-input,
       .dialog-textarea {
         font-size: 16px;
       }
 
-      .inviter-field {
+      .inviter-field,
+      .student-field {
         flex: 1 1 100%;
         min-inline-size: 0;
       }
@@ -2175,6 +2178,11 @@
         padding: 0 6px;
       }
 
+      .footer-link {
+        min-block-size: 44px;
+        padding: 0 8px;
+      }
+
       .input-clear {
         inline-size: 32px;
         block-size: 32px;
@@ -2190,6 +2198,8 @@
       .exam-card,
       .seg-thumb,
       .card-pill-btn,
+      .card-pin-btn,
+      .quick-chip,
       .btn-cta,
       .btn-glass,
       .btn-pill-soft,
@@ -2205,103 +2215,463 @@
     }
   </style>
 <style id="wayon-mocks-fluent2">
-/* Microsoft Word for Mac · Backstage Recents Table & Floating Ribbon */
+/* Microsoft Word for Mac · Backstage Recents Table & Floating Ribbon (Dual-Mode Light/Dark) */
 :root{
   --canvas-light:#EEF2F7;--surface-light:#FFFFFF;--surface-elevated-light:#FFFFFF;
-  --fg-light:#242424;--fg-secondary-light:#5C6675;--fg-tertiary-light:#707A8A;
+  --fg-light:#1F2937;--fg-secondary-light:#525D6D;--fg-tertiary-light:#647082;
   --accent-light:#0F6CBD;--accent-hover-light:#115EA3;--accent-fg-light:#FFFFFF;--accent-subtle-light:#EBF3FC;
   --hairline-light:#DCE2EC;--card-ring-light:#DCE2EC;
+  --canvas-dark:#12161D;--surface-dark:#1B212B;--surface-elevated-dark:#232B38;
+  --fg-dark:#F3F5F8;--fg-secondary-dark:#B2BDCE;--fg-tertiary-dark:#93A0B4;
+  --accent-dark:#66B5FF;--accent-hover-dark:#88C7FF;--accent-fg-dark:#FFFFFF;--accent-subtle-dark:rgba(102,181,255,.16);
+  --hairline-dark:#2E3747;--card-ring-dark:#2E3747;
   --font-sans:"Segoe UI Variable","Segoe UI",-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
   --radius-card:14px;
+
+  --mf-canvas:#EEF2F7;
+  --mf-surface:#FFFFFF;
+  --mf-zebra:#F7F9FC;
+  --mf-hover:#EEF3FA;
+  --mf-input-bg:#F7F9FC;
+  --mf-input-focus:#FFFFFF;
+  --mf-border:#DCE2EC;
+  --mf-divider:#E8EDF4;
+  --mf-fg:#1F2937;
+  --mf-fg-sec:#525D6D;
+  --mf-fg-muted:#647082;
+  --mf-blue:#0F6CBD;
+  --mf-blue-cta:#0F6CBD;
+  --mf-blue-cta-hover:#115EA3;
+  --mf-blue-fg:#FFFFFF;
+  --mf-blue-soft:#EBF3FC;
+  --mf-blue-border:rgba(15,108,189,.26);
+  --mf-struct-bg:rgba(15,108,189,.08);
+  --mf-struct-fg:#0B4F8C;
+  --mf-pill-bg:#F3F6FA;
+  --mf-pill-hover:#E6EEF8;
+  --mf-ok-bg:rgba(16,124,65,.14);
+  --mf-ok-fg:#0E6A37;
+  --mf-ok-border:rgba(16,124,65,.36);
+  --mf-pin-bg:rgba(217,119,6,.12);
+  --mf-pin-fg:#9A4A06;
+  --mf-pin-border:rgba(217,119,6,.32);
+  --mf-shadow:0 2px 6px rgba(15,23,42,.06);
+  --mf-card-shadow:0 2px 6px rgba(15,23,42,.05);
+  --mf-cta-shadow:0 1px 4px rgba(15,108,189,.28);
+
+  --canvas:var(--mf-canvas);
+  --surface:var(--mf-surface);
+  --surface-elevated:var(--mf-surface);
+  --fg:var(--mf-fg);
+  --fg-secondary:var(--mf-fg-sec);
+  --fg-tertiary:var(--mf-fg-muted);
+  --accent:var(--mf-blue);
+  --accent-hover:var(--mf-blue-cta-hover);
+  --accent-fg:var(--mf-blue-fg);
+  --accent-subtle:var(--mf-blue-soft);
+  --hairline:var(--mf-border);
+  --card-ring:var(--mf-border);
+  --ok-bg:var(--mf-ok-bg);
+  --ok-fg:var(--mf-ok-fg);
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --mf-canvas:#12161D;
+    --mf-surface:#1B212B;
+    --mf-zebra:#161C25;
+    --mf-hover:#242E3E;
+    --mf-input-bg:#151A22;
+    --mf-input-focus:#1F2734;
+    --mf-border:#2E3747;
+    --mf-divider:#27303F;
+    --mf-fg:#F3F5F8;
+    --mf-fg-sec:#B2BDCE;
+    --mf-fg-muted:#93A0B4;
+    --mf-blue:#66B5FF;
+    --mf-blue-cta:#1968B8;
+    --mf-blue-cta-hover:#2278CE;
+    --mf-blue-fg:#FFFFFF;
+    --mf-blue-soft:rgba(102,181,255,.16);
+    --mf-blue-border:rgba(102,181,255,.36);
+    --mf-struct-bg:rgba(102,181,255,.14);
+    --mf-struct-fg:#99CEFF;
+    --mf-pill-bg:#232B38;
+    --mf-pill-hover:#2D3748;
+    --mf-ok-bg:rgba(52,211,153,.18);
+    --mf-ok-fg:#6EE7B7;
+    --mf-ok-border:rgba(52,211,153,.42);
+    --mf-pin-bg:rgba(251,191,36,.16);
+    --mf-pin-fg:#FCD34D;
+    --mf-pin-border:rgba(251,191,36,.38);
+    --mf-shadow:0 2px 10px rgba(0,0,0,.38);
+    --mf-card-shadow:0 4px 14px rgba(0,0,0,.34);
+    --mf-cta-shadow:0 1px 6px rgba(0,0,0,.38);
+    --canvas:var(--mf-canvas);
+    --surface:var(--mf-surface);
+    --surface-elevated:#232B38;
+    --fg:var(--mf-fg);
+    --fg-secondary:var(--mf-fg-sec);
+    --fg-tertiary:var(--mf-fg-muted);
+    --accent:var(--mf-blue);
+    --accent-hover:#88C7FF;
+    --accent-fg:#FFFFFF;
+    --accent-subtle:var(--mf-blue-soft);
+    --hairline:var(--mf-border);
+    --card-ring:var(--mf-border);
+    --ok-bg:var(--mf-ok-bg);
+    --ok-fg:var(--mf-ok-fg);
+  }
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --mf-canvas:#EEF2F7;
+  --mf-surface:#FFFFFF;
+  --mf-zebra:#F7F9FC;
+  --mf-hover:#EEF3FA;
+  --mf-input-bg:#F7F9FC;
+  --mf-input-focus:#FFFFFF;
+  --mf-border:#DCE2EC;
+  --mf-divider:#E8EDF4;
+  --mf-fg:#1F2937;
+  --mf-fg-sec:#525D6D;
+  --mf-fg-muted:#647082;
+  --mf-blue:#0F6CBD;
+  --mf-blue-cta:#0F6CBD;
+  --mf-blue-cta-hover:#115EA3;
+  --mf-blue-fg:#FFFFFF;
+  --mf-blue-soft:#EBF3FC;
+  --mf-blue-border:rgba(15,108,189,.26);
+  --mf-struct-bg:rgba(15,108,189,.08);
+  --mf-struct-fg:#0B4F8C;
+  --mf-pill-bg:#F3F6FA;
+  --mf-pill-hover:#E6EEF8;
+  --mf-ok-bg:rgba(16,124,65,.14);
+  --mf-ok-fg:#0E6A37;
+  --mf-ok-border:rgba(16,124,65,.36);
+  --mf-pin-bg:rgba(217,119,6,.12);
+  --mf-pin-fg:#9A4A06;
+  --mf-pin-border:rgba(217,119,6,.32);
+  --mf-shadow:0 2px 6px rgba(15,23,42,.06);
+  --mf-card-shadow:0 2px 6px rgba(15,23,42,.05);
+  --mf-cta-shadow:0 1px 4px rgba(15,108,189,.28);
+  --canvas:var(--mf-canvas);
+  --surface:var(--mf-surface);
+  --surface-elevated:var(--mf-surface);
+  --fg:var(--mf-fg);
+  --fg-secondary:var(--mf-fg-sec);
+  --fg-tertiary:var(--mf-fg-muted);
+  --accent:var(--mf-blue);
+  --accent-hover:var(--mf-blue-cta-hover);
+  --accent-fg:var(--mf-blue-fg);
+  --accent-subtle:var(--mf-blue-soft);
+  --hairline:var(--mf-border);
+  --card-ring:var(--mf-border);
+  --ok-bg:var(--mf-ok-bg);
+  --ok-fg:var(--mf-ok-fg);
 }
 :root[data-theme="dark"]{
-  --canvas-dark:#14181F;--surface-dark:#1E242E;--surface-elevated-dark:#252C38;
-  --accent-dark:#4AA3F0;--accent-hover-dark:#6CB8F6;--accent-fg-dark:#0D1117;--accent-subtle-dark:rgba(74,163,240,.16);
-  --hairline-dark:#2E3645;--card-ring-dark:#2E3645;
+  color-scheme:dark;
+  --mf-canvas:#12161D;
+  --mf-surface:#1B212B;
+  --mf-zebra:#161C25;
+  --mf-hover:#242E3E;
+  --mf-input-bg:#151A22;
+  --mf-input-focus:#1F2734;
+  --mf-border:#2E3747;
+  --mf-divider:#27303F;
+  --mf-fg:#F3F5F8;
+  --mf-fg-sec:#B2BDCE;
+  --mf-fg-muted:#93A0B4;
+  --mf-blue:#66B5FF;
+  --mf-blue-cta:#1968B8;
+  --mf-blue-cta-hover:#2278CE;
+  --mf-blue-fg:#FFFFFF;
+  --mf-blue-soft:rgba(102,181,255,.16);
+  --mf-blue-border:rgba(102,181,255,.36);
+  --mf-struct-bg:rgba(102,181,255,.14);
+  --mf-struct-fg:#99CEFF;
+  --mf-pill-bg:#232B38;
+  --mf-pill-hover:#2D3748;
+  --mf-ok-bg:rgba(52,211,153,.18);
+  --mf-ok-fg:#6EE7B7;
+  --mf-ok-border:rgba(52,211,153,.42);
+  --mf-pin-bg:rgba(251,191,36,.16);
+  --mf-pin-fg:#FCD34D;
+  --mf-pin-border:rgba(251,191,36,.38);
+  --mf-shadow:0 2px 10px rgba(0,0,0,.38);
+  --mf-card-shadow:0 4px 14px rgba(0,0,0,.34);
+  --mf-cta-shadow:0 1px 6px rgba(0,0,0,.38);
+  --canvas:var(--mf-canvas);
+  --surface:var(--mf-surface);
+  --surface-elevated:#232B38;
+  --fg:var(--mf-fg);
+  --fg-secondary:var(--mf-fg-sec);
+  --fg-tertiary:var(--mf-fg-muted);
+  --accent:var(--mf-blue);
+  --accent-hover:#88C7FF;
+  --accent-fg:#FFFFFF;
+  --accent-subtle:var(--mf-blue-soft);
+  --hairline:var(--mf-border);
+  --card-ring:var(--mf-border);
+  --ok-bg:var(--mf-ok-bg);
+  --ok-fg:var(--mf-ok-fg);
 }
-body{background:var(--canvas)!important;color:var(--fg)!important;font-family:var(--font-sans)!important}
+body{background-color:var(--mf-canvas);color:var(--mf-fg);font-family:var(--font-sans)}
+html[data-embed="1"] body{background:transparent;background-image:none}
+
 /* Word Backstage Header */
 .site-header{
-  background:var(--surface)!important;border-bottom:1px solid #DCE2EC!important;
-  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  background:var(--mf-surface);border-bottom:1px solid var(--mf-border);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
 }
-.brand-mark{background:#EBF3FC!important;color:#0F6CBD!important;border-radius:10px!important}
-.hero-count-pill{background:#EBF3FC!important;color:#0F6CBD!important;border:1px solid rgba(15,108,189,.18)!important;border-radius:999px!important}
+.brand-mark{
+  background:var(--mf-blue-soft);color:var(--mf-blue);
+  border-radius:10px;padding:4px 7px;
+}
+.hero-count-pill{
+  background:var(--mf-blue-soft);color:var(--mf-blue);
+  border:1px solid var(--mf-blue-border);border-radius:999px;
+}
 .btn-cta{
-  background:#0F6CBD!important;color:#FFFFFF!important;border-radius:999px!important;
-  box-shadow:0 1px 4px rgba(15,108,189,.28)!important;transition:background-color .14s ease,transform .1s ease!important;
+  background:var(--mf-blue-cta);color:var(--mf-blue-fg);border-radius:999px;
+  box-shadow:var(--mf-cta-shadow);
+  transition:background-color .14s ease,color .14s ease,transform .1s ease;
 }
-.btn-cta:hover{background:#115EA3!important}
-.btn-cta:active{transform:scale(.98)!important}
+@media(hover:hover){.btn-cta:not(.is-copied):hover{background:var(--mf-blue-cta-hover);color:var(--mf-blue-fg)}}
+.btn-cta:active{transform:scale(.98)}
 .btn-glass,.apple-link{
-  border-radius:999px!important;border:1px solid #DCE2EC!important;background:#FFFFFF!important;color:#242424!important;
+  border-radius:999px;border:1px solid var(--mf-border);
+  background:var(--mf-pill-bg);color:var(--mf-fg);
+  backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;
 }
-.btn-glass:hover,.apple-link:hover{background:#EBF3FC!important;border-color:rgba(15,108,189,.35)!important;color:#0F6CBD!important}
-/* Floating White Ribbon Filter Bar */
+@media(hover:hover){
+  .btn-glass:not(.is-copied):hover,.apple-link:not(.is-copied):hover{
+    background:var(--mf-blue-soft);border-color:var(--mf-blue-border);color:var(--mf-blue);text-decoration:none;
+  }
+}
+.card-links .apple-link{
+  border-radius:8px;padding:0 10px;min-block-size:max(34px,var(--target-size));
+  background:var(--mf-pill-bg);color:var(--mf-fg-sec);border:1px solid var(--mf-border);
+  font-size:12.5px;
+}
+@media(hover:hover){
+  .card-links .apple-link:not(.is-copied):hover{
+    background:var(--mf-blue-soft);border-color:var(--mf-blue-border);color:var(--mf-blue);text-decoration:none;
+  }
+}
+/* Explicit copied feedback states never overridden */
+.btn-cta.is-copied,.btn-cta.is-copied:hover,
+.btn-glass.is-copied,.btn-glass.is-copied:hover,
+.apple-link.is-copied,.apple-link.is-copied:hover,
+.card-links .apple-link.is-copied,.card-links .apple-link.is-copied:hover,
+.exam-card .card-pill-btn.is-copied,.exam-card .card-pill-btn.is-copied:hover,
+.quick-chip.is-copied,.quick-chip.is-copied:hover{
+  background:var(--mf-ok-bg);color:var(--mf-ok-fg);border-color:var(--mf-ok-border);box-shadow:none;text-decoration:none;
+}
+
+/* Floating Ribbon Filter Bar */
 .controls-panel{
-  background:var(--surface)!important;border-radius:16px!important;
-  border:1px solid #DCE2EC!important;padding:12px 16px!important;
-  box-shadow:0 2px 6px rgba(15,23,42,.06)!important;
+  background:var(--mf-surface);border-radius:16px;
+  border:1px solid var(--mf-border);padding:12px 16px;
+  box-shadow:var(--mf-shadow);
 }
-.utility-row{gap:10px!important;padding-bottom:10px!important;border-bottom:1px solid #E8EDF4!important}
-.search-field{background:#F7F9FC!important;border:1px solid #DCE2EC!important;border-radius:10px!important}
-.inviter-field{background:#F7F9FC!important;border:1px solid #DCE2EC!important;border-radius:10px!important;padding-left:10px!important}
-/* Word Underline Tabs for group-bar & Word Blue pill for cat-strip */
+html:not([data-embed="1"]) .controls-panel{background:var(--mf-surface)}
+.utility-row{gap:10px;padding-bottom:10px;border-bottom:1px solid var(--mf-divider)}
+
+/* Single-frame crisp search, inviter & student inputs */
+.search-field{
+  background:var(--mf-input-bg);border:1px solid var(--mf-border);border-radius:10px;
+  transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+.search-field:focus-within{
+  background:var(--mf-input-focus);border-color:var(--mf-blue);
+  box-shadow:0 0 0 3px var(--mf-blue-soft);
+}
+.search-icon{z-index:2;color:var(--mf-fg-muted)}
+.search-input,
+html[data-embed="1"] .search-input{
+  border-radius:10px;background:transparent;color:var(--mf-fg);
+  backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;
+}
+.search-input:focus,.search-input:focus-visible{background:transparent;box-shadow:none;outline:none}
+.search-input::placeholder,.inviter-input::placeholder,.student-input::placeholder{color:var(--mf-fg-muted)}
+.inviter-field,.student-field,
+html[data-embed="1"] .inviter-field,
+html[data-embed="1"] .student-field{
+  position:relative;display:flex;align-items:center;
+  flex:0 1 200px;min-inline-size:158px;
+  background:var(--mf-input-bg);border:1px solid var(--mf-border);border-radius:10px;
+  padding-left:11px;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;
+  transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+.student-field{flex:0 1 196px;min-inline-size:156px}
+.inviter-field:focus-within,.student-field:focus-within{
+  background:var(--mf-input-focus);border-color:var(--mf-blue);
+  box-shadow:0 0 0 3px var(--mf-blue-soft);
+}
+.inviter-label{color:var(--mf-fg-muted)}
+.inviter-input,.student-input{
+  flex:1 1 auto;min-inline-size:0;min-block-size:max(38px,var(--target-size));
+  border:0;background:transparent;color:var(--mf-fg);
+  font-family:inherit;font-size:13.5px;padding:6px 32px 6px 2px;outline:none;
+}
+.student-input:focus-visible{outline:none}
+.input-clear{z-index:2;background:var(--mf-pill-hover);color:var(--mf-fg-sec)}
+.input-clear:hover{background:var(--mf-blue-soft);color:var(--mf-blue)}
+
+/* Word Underline Tabs for group-bar & Blue pill for cat-strip */
 .group-bar{
-  background:transparent!important;box-shadow:none!important;border-radius:0!important;
-  padding:0!important;border-bottom:1px solid #DCE2EC!important;gap:4px!important;
+  background:transparent;box-shadow:none;border-radius:0;
+  padding:0;border-bottom:1px solid var(--mf-border);gap:4px;
 }
+.group-bar .seg-thumb{display:none!important}
 .group-bar button,.group-tab{
-  border-radius:6px 6px 0 0!important;background:transparent!important;box-shadow:none!important;
-  border-bottom:2.5px solid transparent!important;color:#5C6675!important;font-weight:500!important;
+  border-radius:6px 6px 0 0;background:transparent;box-shadow:none;
+  border-bottom:2.5px solid transparent;color:var(--mf-fg-sec);font-weight:500;
 }
+.group-bar:not(.is-thumb-placed) .pill-group[aria-pressed="true"]{background:transparent;box-shadow:none}
+@media(hover:hover){.group-bar button:hover{color:var(--mf-fg);background:var(--mf-hover)}}
 .group-bar button[aria-pressed="true"],.group-bar button.is-active,.group-bar .active{
-  color:#0F6CBD!important;font-weight:650!important;border-bottom-color:#0F6CBD!important;background:transparent!important;
+  color:var(--mf-blue);font-weight:650;border-bottom-color:var(--mf-blue);background:transparent;
 }
-.cat-strip button[aria-pressed="true"],.cat-strip button.is-active,.cat-strip .active{
-  background:#0F6CBD!important;color:#FFFFFF!important;border-color:#0F6CBD!important;font-weight:600!important;
+.group-bar .pill-count{color:var(--mf-fg-muted)}
+.group-bar button[aria-pressed="true"] .pill-count{color:var(--mf-blue)}
+
+/* Category strip with mobile right-edge fade hint */
+.cat-strip-nav{position:relative}
+.cat-strip-nav::after{
+  content:"";position:absolute;top:0;right:0;bottom:0;width:36px;pointer-events:none;
+  background:linear-gradient(90deg,transparent 0%,var(--mf-surface) 88%);
+  opacity:0;transition:opacity .16s ease;
 }
+.cat-strip-nav.has-overflow:not(.is-scrolled-end)::after{opacity:1}
+.pill-cat{
+  background:var(--mf-pill-bg);color:var(--mf-fg-sec);
+  border:1px solid var(--mf-border);box-shadow:none;
+}
+@media(hover:hover){.pill-cat:hover{background:var(--mf-pill-hover);color:var(--mf-fg);border-color:var(--mf-blue-border)}}
+.pill-cat .pill-count{color:var(--mf-fg-muted)}
+.cat-strip button[aria-pressed="true"],.cat-strip button.is-active,.cat-strip .active,.pill-cat.on{
+  background:var(--mf-blue-cta);color:var(--mf-blue-fg);border-color:var(--mf-blue-cta);font-weight:600;box-shadow:none;
+}
+.cat-strip button[aria-pressed="true"] .pill-count,
+.cat-strip button.is-active .pill-count,
+.cat-strip .active .pill-count,
+.pill-cat.on .pill-count{
+  color:var(--mf-blue-fg);opacity:.88;
+}
+
+/* Recent & Pinned Quick Strip */
+.quick-strip{
+  display:flex;align-items:center;gap:8px;flex-wrap:nowrap;
+  padding-top:8px;border-top:1px dashed var(--mf-divider);min-inline-size:0;
+}
+.quick-strip[hidden]{display:none}
+.quick-strip-label{
+  flex:0 0 auto;font-size:12px;font-weight:600;color:var(--mf-fg-muted);white-space:nowrap;
+}
+.quick-strip-list{
+  display:flex;align-items:center;gap:6px;flex:1 1 auto;min-inline-size:0;
+  overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:1px 0;
+}
+.quick-strip-list::-webkit-scrollbar{display:none}
+.quick-chip{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;
+  min-block-size:max(30px,calc(var(--target-size) - 4px));padding:0 11px;
+  border-radius:999px;border:1px solid var(--mf-border);
+  background:var(--mf-pill-bg);color:var(--mf-fg);
+  font-family:inherit;font-size:12.5px;font-weight:500;line-height:1;
+  cursor:pointer;white-space:nowrap;touch-action:manipulation;
+  transition:background-color .14s ease,border-color .14s ease,color .14s ease,transform .12s ease;
+}
+.quick-chip.is-pinned{background:var(--mf-pin-bg);border-color:var(--mf-pin-border);color:var(--mf-pin-fg)}
+.quick-chip-star{font-size:11.5px;line-height:1}
+@media(hover:hover){
+  .quick-chip:not(.is-copied):hover{background:var(--mf-blue-soft);border-color:var(--mf-blue-border);color:var(--mf-blue)}
+}
+.quick-chip:active{transform:scale(.97)}
+.quick-clear-btn{
+  flex:0 0 auto;border:0;background:transparent;color:var(--mf-fg-muted);
+  font-family:inherit;font-size:12px;padding:4px 6px;border-radius:6px;cursor:pointer;white-space:nowrap;
+}
+@media(hover:hover){.quick-clear-btn:hover{color:var(--mf-fg);background:var(--mf-pill-hover)}}
+
+/* Status chips & keyboard hint */
+.status-chip-toggle{
+  border:1px solid var(--mf-blue-border);background:var(--mf-blue-soft);color:var(--mf-blue);
+  cursor:pointer;font-family:inherit;min-block-size:26px;padding:2px 10px;
+  transition:background-color .14s ease,border-color .14s ease;
+}
+@media(hover:hover){.status-chip-toggle:hover{filter:brightness(.96)}}
+.kb-hint{font-size:11.5px;color:var(--mf-fg-muted);white-space:nowrap}
+@media(max-width:860px),(pointer:coarse){.kb-hint{display:none}}
+
 /* Zebra-striped Word Backstage Recents Rows */
 .exam-grid{
-  display:flex!important;flex-direction:column!important;gap:0!important;
-  border-radius:14px!important;overflow:hidden!important;border:1px solid #DCE2EC!important;
-  background:var(--surface)!important;box-shadow:0 2px 6px rgba(15,23,42,.05)!important;
+  display:flex;flex-direction:column;gap:0;
+  border-radius:14px;overflow:hidden;border:1px solid var(--mf-border);
+  background:var(--mf-surface);box-shadow:var(--mf-card-shadow);
 }
 .exam-card{
-  display:grid!important;grid-template-columns:minmax(0,1.6fr) minmax(160px,1fr) auto!important;
-  align-items:center!important;gap:12px 18px!important;padding:12px 18px!important;
-  border-radius:0!important;border:0!important;border-bottom:1px solid #E8EDF4!important;
-  border-left:3px solid transparent!important;box-shadow:none!important;
-  background:#FFFFFF!important;transition:background-color .12s ease,border-left-color .12s ease!important;
+  display:grid;grid-template-columns:minmax(0,1.6fr) minmax(160px,1fr) auto;
+  align-items:center;gap:12px 18px;padding:12px 18px;
+  border-radius:0;border:0;border-bottom:1px solid var(--mf-divider);
+  border-left:3px solid transparent;box-shadow:none;
+  background:var(--mf-surface);
+  transition:background-color .12s ease,border-left-color .12s ease;
 }
-.exam-card:nth-child(even){background:#F7F9FC!important}
-.exam-card:last-child{border-bottom:0!important}
-.exam-card:hover{background:#EEF3FA!important;border-left-color:#0F6CBD!important;transform:none!important}
-.exam-card .card-head{margin:0!important;gap:3px!important}
-.exam-card .card-title{font-size:14.5px!important;font-weight:600!important;color:var(--fg)!important}
-.exam-card .cat-label{color:#0F6CBD!important;font-weight:600!important}
-.exam-card .struct-list{margin:0!important;padding:0!important;display:flex!important;flex-wrap:wrap!important;gap:4px!important;list-style:none!important}
+html[data-embed="1"] .exam-card{padding:12px 16px;border-radius:0;border:0;border-bottom:1px solid var(--mf-divider);border-left:3px solid transparent;box-shadow:none}
+.exam-card:nth-child(even){background:var(--mf-zebra)}
+.exam-card:last-child,html[data-embed="1"] .exam-card:last-child{border-bottom:0}
+.exam-card:hover,.exam-card.is-kb-active,
+html[data-embed="1"] .exam-card:hover,html[data-embed="1"] .exam-card.is-kb-active{background:var(--mf-hover);border-left-color:var(--mf-blue);box-shadow:none;transform:none}
+.exam-card.is-kb-active,html[data-embed="1"] .exam-card.is-kb-active{box-shadow:inset 0 0 0 1px var(--mf-blue-border)}
+.exam-card .card-head{margin:0;gap:3px}
+.exam-card .card-title{font-size:14.5px;font-weight:600;color:var(--mf-fg)}
+.exam-card .cat-label{color:var(--mf-blue);font-weight:600}
+.exam-card .struct-list{margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px;list-style:none}
 .exam-card .struct-item{
-  background:rgba(15,108,189,.08)!important;color:#0B4F8C!important;
-  border-radius:6px!important;padding:2px 7px!important;font-size:11.5px!important;
+  background:var(--mf-struct-bg);color:var(--mf-struct-fg);
+  border-radius:6px;padding:2px 7px;font-size:11.5px;font-weight:500;
 }
-.exam-card .card-actions{margin:0!important;padding:0!important;border:0!important;display:flex!important;gap:6px!important;justify-content:flex-end!important}
+.exam-card .struct-item:not(:last-child)::after{content:none!important;display:none!important}
+.exam-card .card-actions{margin:0;padding:0;border:0;display:flex;align-items:center;gap:6px;justify-content:flex-end}
 .exam-card .card-pill-btn{
-  border-radius:8px!important;border:1px solid #DCE2EC!important;background:#FFFFFF!important;
-  color:#0F6CBD!important;font-weight:600!important;font-size:12.5px!important;padding:6px 11px!important;
-  transition:background-color .12s ease,color .12s ease,transform .1s ease!important;
+  border-radius:8px;border:1px solid var(--mf-border);background:var(--mf-pill-bg);
+  color:var(--mf-blue);font-weight:600;font-size:12.5px;padding:6px 12px;
+  min-block-size:max(34px,var(--target-size));
+  transition:background-color .12s ease,color .12s ease,border-color .12s ease,transform .1s ease;
 }
-.exam-card .card-pill-btn:hover{background:#0F6CBD!important;color:#FFFFFF!important;border-color:#0F6CBD!important}
-.exam-card .card-pill-btn:active{transform:scale(.98)!important}
+@media(hover:hover){
+  .exam-card .card-pill-btn:not(.is-copied):hover{
+    background:var(--mf-blue-cta);color:var(--mf-blue-fg);border-color:var(--mf-blue-cta);
+  }
+}
+.exam-card .card-pill-btn:active{transform:scale(.98)}
+.card-pin-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  inline-size:max(32px,var(--target-size));block-size:max(32px,var(--target-size));
+  padding:0;border-radius:8px;border:1px solid var(--mf-border);
+  background:var(--mf-pill-bg);color:var(--mf-fg-muted);
+  font-size:14px;line-height:1;cursor:pointer;flex:none;touch-action:manipulation;
+  transition:background-color .14s ease,color .14s ease,border-color .14s ease,transform .12s ease;
+}
+@media(hover:hover){
+  .card-pin-btn:hover{background:var(--mf-pin-bg);border-color:var(--mf-pin-border);color:var(--mf-pin-fg)}
+}
+.card-pin-btn[aria-pressed="true"]{background:var(--mf-pin-bg);border-color:var(--mf-pin-border);color:var(--mf-pin-fg)}
+.card-pin-btn:active{transform:scale(.94)}
+.empty-state{background:var(--mf-surface);border:0;box-shadow:none}
 @media(max-width:860px){
-  .exam-card{grid-template-columns:1fr!important;gap:8px!important;padding:12px 14px!important}
-  .exam-card .card-actions{justify-content:flex-start!important}
+  .exam-card,html[data-embed="1"] .exam-card{grid-template-columns:1fr;gap:8px;padding:12px 14px}
+  .exam-card .card-actions{justify-content:flex-start}
+  .cat-strip{padding-right:28px}
 }
-:root[data-theme="dark"] .exam-card{background:#1E242E!important;border-bottom-color:#2E3645!important}
-:root[data-theme="dark"] .exam-card:nth-child(even){background:#19202A!important}
-:root[data-theme="dark"] .exam-card:hover{background:#253042!important;border-left-color:#4AA3F0!important}
-:root[data-theme="dark"] .controls-panel,:root[data-theme="dark"] .exam-grid,:root[data-theme="dark"] .site-header{border-color:#2E3645!important}
-:root[data-theme="dark"] .btn-glass,:root[data-theme="dark"] .apple-link{background:#252C38!important;border-color:#2E3645!important;color:#F3F4F6!important}
+@media(max-width:599px){
+  .controls-panel{padding:10px 12px}
+  .quick-chip{min-block-size:40px}
+}
 </style>
 </head>
 <body>
@@ -2365,6 +2735,12 @@ body{background:var(--canvas)!important;color:var(--fg)!important;font-family:va
           <button type="button" id="inviter-clear" class="input-clear" aria-label="清空邀请人" hidden>✕</button>
         </div>
 
+        <div class="student-field">
+          <label for="student-input" class="inviter-label">发给</label>
+          <input id="student-input" class="student-input" type="text" autocomplete="off" maxlength="20" placeholder="学生称呼（不保存）">
+          <button type="button" id="student-clear" class="input-clear" aria-label="清空学生称呼" hidden>✕</button>
+        </div>
+
         <div class="embed-only-actions">
           <button type="button" class="btn-glass" id="btn-sync-embed" data-sync-btn="1" title="同步最新" aria-label="同步最新">
             <svg class="icon-svg icon-spin" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2385,17 +2761,25 @@ body{background:var(--canvas)!important;color:var(--fg)!important;font-family:va
 
       <div class="filter-rows">
         <nav class="group-bar" id="group-bar" aria-label="模考大类"></nav>
-        <nav class="cat-strip-nav" aria-label="模考科目">
+        <nav class="cat-strip-nav" id="cat-strip-nav" aria-label="模考科目">
           <div class="cat-strip" id="cat-strip"></div>
         </nav>
+      </div>
+
+      <div class="quick-strip" id="quick-strip" aria-label="常用与最近使用" hidden>
+        <span class="quick-strip-label" id="quick-strip-label">常用 / 最近</span>
+        <div class="quick-strip-list" id="quick-strip-list"></div>
+        <button type="button" class="quick-clear-btn" id="quick-clear-btn" hidden>清空最近</button>
       </div>
 
       <div class="status-row">
         <div class="status-left">
           <span class="result-count" id="result-count">共 55 套模考</span>
           <button type="button" class="reset-link" id="btn-reset-filters" hidden>重置筛选</button>
+          <span class="kb-hint" id="kb-hint" aria-hidden="true">/ 搜索 · ↑↓ 选卷 · Enter 复制</span>
         </div>
         <div class="status-right">
+          <button type="button" class="status-chip status-chip-toggle" id="student-chip" title="点击切换复制后是否自动清空学生称呼" hidden></button>
           <span class="status-chip" id="inviter-chip" hidden></span>
           <span class="status-chip" id="sync-chip" data-tone="idle">
             <span class="status-dot" aria-hidden="true"></span>
@@ -2512,6 +2896,10 @@ body{background:var(--canvas)!important;color:var(--fg)!important;font-family:va
       const SNAPSHOT_BUILT_AT = Date.parse('2026-11-19T02:00:00Z');
       const STORAGE_SYNC_KEY = 'wayon-mock-exams-catalog-v1';
       const STORAGE_INVITER_KEY = 'wayon-mock-exams-inviter-v1';
+      const STORAGE_RECENT_KEY = 'wayon-mock-exams-recent-v1';
+      const STORAGE_PINNED_KEY = 'wayon-mock-exams-pinned-v1';
+      const STORAGE_AUTOCLEAR_KEY = 'wayon-mock-exams-autoclear-student-v1';
+      const MAX_RECENT_EXAMS = 5;
       const GROUP_ORDER = ['语言类', '升学类', '能力测试'];
       const CATEGORY_ORDER = [21, 9, 16, 17, 11, 13, 15, 12, 14, 100, 0];
       const CATEGORY_GROUP_MAP = {
@@ -2542,12 +2930,19 @@ body{background:var(--canvas)!important;color:var(--fg)!important;font-family:va
       const searchClear = $('search-clear');
       const inviterInput = $('inviter-input');
       const inviterClear = $('inviter-clear');
+      const studentInput = $('student-input');
+      const studentClear = $('student-clear');
       const groupBar = $('group-bar');
+      const catStripNav = $('cat-strip-nav');
       const catStrip = $('cat-strip');
+      const quickStrip = $('quick-strip');
+      const quickStripList = $('quick-strip-list');
+      const quickClearBtn = $('quick-clear-btn');
       const examGrid = $('exam-grid');
       const resultCountEl = $('result-count');
       const resetBtn = $('btn-reset-filters');
       const heroTotalBadge = $('hero-total-badge');
+      const studentChip = $('student-chip');
       const inviterChip = $('inviter-chip');
       const syncChip = $('sync-chip');
       const syncChipText = $('sync-chip-text');
@@ -2589,7 +2984,12 @@ body{background:var(--canvas)!important;color:var(--fg)!important;font-family:va
         group: '全部',
         category: '',
         query: '',
-        inviter: ''
+        inviter: '',
+        student: '',
+        autoClearStudent: true,
+        recentUrls: [],
+        pinnedUrls: [],
+        kbIndex: -1
       };
 
       let announceTimer = null;
@@ -2603,6 +3003,8 @@ body{background:var(--canvas)!important;color:var(--fg)!important;font-family:va
       let groupBarButtons = [];
       let activeGroupBtn = null;
       let lastGroupSig = '';
+      let renderedCards = [];
+      let renderedExams = [];
       let supportsDisplayTransition;
       const buttonFeedbackTimers = new WeakMap();
 
@@ -2779,11 +3181,21 @@ body{background:var(--canvas)!important;color:var(--fg)!important;font-family:va
         return ET_URL_PREFIX + encodeURIComponent(toBase64AsciiSafe(payload));
       }
 
-      function buildInvitationText(exam, url, inviterName) {
+      function buildInvitationText(exam, url, inviterName, studentName) {
         const cleanInviter = String(inviterName || '').trim();
+        const cleanStudent = String(studentName || '').trim();
         const mins = Number(exam.suggesttimeMinutes) || 0;
         const durationLine = '「' + exam.title + '」预计作答时长：' + mins + ' 分钟';
         const tipLine = '请复制链接在电脑端浏览器完成测试';
+        if (cleanStudent) {
+          const greeting = cleanStudent.endsWith('同学')
+            ? cleanStudent + '你好，'
+            : cleanStudent + ' 同学你好，';
+          const inviteLine = cleanInviter
+            ? greeting + cleanInviter + ' 邀请你参加' + ORG_NAME + '模考测试'
+            : greeting + ORG_NAME + '邀请你参加模考测试';
+          return [inviteLine, url, durationLine, tipLine].join('\n');
+        }
         if (cleanInviter) {
           return [url, ORG_NAME, cleanInviter + ' 邀请你参加模考测试', durationLine, tipLine].join('\n');
         }
@@ -3286,6 +3698,17 @@ body{background:var(--canvas)!important;color:var(--fg)!important;font-family:va
         const total = state.exams.length;
         if (heroTotalBadge) heroTotalBadge.textContent = total + ' 套模考';
 
+        const cleanStudent = state.student.trim();
+        if (studentChip) {
+          if (cleanStudent) {
+            studentChip.hidden = false;
+            studentChip.textContent = '发给：' + cleanStudent + (state.autoClearStudent ? ' · 复制后清空' : ' · 保留称呼');
+          } else {
+            studentChip.hidden = true;
+            studentChip.textContent = '';
+          }
+        }
+
         const cleanInviter = state.inviter.trim();
         if (cleanInviter) {
           inviterChip.hidden = false;
@@ -3301,6 +3724,184 @@ body{background:var(--canvas)!important;color:var(--fg)!important;font-family:va
         } else {
           syncChip.dataset.tone = 'idle';
           syncChipText.textContent = '内嵌快照 · ' + total + ' 套';
+        }
+      }
+
+      function readUrlListStorage(key, maxLen) {
+        const raw = readStorage(key);
+        if (!raw) return [];
+        try {
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          const out = [];
+          for (let i = 0; i < parsed.length; i++) {
+            const url = parsed[i];
+            if (isValidRelativeExamUrl(url) && !out.includes(url)) {
+              out.push(url);
+              if (maxLen && out.length >= maxLen) break;
+            }
+          }
+          return out;
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveUrlListStorage(key, list) {
+        if (!Array.isArray(list) || list.length === 0) writeStorage(key, null);
+        else writeStorage(key, JSON.stringify(list));
+      }
+
+      function recordRecentExam(exam, deferQuickRender) {
+        if (!exam || !isValidRelativeExamUrl(exam.relativeExamUrl)) return;
+        const url = exam.relativeExamUrl;
+        state.recentUrls = [url].concat(state.recentUrls.filter((u) => u !== url)).slice(0, MAX_RECENT_EXAMS);
+        saveUrlListStorage(STORAGE_RECENT_KEY, state.recentUrls);
+        if (!deferQuickRender) {
+          renderQuickStrip();
+        }
+      }
+
+      function togglePinExam(exam) {
+        if (!exam || !isValidRelativeExamUrl(exam.relativeExamUrl)) return false;
+        const url = exam.relativeExamUrl;
+        const idx = state.pinnedUrls.indexOf(url);
+        let pinned;
+        if (idx >= 0) {
+          state.pinnedUrls.splice(idx, 1);
+          pinned = false;
+        } else {
+          state.pinnedUrls = [url].concat(state.pinnedUrls).slice(0, 8);
+          pinned = true;
+        }
+        saveUrlListStorage(STORAGE_PINNED_KEY, state.pinnedUrls);
+        renderQuickStrip();
+        showToast((pinned ? '已置顶常用 · ' : '已取消置顶 · ') + exam.title, 'info');
+        return pinned;
+      }
+
+      function syncCatStripFade() {
+        if (!catStripNav || !catStrip) return;
+        const scrollW = Number(catStrip.scrollWidth) || 0;
+        const clientW = Number(catStrip.clientWidth) || 0;
+        const scrollL = Number(catStrip.scrollLeft) || 0;
+        const hasOverflow = scrollW > clientW + 4;
+        const atEnd = !hasOverflow || (scrollL + clientW >= scrollW - 4);
+        catStripNav.classList.toggle('has-overflow', hasOverflow);
+        catStripNav.classList.toggle('is-scrolled-end', atEnd);
+      }
+
+      async function copyExamInvitation(exam, triggerBtn, origLabel, fromQuickStrip) {
+        const url = buildEtUrl(exam);
+        const sentTo = state.student.trim();
+        const text = buildInvitationText(exam, url, state.inviter, sentTo);
+        const ok = await copyTextWithFallback(text, '复制模考发送文案：' + exam.title);
+        if (!ok) return false;
+        recordRecentExam(exam, Boolean(fromQuickStrip));
+        if (triggerBtn) {
+          flashAnimatedCheckFeedback(triggerBtn, '已复制', origLabel);
+        }
+        if (fromQuickStrip) {
+          window.setTimeout(() => renderQuickStrip(), 2250);
+        }
+        if (sentTo) {
+          if (state.autoClearStudent) {
+            state.student = '';
+            if (studentInput) studentInput.value = '';
+            if (studentClear) studentClear.hidden = true;
+            updateMetaChips();
+            showToast('已复制给「' + sentTo + '」· ' + exam.title + '（已清空称呼）', 'ok');
+          } else {
+            showToast('已复制给「' + sentTo + '」· ' + exam.title, 'ok');
+          }
+        } else {
+          showToast('已复制发送文案 · ' + exam.title, 'ok');
+        }
+        return true;
+      }
+
+      function renderQuickStrip() {
+        if (!quickStrip || !quickStripList) return;
+        const byUrl = new Map();
+        for (let i = 0; i < state.exams.length; i++) {
+          byUrl.set(state.exams[i].relativeExamUrl, state.exams[i]);
+        }
+        const entries = [];
+        const seen = new Set();
+        for (let i = 0; i < state.pinnedUrls.length; i++) {
+          const ex = byUrl.get(state.pinnedUrls[i]);
+          if (ex && !seen.has(ex.relativeExamUrl)) {
+            seen.add(ex.relativeExamUrl);
+            entries.push({ exam: ex, pinned: true });
+          }
+        }
+        let recentExtraCount = 0;
+        for (let i = 0; i < state.recentUrls.length; i++) {
+          const ex = byUrl.get(state.recentUrls[i]);
+          if (ex && !seen.has(ex.relativeExamUrl)) {
+            seen.add(ex.relativeExamUrl);
+            entries.push({ exam: ex, pinned: false });
+            recentExtraCount++;
+          }
+        }
+        if (entries.length === 0) {
+          quickStrip.hidden = true;
+          quickStripList.replaceChildren();
+          if (quickClearBtn) quickClearBtn.hidden = true;
+          scheduleEmbedHeightReport(false);
+          return;
+        }
+        quickStrip.hidden = false;
+        if (quickClearBtn) quickClearBtn.hidden = recentExtraCount === 0;
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < entries.length; i++) {
+          const item = entries[i];
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'quick-chip' + (item.pinned ? ' is-pinned' : '');
+          chip.setAttribute('aria-label', '快捷复制发送文案：' + item.exam.title);
+          chip.title = (item.pinned ? '置顶常用 · ' : '最近使用 · ') + '点击直接复制发送文案';
+          if (item.pinned) {
+            const star = document.createElement('span');
+            star.className = 'quick-chip-star';
+            star.setAttribute('aria-hidden', 'true');
+            star.textContent = '★';
+            chip.appendChild(star);
+          }
+          const lbl = document.createElement('span');
+          lbl.textContent = item.exam.title;
+          chip.appendChild(lbl);
+          chip.addEventListener('click', () => {
+            void copyExamInvitation(item.exam, chip, item.exam.title, true);
+          });
+          frag.appendChild(chip);
+        }
+        quickStripList.replaceChildren(frag);
+        scheduleEmbedHeightReport(false);
+      }
+
+      function setKbIndex(nextIdx, shouldScroll) {
+        if (!renderedCards.length) {
+          state.kbIndex = -1;
+          return;
+        }
+        let target = nextIdx;
+        if (target < -1) target = renderedCards.length - 1;
+        else if (target >= renderedCards.length) target = 0;
+        state.kbIndex = target;
+        for (let i = 0; i < renderedCards.length; i++) {
+          const active = i === target;
+          renderedCards[i].classList.toggle('is-kb-active', active);
+          if (active) renderedCards[i].setAttribute('aria-selected', 'true');
+          else renderedCards[i].removeAttribute('aria-selected');
+        }
+        if (shouldScroll && target >= 0 && renderedCards[target] && typeof renderedCards[target].scrollIntoView === 'function') {
+          try {
+            renderedCards[target].scrollIntoView({
+              behavior: isReducedMotion() ? 'auto' : 'smooth',
+              block: 'nearest'
+            });
+          } catch (_) {}
         }
       }
 
@@ -3419,6 +4020,11 @@ body{background:var(--canvas)!important;color:var(--fg)!important;font-family:va
             });
           } catch (_) {}
         }
+        if (typeof window.requestAnimationFrame === 'function') {
+          window.requestAnimationFrame(syncCatStripFade);
+        } else {
+          syncCatStripFade();
+        }
       }
 
       function createExamCard(exam) {
@@ -3468,6 +4074,22 @@ body{background:var(--canvas)!important;color:var(--fg)!important;font-family:va
         const actions = document.createElement('footer');
         actions.className = 'card-actions';
 
+        const pinBtn = document.createElement('button');
+        pinBtn.type = 'button';
+        pinBtn.className = 'card-pin-btn';
+        const isPinned = state.pinnedUrls.includes(exam.relativeExamUrl);
+        pinBtn.setAttribute('aria-pressed', isPinned ? 'true' : 'false');
+        pinBtn.setAttribute('aria-label', (isPinned ? '取消置顶：' : '置顶常用：') + exam.title);
+        pinBtn.title = isPinned ? '取消置顶' : '置顶到常用快捷条';
+        pinBtn.textContent = isPinned ? '★' : '☆';
+        pinBtn.addEventListener('click', () => {
+          const nextPinned = togglePinExam(exam);
+          pinBtn.setAttribute('aria-pressed', nextPinned ? 'true' : 'false');
+          pinBtn.setAttribute('aria-label', (nextPinned ? '取消置顶：' : '置顶常用：') + exam.title);
+          pinBtn.title = nextPinned ? '取消置顶' : '置顶到常用快捷条';
+          pinBtn.textContent = nextPinned ? '★' : '☆';
+        });
+
         const inviteBtn = document.createElement('button');
         inviteBtn.type = 'button';
         inviteBtn.className = 'card-pill-btn';
@@ -3475,14 +4097,8 @@ body{background:var(--canvas)!important;color:var(--fg)!important;font-family:va
         const inviteSpan = document.createElement('span');
         inviteSpan.textContent = '复制发送文案';
         inviteBtn.appendChild(inviteSpan);
-        inviteBtn.addEventListener('click', async () => {
-          const url = buildEtUrl(exam);
-          const text = buildInvitationText(exam, url, state.inviter);
-          const ok = await copyTextWithFallback(text, '复制模考发送文案：' + exam.title);
-          if (ok) {
-            flashAnimatedCheckFeedback(inviteBtn, '已复制', '复制发送文案');
-            showToast('已复制发送文案 · ' + exam.title, 'ok');
-          }
+        inviteBtn.addEventListener('click', () => {
+          void copyExamInvitation(exam, inviteBtn, '复制发送文案', false);
         });
 
         const linksGroup = document.createElement('div');
@@ -3499,6 +4115,7 @@ body{background:var(--canvas)!important;color:var(--fg)!important;font-family:va
           const url = buildEtUrl(exam);
           const ok = await copyTextWithFallback(url, '复制模考链接：' + exam.title);
           if (ok) {
+            recordRecentExam(exam, false);
             flashAnimatedCheckFeedback(linkBtn, '已复制', '仅链接');
             showToast('已复制直达链接 · ' + exam.title, 'ok');
           }
@@ -3519,7 +4136,7 @@ body{background:var(--canvas)!important;color:var(--fg)!important;font-family:va
         openLink.append(openText, openChev);
 
         linksGroup.append(linkBtn, openLink);
-        actions.append(inviteBtn, linksGroup);
+        actions.append(pinBtn, inviteBtn, linksGroup);
         card.append(head, structList, actions);
         return card;
       }
@@ -3533,6 +4150,9 @@ body{background:var(--canvas)!important;color:var(--fg)!important;font-family:va
           ? '显示 ' + filtered.length + ' / ' + total + ' 套模考'
           : '共 ' + total + ' 套模考';
         resetBtn.hidden = !hasFilter;
+        renderedCards = [];
+        renderedExams = filtered;
+        state.kbIndex = -1;
 
         if (filtered.length === 0) {
           const empty = document.createElement('div');
@@ -3557,7 +4177,9 @@ body{background:var(--canvas)!important;color:var(--fg)!important;font-family:va
         } else {
           const frag = document.createDocumentFragment();
           for (let i = 0; i < filtered.length; i++) {
-            frag.appendChild(createExamCard(filtered[i]));
+            const card = createExamCard(filtered[i]);
+            renderedCards.push(card);
+            frag.appendChild(card);
           }
           examGrid.replaceChildren(frag);
         }
@@ -3575,6 +4197,7 @@ body{background:var(--canvas)!important;color:var(--fg)!important;font-family:va
       function renderAll(shouldAnnounceCount, animateThumb) {
         updateMetaChips();
         renderFilterBars(Boolean(animateThumb));
+        renderQuickStrip();
         renderCards(Boolean(shouldAnnounceCount));
       }
 
@@ -3641,6 +4264,10 @@ body{background:var(--canvas)!important;color:var(--fg)!important;font-family:va
 
       function initFromUrlAndStorage() {
         restoreCachedSyncIfNewer();
+        state.recentUrls = readUrlListStorage(STORAGE_RECENT_KEY, MAX_RECENT_EXAMS);
+        state.pinnedUrls = readUrlListStorage(STORAGE_PINNED_KEY, 8);
+        const savedAutoClear = readStorage(STORAGE_AUTOCLEAR_KEY);
+        if (savedAutoClear === '0') state.autoClearStudent = false;
 
         const params = new URLSearchParams(window.location.search);
         const rawHash = (window.location.hash || '').replace(/^#/, '');
@@ -3652,6 +4279,11 @@ body{background:var(--canvas)!important;color:var(--fg)!important;font-family:va
         state.inviter = urlInviter || savedInviter;
         inviterInput.value = state.inviter;
         inviterClear.hidden = !state.inviter;
+
+        // Student greeting is strictly in-memory (never persisted to avoid cross-student mix-ups)
+        state.student = '';
+        if (studentInput) studentInput.value = '';
+        if (studentClear) studentClear.hidden = true;
 
         // Search query
         const urlQuery = (params.get('q') || '').trim();
@@ -3721,7 +4353,22 @@ body{background:var(--canvas)!important;color:var(--fg)!important;font-family:va
           groupBarButtons[next].click();
         });
 
-        // Search input (with IME-safe Enter handling)
+        // Mobile cat-strip horizontal overflow fade hint
+        if (catStrip && typeof catStrip.addEventListener === 'function') {
+          catStrip.addEventListener('scroll', syncCatStripFade, { passive: true });
+        }
+
+        // Quick strip clear recent button
+        if (quickClearBtn) {
+          quickClearBtn.addEventListener('click', () => {
+            state.recentUrls = [];
+            saveUrlListStorage(STORAGE_RECENT_KEY, []);
+            renderQuickStrip();
+            showToast('已清空最近使用记录', 'info');
+          });
+        }
+
+        // Search input (with IME-safe Enter & Arrow navigation into card list)
         searchInput.addEventListener('input', () => {
           state.query = searchInput.value;
           searchClear.hidden = !state.query;
@@ -3730,17 +4377,34 @@ body{background:var(--canvas)!important;color:var(--fg)!important;font-family:va
         });
 
         searchInput.addEventListener('keydown', (event) => {
-          if (event.key === 'Enter') {
+          if (event.isComposing || event.keyCode === 229) return;
+          if (event.key === 'ArrowDown' && renderedCards.length > 0) {
             event.preventDefault();
-            if (event.isComposing || event.keyCode === 229) return;
-            searchInput.blur();
-          } else if (event.key === 'Escape' && state.query) {
+            setKbIndex(state.kbIndex < 0 ? 0 : state.kbIndex + 1, true);
+          } else if (event.key === 'ArrowUp' && renderedCards.length > 0) {
             event.preventDefault();
-            state.query = '';
-            searchInput.value = '';
-            searchClear.hidden = true;
-            syncUrlFromState();
-            renderCards(true);
+            setKbIndex(state.kbIndex <= 0 ? renderedCards.length - 1 : state.kbIndex - 1, true);
+          } else if (event.key === 'Enter') {
+            event.preventDefault();
+            if (state.kbIndex >= 0 && renderedExams[state.kbIndex]) {
+              const card = renderedCards[state.kbIndex];
+              const copyBtn = card && typeof card.querySelector === 'function' ? card.querySelector('.card-pill-btn') : null;
+              void copyExamInvitation(renderedExams[state.kbIndex], copyBtn, '复制发送文案', false);
+            } else {
+              searchInput.blur();
+            }
+          } else if (event.key === 'Escape') {
+            if (state.query) {
+              event.preventDefault();
+              state.query = '';
+              searchInput.value = '';
+              searchClear.hidden = true;
+              syncUrlFromState();
+              renderCards(true);
+            } else if (state.kbIndex >= 0) {
+              event.preventDefault();
+              setKbIndex(-1, false);
+            }
           }
         });
 
@@ -3778,6 +4442,91 @@ body{background:var(--canvas)!important;color:var(--fg)!important;font-family:va
           writeStorage(STORAGE_INVITER_KEY, null);
           updateMetaChips();
           inviterInput.focus({ preventScroll: true });
+        });
+
+        // Student greeting input (in-memory only, optional auto-clear after copy)
+        if (studentInput) {
+          studentInput.addEventListener('input', () => {
+            state.student = studentInput.value;
+            if (studentClear) studentClear.hidden = !state.student;
+            updateMetaChips();
+          });
+
+          studentInput.addEventListener('keydown', (event) => {
+            if (event.isComposing || event.keyCode === 229) return;
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              studentInput.blur();
+            } else if (event.key === 'Escape' && state.student) {
+              event.preventDefault();
+              state.student = '';
+              studentInput.value = '';
+              if (studentClear) studentClear.hidden = true;
+              updateMetaChips();
+            }
+          });
+        }
+
+        if (studentClear) {
+          studentClear.addEventListener('click', () => {
+            state.student = '';
+            if (studentInput) {
+              studentInput.value = '';
+              studentInput.focus({ preventScroll: true });
+            }
+            studentClear.hidden = true;
+            updateMetaChips();
+          });
+        }
+
+        if (studentChip) {
+          studentChip.addEventListener('click', () => {
+            state.autoClearStudent = !state.autoClearStudent;
+            writeStorage(STORAGE_AUTOCLEAR_KEY, state.autoClearStudent ? '1' : '0');
+            updateMetaChips();
+            showToast(state.autoClearStudent ? '已开启：复制文案后自动清空学生称呼' : '已关闭：复制后保留当前学生称呼', 'info');
+          });
+        }
+
+        // Global keyboard workflow: / focuses search, ↑/↓ selects exam, Enter copies invitation, Esc clears
+        window.addEventListener('keydown', (event) => {
+          if (!event || event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
+          if (event.metaKey || event.ctrlKey || event.altKey) return;
+          if (fallbackDialog && fallbackDialog.open) return;
+
+          const active = document.activeElement;
+          const tag = active && active.tagName ? String(active.tagName).toUpperCase() : '';
+          const isEditable = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(active && active.isContentEditable);
+
+          if (event.key === '/' && !isEditable) {
+            event.preventDefault();
+            searchInput.focus({ preventScroll: true });
+            if (typeof searchInput.select === 'function') searchInput.select();
+            return;
+          }
+          if (isEditable) return;
+
+          if (event.key === 'ArrowDown' && renderedCards.length > 0) {
+            event.preventDefault();
+            setKbIndex(state.kbIndex < 0 ? 0 : state.kbIndex + 1, true);
+          } else if (event.key === 'ArrowUp' && renderedCards.length > 0) {
+            event.preventDefault();
+            setKbIndex(state.kbIndex <= 0 ? renderedCards.length - 1 : state.kbIndex - 1, true);
+          } else if (event.key === 'Enter' && state.kbIndex >= 0 && renderedExams[state.kbIndex]) {
+            if (tag === 'BUTTON' || tag === 'A') return;
+            event.preventDefault();
+            const card = renderedCards[state.kbIndex];
+            const copyBtn = card && typeof card.querySelector === 'function' ? card.querySelector('.card-pill-btn') : null;
+            void copyExamInvitation(renderedExams[state.kbIndex], copyBtn, '复制发送文案', false);
+          } else if (event.key === 'Escape') {
+            if (state.kbIndex >= 0) {
+              event.preventDefault();
+              setKbIndex(-1, false);
+            } else if (state.query || state.category || state.group !== '全部') {
+              event.preventDefault();
+              resetFilters();
+            }
+          }
         });
 
         resetBtn.addEventListener('click', resetFilters);
@@ -3864,29 +4613,42 @@ body{background:var(--canvas)!important;color:var(--fg)!important;font-family:va
           if (typeof ResizeObserver === 'function' && pageRoot) {
             const ro = new ResizeObserver(() => {
               syncGroupThumb(false);
+              syncCatStripFade();
               scheduleEmbedHeightReport(false);
             });
             ro.observe(pageRoot);
           }
           window.addEventListener('resize', () => {
             syncGroupThumb(false);
+            syncCatStripFade();
             scheduleEmbedHeightReport(false);
           });
           window.addEventListener('load', () => {
             syncGroupThumb(false);
+            syncCatStripFade();
             scheduleEmbedHeightReport(true);
           });
           if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
             document.fonts.ready.then(() => {
               syncGroupThumb(false);
+              syncCatStripFade();
               scheduleEmbedHeightReport(false);
             }).catch(() => {});
           }
         } else {
-          window.addEventListener('resize', () => syncGroupThumb(false));
-          window.addEventListener('load', () => syncGroupThumb(false));
+          window.addEventListener('resize', () => {
+            syncGroupThumb(false);
+            syncCatStripFade();
+          });
+          window.addEventListener('load', () => {
+            syncGroupThumb(false);
+            syncCatStripFade();
+          });
           if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
-            document.fonts.ready.then(() => syncGroupThumb(false)).catch(() => {});
+            document.fonts.ready.then(() => {
+              syncGroupThumb(false);
+              syncCatStripFade();
+            }).catch(() => {});
           }
         }
 

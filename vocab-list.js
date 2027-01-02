@@ -10,6 +10,7 @@
     speed: 'wayon_vocab_speed',
     loop: 'wayon_vocab_loop',
     mrSpeed: 'wayon_reading_speed',
+    starred: 'wayon_vocab_starred_v1',
   };
 
   const DEFAULT_PUBLIC_CONFIG = {
@@ -37,7 +38,7 @@
   const AUDIO_LOAD_TIMEOUT_MS = 6000;
   const AUDIO_PLAY_MAX_MS = 22000;
 
-  const SPEAKER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6.5 9H3.5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3L11 19V5z" fill="#0F6CBD" fill-opacity="0.18"/><path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="#0F6CBD"/><path d="M18.8 5.8a9 9 0 0 1 0 12.4" stroke="#2B7CD3" stroke-opacity="0.72"/></svg>';
+  const SPEAKER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6.5 9H3.5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3L11 19V5z" fill="currentColor" fill-opacity="0.16"/><path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="currentColor"/><path d="M18.8 5.8a9 9 0 0 1 0 12.4" stroke="currentColor" stroke-opacity="0.72"/></svg>';
   const setSpeakerIcon = (el) => { el.innerHTML = SPEAKER_SVG; };
 
   // ---------- Pure Helpers (exported on globalThis.wayonVocabList for testing) ----------
@@ -1062,6 +1063,7 @@
     metaOffline: document.getElementById('meta-offline'),
     listTitle: document.getElementById('list-title'),
     listHint: document.getElementById('list-hint'),
+    printHeader: document.getElementById('vl-print-header'),
     portalNotice: document.getElementById('portal-notice'),
     portalDaysWrap: document.getElementById('portal-days-wrap'),
     portalDateTrigger: document.getElementById('portal-date-trigger'),
@@ -1073,6 +1075,11 @@
     portalEmptyRefreshBtn: document.getElementById('portal-empty-refresh-btn'),
     bundleTabsWrap: document.getElementById('bundle-tabs-wrap'),
     bundleTabs: document.getElementById('bundle-tabs'),
+    starFilterBar: document.getElementById('star-filter-bar'),
+    starFilterSummary: document.getElementById('star-filter-summary'),
+    starOnlyBtn: document.getElementById('star-only-btn'),
+    starPlayNowBtn: document.getElementById('star-play-now-btn'),
+    starClearBtn: document.getElementById('star-clear-btn'),
     listRoot: document.getElementById('vocab-list-root'),
     playerDock: document.getElementById('player-dock'),
     audio: document.getElementById('vl-audio'),
@@ -1089,6 +1096,8 @@
     speedBtn: document.getElementById('speed-btn'),
     speedBtnLabel: document.getElementById('speed-btn-label'),
     speedMenu: document.getElementById('speed-menu'),
+    dockStarBtn: document.getElementById('dock-star-btn'),
+    dockStarLabel: document.getElementById('dock-star-label'),
     loopBtn: document.getElementById('loop-btn'),
     // Inline Morning Reading elements
     readingView: document.getElementById('reading-view'),
@@ -1148,6 +1157,54 @@
     liveStatus: document.getElementById('live-status'),
   };
 
+  function loadStarredSet() {
+    const raw = safeStorageGet(STORAGE_KEYS.starred);
+    if (!raw) return new Set();
+    try {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) {
+        return new Set(arr.map(v => String(v || '').trim().toLowerCase()).filter(Boolean));
+      }
+    } catch {}
+    return new Set();
+  }
+
+  function saveStarredSet(set) {
+    try {
+      const arr = Array.from(set).slice(-1000);
+      safeStorageSet(STORAGE_KEYS.starred, arr.length ? JSON.stringify(arr) : null);
+    } catch {}
+  }
+
+  function itemStarKey(item) {
+    const raw = String(item?.word || '').trim();
+    if (!raw) return '';
+    const base = cleanWordBase(raw).replace(/\s+/g, ' ').trim().toLowerCase();
+    return base || raw.toLowerCase();
+  }
+
+  function createStarIcon() {
+    if (typeof document.createElementNS === 'function') {
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '1.85');
+      svg.setAttribute('stroke-linecap', 'round');
+      svg.setAttribute('stroke-linejoin', 'round');
+      svg.setAttribute('aria-hidden', 'true');
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', 'M12 2.9l2.85 5.77 6.37.93-4.61 4.49 1.09 6.34L12 17.44l-5.7 2.99 1.09-6.34L2.78 9.6l6.37-.93L12 2.9z');
+      svg.append(path);
+      return svg;
+    }
+    const span = document.createElement('span');
+    span.setAttribute('aria-hidden', 'true');
+    span.textContent = '★';
+    return span;
+  }
+
   const state = {
     title: '重点词汇清单',
     isPortal: false,
@@ -1165,6 +1222,8 @@
     activeTabType: 'vocab',
     items: [],
     itemEls: [],
+    starredSet: loadStarredSet(),
+    onlyStarred: false,
     accent: safeStorageGet(STORAGE_KEYS.accent) === 'uk' ? 'uk' : 'us',
     mask: ['all', 'en', 'zh'].includes(safeStorageGet(STORAGE_KEYS.mask)) ? safeStorageGet(STORAGE_KEYS.mask) : 'all',
     repeat: safeStorageGet(STORAGE_KEYS.repeat) === '2' ? 2 : 1,
@@ -1292,6 +1351,161 @@
   els.accentUsBtn?.addEventListener('click', () => setAccent('us'));
   els.accentUkBtn?.addEventListener('click', () => setAccent('uk'));
 
+  function isItemStarred(item) {
+    const key = itemStarKey(item);
+    return Boolean(key && state.starredSet.has(key));
+  }
+
+  function getPlayableIndices() {
+    if (!state.items.length) return [];
+    if (!state.onlyStarred) return state.items.map((_, i) => i);
+    const out = [];
+    for (let i = 0; i < state.items.length; i++) {
+      if (isItemStarred(state.items[i])) out.push(i);
+    }
+    return out;
+  }
+
+  function syncPrintHeader() {
+    if (!els.printHeader) return;
+    els.printHeader.textContent = '';
+    const left = document.createElement('span');
+    const scopeSuffix = state.onlyStarred ? ' · 仅标星词' : '';
+    const modeLabel = state.mask === 'en'
+      ? '英文默写卷（遮英文）' + scopeSuffix
+      : state.mask === 'zh'
+        ? '词义默写卷（遮中文）' + scopeSuffix
+        : '复习词单' + scopeSuffix;
+    left.textContent = modeLabel;
+
+    const right = document.createElement('span');
+    right.textContent = (state.mask === 'en' || state.mask === 'zh')
+      ? '姓名：____________   日期：____________'
+      : 'Wayon 维安教育';
+    els.printHeader.append(left, right);
+  }
+
+  function syncStarUi() {
+    let starredCount = 0;
+    for (let i = 0; i < state.items.length; i++) {
+      const starred = isItemStarred(state.items[i]);
+      if (starred) starredCount++;
+      const li = state.itemEls[i];
+      if (li) {
+        li.classList.toggle('is-starred', starred);
+        const btn = li.querySelector?.('.vl-star-btn');
+        if (btn) {
+          btn.setAttribute('aria-pressed', String(starred));
+          btn.setAttribute('aria-label', (starred ? '取消标记：' : '标记还没记住：') + state.items[i].word);
+          btn.setAttribute('title', starred ? '已标记还没记住（点击取消）' : '标记还没记住');
+        }
+      }
+    }
+
+    if (starredCount === 0 && state.onlyStarred) {
+      state.onlyStarred = false;
+    }
+
+    if (els.listRoot) {
+      els.listRoot.classList.toggle('is-star-only', state.onlyStarred);
+      if (typeof els.listRoot.querySelectorAll === 'function') {
+        for (const sec of els.listRoot.querySelectorAll('.vl-section')) {
+          const hasStarred = Boolean(sec.querySelector?.('.vl-item.is-starred'));
+          sec.classList.toggle('is-empty-filter', state.onlyStarred && !hasStarred);
+        }
+        for (const grp of els.listRoot.querySelectorAll('.vl-subject-group')) {
+          const hasStarred = Boolean(grp.querySelector?.('.vl-item.is-starred'));
+          grp.classList.toggle('is-empty-filter', state.onlyStarred && !hasStarred);
+        }
+      }
+    }
+
+    const showBar = state.activeTabType === 'vocab' && starredCount > 0;
+    if (els.starFilterBar) els.starFilterBar.hidden = !showBar;
+    if (els.starFilterSummary) {
+      els.starFilterSummary.textContent = '⭐ 已标 ' + starredCount + ' 个还没记住';
+    }
+    if (els.starOnlyBtn) {
+      els.starOnlyBtn.setAttribute('aria-pressed', String(state.onlyStarred));
+      els.starOnlyBtn.textContent = state.onlyStarred ? '查看全部' : '只看标星';
+    }
+    if (els.dockStarBtn) {
+      els.dockStarBtn.hidden = starredCount === 0;
+      els.dockStarBtn.setAttribute('aria-pressed', String(state.onlyStarred));
+    }
+    if (els.dockStarLabel) {
+      els.dockStarLabel.textContent = starredCount > 0 ? '标星 ' + starredCount : '标星';
+    }
+
+    syncPrintHeader();
+    updateStatusBar(state.statusNote);
+  }
+
+  function setOnlyStarred(next, { autoPlay = false } = {}) {
+    const starredIndices = [];
+    for (let i = 0; i < state.items.length; i++) {
+      if (isItemStarred(state.items[i])) starredIndices.push(i);
+    }
+    if (next && !starredIndices.length) {
+      showToast('先点词条右侧 ⭐ 标记还没记住的词', 1800);
+      return;
+    }
+    const changed = state.onlyStarred !== Boolean(next);
+    state.onlyStarred = Boolean(next);
+    if (changed && state.playing && !autoPlay) {
+      stopPlayback({ keepActive: false });
+    }
+    syncStarUi();
+    if (autoPlay) {
+      startAutoRead(starredIndices[0]);
+      showToast('开始连播 ' + starredIndices.length + ' 个标星词', 1600);
+    } else if (changed) {
+      showToast(state.onlyStarred ? '已筛选：只看 ' + starredIndices.length + ' 个标星词' : '已恢复显示全部词条', 1400);
+    }
+  }
+
+  function toggleItemStar(idx) {
+    const item = state.items[idx];
+    if (!item) return;
+    const key = itemStarKey(item);
+    if (!key) return;
+    const wasStarred = state.starredSet.has(key);
+    if (wasStarred) state.starredSet.delete(key);
+    else state.starredSet.add(key);
+    saveStarredSet(state.starredSet);
+    const wasOnly = state.onlyStarred;
+    syncStarUi();
+    if (wasOnly && !state.onlyStarred) {
+      if (state.playing) stopPlayback({ keepActive: false });
+      showToast('本单标星词已全部掌握，已恢复全部词条', 1800);
+    } else {
+      showToast(wasStarred ? '已取消标星' : '⭐ 已标记为还没记住', 1200);
+    }
+  }
+
+  function clearCurrentListStars() {
+    let removed = 0;
+    for (const item of state.items) {
+      const key = itemStarKey(item);
+      if (key && state.starredSet.delete(key)) removed++;
+    }
+    if (!removed) return;
+    saveStarredSet(state.starredSet);
+    if (state.onlyStarred && state.playing) stopPlayback({ keepActive: false });
+    state.onlyStarred = false;
+    syncStarUi();
+    showToast('已清空本单 ' + removed + ' 个标星', 1500);
+  }
+
+  els.starOnlyBtn?.addEventListener('click', () => setOnlyStarred(!state.onlyStarred));
+  els.starPlayNowBtn?.addEventListener('click', () => setOnlyStarred(true, { autoPlay: true }));
+  els.starClearBtn?.addEventListener('click', clearCurrentListStars);
+  els.dockStarBtn?.addEventListener('click', () => {
+    closeDockMenus();
+    setOnlyStarred(!state.onlyStarred);
+  });
+  globalThis.addEventListener?.('beforeprint', syncPrintHeader);
+
   function syncMaskUi() {
     els.maskAllBtn?.setAttribute('aria-pressed', String(state.mask === 'all'));
     els.maskEnBtn?.setAttribute('aria-pressed', String(state.mask === 'en'));
@@ -1299,13 +1513,14 @@
     if (els.listRoot) els.listRoot.dataset.mask = state.mask;
     if (els.listHint) {
       if (state.mask === 'en') {
-        els.listHint.textContent = '遮英文自测：点击遮挡词条可偷看 · 点右侧喇叭只听发音不剧透';
+        els.listHint.textContent = '遮英文自测：点击遮挡词条可偷看 · 点右侧喇叭只听发音不剧透 · 打印自动出默写横线卷';
       } else if (state.mask === 'zh') {
-        els.listHint.textContent = '遮中文自测：看英文回忆释义，点击中文区域可揭晓 · 点词条听发音';
+        els.listHint.textContent = '遮中文自测：看英文回忆释义，点击中文区域可揭晓 · 打印自动出写义默写卷';
       } else {
-        els.listHint.textContent = '轻触任意词条立即听发音 · 底部支持顺序连播与跟读停顿';
+        els.listHint.textContent = '轻触任意词条立即听发音 · 点 ⭐ 标记还没记住的词 · 底部支持连播与跟读';
       }
     }
+    syncPrintHeader();
   }
 
   function setMask(next) {
@@ -1491,14 +1706,19 @@
   function updateStatusBar(subNote) {
     state.statusNote = subNote || '';
     if (!els.playerProgress || !els.playerCurrentWord) return;
-    const total = state.items.length;
+    const scope = getPlayableIndices();
+    const total = scope.length;
     if (!total) {
       els.playerProgress.textContent = '暂无词条';
       els.playerCurrentWord.textContent = '';
       return;
     }
-    if (state.currentIndex >= 0 && state.currentIndex < total) {
-      const idxLabel = (state.currentIndex + 1) + ' / ' + total;
+    const scopeTag = state.onlyStarred ? '标星 ' : '';
+    if (state.currentIndex >= 0 && state.currentIndex < state.items.length) {
+      const posInScope = scope.indexOf(state.currentIndex);
+      const displayPos = posInScope >= 0 ? (posInScope + 1) : (state.currentIndex + 1);
+      const displayTotal = posInScope >= 0 ? total : state.items.length;
+      const idxLabel = scopeTag + displayPos + ' / ' + displayTotal;
       els.playerProgress.textContent = state.statusNote ? idxLabel + ' · ' + state.statusNote : idxLabel;
       const item = state.items[state.currentIndex];
       const hideCurrentWord =
@@ -1508,9 +1728,9 @@
       els.playerCurrentWord.lang = hideCurrentWord ? 'zh-CN' : 'en';
       els.playerCurrentWord.textContent = hideCurrentWord ? '听音回忆（已遮英文）' : item.word;
     } else {
-      els.playerProgress.textContent = '共 ' + total + ' 项';
+      els.playerProgress.textContent = state.onlyStarred ? ('标星 ' + total + ' 项') : ('共 ' + total + ' 项');
       els.playerCurrentWord.lang = 'zh-CN';
-      els.playerCurrentWord.textContent = '点击播放开始顺序跟读';
+      els.playerCurrentWord.textContent = state.onlyStarred ? '点击播放连播标星词' : '点击播放开始顺序跟读';
     }
   }
 
@@ -1697,28 +1917,38 @@
   }
 
   function startAutoRead(startIdx) {
-    if (!state.items.length) return;
+    const scope = getPlayableIndices();
+    if (!scope.length) {
+      showToast(state.onlyStarred ? '当前没有标星词条' : '当前词单暂无可朗读英文', 1800);
+      return;
+    }
     closeDockMenus();
     state.playToken++;
     const token = state.playToken;
     cancelActiveAudioOnly();
 
-    const firstIdx = Number.isInteger(startIdx) && startIdx >= 0 && startIdx < state.items.length
-      ? startIdx
-      : (state.currentIndex >= 0 && state.currentIndex < state.items.length ? state.currentIndex : 0);
+    let pos = 0;
+    if (Number.isInteger(startIdx)) {
+      const hit = scope.indexOf(startIdx);
+      if (hit >= 0) pos = hit;
+    } else if (state.currentIndex >= 0) {
+      const hit = scope.indexOf(state.currentIndex);
+      if (hit >= 0) pos = hit;
+    }
 
     state.playing = true;
     syncPlayerControlsUi();
 
     // Advance to the first speakable item synchronously so the Play click gesture unlocks <audio> on WeChat iOS
-    let idx = firstIdx;
-    for (let step = 0; step < state.items.length; step++) {
-      const candidate = (firstIdx + step) % state.items.length;
-      if (splitSpeakableSegments(state.items[candidate]).length) {
-        idx = candidate;
+    let startPos = pos;
+    for (let step = 0; step < scope.length; step++) {
+      const candidatePos = (pos + step) % scope.length;
+      if (splitSpeakableSegments(state.items[scope[candidatePos]]).length) {
+        startPos = candidatePos;
         break;
       }
     }
+    let idx = scope[startPos];
     let firstLaunched = null;
     if (splitSpeakableSegments(state.items[idx]).length) {
       setActiveRow(idx, { scroll: true });
@@ -1734,7 +1964,18 @@
     }
 
     (async () => {
+      let curPos = startPos;
       while (token === state.playToken && state.playing) {
+        const activeScope = getPlayableIndices();
+        if (!activeScope.length || !activeScope.some(i => splitSpeakableSegments(state.items[i]).length > 0)) {
+          state.playing = false;
+          setSpeakingRow(-1);
+          syncPlayerControlsUi();
+          updateStatusBar('已播完');
+          return;
+        }
+        if (curPos >= activeScope.length) curPos = 0;
+        idx = activeScope[curPos];
         const item = state.items[idx];
         const hasAudio = splitSpeakableSegments(item).length > 0;
         if (hasAudio) {
@@ -1758,7 +1999,7 @@
           }
 
           setSpeakingRow(-1);
-          const isLast = idx >= state.items.length - 1;
+          const isLast = curPos >= activeScope.length - 1;
           if (!isLast || state.loop) {
             updateStatusBar('跟读停顿…');
             await waitMs(PAUSE_MS[state.pause] || PAUSE_MS.medium, token);
@@ -1766,17 +2007,17 @@
           }
         }
 
-        if (idx + 1 < state.items.length) {
-          idx++;
+        if (curPos + 1 < activeScope.length) {
+          curPos++;
         } else if (state.loop) {
-          idx = 0;
+          curPos = 0;
         } else {
           state.playing = false;
           setSpeakingRow(-1);
-          setActiveRow(0);
+          setActiveRow(activeScope[0]);
           syncPlayerControlsUi();
           updateStatusBar('已播完');
-          announce('整单朗读已完成');
+          announce(state.onlyStarred ? '标星词朗读已完成' : '整单朗读已完成');
           return;
         }
       }
@@ -1793,8 +2034,10 @@
   });
 
   els.prevBtn?.addEventListener('click', () => {
-    if (!state.items.length) return;
-    const prevIdx = state.currentIndex > 0 ? state.currentIndex - 1 : state.items.length - 1;
+    const scope = getPlayableIndices();
+    if (!scope.length) return;
+    const curPos = scope.indexOf(state.currentIndex);
+    const prevIdx = curPos > 0 ? scope[curPos - 1] : scope[scope.length - 1];
     if (state.playing) startAutoRead(prevIdx);
     else {
       setActiveRow(prevIdx, { scroll: true });
@@ -1803,8 +2046,10 @@
   });
 
   els.nextBtn?.addEventListener('click', () => {
-    if (!state.items.length) return;
-    const nextIdx = state.currentIndex >= 0 && state.currentIndex + 1 < state.items.length ? state.currentIndex + 1 : 0;
+    const scope = getPlayableIndices();
+    if (!scope.length) return;
+    const curPos = scope.indexOf(state.currentIndex);
+    const nextIdx = curPos >= 0 && curPos + 1 < scope.length ? scope[curPos + 1] : scope[0];
     if (state.playing) startAutoRead(nextIdx);
     else {
       setActiveRow(nextIdx, { scroll: true });
@@ -3196,6 +3441,19 @@
           contentEl.append(notesWrap);
         }
 
+        const starBtn = document.createElement('button');
+        starBtn.type = 'button';
+        starBtn.className = 'vl-star-btn';
+        starBtn.append(createStarIcon());
+        const initiallyStarred = isItemStarred(item);
+        starBtn.setAttribute('aria-pressed', String(initiallyStarred));
+        starBtn.setAttribute('aria-label', (initiallyStarred ? '取消标记：' : '标记还没记住：') + item.word);
+        starBtn.setAttribute('title', initiallyStarred ? '已标记还没记住（点击取消）' : '标记还没记住');
+        starBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleItemStar(index);
+        });
+
         const speakBtn = document.createElement('button');
         speakBtn.type = 'button';
         speakBtn.className = 'vl-speak-btn';
@@ -3206,6 +3464,10 @@
           e.stopPropagation();
           playSingleItem(index);
         });
+
+        const actionsWrap = document.createElement('div');
+        actionsWrap.className = 'vl-item-actions';
+        actionsWrap.append(starBtn, speakBtn);
 
         li.addEventListener('click', (e) => {
           const maskedEn = state.mask === 'en' && !isPurePronunciationItem(item);
@@ -3234,7 +3496,7 @@
           playSingleItem(index);
         });
 
-        li.append(idxEl, contentEl, speakBtn);
+        li.append(idxEl, contentEl, actionsWrap);
         ul.append(li);
         state.itemEls[index] = li;
       }
@@ -3267,6 +3529,7 @@
         groupWrap.append(head, sectionsWrap);
         root.append(groupWrap);
       }
+      syncStarUi();
       return;
     }
 
@@ -3275,6 +3538,7 @@
         root.append(buildSectionCard(sec, 'h2'));
       }
     }
+    syncStarUi();
   }
 
   function selectBundleTab(tabId) {
@@ -3298,6 +3562,7 @@
 
     if (tab.type === 'speaking') {
       if (els.maskSwitch) els.maskSwitch.hidden = true;
+      if (els.starFilterBar) els.starFilterBar.hidden = true;
       if (els.listRoot) els.listRoot.hidden = true;
       if (els.playerDock) els.playerDock.hidden = true;
       if (els.readingView) els.readingView.hidden = true;
@@ -3307,6 +3572,7 @@
       renderSpeakingTopics(tab.topics);
     } else if (tab.type === 'reading') {
       if (els.maskSwitch) els.maskSwitch.hidden = true;
+      if (els.starFilterBar) els.starFilterBar.hidden = true;
       if (els.listRoot) els.listRoot.hidden = true;
       if (els.playerDock) els.playerDock.hidden = true;
       if (els.speakingView) els.speakingView.hidden = true;
@@ -3586,6 +3852,7 @@
     if (els.errorState) els.errorState.hidden = true;
     if (els.listView) els.listView.hidden = false;
     if (els.bundleTabsWrap) els.bundleTabsWrap.hidden = true;
+    if (els.starFilterBar) els.starFilterBar.hidden = true;
     if (els.vocabListRoot || els.listRoot) {
       if (els.listRoot) {
         els.listRoot.textContent = '';

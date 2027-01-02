@@ -53,7 +53,7 @@
   --surface-hover-dark: rgba(255, 255, 255, 0.08);
   --fg-dark: #f4f4f5;
   --fg-secondary-dark: #b4b4bd;
-  --fg-muted-dark: #868692;
+  --fg-muted-dark: #a3a8b8;
   --brand-dark: #6ea3ff;
   --brand-hover-dark: #8bb6ff;
   --brand-fg-dark: #0b1220;
@@ -891,7 +891,7 @@ button:disabled {
 .passage-body {
   margin-top: 22px;
   font-family: var(--font-reading);
-  font-size: clamp(18px, 1.08rem + 0.35vw, 20px);
+  font-size: calc(clamp(18px, 1.08rem + 0.35vw, 20px) * var(--reader-font-scale, 1));
   line-height: 1.88;
   letter-spacing: -0.004em;
   color: var(--fg);
@@ -2184,8 +2184,7 @@ button:disabled {
 
 
 /* =========================================================================
-   Microsoft Word for Mac · Fluent 2 Office Ribbon & A4 Paper Sheet Layer
-   Track 8 Redesign (Canvas #EEF2F7 / Dark #13161B · Word Blue #0F6CBD / #185ABD)
+   Reader Paper Sheet, Footer Controls & Print Layer
    ========================================================================= */
 :root {
   --canvas-light: #eef2f7;
@@ -2204,16 +2203,22 @@ button:disabled {
   --shadow-float-light: 0 3px 10px rgba(15, 35, 65, 0.06);
   --word-paper-border: #d8e0ea;
   --word-tab: #185abd;
+  --aid-note-fg: #b45309;
+  --dock-shadow: 0 -4px 16px rgba(15, 35, 65, 0.06);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --word-paper-border: rgba(255, 255, 255, 0.09);
     --word-tab: #60a5fa;
+    --aid-note-fg: #fbbf24;
+    --dock-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45);
   }
 }
 :root[data-theme="dark"] {
   --word-paper-border: rgba(255, 255, 255, 0.09);
   --word-tab: #60a5fa;
+  --aid-note-fg: #fbbf24;
+  --dock-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45);
 }
 
 .site-header {
@@ -2224,27 +2229,34 @@ button:disabled {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  min-width: 40px;
+  min-height: 40px;
+  width: 40px;
+  height: 40px;
   border-radius: 999px;
   color: var(--fg-secondary);
   text-decoration: none;
+  flex: none;
+  transition: background-color 0.16s var(--ease-out), color 0.16s var(--ease-out), transform 0.12s var(--ease-out);
 }
 .home-back-btn:hover {
   background: var(--surface-hover);
   color: var(--brand);
+}
+.home-back-btn:active {
+  transform: scale(0.95);
 }
 .home-back-btn svg {
   width: 18px;
   height: 18px;
 }
 
-/* Floating Pure-White Word Ribbon Pill Controls */
+/* Floating Ribbon Pill Controls */
 .header-controls-row {
   background: var(--surface);
   border: 1px solid var(--hairline);
   border-radius: 14px;
-  box-shadow: var(--shadow-float-light);
+  box-shadow: var(--shadow-float);
   padding: 4px 8px;
   gap: 6px;
 }
@@ -2257,15 +2269,15 @@ button:disabled {
   flex: none;
 }
 
-/* Elevated Word A4 Paper Sheet */
+/* Elevated Paper Sheet */
 .passage-card {
   background: var(--surface);
   border: 1px solid var(--word-paper-border);
   border-radius: 12px;
-  box-shadow: var(--shadow-card-light);
+  box-shadow: var(--shadow-card);
 }
 
-/* Fluent 2 Study Aid Icons */
+/* Study Aid Icons */
 .aid-summary {
   display: flex;
   align-items: center;
@@ -2279,49 +2291,197 @@ button:disabled {
   height: 18px;
   flex: none;
 }
+.aid-ic-note {
+  color: var(--aid-note-fg);
+}
 .aid-ic svg {
   width: 16px;
   height: 16px;
   display: block;
 }
 
-/* Sleek 28px Word Bottom Status Bar */
+/* Responsive Reader Footer Bar (A-/A+ font scale & Back-to-Top, zero 390px overflow) */
 .site-footer {
-  height: 28px;
-  min-height: 28px;
+  min-height: 40px;
+  height: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 14px;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 6px 12px;
   margin: 18px 0 6px;
   background: var(--surface);
   border: 1px solid var(--hairline);
-  border-radius: 8px;
-  font-size: 11.5px;
+  border-radius: 10px;
+  font-size: 12px;
   color: var(--fg-muted);
   font-variant-numeric: tabular-nums;
 }
-.wf-statusbar-left, .wf-statusbar-right {
+.wf-statusbar-left,
+.wf-statusbar-right {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-width: 0;
+}
+.wf-font-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.wf-sb-scale {
+  min-width: 38px;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--fg-secondary);
+}
+.wf-sb-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  min-width: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  color: var(--fg);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s var(--ease-out);
+}
+.wf-sb-btn:hover:not(:disabled) {
+  background: var(--brand-subtle);
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.wf-sb-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.wf-sb-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 .wf-sb-sep {
   width: 1px;
-  height: 12px;
+  height: 14px;
   background: var(--hairline-strong);
+}
+
+@media (max-width: 480px) {
+  .site-footer {
+    justify-content: space-between;
+    padding: 8px 10px;
+  }
+  .wf-sb-btn {
+    min-height: 34px;
+    padding: 0 10px;
+  }
 }
 
 /* Floating Audio Player Dock Polish */
 .player-dock {
   background: var(--surface);
   border-top: 1px solid var(--hairline);
-  box-shadow: 0 -4px 16px rgba(15, 35, 65, 0.06);
+  box-shadow: var(--dock-shadow);
 }
 .play-btn {
-  background: #0f6cbd;
-  color: #ffffff;
+  background: var(--brand);
+  color: var(--brand-fg);
 }
 .play-btn:hover {
-  background: #115ea3;
+  background: var(--brand-hover);
+}
+
+/* Clean Black-and-White A4 Print Mode (dark-mode safe; hides player-dock & sticky header) */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 13mm 15mm;
+  }
+  :root,
+  :root[data-theme="dark"],
+  :root[data-theme="light"] {
+    color-scheme: light !important;
+    --canvas: #ffffff !important;
+    --surface: #ffffff !important;
+    --surface-subtle: #f8fafc !important;
+    --surface-hover: #ffffff !important;
+    --fg: #111111 !important;
+    --fg-secondary: #222222 !important;
+    --fg-muted: #4b5563 !important;
+    --brand: #111111 !important;
+    --brand-hover: #111111 !important;
+    --brand-fg: #ffffff !important;
+    --brand-subtle: #f3f4f6 !important;
+    --hairline: #d1d5db !important;
+    --hairline-strong: #9ca3af !important;
+    --word-paper-border: #d1d5db !important;
+    --shadow-card: none !important;
+    --shadow-float: none !important;
+    --dock-shadow: none !important;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    min-block-size: auto !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .site-header,
+  .player-dock,
+  .word-popover,
+  .toc-drawer,
+  .passage-pager,
+  .site-footer,
+  .recite-bar,
+  .reader-tip,
+  .no-print,
+  #toast,
+  #live-status {
+    display: none !important;
+  }
+  .reader-shell {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .passage-card {
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 0 12pt !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  .passage-title,
+  .passage-body,
+  .mr-para {
+    color: #111111 !important;
+  }
+  .passage-title-zh,
+  .meta-words {
+    color: #374151 !important;
+  }
+  .meta-pill {
+    background: #f3f4f6 !important;
+    color: #111111 !important;
+    border: 0.5pt solid #9ca3af !important;
+  }
+  .aid-card {
+    background: #ffffff !important;
+    color: #111111 !important;
+    border: 0.6pt solid #cbd5e1 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
 }

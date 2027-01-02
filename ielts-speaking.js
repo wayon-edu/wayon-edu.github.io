@@ -3,13 +3,14 @@
 (() => {
   if (globalThis.wayonIeltsSpeaking || typeof document === 'undefined') return;
 
-  const ASSET_VER = '20261211-05';
+  const ASSET_VER = '20270102-01';
   const STANDALONE_URL = './ielts-speaking.html';
   const CLOUD_TIMEOUT_MS = 25000;
   const PREFS_KEY = 'wayon-ielts-speaking-prefs-v1';
 
   const SVG = {
     external: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5"/><path d="M10 14L19 5"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-5.5a1 1 0 0 0-1-1h-3a1 1 0 0 0-1 1v5.5h-4A1.5 1.5 0 0 1 4 19z"/></svg>',
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
     prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
     next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>',
@@ -2324,7 +2325,7 @@
       const row1 = make('div', 'is-bar-row');
       const left1 = make('div', 'is-bar-left');
 
-      const partSeg = make('div', 'is-seg');
+      const partSeg = make('div', 'is-seg is-top-tabs');
       [
         ['all', `全部 ${stats.total}`],
         ['part1', `Part 1 (${stats.part1})`],
@@ -2828,18 +2829,28 @@
       });
 
       if (headerRight) {
+        const existingBack = headerRight.querySelector?.('.is-back-home') || null;
         headerRight.textContent = '';
-        const search = make('input', 'is-input');
+        const search = make('input', 'is-input is-head-search');
         search.type = 'search';
         search.placeholder = '搜话题 / 题面 / 词组 / 串题标签';
-        search.style.minWidth = '210px';
+        search.setAttribute('aria-label', '搜索雅思口语话题');
         search.addEventListener('input', () => {
           ctrl.state.query = search.value;
           if (!ctrl.state.activeSlug) ctrl.render();
         });
         const refreshBtn = makeIconBtn('is-icon-btn', SVG.refresh, () => void ctrl.loadAllData(true), '刷新题库');
-        const backLink = make('a', 'is-btn sm', '← 返回工作台');
-        backLink.href = './';
+        let backLink = existingBack;
+        if (!backLink) {
+          backLink = make('a', 'is-btn sm is-back-home');
+          backLink.href = './';
+          backLink.title = '返回工作台';
+          backLink.setAttribute('aria-label', '返回工作台');
+          const ic = make('span', 'is-ic');
+          ic.setAttribute('aria-hidden', 'true');
+          ic.innerHTML = SVG.home;
+          backLink.append(ic, make('span', 'is-btn-txt', '工作台'));
+        }
         headerRight.append(search, refreshBtn, backLink);
       }
 

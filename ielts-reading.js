@@ -4,7 +4,7 @@
 (() => {
   if (globalThis.wayonIeltsReading || typeof document === 'undefined') return;
 
-  const ASSET_VER = '20261206-11';
+  const ASSET_VER = '20270102-01';
   const STANDALONE_URL = './ielts-reading.html';
   const SPLIT_STORAGE_KEY = 'wayon-ielts-split-ratio';
   const LOCAL_DRAFT_PREFIX = 'wayon-ielts-local-v1:';
@@ -13,6 +13,7 @@
 
   const SVG = {
     external: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5"/><path d="M10 14L19 5"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-5.5a1 1 0 0 0-1-1h-3a1 1 0 0 0-1 1v5.5h-4A1.5 1.5 0 0 1 4 19z"/></svg>',
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
     copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>',
     refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>',
@@ -27,16 +28,16 @@
     download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.9.9 0 0 0 1.38.76l10.6-6.8a.9.9 0 0 0 0-1.52L9.38 4.44A.9.9 0 0 0 8 5.2z"/></svg>',
     pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.1"/><rect x="13.5" y="5" width="4" height="14" rx="1.1"/></svg>',
-    eraser: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.6 4.4a2 2 0 0 1 2.83 0l2.17 2.17a2 2 0 0 1 0 2.83L9.5 19.5H5.2l-1.8-1.8a2 2 0 0 1 0-2.83z" fill="#A855F7" fill-opacity=".22" stroke="#7E22CE" stroke-width="1.65" stroke-linejoin="round"/><path d="M8.5 10.5l5 5" stroke="#7E22CE" stroke-width="1.65"/><path d="M9.5 19.5H20" stroke="#475569" stroke-width="1.65" stroke-linecap="round"/></svg>',
-    highlighter: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.8 3.6l5.6 5.6-8.4 8.4-5.6-5.6z" fill="#FACC15" fill-opacity=".55" stroke="#18181B" stroke-width="1.55" stroke-linejoin="round"/><path d="M6.4 12l-2.4 5.4 3.6 3.6L13 18.6" stroke="#18181B" stroke-width="1.55" stroke-linejoin="round"/><path d="M4 21h5.5" stroke="#CA8A04" stroke-width="2" stroke-linecap="round"/></svg>',
-    checkCircle: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#16A34A" fill-opacity=".14" stroke="#15803D" stroke-width="1.7"/><path d="M8 12.2l2.7 2.7L16.3 9" stroke="#15803D" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    xCircle: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#DC2626" fill-opacity=".13" stroke="#B91C1C" stroke-width="1.7"/><path d="M9 9l6 6M15 9l-6 6" stroke="#B91C1C" stroke-width="1.8" stroke-linecap="round"/></svg>',
-    gradCap: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4L2.5 9l9.5 5 9.5-5L12 4z" fill="#0F6CBD" fill-opacity=".18" stroke="#185ABD" stroke-width="1.65" stroke-linejoin="round"/><path d="M6 11v5c0 1.8 2.7 3.2 6 3.2s6-1.4 6-3.2v-5" stroke="#185ABD" stroke-width="1.65" stroke-linecap="round"/></svg>',
-    target: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="#0F6CBD" stroke-width="1.65"/><circle cx="12" cy="12" r="4.5" stroke="#0F6CBD" stroke-width="1.65"/><circle cx="12" cy="12" r="1.5" fill="#185ABD"/></svg>',
-    alertDot: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="#DC2626" fill-opacity=".18" stroke="#DC2626" stroke-width="1.7"/><circle cx="12" cy="12" r="2.8" fill="#DC2626"/></svg>',
-    swap: '<svg viewBox="0 0 24 24" fill="none" stroke="#0F6CBD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l3.5 3.5L17 10"/><path d="M3.5 6.5h17"/><path d="M7 14l-3.5 3.5L7 21"/><path d="M20.5 17.5h-17"/></svg>',
-    teacher: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.5" fill="#0F6CBD" fill-opacity=".16" stroke="#185ABD" stroke-width="1.65"/><path d="M5 19.5c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" stroke="#185ABD" stroke-width="1.65" stroke-linecap="round"/></svg>',
-    docPage: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5" fill="#0F6CBD" fill-opacity=".12" stroke="#185ABD" stroke-width="1.6"/><path d="M8 7.5h8M8 11.5h8M8 15.5h5" stroke="#185ABD" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    eraser: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.6 4.4a2 2 0 0 1 2.83 0l2.17 2.17a2 2 0 0 1 0 2.83L9.5 19.5H5.2l-1.8-1.8a2 2 0 0 1 0-2.83z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M8.5 10.5l5 5" stroke="currentColor" stroke-width="1.65"/><path d="M9.5 19.5H20" stroke="currentColor" stroke-opacity=".75" stroke-width="1.65" stroke-linecap="round"/></svg>',
+    highlighter: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.8 3.6l5.6 5.6-8.4 8.4-5.6-5.6z" fill="#FACC15" fill-opacity=".55" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M6.4 12l-2.4 5.4 3.6 3.6L13 18.6" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 21h5.5" stroke="#EAB308" stroke-width="2" stroke-linecap="round"/></svg>',
+    checkCircle: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.7"/><path d="M8 12.2l2.7 2.7L16.3 9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    xCircle: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.7"/><path d="M9 9l6 6M15 9l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    gradCap: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4L2.5 9l9.5 5 9.5-5L12 4z" fill="var(--ir-blue)" fill-opacity=".18" stroke="var(--ir-blue)" stroke-width="1.65" stroke-linejoin="round"/><path d="M6 11v5c0 1.8 2.7 3.2 6 3.2s6-1.4 6-3.2v-5" stroke="var(--ir-blue)" stroke-width="1.65" stroke-linecap="round"/></svg>',
+    target: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="var(--ir-blue)" stroke-width="1.65"/><circle cx="12" cy="12" r="4.5" stroke="var(--ir-blue)" stroke-width="1.65"/><circle cx="12" cy="12" r="1.5" fill="var(--ir-blue)"/></svg>',
+    alertDot: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="var(--ir-bad-fg)" fill-opacity=".18" stroke="var(--ir-bad-fg)" stroke-width="1.7"/><circle cx="12" cy="12" r="2.8" fill="var(--ir-bad-fg)"/></svg>',
+    swap: '<svg viewBox="0 0 24 24" fill="none" stroke="var(--ir-blue)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l3.5 3.5L17 10"/><path d="M3.5 6.5h17"/><path d="M7 14l-3.5 3.5L7 21"/><path d="M20.5 17.5h-17"/></svg>',
+    teacher: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.5" fill="var(--ir-blue)" fill-opacity=".16" stroke="var(--ir-blue)" stroke-width="1.65"/><path d="M5 19.5c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" stroke="var(--ir-blue)" stroke-width="1.65" stroke-linecap="round"/></svg>',
+    docPage: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5" fill="var(--ir-blue)" fill-opacity=".12" stroke="var(--ir-blue)" stroke-width="1.6"/><path d="M8 7.5h8M8 11.5h8M8 15.5h5" stroke="var(--ir-blue)" stroke-width="1.6" stroke-linecap="round"/></svg>',
   };
 
   let corePromise = null;
@@ -1263,6 +1264,7 @@
         const res = resultMap?.[String(qNum)];
         const inp = make('input', 'ir-inline-input');
         inp.type = 'text';
+        inp.dataset.qnum = String(qNum);
         inp.placeholder = `Q${qNum}`;
         inp.setAttribute('aria-label', `第 ${qNum} 题答案`);
         inp.value = String(answers?.[String(qNum)] ?? '');
@@ -1318,6 +1320,14 @@
         if (!state.activeAttempt || state.activeAttempt.status === 'submitted') return;
         state.activeAttempt.answers = { ...(state.activeAttempt.answers || {}), [String(qNum)]: val };
         saveAttemptLocal(state.activeAttempt);
+        const jumpBtn = container.querySelector('.ir-sb-jump');
+        if (jumpBtn) {
+          const totalQ = Number(jumpBtn.dataset.total || 0);
+          const ansCount = Object.values(state.activeAttempt.answers || {}).filter((v) => v !== undefined && v !== null && String(v).trim() !== '').length;
+          const remaining = Math.max(0, totalQ - ansCount);
+          jumpBtn.textContent = remaining > 0 ? `已答 ${ansCount}/${totalQ} · 跳下一未答 ↗` : `已答 ${ansCount}/${totalQ} · 全部完成`;
+          jumpBtn.classList.toggle('is-complete', remaining === 0 && totalQ > 0);
+        }
       };
 
       if (submitted && att) {
@@ -1445,6 +1455,7 @@
           }
         } else if (gtype === 'mcq_multi') {
           const qNums = (group.questions || []).map((q) => Number(q.num));
+          box.dataset.qnums = qNums.join(',');
           const maxPick = qNums.length || 2;
           if (group.shared_stem) box.append(makeHighlightableText(group.shared_stem, `qshared:${gid}`, qMarksByScope, 'p'));
           const selectedLetters = new Set(qNums.map((n) => String(answers[String(n)] || '').trim().toUpperCase()).filter(Boolean));
@@ -1494,6 +1505,7 @@
           for (const q of group.questions || []) {
             const res = resultMap?.[String(q.num)];
             const row = make('div', 'ir-qrow' + (res ? (res.correct ? ' is-ok' : ' is-bad') : ''));
+            row.dataset.qnum = String(q.num);
             const main = make('div', 'ir-qrow-main');
             main.append(make('span', 'ir-qnum', String(q.num)));
             const stemWrap = make('div', 'ir-qstem');
@@ -2099,27 +2111,32 @@
           timerBtn.type = 'button';
           timerBtn.title = '点击开始或暂停计时';
           timerBtn.setAttribute('aria-label', '点击开始或暂停计时');
-          const setTimerUI = () => {
-            const ic = make('span', 'ir-ic ir-timer-ic');
-            ic.innerHTML = state.timerRunning ? SVG.pause : SVG.play;
-            const tx = make('span', 'ir-timer-txt', coreMod.formatDuration(state.activeAttempt.elapsed_sec));
-            timerBtn.replaceChildren(ic, tx);
-            timerBtn.classList.toggle('is-running', state.timerRunning);
+          const timerIc = make('span', 'ir-ic ir-timer-ic');
+          const timerTx = make('span', 'ir-timer-txt', coreMod.formatDuration(state.activeAttempt.elapsed_sec));
+          let renderedRunning = null;
+          timerBtn.append(timerIc, timerTx);
+          const syncTimerUI = () => {
+            if (renderedRunning !== state.timerRunning) {
+              renderedRunning = state.timerRunning;
+              timerIc.innerHTML = state.timerRunning ? SVG.pause : SVG.play;
+              timerBtn.classList.toggle('is-running', state.timerRunning);
+            }
+            timerTx.textContent = coreMod.formatDuration(state.activeAttempt?.elapsed_sec || 0);
           };
-          setTimerUI();
+          syncTimerUI();
           timerBtn.addEventListener('click', () => {
             if (state.timerRunning) {
               stopTimer();
               saveAttemptLocal(state.activeAttempt);
-              setTimerUI();
+              syncTimerUI();
             } else {
               state.timerRunning = true;
+              syncTimerUI();
               state.timerHandle = setInterval(() => {
                 if (!state.activeAttempt || state.activeAttempt.status === 'submitted') { stopTimer(); return; }
                 state.activeAttempt.elapsed_sec = (Number(state.activeAttempt.elapsed_sec) || 0) + 1;
-                setTimerUI();
+                timerTx.textContent = coreMod.formatDuration(state.activeAttempt.elapsed_sec);
               }, 1000);
-              setTimerUI();
             }
           });
           rightGrp.append(timerBtn);
@@ -2172,25 +2189,88 @@
       wireSplitter(split, splitter);
 
       const wordCount = (passage.paragraphs || []).reduce((acc, p) => acc + String(p?.text || '').trim().split(/\s+/).filter(Boolean).length, 0);
-      const totalQs = Number(state.activeAttempt?.total || 40);
-      const answeredCount = state.activeAttempt?.answers
-        ? Object.values(state.activeAttempt.answers).filter((v) => v !== undefined && v !== null && String(v).trim() !== '').length
-        : 0;
+      const qIndex = coreMod.extractQuestionIndex(test);
+      const allQList = [...qIndex.map.values()].sort((a, b) => Number(a.num) - Number(b.num));
+      const totalQs = allQList.length || Number(state.activeAttempt?.total || 40);
+      const answersObj = state.activeAttempt?.answers || {};
+      const answeredCount = allQList.length
+        ? allQList.filter((q) => String(answersObj[String(q.num)] ?? '').trim() !== '').length
+        : Object.values(answersObj).filter((v) => v !== undefined && v !== null && String(v).trim() !== '').length;
+      const remainingQs = Math.max(0, totalQs - answeredCount);
+
+      const jumpToNextUnanswered = () => {
+        if (!state.activeAttempt) return;
+        const curAnswers = state.activeAttempt.answers || {};
+        const unanswered = allQList.filter((q) => String(curAnswers[String(q.num)] ?? '').trim() === '');
+        if (!unanswered.length) {
+          showToast('全部题目已作答完成，可以交卷判分');
+          return;
+        }
+        const afterCursor = unanswered.find((q) => Number(q.num) > Number(state.lastUnansweredJumpQ || 0));
+        const target = afterCursor || unanswered[0];
+        state.lastUnansweredJumpQ = Number(target.num);
+
+        const focusTargetQuestion = () => {
+          const paneEl = container.querySelector('.ir-pane-right');
+          if (!paneEl) return;
+          let targetEl = paneEl.querySelector(`[data-qnum="${target.num}"]`);
+          if (!targetEl) {
+            for (const grp of paneEl.querySelectorAll('.ir-qgroup[data-qnums]')) {
+              const nums = String(grp.dataset.qnums || '').split(',').map((s) => Number(s.trim()));
+              if (nums.includes(Number(target.num))) {
+                targetEl = grp;
+                break;
+              }
+            }
+          }
+          if (!targetEl) return;
+          const reduced = Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+          targetEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+          targetEl.classList.remove('is-jump-flash');
+          void targetEl.offsetWidth;
+          targetEl.classList.add('is-jump-flash');
+          setTimeout(() => targetEl?.classList.remove('is-jump-flash'), 1200);
+          const focusable = targetEl.matches?.('input, button, [tabindex]')
+            ? targetEl
+            : targetEl.querySelector?.('input:not(:disabled), button:not(:disabled), [tabindex="0"]');
+          focusable?.focus?.({ preventScroll: true });
+        };
+
+        const needSwitchView = state.viewMode !== 'practice' || Number(state.passageNum) !== Number(target.passage_num);
+        if (needSwitchView) {
+          state.viewMode = 'practice';
+          state.passageNum = Number(target.passage_num);
+          updateUrlIfStandalone();
+          render();
+          requestAnimationFrame(focusTargetQuestion);
+        } else {
+          focusTargetQuestion();
+        }
+      };
+
       const statusBar = make('div', 'ir-statusbar');
       statusBar.setAttribute('aria-label', '文档状态栏');
       const sbLeft = make('div', 'ir-sb-left');
+      const jumpBtn = make(
+        'button',
+        'ir-sb-item ir-sb-jump' + (remainingQs === 0 && totalQs > 0 ? ' is-complete' : ''),
+        remainingQs > 0 ? `已答 ${answeredCount}/${totalQs} · 跳下一未答 ↗` : `已答 ${answeredCount}/${totalQs} · 全部完成`
+      );
+      jumpBtn.type = 'button';
+      jumpBtn.dataset.total = String(totalQs);
+      jumpBtn.title = remainingQs > 0 ? '点击跳转到下一道未作答题目' : '全部题目已作答';
+      jumpBtn.addEventListener('click', jumpToNextUnanswered);
+
       sbLeft.append(
-        make('span', 'ir-sb-item', `Passage ${passage.passage_num} of ${(test.passages || []).length || 3}`),
+        make('span', 'ir-sb-item', `Passage ${passage.passage_num} / ${(test.passages || []).length || 3}`),
         make('span', 'ir-sb-sep'),
-        make('span', 'ir-sb-item', `${wordCount} words`),
+        make('span', 'ir-sb-item', `${wordCount} 词`),
         make('span', 'ir-sb-sep'),
-        make('span', 'ir-sb-item', `${answeredCount}/${totalQs} answered`)
+        jumpBtn
       );
       const sbRight = make('div', 'ir-sb-right');
       sbRight.append(
-        make('span', 'ir-sb-item', state.viewMode === 'analysis' ? 'Review View' : 'Split View'),
-        make('span', 'ir-sb-sep'),
-        make('span', 'ir-sb-item', '100%')
+        make('span', 'ir-sb-item', state.viewMode === 'analysis' ? '错题精析' : '双栏做题')
       );
       statusBar.append(sbLeft, sbRight);
 
@@ -2662,14 +2742,24 @@
         isStandalone: true,
       });
       if (headerRight) {
+        const existingBack = headerRight.querySelector?.('.ir-back-home') || null;
         headerRight.textContent = '';
-        const search = make('input', 'ir-pill');
+        const search = make('input', 'ir-pill ir-head-search');
         search.type = 'search';
         search.placeholder = '搜册号 / C18T1 / 标题';
-        search.style.cssText = 'min-width:190px;text-align:left;cursor:text';
+        search.setAttribute('aria-label', '搜索雅思阅读试卷');
         const refreshBtn = makeBtn('ir-icon-btn', '', () => void ctrl.loadAllData(true), { svg: SVG.refresh, label: '刷新' });
-        const backBtn = make('a', 'ir-btn sm', '← 返回工作台');
-        backBtn.href = './';
+        let backBtn = existingBack;
+        if (!backBtn) {
+          backBtn = make('a', 'ir-btn sm ir-back-home');
+          backBtn.href = './';
+          backBtn.title = '返回工作台';
+          backBtn.setAttribute('aria-label', '返回工作台');
+          const ic = make('span', 'ir-ic');
+          ic.setAttribute('aria-hidden', 'true');
+          ic.innerHTML = SVG.home;
+          backBtn.append(ic, make('span', 'ir-btn-txt', '工作台'));
+        }
         headerRight.append(search, refreshBtn, backBtn);
 
         search.addEventListener('input', () => {

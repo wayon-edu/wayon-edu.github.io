@@ -1738,6 +1738,19 @@ dialog.sp-summary-dialog {
 }
 
 @media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sp-sum-wrong {
+    color: #fca5a5;
+  }
+  :root:not([data-theme="light"]) .sp-sum-wrong.is-clean,
+  :root:not([data-theme="light"]) .sp-sum-acc.ok {
+    color: #86efac;
+  }
+  :root:not([data-theme="light"]) .sp-sum-acc.mid {
+    color: #fcd34d;
+  }
+  :root:not([data-theme="light"]) .sp-sum-acc.bad {
+    color: #fca5a5;
+  }
   :root:not([data-theme="light"]) .sp-tag.choice {
     background: rgba(167, 139, 250, 0.2);
     color: #c4b5fd;
@@ -1766,8 +1779,22 @@ dialog.sp-summary-dialog {
   :root:not([data-theme="light"]) .sp-choice-optword.is-key {
     color: #86efac;
   }
+  :root:not([data-theme="light"]) .sp-btn.check:hover:not(:disabled) {
+    background: rgba(59, 130, 246, 0.3);
+    border-color: rgba(147, 197, 253, 0.45);
+    color: #bfdbfe;
+  }
+  :root:not([data-theme="light"]) .sp-btn.danger {
+    color: #fca5a5;
+    border-color: rgba(248, 113, 113, 0.34);
+  }
+  :root:not([data-theme="light"]) .sp-btn.danger:hover:not(:disabled) {
+    background: rgba(248, 113, 113, 0.16);
+    border-color: rgba(248, 113, 113, 0.44);
+    color: #fecaca;
+  }
   :root:not([data-theme="light"]) .sp-batch-bar {
-    background: linear-gradient(180deg, rgba(36, 36, 40, 0.9) 0%, rgba(28, 28, 32, 0.84) 100%);
+    background: linear-gradient(180deg, rgba(36, 36, 40, 0.92) 0%, rgba(28, 28, 32, 0.88) 100%);
     border-color: rgba(255, 255, 255, 0.14);
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), 0 2px 10px rgba(0, 0, 0, 0.28);
   }
@@ -1776,6 +1803,19 @@ dialog.sp-summary-dialog {
   }
   :root:not([data-theme="light"]) .sp-batch-bar .sp-btn.sp-batch-clear:hover {
     background: rgba(255, 255, 255, 0.09);
+    color: var(--sp-word-ink);
+  }
+  :root:not([data-theme="light"]) .sp-root,
+  :root:not([data-theme="light"]) dialog.sp-dialog {
+    --card: var(--sp-word-surface);
+    --bg: var(--sp-word-zebra);
+    --code-bg: var(--sp-word-zebra);
+    --fg: var(--sp-word-ink);
+    --fg-secondary: var(--sp-word-ink-secondary);
+    --muted: var(--sp-word-muted);
+    --line: var(--sp-word-border);
+    --line-strong: var(--sp-word-border-strong);
+    color-scheme: dark;
   }
 }
 
@@ -1807,8 +1847,22 @@ dialog.sp-summary-dialog {
 :root[data-theme="dark"] .sp-choice-optword.is-key {
   color: #86efac;
 }
+:root[data-theme="dark"] .sp-btn.check:hover:not(:disabled) {
+  background: rgba(59, 130, 246, 0.3);
+  border-color: rgba(147, 197, 253, 0.45);
+  color: #bfdbfe;
+}
+:root[data-theme="dark"] .sp-btn.danger {
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.34);
+}
+:root[data-theme="dark"] .sp-btn.danger:hover:not(:disabled) {
+  background: rgba(248, 113, 113, 0.16);
+  border-color: rgba(248, 113, 113, 0.44);
+  color: #fecaca;
+}
 :root[data-theme="dark"] .sp-batch-bar {
-  background: linear-gradient(180deg, rgba(36, 36, 40, 0.9) 0%, rgba(28, 28, 32, 0.84) 100%);
+  background: linear-gradient(180deg, rgba(36, 36, 40, 0.92) 0%, rgba(28, 28, 32, 0.88) 100%);
   border-color: rgba(255, 255, 255, 0.14);
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), 0 2px 10px rgba(0, 0, 0, 0.28);
 }
@@ -1817,6 +1871,19 @@ dialog.sp-summary-dialog {
 }
 :root[data-theme="dark"] .sp-batch-bar .sp-btn.sp-batch-clear:hover {
   background: rgba(255, 255, 255, 0.09);
+  color: var(--sp-word-ink);
+}
+:root[data-theme="dark"] .sp-root,
+:root[data-theme="dark"] dialog.sp-dialog {
+  --card: var(--sp-word-surface);
+  --bg: var(--sp-word-zebra);
+  --code-bg: var(--sp-word-zebra);
+  --fg: var(--sp-word-ink);
+  --fg-secondary: var(--sp-word-ink-secondary);
+  --muted: var(--sp-word-muted);
+  --line: var(--sp-word-border);
+  --line-strong: var(--sp-word-border-strong);
+  color-scheme: dark;
 }
 
 /* === Microsoft Word for Mac (Fluent 2 Office Ribbon & Backstage) === */
@@ -1827,13 +1894,59 @@ dialog.sp-summary-dialog {
   --sp-word-hover: #ebf3fc;
   --sp-word-border: #dce2ec;
   --sp-word-border-strong: #c5d0e0;
+  --sp-word-border-hover: #b7cde6;
   --sp-word-blue: #0f6cbd;
   --sp-word-blue-hover: #115ea3;
+  --sp-word-blue-fg: #ffffff;
   --sp-word-underline: #185abd;
   --sp-word-ink: #1e293b;
+  --sp-word-ink-secondary: #475569;
   --sp-word-muted: #64748b;
+  --sp-word-focus-ring: rgba(15, 108, 189, 0.16);
   --sp-word-green: #107c41;
   --sp-word-red: #c42b1c;
+}
+
+:root[data-theme="dark"] {
+  --sp-word-canvas: #1b1f26;
+  --sp-word-surface: #252a33;
+  --sp-word-zebra: #20252e;
+  --sp-word-hover: #2d3848;
+  --sp-word-border: #333c4b;
+  --sp-word-border-strong: #465266;
+  --sp-word-border-hover: #537194;
+  --sp-word-blue: #479ef5;
+  --sp-word-blue-hover: #62aef7;
+  --sp-word-blue-fg: #0b1220;
+  --sp-word-underline: #479ef5;
+  --sp-word-ink: #f1f5f9;
+  --sp-word-ink-secondary: #cbd5e1;
+  --sp-word-muted: #94a3b8;
+  --sp-word-focus-ring: rgba(71, 158, 245, 0.28);
+  --sp-word-green: #4ade80;
+  --sp-word-red: #fca5a5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sp-word-canvas: #1b1f26;
+    --sp-word-surface: #252a33;
+    --sp-word-zebra: #20252e;
+    --sp-word-hover: #2d3848;
+    --sp-word-border: #333c4b;
+    --sp-word-border-strong: #465266;
+    --sp-word-border-hover: #537194;
+    --sp-word-blue: #479ef5;
+    --sp-word-blue-hover: #62aef7;
+    --sp-word-blue-fg: #0b1220;
+    --sp-word-underline: #479ef5;
+    --sp-word-ink: #f1f5f9;
+    --sp-word-ink-secondary: #cbd5e1;
+    --sp-word-muted: #94a3b8;
+    --sp-word-focus-ring: rgba(71, 158, 245, 0.28);
+    --sp-word-green: #4ade80;
+    --sp-word-red: #fca5a5;
+  }
 }
 
 .sp-root {
@@ -1843,9 +1956,8 @@ dialog.sp-summary-dialog {
   padding: 14px;
 }
 
-/* Floating White Ribbon Filter & Batch Bars */
+/* Floating White Ribbon Filter & Toolbars */
 .sp-filter-row,
-.sp-batch-bar,
 .sp-chk-bar,
 .sp-sum-toolbar {
   background: var(--sp-word-surface);
@@ -1860,7 +1972,36 @@ dialog.sp-summary-dialog {
   width: 1px;
 }
 
-/* Word Backstage Underline Tabs */
+/* Backstage Category Pills (aligned to real .on class) */
+.sp-pill {
+  background: transparent;
+  color: var(--sp-word-muted);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-weight: 600;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.12s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.sp-pill:hover {
+  background: var(--sp-word-hover);
+  color: var(--sp-word-ink);
+}
+
+.sp-pill.on,
+.sp-pill[aria-pressed="true"] {
+  background: var(--sp-word-blue);
+  color: var(--sp-word-blue-fg);
+  border-color: var(--sp-word-blue);
+}
+
+.sp-pill.on:hover,
+.sp-pill[aria-pressed="true"]:hover {
+  background: var(--sp-word-blue-hover);
+  border-color: var(--sp-word-blue-hover);
+  color: var(--sp-word-blue-fg);
+}
+
+/* Word Backstage Underline Tabs (placed after .sp-pill so no solid pill collides with underline) */
 .sp-form-tabs {
   background: transparent;
   border-bottom: 1px solid var(--sp-word-border);
@@ -1869,27 +2010,47 @@ dialog.sp-summary-dialog {
   gap: 6px;
 }
 
-.sp-form-tabs button {
+.sp-form-tabs button,
+.sp-form-tabs .sp-pill {
   position: relative;
+  height: auto;
+  min-height: 32px;
   background: transparent;
   border: none;
   color: var(--sp-word-muted);
   border-radius: 6px 6px 0 0;
-  padding: 8px 14px;
+  padding: 7px 14px;
   font-weight: 500;
+  box-shadow: none;
 }
 
-.sp-form-tabs button[aria-selected="true"],
-.sp-form-tabs button.is-active,
-.sp-form-tabs button.active {
+.sp-form-tabs button:hover,
+.sp-form-tabs .sp-pill:hover {
+  background: var(--sp-word-hover);
+  color: var(--sp-word-ink);
+}
+
+.sp-form-tabs button.on,
+.sp-form-tabs .sp-pill.on,
+.sp-form-tabs button[aria-selected="true"] {
   color: var(--sp-word-ink);
   font-weight: 600;
   background: transparent;
+  border-color: transparent;
+  box-shadow: none;
 }
 
-.sp-form-tabs button[aria-selected="true"]::after,
-.sp-form-tabs button.is-active::after,
-.sp-form-tabs button.active::after {
+.sp-form-tabs button.on:hover,
+.sp-form-tabs .sp-pill.on:hover,
+.sp-form-tabs button[aria-selected="true"]:hover {
+  background: var(--sp-word-hover);
+  border-color: transparent;
+  color: var(--sp-word-ink);
+}
+
+.sp-form-tabs button.on::after,
+.sp-form-tabs .sp-pill.on::after,
+.sp-form-tabs button[aria-selected="true"]::after {
   content: "";
   position: absolute;
   left: 8px;
@@ -1898,28 +2059,6 @@ dialog.sp-summary-dialog {
   height: 2.5px;
   border-radius: 2px;
   background: var(--sp-word-underline);
-}
-
-/* Backstage Category Pills (Screenshot 1 Recents pill) */
-.sp-pill {
-  background: transparent;
-  color: var(--sp-word-muted);
-  border: 1px solid transparent;
-  border-radius: 6px;
-  font-weight: 600;
-}
-
-.sp-pill:hover {
-  background: var(--sp-word-hover);
-  color: var(--sp-word-ink);
-}
-
-.sp-pill[aria-pressed="true"],
-.sp-pill.is-active,
-.sp-pill.active {
-  background: var(--sp-word-blue);
-  color: #ffffff;
-  border-color: var(--sp-word-blue);
 }
 
 /* Word Templates Gallery Cards */
@@ -1936,10 +2075,15 @@ dialog.sp-summary-dialog {
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.09);
 }
 
-.sp-card:has(input[type="checkbox"]:checked),
-.sp-card.is-selected {
+.sp-card.selected,
+.sp-card:has(input[type="checkbox"]:checked) {
   border: 2px solid var(--sp-word-blue);
-  box-shadow: 0 0 0 3px rgba(15, 108, 189, 0.13);
+  box-shadow: 0 0 0 3px var(--sp-word-focus-ring);
+}
+
+.sp-check-wrap input,
+.sp-rep-toggle input {
+  accent-color: var(--sp-word-blue);
 }
 
 .sp-card-title {
@@ -1954,6 +2098,12 @@ dialog.sp-summary-dialog {
 .sp-card-act-right {
   padding-left: 8px;
   border-left: 1px solid var(--sp-word-border);
+}
+
+.sp-empty {
+  background: var(--sp-word-surface);
+  border-color: var(--sp-word-border-strong);
+  color: var(--sp-word-muted);
 }
 
 /* Word Dialog Shell */
@@ -1972,6 +2122,20 @@ dialog.sp-summary-dialog {
   border-bottom: 1px solid var(--sp-word-border);
 }
 
+.sp-dlg-head h1 {
+  color: var(--sp-word-ink);
+}
+
+.sp-dlg-close {
+  color: var(--sp-word-muted);
+  transition: background-color 0.14s ease, color 0.14s ease, transform 0.12s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.sp-dlg-close:hover {
+  background: var(--sp-word-hover);
+  color: var(--sp-word-ink);
+}
+
 .sp-dlg-body {
   background: var(--sp-word-canvas);
 }
@@ -1982,58 +2146,96 @@ dialog.sp-summary-dialog {
 }
 
 /* Zebra-striped Recents / Check / Summary Rows */
-.sp-chk-item,
+.sp-chk-item:not(.is-wrong),
 .sp-sum-row,
-.sp-ans-item,
-.sp-choice-row {
+.sp-ans-item {
   background: var(--sp-word-surface);
   border-color: var(--sp-word-border);
-  transition: background 0.12s ease;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
 }
 
-.sp-chk-item:nth-child(even),
+.sp-chk-item:not(.is-wrong):nth-child(even),
 .sp-sum-row:nth-child(even),
-.sp-ans-item:nth-child(even),
-.sp-choice-row:nth-child(even) {
+.sp-ans-item:nth-child(even) {
   background: var(--sp-word-zebra);
 }
 
-.sp-chk-item:hover,
+.sp-chk-item:not(.is-wrong):hover,
 .sp-sum-row:hover,
-.sp-ans-item:hover,
-.sp-choice-row:hover {
+.sp-ans-item:hover {
   background: var(--sp-word-hover);
 }
 
-/* Word Blue #0F6CBD Primary Pill Buttons */
+.sp-choice-row {
+  background: transparent;
+}
+
+/* Word Blue #0F6CBD Primary Pill Buttons (aligned to real .pri / .on classes) */
 .sp-btn {
   border-radius: 999px;
   border: 1px solid var(--sp-word-border);
   background: var(--sp-word-surface);
   color: var(--sp-word-ink);
-  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.12s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.sp-btn:hover {
+.sp-btn:hover:not(:disabled) {
   background: var(--sp-word-hover);
-  border-color: #b7cde6;
+  border-color: var(--sp-word-border-hover);
   color: var(--sp-word-blue);
 }
 
-.sp-btn.primary,
-.sp-btn.is-primary,
+.sp-btn:active:not(:disabled),
+.sp-pill:active:not(:disabled),
+.sp-seg-btn:active:not(:disabled),
+.sp-opt-btn:active:not(:disabled),
+.sp-mk-btn:active:not(:disabled),
+.sp-chk-tok:active:not(:disabled),
+.sp-dlg-close:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.sp-btn.pri,
+.sp-seg-btn.on,
 .sp-seg-btn[aria-pressed="true"] {
   background: var(--sp-word-blue);
   border-color: var(--sp-word-blue);
-  color: #ffffff;
+  color: var(--sp-word-blue-fg);
   font-weight: 600;
+  box-shadow: none;
 }
 
-.sp-btn.primary:hover,
-.sp-btn.is-primary:hover {
+.sp-btn.pri:hover:not(:disabled),
+.sp-seg-btn.on:hover:not(:disabled),
+.sp-seg-btn[aria-pressed="true"]:hover:not(:disabled) {
   background: var(--sp-word-blue-hover);
   border-color: var(--sp-word-blue-hover);
-  color: #ffffff;
+  color: var(--sp-word-blue-fg);
+  opacity: 1;
+}
+
+.sp-btn.check {
+  background: rgba(37, 99, 235, 0.09);
+  border-color: rgba(37, 99, 235, 0.22);
+  color: #1d4ed8;
+}
+
+.sp-btn.check:hover:not(:disabled) {
+  background: rgba(37, 99, 235, 0.16);
+  border-color: rgba(37, 99, 235, 0.32);
+  color: #1d4ed8;
+}
+
+.sp-btn.danger {
+  background: var(--sp-word-surface);
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.28);
+}
+
+.sp-btn.danger:hover:not(:disabled) {
+  background: rgba(220, 38, 38, 0.08);
+  border-color: rgba(220, 38, 38, 0.38);
+  color: #b91c1c;
 }
 
 .sp-input,
@@ -2050,21 +2252,27 @@ dialog.sp-summary-dialog {
 .sp-sum-search:focus {
   outline: none;
   border-color: var(--sp-word-blue);
-  box-shadow: 0 0 0 2px rgba(15, 108, 189, 0.16);
+  box-shadow: 0 0 0 2px var(--sp-word-focus-ring);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --sp-word-canvas: #1b1f26;
-    --sp-word-surface: #252a33;
-    --sp-word-zebra: #20252e;
-    --sp-word-hover: #2d3848;
-    --sp-word-border: #333c4b;
-    --sp-word-border-strong: #465266;
-    --sp-word-blue: #479ef5;
-    --sp-word-blue-hover: #62aef7;
-    --sp-word-underline: #479ef5;
-    --sp-word-ink: #f1f5f9;
-    --sp-word-muted: #94a3b8;
+@media (prefers-reduced-motion: reduce) {
+  .sp-btn,
+  .sp-pill,
+  .sp-seg-btn,
+  .sp-opt-btn,
+  .sp-mk-btn,
+  .sp-chk-tok,
+  .sp-dlg-close,
+  .sp-card,
+  .sp-chk-item,
+  .sp-choice-card,
+  .sp-sum-row,
+  .sp-ans-item,
+  .sp-chk-en,
+  .sp-check-wrap,
+  .sp-card-act-right,
+  .sp-batch-bar.is-entering {
+    animation: none !important;
+    transition: none !important;
   }
 }

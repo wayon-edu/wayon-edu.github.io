@@ -89,8 +89,16 @@
       padding: 0;
       border: 1px solid rgba(15,35,65,0.14);
       border-radius: 16px;
+      --re-card-bg: var(--card, var(--apple-surface, #FFFFFF));
+      --re-fg: var(--fg, #1B2430);
+      --re-muted: var(--muted, #5A6678);
+      --re-border: var(--line, rgba(15,35,65,0.14));
+      --re-accent: #0F6CBD;
+      --re-accent-cta: #0F6CBD;
+      --re-accent-cta-hover: #115EA3;
+      --re-danger: #C4314B;
       background: #EEF2F7;
-      color: #1B2430;
+      color: var(--re-fg);
       box-shadow: 0 24px 68px rgba(15,35,65,0.28), 0 0 0 1px rgba(255,255,255,0.6) inset;
       overflow: hidden;
       overscroll-behavior: contain;
@@ -100,17 +108,103 @@
       transition: opacity .18s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1), overlay .2s allow-discrete, display .2s allow-discrete;
     }
     :root[data-theme="dark"] .wayon-rules-dialog[open] {
+      --re-card-bg: var(--card, var(--apple-surface, #1E232B));
+      --re-fg: var(--fg, #EDF1F7);
+      --re-muted: var(--muted, #9BA7B8);
+      --re-border: var(--line, rgba(255,255,255,0.14));
+      --re-accent: #4EA8F5;
+      --re-accent-cta: #1968B8;
+      --re-accent-cta-hover: #2278CE;
+      --re-danger: #FF7B8E;
       background: #13161B;
-      color: #EDF1F7;
+      color: var(--re-fg);
       border-color: rgba(255,255,255,0.12);
       box-shadow: 0 28px 80px rgba(0,0,0,0.60);
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) .wayon-rules-dialog[open] {
+        --re-card-bg: var(--card, var(--apple-surface, #1E232B));
+        --re-fg: var(--fg, #EDF1F7);
+        --re-muted: var(--muted, #9BA7B8);
+        --re-border: var(--line, rgba(255,255,255,0.14));
+        --re-accent: #4EA8F5;
+        --re-accent-cta: #1968B8;
+        --re-accent-cta-hover: #2278CE;
+        --re-danger: #FF7B8E;
         background: #13161B;
-        color: #EDF1F7;
+        color: var(--re-fg);
         border-color: rgba(255,255,255,0.12);
         box-shadow: 0 28px 80px rgba(0,0,0,0.60);
+      }
+    }
+    .wayon-rules-state-card {
+      margin: auto;
+      padding: 34px 26px;
+      text-align: center;
+      background: var(--re-card-bg);
+      color: var(--re-fg);
+      border: 1px solid var(--re-border);
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(15,35,65,0.08);
+      width: min(400px, calc(100% - 32px));
+      font-family: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+    }
+    :root[data-theme="dark"] .wayon-rules-state-card {
+      box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .wayon-rules-state-card {
+        box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+      }
+    }
+    .wayon-rules-state-icon {
+      width: 40px;
+      height: 40px;
+      margin: 0 auto 12px;
+      display: block;
+    }
+    .wayon-rules-state-title {
+      font-size: 15.5px;
+      font-weight: 650;
+      color: var(--re-fg);
+      margin: 0 0 8px;
+    }
+    .wayon-rules-state-title.is-error {
+      color: var(--re-danger);
+    }
+    .wayon-rules-state-sub {
+      font-size: 13px;
+      color: var(--re-muted);
+      margin: 0;
+    }
+    .wayon-rules-state-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .wayon-rules-state-btn {
+      min-height: 36px;
+      padding: 7px 20px;
+      border-radius: 8px;
+      border: 1px solid var(--re-border);
+      background: var(--re-card-bg);
+      color: var(--re-fg);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color .14s ease, border-color .14s ease;
+    }
+    .wayon-rules-state-btn.primary {
+      border-color: transparent;
+      background: var(--re-accent-cta);
+      color: #FFFFFF;
+    }
+    @media (hover: hover) {
+      .wayon-rules-state-btn.primary:hover {
+        background: var(--re-accent-cta-hover);
       }
     }
     @starting-style {
@@ -138,7 +232,8 @@
     @media (prefers-reduced-motion: reduce) {
       .sidebar-rules-icon-btn,
       .wayon-rules-dialog[open],
-      .wayon-rules-dialog::backdrop {
+      .wayon-rules-dialog::backdrop,
+      .wayon-rules-state-btn {
         transition: none !important;
         transform: none !important;
       }
@@ -165,6 +260,14 @@
       dialog.setAttribute('aria-label', '任务规则 · Task Rules');
       document.body.append(dialog);
 
+      // Guard Esc / light-dismiss cancel when unsaved edits exist
+      dialog.addEventListener('cancel', event => {
+        if (controller?.hasUnsavedChanges?.()) {
+          event.preventDefault();
+          controller.requestClose?.();
+        }
+      });
+
       // Fallback light-dismiss only for browsers lacking <dialog closedby>.
       if (typeof HTMLDialogElement !== 'undefined' && !('closedBy' in HTMLDialogElement.prototype)) {
         const outside = event => {
@@ -179,7 +282,10 @@
         let pressedOutside = false;
         dialog.addEventListener('pointerdown', event => { pressedOutside = event.target === dialog && outside(event); });
         dialog.addEventListener('pointerup', event => {
-          if (pressedOutside && event.target === dialog && outside(event)) dialog.close();
+          if (pressedOutside && event.target === dialog && outside(event)) {
+            if (controller?.hasUnsavedChanges?.()) controller.requestClose?.();
+            else dialog.close();
+          }
           pressedOutside = false;
         });
       }
@@ -201,13 +307,13 @@
     if (!isMounted) {
       isMounted = true;
       dialog.innerHTML = `
-        <div style="margin:auto;padding:36px 28px;text-align:center;background:var(--surface,#fff);border-radius:14px;box-shadow:0 3px 10px rgba(15,35,65,.06);width:min(380px,calc(100% - 32px));font-family:'Segoe UI Variable','Segoe UI',-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif">
-          <svg viewBox="0 0 48 48" fill="none" style="width:40px;height:40px;margin:0 auto 12px;display:block" aria-hidden="true">
-            <rect x="8" y="6" width="32" height="36" rx="5" fill="#0F6CBD" fill-opacity="0.10" stroke="#0F6CBD" stroke-width="2.2"/>
-            <path d="M16 17h16M16 24h16M16 31h10" stroke="#0F6CBD" stroke-width="2.2" stroke-linecap="round"/>
+        <div class="wayon-rules-state-card">
+          <svg class="wayon-rules-state-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect x="8" y="6" width="32" height="36" rx="5" fill="var(--re-accent)" fill-opacity="0.12" stroke="var(--re-accent)" stroke-width="2.2"/>
+            <path d="M16 17h16M16 24h16M16 31h10" stroke="var(--re-accent)" stroke-width="2.2" stroke-linecap="round"/>
           </svg>
-          <p style="font-size:15px;font-weight:650;color:var(--fg,#1B2430);margin:0 0 6px">正在载入统一规则管理面板…</p>
-          <div style="font-size:12px;color:var(--muted,#5A6678)">正在连接 Supabase 规则库</div>
+          <p class="wayon-rules-state-title">正在载入统一规则管理面板…</p>
+          <div class="wayon-rules-state-sub">正在连接 Supabase 规则库</div>
         </div>
       `;
 
@@ -243,15 +349,17 @@
       } catch (err) {
         console.error('Failed to load rules editor:', err);
         dialog.innerHTML = `
-          <div style="margin:auto;padding:34px 26px;text-align:center;background:var(--surface,#fff);border-radius:14px;box-shadow:0 3px 10px rgba(15,35,65,.06);width:min(400px,calc(100% - 32px));font-family:'Segoe UI Variable','Segoe UI',-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif">
-            <svg viewBox="0 0 48 48" fill="none" style="width:40px;height:40px;margin:0 auto 12px;display:block" aria-hidden="true">
-              <rect x="8" y="6" width="32" height="36" rx="5" fill="#C4314B" fill-opacity="0.09" stroke="#C4314B" stroke-width="2.2"/>
-              <path d="M24 17v10M24 32v.5" stroke="#C4314B" stroke-width="2.6" stroke-linecap="round"/>
+          <div class="wayon-rules-state-card" role="alert">
+            <svg class="wayon-rules-state-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <rect x="8" y="6" width="32" height="36" rx="5" fill="var(--re-danger)" fill-opacity="0.11" stroke="var(--re-danger)" stroke-width="2.2"/>
+              <path d="M24 17v10M24 32v.5" stroke="var(--re-danger)" stroke-width="2.6" stroke-linecap="round"/>
             </svg>
-            <h3 style="margin:0 0 8px;color:#C4314B;font-size:16px">无法载入任务规则</h3>
-            <p style="font-size:13px;color:var(--muted,#5A6678);margin:0 0 16px">请检查网络后重试；当前页面数据保持原样。</p>
-            <button type="button" data-rules-retry style="min-height:36px;padding:7px 20px;margin:0 5px;border-radius:8px;border:0;background:#0F6CBD;color:#fff;font:inherit;font-weight:600;cursor:pointer"><span>重试</span></button>
-            <button type="button" data-rules-close style="min-height:36px;padding:7px 20px;margin:0 5px;border-radius:8px;border:1px solid rgba(15,35,65,.16);background:var(--card,#fff);color:var(--fg,#1B2430);font:inherit;font-weight:550;cursor:pointer"><span>关闭</span></button>
+            <h3 class="wayon-rules-state-title is-error">无法载入任务规则</h3>
+            <p class="wayon-rules-state-sub">请检查网络后重试；当前页面数据保持原样。</p>
+            <div class="wayon-rules-state-actions">
+              <button type="button" data-rules-retry class="wayon-rules-state-btn primary"><span>重试</span></button>
+              <button type="button" data-rules-close class="wayon-rules-state-btn"><span>关闭</span></button>
+            </div>
           </div>
         `;
         isMounted = false;

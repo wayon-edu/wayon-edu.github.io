@@ -899,6 +899,7 @@
     questionNavWrap: document.getElementById('question-nav-wrap'),
     questionNav: document.getElementById('question-nav'),
     quizStage: document.getElementById('quiz-stage'),
+    printAllStage: document.getElementById('print-all-stage'),
     submitErrorBanner: document.getElementById('submit-error-banner'),
     submitErrorText: document.getElementById('submit-error-text'),
     submitRetryBtn: document.getElementById('submit-retry-btn'),
@@ -920,6 +921,9 @@
     demoAnswerKey: null,
     quizState: null,
     reciteChecked: new Set(),
+    kbdBuffer: '',
+    kbdMatchOffset: 0,
+    kbdTimer: null,
   };
 
   function el(tag, className, text) {
@@ -1292,6 +1296,12 @@
       bank.appendChild(chipBtn);
     });
     bankSection.appendChild(bank);
+
+    const kbdBar = el('div', 'kbd-type-bar');
+    kbdBar.id = 'kbd-type-bar';
+    kbdBar.hidden = true;
+    bankSection.appendChild(kbdBar);
+
     card.appendChild(bankSection);
 
     // Multi-question prev/next footer inside card
@@ -1301,6 +1311,7 @@
       prevBtn.type = 'button';
       prevBtn.disabled = clampedIdx === 0;
       prevBtn.addEventListener('click', () => {
+        clearKbdBuffer();
         runtime.quizState = { ...runtime.quizState, activeIndex: clampedIdx - 1 };
         renderSentenceQuiz(true);
       });
@@ -1309,6 +1320,7 @@
       nextBtn.type = 'button';
       nextBtn.disabled = clampedIdx >= activeItems.length - 1;
       nextBtn.addEventListener('click', () => {
+        clearKbdBuffer();
         runtime.quizState = { ...runtime.quizState, activeIndex: clampedIdx + 1 };
         renderSentenceQuiz(true);
       });
@@ -1319,6 +1331,8 @@
     }
 
     els.quizStage.replaceChildren(card);
+    clearKbdBuffer();
+    renderPrintAllQuestions();
 
     // Sticky action dock update
     if (activeItems.length === 1) {
@@ -1470,6 +1484,7 @@
 
     els.questionNavWrap.hidden = true;
     els.quizStage.hidden = true;
+    if (els.printAllStage) els.printAllStage.replaceChildren();
     els.submitErrorBanner.hidden = true;
     els.recitationStage.hidden = true;
     els.resultStage.hidden = false;
@@ -1600,6 +1615,7 @@
     els.quizSubtitle.textContent = '逐条朗读或默念核对，勾选已掌握条目（进度保存在当前设备）。';
     els.questionNavWrap.hidden = true;
     els.quizStage.hidden = true;
+    if (els.printAllStage) els.printAllStage.replaceChildren();
     els.resultStage.hidden = true;
     els.submitErrorBanner.hidden = true;
     els.recitationStage.hidden = false;
@@ -1724,6 +1740,175 @@
     }
   }
 
+  function renderPrintAllQuestions() {
+    if (!els.printAllStage) return;
+    const state = runtime.quizState;
+    if (!state || !runtime.mount || runtime.mount.mount_type !== 'sentence_build' || state.submittedResult) {
+      els.printAllStage.replaceChildren();
+      return;
+    }
+    const activeItems = getActiveItems(state);
+    if (activeItems.length <= 1) {
+      els.printAllStage.replaceChildren();
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    activeItems.forEach((item, idx) => {
+      const card = el('div', 'print-q-card');
+      const qHeader = el('div', 'q-header');
+      const qLeft = el('div', 'q-header-left');
+      qLeft.appendChild(el('span', 'q-index-badge', `Q${idx + 1}`));
+      if (item.source_tag) qLeft.appendChild(el('span', 'q-source-tag', item.source_tag));
+      qHeader.appendChild(qLeft);
+      card.appendChild(qHeader);
+
+      const bubble = el('div', 'prompt-bubble');
+      bubble.appendChild(el('div', 'prompt-label', 'Context'));
+      const promptText = el('p', 'prompt-text', item.prompt || 'Arrange the words to complete the sentence.');
+      promptText.setAttribute('lang', 'en');
+      bubble.appendChild(promptText);
+      card.appendChild(bubble);
+
+      const frameSection = el('div', 'frame-section');
+      frameSection.appendChild(el('div', 'section-label', '完成句子'));
+      const frame = el('div', 'sentence-frame');
+      frame.setAttribute('lang', 'en');
+      const slotsArr = state.slotChipIdxById?.[item.id] || [];
+      const tpl = Array.isArray(item.template) ? item.template : [];
+      let blankIdx = 0;
+      for (let i = 0; i < tpl.length; i += 1) {
+        const isLast = i === tpl.length - 1;
+        const seg = tpl[i];
+        let node;
+        if (seg === null) {
+          const filledChipIdx = slotsArr[blankIdx];
+          const filledTxt = typeof filledChipIdx === 'number' && filledChipIdx >= 0 ? (item.chips[filledChipIdx] || '') : '';
+          node = el('span', 'print-slot', filledTxt || '\u00A0');
+          blankIdx += 1;
+        } else {
+          node = el('span', 'slot-fixed', seg);
+        }
+        if (isLast && item.punctuation) {
+          const tail = el('span', 'slot-tail-group');
+          tail.appendChild(node);
+          tail.appendChild(el('span', 'slot-punct', item.punctuation));
+          frame.appendChild(tail);
+        } else {
+          frame.appendChild(node);
+        }
+      }
+      frameSection.appendChild(frame);
+      card.appendChild(frameSection);
+
+      const bankSection = el('div', 'bank-section');
+      const bankHead = el('div', 'bank-head');
+      bankHead.appendChild(el('div', 'section-label', '备选词块'));
+      bankSection.appendChild(bankHead);
+      const bank = el('div', 'word-bank');
+      bank.setAttribute('lang', 'en');
+      item.chips.forEach((chipText) => {
+        bank.appendChild(el('span', 'print-chip', chipText));
+      });
+      bankSection.appendChild(bank);
+      card.appendChild(bankSection);
+      frag.appendChild(card);
+    });
+    els.printAllStage.replaceChildren(frag);
+  }
+
+  function findMatchingChipIndices(item, usedSet, query) {
+    const q = String(query || '').trim().toLowerCase();
+    if (!q || !item || !Array.isArray(item.chips)) return [];
+    const prefixHits = [];
+    const initialHits = [];
+    const wordHits = [];
+    item.chips.forEach((chipText, idx) => {
+      if (usedSet.has(idx)) return;
+      const clean = String(chipText || '').trim().toLowerCase();
+      if (!clean) return;
+      if (clean.startsWith(q)) {
+        prefixHits.push(idx);
+        return;
+      }
+      const words = clean.split(/\s+/).filter(Boolean);
+      const initials = words.map((w) => w[0] || '').join('');
+      if (initials.startsWith(q)) {
+        initialHits.push(idx);
+        return;
+      }
+      if (words.some((w) => w.startsWith(q))) {
+        wordHits.push(idx);
+      }
+    });
+    return [...prefixHits, ...initialHits, ...wordHits];
+  }
+
+  function clearKbdBuffer() {
+    runtime.kbdBuffer = '';
+    runtime.kbdMatchOffset = 0;
+    if (runtime.kbdTimer) {
+      clearTimeout(runtime.kbdTimer);
+      runtime.kbdTimer = null;
+    }
+    syncKbdMatchUi();
+  }
+
+  function scheduleKbdBufferReset() {
+    if (runtime.kbdTimer) clearTimeout(runtime.kbdTimer);
+    runtime.kbdTimer = setTimeout(() => {
+      runtime.kbdTimer = null;
+      runtime.kbdBuffer = '';
+      runtime.kbdMatchOffset = 0;
+      syncKbdMatchUi();
+    }, 2400);
+  }
+
+  function getCurrentKbdMatches() {
+    if (!runtime.quizState || !runtime.kbdBuffer) return { current: null, matches: [], chosenIdx: -1 };
+    const activeItems = getActiveItems(runtime.quizState);
+    const current = activeItems[runtime.quizState.activeIndex];
+    if (!current) return { current: null, matches: [], chosenIdx: -1 };
+    const usedSet = getUsedChipIndices(runtime.quizState, current.id);
+    const matches = findMatchingChipIndices(current, usedSet, runtime.kbdBuffer);
+    if (!matches.length) return { current, matches: [], chosenIdx: -1 };
+    const chosenIdx = matches[((runtime.kbdMatchOffset % matches.length) + matches.length) % matches.length];
+    return { current, matches, chosenIdx };
+  }
+
+  function syncKbdMatchUi() {
+    const stage = els.quizStage;
+    if (!stage) return;
+    const chipBtns = stage.querySelectorAll?.('.chip-btn') || [];
+    for (const btn of chipBtns) btn.classList.remove('is-kbd-match');
+    const bar = document.getElementById('kbd-type-bar');
+    if (!bar) return;
+    if (!runtime.kbdBuffer) {
+      bar.hidden = true;
+      bar.replaceChildren();
+      return;
+    }
+    const { current, matches, chosenIdx } = getCurrentKbdMatches();
+    bar.replaceChildren();
+    const queryWrap = el('span', 'kbd-type-query');
+    queryWrap.appendChild(document.createTextNode('键盘速填 '));
+    queryWrap.appendChild(el('span', 'kbd-type-code', runtime.kbdBuffer));
+    if (chosenIdx >= 0 && current) {
+      queryWrap.appendChild(document.createTextNode(` → ${current.chips[chosenIdx]}`));
+      const targetBtn = stage.querySelector?.(`.chip-btn[data-chip-index="${chosenIdx}"]`);
+      if (targetBtn) targetBtn.classList.add('is-kbd-match');
+      const hintText = matches.length > 1
+        ? `Enter 填入并跳下一空 · Tab 切换 (${(runtime.kbdMatchOffset % matches.length) + 1}/${matches.length}) · Esc 取消`
+        : 'Enter 填入并跳下一空 · Esc 取消';
+      bar.appendChild(queryWrap);
+      bar.appendChild(el('span', 'kbd-type-hint', hintText));
+    } else {
+      queryWrap.appendChild(document.createTextNode(' · 无匹配剩余词块'));
+      bar.appendChild(queryWrap);
+      bar.appendChild(el('span', 'kbd-type-hint', 'Backspace 删除 · Esc 取消'));
+    }
+    bar.hidden = false;
+  }
+
   // Event bindings
   els.themeBtn?.addEventListener('click', toggleTheme);
   els.retryLoadBtn?.addEventListener('click', boot);
@@ -1733,13 +1918,15 @@
     if (!runtime.quizState) return;
     const progress = getBatchProgress(runtime.quizState);
     if (progress.firstIncompleteIndex >= 0) {
+      clearKbdBuffer();
       runtime.quizState = { ...runtime.quizState, activeIndex: progress.firstIncompleteIndex };
       renderSentenceQuiz(true);
     }
   });
+  window.addEventListener?.('beforeprint', renderPrintAllQuestions);
 
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Backspace' || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
     const tag = String(e.target?.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) return;
     if (!runtime.mount || runtime.mount.mount_type !== 'sentence_build') return;
@@ -1748,10 +1935,76 @@
     const activeItems = getActiveItems(runtime.quizState);
     const current = activeItems[runtime.quizState.activeIndex];
     if (!current) return;
-    const hasHistory = (runtime.quizState.historyById[current.id] || []).length > 0;
-    if (hasHistory) {
+
+    if (e.key === 'Escape') {
+      if (runtime.kbdBuffer) {
+        e.preventDefault();
+        clearKbdBuffer();
+      }
+      return;
+    }
+
+    if (e.key === 'Backspace') {
+      if (runtime.kbdBuffer) {
+        e.preventDefault();
+        runtime.kbdBuffer = runtime.kbdBuffer.slice(0, -1);
+        runtime.kbdMatchOffset = 0;
+        if (runtime.kbdBuffer) scheduleKbdBufferReset();
+        else if (runtime.kbdTimer) { clearTimeout(runtime.kbdTimer); runtime.kbdTimer = null; }
+        syncKbdMatchUi();
+        return;
+      }
+      const hasHistory = (runtime.quizState.historyById[current.id] || []).length > 0;
+      if (hasHistory) {
+        e.preventDefault();
+        handleUndo(current.id);
+      }
+      return;
+    }
+
+    if (e.key === 'Tab' && runtime.kbdBuffer) {
+      const { matches } = getCurrentKbdMatches();
+      if (matches.length > 1) {
+        e.preventDefault();
+        runtime.kbdMatchOffset = (runtime.kbdMatchOffset + (e.shiftKey ? -1 : 1) + matches.length) % matches.length;
+        scheduleKbdBufferReset();
+        syncKbdMatchUi();
+      }
+      return;
+    }
+
+    if (e.key === 'Enter' && runtime.kbdBuffer) {
+      const { matches, chosenIdx } = getCurrentKbdMatches();
+      if (matches.length > 0 && chosenIdx >= 0 && getActiveSlot(runtime.quizState, current.id) !== null) {
+        e.preventDefault();
+        const res = placeChip(runtime.quizState, current.id, chosenIdx);
+        clearKbdBuffer();
+        if (res.changed) {
+          runtime.quizState = res.state;
+          announce(`已填入第 ${res.placedSlot + 1} 空：${res.token}`);
+          renderSentenceQuiz(false);
+        }
+      }
+      return;
+    }
+
+    if (e.key.length === 1 && /^[a-zA-Z0-9'-]$/.test(e.key)) {
+      if (getActiveSlot(runtime.quizState, current.id) === null) return;
       e.preventDefault();
-      handleUndo(current.id);
+      const ch = e.key.toLowerCase();
+      const usedSet = getUsedChipIndices(runtime.quizState, current.id);
+      const nextBuf = runtime.kbdBuffer + ch;
+      const nextMatches = findMatchingChipIndices(current, usedSet, nextBuf);
+      if (nextMatches.length > 0) {
+        runtime.kbdBuffer = nextBuf;
+        runtime.kbdMatchOffset = 0;
+      } else {
+        const freshMatches = findMatchingChipIndices(current, usedSet, ch);
+        runtime.kbdBuffer = freshMatches.length > 0 ? ch : nextBuf;
+        runtime.kbdMatchOffset = 0;
+      }
+      scheduleKbdBufferReset();
+      syncKbdMatchUi();
     }
   });
 

@@ -140,7 +140,10 @@
     border-radius:999px;
     background:var(--accent);
     color:#FFFFFF;
-    font:600 13px/1 inherit;
+    font-family:inherit;
+    font-weight:600;
+    font-size:13px;
+    line-height:1;
     letter-spacing:-.01em;
     box-shadow:var(--btn-shadow);
     cursor:pointer;
@@ -227,7 +230,7 @@
       const response=await fetch('./workspace-source.html?release='+Date.now(),{cache:'no-store'});
       if(!response.ok)throw Error('PAGE_UNAVAILABLE');
       const source=await response.text();
-      const stamp='20270101-07';
+      const stamp='20270102-01';
       const pattern=/import\(\s*(['"])\.\/checks-sync(?:-\d{8}-\d{2})?\.mjs(?:\?[^'"]*)?\1\s*\)/g;
       let replacements=0;
       let next=source.replace(pattern,()=>{replacements++;return "import('./checks-sync-20261024-02.mjs?v="+stamp+"')";});
@@ -254,7 +257,7 @@
       }
       document.open();document.write(next);document.close();
     } catch {
-      document.getElementById('loading').textContent='Could not load the workspace. Your saved records are unchanged.';
+      document.getElementById('loading').textContent='无法加载工作台，已保存记录不受影响，请点击重试。';
       document.getElementById('retry').hidden=false;
     }
   };

@@ -40,7 +40,7 @@
     .wayon-workbench #tabs button.ux-labelled,.wayon-workbench #wayon-rules-btn.ux-labelled,.wayon-workbench #nav-ledger.ux-labelled{display:flex!important;flex-direction:column;align-items:center;justify-content:center;height:48px!important;min-height:48px;padding-top:4px;padding-bottom:3px}
     .wayon-workbench #subtabs button.ux-labelled{display:inline-flex!important;align-items:center;gap:6px;width:auto!important;min-width:44px;padding:0 12px!important;position:relative}
     #subtabs .ux-label{display:inline;font-size:13px;margin:0;opacity:1}
-    .ux-badge{position:absolute;top:-3px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--bad,#d93025);color:#fff;font:600 10px/16px -apple-system,BlinkMacSystemFont,sans-serif;text-align:center;pointer-events:none;box-sizing:border-box}
+    .ux-badge{position:absolute;top:-3px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--wayon-badge-bg,#c5221f);color:#fff;font:600 10px/16px -apple-system,BlinkMacSystemFont,sans-serif;text-align:center;pointer-events:none;box-sizing:border-box}
     #subtabs .ux-badge{position:static;margin-left:-2px}
     #subtabs .ux-label{white-space:nowrap}
     .ux-badge[data-zero]{display:none}
@@ -147,14 +147,15 @@
     body.wayon-workbench[data-mode=done] #list .task button.mark,body.wayon-workbench[data-mode=done] #list .study-mark{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;padding:0!important;border-radius:50%!important;border:1.5px solid #b4b4ba!important;background:transparent!important;box-shadow:none!important;display:inline-flex!important;align-items:center;justify-content:center;opacity:1!important;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
     body.wayon-workbench[data-mode=done] #list .task button.mark:active,body.wayon-workbench[data-mode=done] #list .study-mark:active{transform:scale(.9)}
     body.wayon-workbench[data-mode=done] #list .task button.mark[data-icon-action="Unmarked"]>span{display:none}
-    body.wayon-workbench[data-mode=done] #list .task button.mark[data-icon-action="Done"],body.wayon-workbench[data-mode=done] #list .study-mark.on[aria-label$="完成"]:not([aria-label$="未完成"]){background:#1f9d48!important;border-color:#1f9d48!important}
-    body.wayon-workbench[data-mode=done] #list .task button.mark[data-icon-action="Not Done"],body.wayon-workbench[data-mode=done] #list .study-mark.on[aria-label$="未完成"]{background:var(--bad,#d93025)!important;border-color:var(--bad,#d93025)!important}
+    body.wayon-workbench[data-mode=done] #list .task button.mark[data-icon-action="Done"],body.wayon-workbench[data-mode=done] #list .study-mark.on[aria-label$="完成"]:not([aria-label$="未完成"]){background:var(--wayon-mark-done-bg,#15803d)!important;border-color:var(--wayon-mark-done-bg,#15803d)!important;color:#fff!important}
+    body.wayon-workbench[data-mode=done] #list .task button.mark[data-icon-action="Not Done"],body.wayon-workbench[data-mode=done] #list .study-mark.on[aria-label$="未完成"]{background:var(--wayon-mark-fail-bg,#dc2626)!important;border-color:var(--wayon-mark-fail-bg,#dc2626)!important;color:#fff!important}
     body.wayon-workbench[data-mode=done] #list .task button.mark[data-icon-action="Done"] .wayon-emoji:before{content:'✓';color:#fff}
     body.wayon-workbench[data-mode=done] #list .task button.mark[data-icon-action="Not Done"] .wayon-emoji:before{content:'✕';color:#fff;font-size:13px}
     body.wayon-workbench[data-mode=done] #list .study-marks{display:inline-flex;gap:8px;align-items:center}
     body.wayon-workbench[data-mode=done] #list .study-mark:before{content:'✓';color:var(--muted,#aeaeb2)}
     body.wayon-workbench[data-mode=done] #list .study-mark[aria-label$="未完成"]:before{content:'✕';font-size:13px}
     body.wayon-workbench[data-mode=done] #list .study-mark.on:before{color:#fff}
+    body.wayon-workbench[data-mode=done] #list .study-mark:has(svg):before{display:none!important}
     body.wayon-workbench[data-mode=done] #list .task .del-btn{display:none!important;font-size:17px;color:var(--muted,#aeaeb2);background:transparent;border:0}
     @media(hover:hover) and (pointer:fine){
       body.wayon-workbench[data-mode=done] #list .task:hover>.note-disclosure:not([open])>summary,body.wayon-workbench[data-mode=done] #list .task:focus-within>.note-disclosure:not([open])>summary,body.wayon-workbench[data-mode=done] #list .task>.note-disclosure>summary:focus-visible{opacity:.92;color:var(--fg,#1d1d1f);background:var(--wayon-btn-surface,rgba(0,0,0,.045))!important}
@@ -588,6 +589,8 @@
       body.wayon-workbench #tabs #nav-memo[data-todo]:after{
         top:3px!important;
         right:5px!important;
+        background:var(--wayon-badge-bg,#c5221f)!important;
+        color:#FFFFFF!important;
         box-shadow:0 0 0 1.5px var(--apple-surface);
       }
       body.wayon-workbench .sidebar-footer{
@@ -1045,6 +1048,7 @@
     body.wayon-workbench #days:has(>.home-btn:not([hidden])) #day-picker{
       background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%236e6e73%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E")!important;
       background-position:right 10px center!important;
+      background-repeat:no-repeat!important;
       background-size:11px 11px!important;
       padding-left:36px!important;
     }
@@ -1337,7 +1341,10 @@
     body.wayon-workbench #study-form.study-form{
       width:100%!important;
       max-width:none!important;
-      padding:22px 26px!important;
+      align-self:start!important;
+      height:auto!important;
+      min-height:0!important;
+      padding:20px 24px!important;
       background:var(--wayon-panel-bg)!important;
       border:1px solid var(--wayon-panel-border)!important;
       border-radius:var(--wayon-r-panel,24px)!important;
@@ -1434,17 +1441,19 @@
     }
     body.wayon-workbench .wayon-icon-control.has-note:after{background:var(--wayon-ink,#18181b)!important}
     body.wayon-workbench .cloud-panel .cloud-submit-btn,
-    body.wayon-workbench .cloud-panel .cloud-btn-primary,
-    body.wayon-workbench #wayon-rules-dialog .rules-studio .button.primary{
+    body.wayon-workbench .cloud-panel .cloud-btn-primary{
       background:var(--wayon-brand-cta)!important;
       color:var(--wayon-brand-cta-fg)!important;
       border-color:transparent!important;
       box-shadow:none!important;
     }
     body.wayon-workbench .cloud-panel .cloud-submit-btn:hover,
-    body.wayon-workbench .cloud-panel .cloud-btn-primary:hover,
-    body.wayon-workbench #wayon-rules-dialog .rules-studio .button.primary:hover{
+    body.wayon-workbench .cloud-panel .cloud-btn-primary:hover{
       background:var(--wayon-brand-cta-hover)!important;
+    }
+    body.wayon-workbench #wayon-rules-dialog .rules-studio .button.primary{
+      border-color:transparent;
+      box-shadow:none;
     }
     body.wayon-workbench .cloud-emblem:not([data-state="connected"]){
       background:var(--wayon-brand-soft)!important;
@@ -1531,6 +1540,11 @@
       background:var(--apple-canvas)!important;
       box-shadow:inset 0 1px .5px var(--apple-glass-rim-top),0 32px 84px -16px rgba(0,0,0,.36),0 0 0 .5px var(--apple-glass-hairline)!important;
     }
+    @media(max-width:760px){
+      body.wayon-workbench #wayon-rules-dialog[open]{
+        border-radius:0!important;
+      }
+    }
     body.wayon-workbench #tabs #nav-aircon,
     body.wayon-workbench #subtabs #tab-assigned,body.wayon-workbench #subtabs #tab-quiz{display:none!important}
 
@@ -1581,8 +1595,11 @@
       --wayon-card-head-copied-line:#ECEEF2;
       --wayon-urgent:#DC2626;
       --wayon-urgent-soft:#FEF2F2;
-      --wayon-card-head-urgent:transparent;
-      --wayon-card-head-urgent-line:#ECEEF2;
+      --wayon-card-head-urgent:rgba(220,38,38,.055);
+      --wayon-card-head-urgent-line:rgba(220,38,38,.22);
+      --wayon-mark-done-bg:#15803D;
+      --wayon-mark-fail-bg:#DC2626;
+      --wayon-badge-bg:#C5221F;
       --wayon-online:#0369A1;
       --wayon-online-bar:#0284C7;
       --wayon-online-bg:#F0F9FF;
@@ -1630,8 +1647,11 @@
         --wayon-card-head-copied-line:rgba(255,255,255,.08);
         --wayon-urgent:#F87171;
         --wayon-urgent-soft:rgba(248,113,113,.14);
-        --wayon-card-head-urgent:transparent;
-        --wayon-card-head-urgent-line:rgba(255,255,255,.08);
+        --wayon-card-head-urgent:rgba(248,113,113,.10);
+        --wayon-card-head-urgent-line:rgba(248,113,113,.28);
+        --wayon-mark-done-bg:#15803D;
+        --wayon-mark-fail-bg:#DC2626;
+        --wayon-badge-bg:#D92D20;
         --wayon-online:#38BDF8;
         --wayon-online-bar:#38BDF8;
         --wayon-online-bg:rgba(56,189,248,.09);
@@ -1670,8 +1690,11 @@
       --wayon-card-head-copied-line:rgba(255,255,255,.08);
       --wayon-urgent:#F87171;
       --wayon-urgent-soft:rgba(248,113,113,.14);
-      --wayon-card-head-urgent:transparent;
-      --wayon-card-head-urgent-line:rgba(255,255,255,.08);
+      --wayon-card-head-urgent:rgba(248,113,113,.10);
+      --wayon-card-head-urgent-line:rgba(248,113,113,.28);
+      --wayon-mark-done-bg:#15803D;
+      --wayon-mark-fail-bg:#DC2626;
+      --wayon-badge-bg:#D92D20;
       --wayon-online:#38BDF8;
       --wayon-online-bar:#38BDF8;
       --wayon-online-bg:rgba(56,189,248,.09);
@@ -1687,6 +1710,11 @@
       --wayon-brand-cta:var(--wayon-ink,#18181B);
       --wayon-brand-cta-fg:var(--wayon-ink-fg,#FFFFFF);
       --wayon-brand-cta-hover:var(--wayon-ink-hover,#27272A);
+      --wayon-card-head-urgent:rgba(220,38,38,.055);
+      --wayon-card-head-urgent-line:rgba(220,38,38,.22);
+      --wayon-mark-done-bg:#15803D;
+      --wayon-mark-fail-bg:#DC2626;
+      --wayon-badge-bg:#C5221F;
       --wayon-online:#0369A1;
       --wayon-online-bar:#0284C7;
       --wayon-online-bg:#F0F9FF;
@@ -1904,6 +1932,8 @@
       body.wayon-workbench .sidebar #tabs #nav-memo[data-todo]:after{
         top:2px!important;
         right:2px!important;
+        background:var(--wayon-badge-bg,#c5221f)!important;
+        color:#FFFFFF!important;
         box-shadow:0 0 0 1.5px var(--wayon-panel-bg);
       }
       /* Classroom on mobile/tablet: park #workflow-tools neatly beside the top-left Wayon wordmark so the 9-tab nav bar never doubles height or clips */
@@ -1976,6 +2006,8 @@
         line-height:15px!important;
         font-size:9.5px!important;
         padding:0 3px!important;
+        background:var(--wayon-badge-bg,#c5221f)!important;
+        color:#FFFFFF!important;
       }
       body.wayon-workbench .main-content{padding:12px 12px 40px!important}
     }
@@ -2717,14 +2749,16 @@
       opacity:0;
       visibility:hidden;
       transform:translate3d(0,3px,0) scale(.97);
-      transition:opacity .12s var(--apple-ease,ease-out),transform .14s var(--apple-ease-out,ease-out),visibility 0s linear .12s;
+      transition:opacity .14s cubic-bezier(0.23,1,0.32,1),transform .16s cubic-bezier(0.23,1,0.32,1),visibility 0s linear .14s;
     }
     #wayon-hover-tip[data-place="bottom"]{transform:translate3d(0,-3px,0) scale(.97)}
+    #wayon-hover-tip[data-place="right"]{transform:translate3d(-3px,0,0) scale(.97)}
+    #wayon-hover-tip[data-place="left"]{transform:translate3d(3px,0,0) scale(.97)}
     #wayon-hover-tip[data-show="1"]{
       opacity:1;
       visibility:visible;
       transform:translate3d(0,0,0) scale(1);
-      transition:opacity .12s var(--apple-ease,ease-out),transform .14s var(--apple-ease-out,ease-out),visibility 0s;
+      transition:opacity .14s cubic-bezier(0.23,1,0.32,1),transform .16s cubic-bezier(0.23,1,0.32,1),visibility 0s;
     }
     #wayon-hover-tip[data-show="1"][data-instant="1"]{
       transition:none!important;
@@ -2970,6 +3004,45 @@
       body.wayon-workbench #list.ux-focus-layout:has(>.ux-past,>.chasing-stopped,>.online-shelf){
         grid-template-rows:minmax(max(420px,calc(100dvh - 248px)),auto) auto!important;
         align-content:start!important;
+      }
+      body.wayon-workbench #list.ux-focus-layout:has(>.study-form){
+        grid-template-rows:auto minmax(0,1fr)!important;
+        align-content:start!important;
+      }
+      body.wayon-workbench #list.ux-focus-layout:has(>.study-form):has(>.ux-past,>.chasing-stopped,>.online-shelf){
+        grid-template-rows:auto minmax(max(420px,calc(100dvh - 248px)),auto) auto!important;
+      }
+      body.wayon-workbench #list.ux-focus-layout>.study-form{
+        grid-column:1/-1!important;
+        grid-row:1!important;
+        align-self:start!important;
+        justify-self:center!important;
+        width:100%!important;
+        max-width:760px!important;
+        height:auto!important;
+        min-height:0!important;
+        display:grid!important;
+        grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+        gap:10px 14px!important;
+        padding:16px 20px!important;
+      }
+      body.wayon-workbench #list.ux-focus-layout>.study-form>h3,
+      body.wayon-workbench #list.ux-focus-layout>.study-form>label:has(textarea),
+      body.wayon-workbench #list.ux-focus-layout>.study-form>.study-error,
+      body.wayon-workbench #list.ux-focus-layout>.study-form>.study-actions{
+        grid-column:1/-1!important;
+        margin:0!important;
+      }
+      body.wayon-workbench #list.ux-focus-layout>.study-form>datalist{
+        display:none!important;
+      }
+      body.wayon-workbench #list.ux-focus-layout>.study-form>label{
+        margin:0!important;
+      }
+      body.wayon-workbench #list.ux-focus-layout>.study-form textarea{
+        height:88px!important;
+        min-height:76px!important;
+        max-height:160px!important;
       }
       body.wayon-workbench #list.ux-focus-layout>.ux-past,
       body.wayon-workbench #list.ux-focus-layout>.chasing-stopped,
@@ -3300,6 +3373,32 @@
       background:var(--wayon-online-pill);
       color:var(--wayon-online);
     }
+    body.wayon-workbench #list .ux-roster-cnt{
+      flex:0 0 auto;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      height:18px;
+      padding:0 5px;
+      border-radius:999px;
+      background:var(--word-blue-soft,rgba(15,108,189,.12));
+      color:var(--word-blue-deep,var(--word-blue,#0F6CBD));
+      font-size:10px;
+      font-weight:650;
+      font-variant-numeric:tabular-nums;
+      line-height:1;
+      white-space:nowrap;
+    }
+    @keyframes ux-cmdk-pulse{
+      0%{box-shadow:0 0 0 3px var(--word-blue-soft,rgba(15,108,189,.24)),0 0 0 1.5px var(--word-blue,#0F6CBD)}
+      100%{box-shadow:var(--word-page-shadow,0 2px 8px rgba(15,35,65,.05))}
+    }
+    body.wayon-workbench #list .item.ux-cmdk-hit{
+      animation:ux-cmdk-pulse .65s cubic-bezier(0.23,1,0.32,1) both;
+    }
+    @media(prefers-reduced-motion:reduce){
+      body.wayon-workbench #list .item.ux-cmdk-hit{animation:none!important}
+    }
 
     /* Center Panel Empty Celebration State */
     body.wayon-workbench #list .ux-stage-empty{
@@ -3502,6 +3601,12 @@
       font-size:19.5px!important;
       line-height:1.32!important;
     }
+    body.wayon-workbench[data-mode=chasing] #list .item:not(.folded) .head>.name[style*="bad"]{
+      color:var(--wayon-urgent,#DC2626)!important;
+    }
+    body.wayon-workbench[data-mode=chasing] #list .item:not(.folded):has(>.head>.name[style*="bad"]){
+      border-left:3px solid var(--wayon-urgent,#DC2626)!important;
+    }
     @container (inline-size < 270px){
       body.wayon-workbench #list .item:not(.folded) .head>.name{font-size:20px!important}
     }
@@ -3564,7 +3669,7 @@
       width:0;
       border-radius:999px;
       background:var(--wayon-brand);
-      transition:width .24s var(--apple-ease-out),background-color .2s ease;
+      transition:background-color 180ms cubic-bezier(0.23,1,0.32,1);
     }
     body.wayon-workbench #list .item:not(.folded) .ux-card-prog[data-complete="1"]>i{background:var(--wayon-sage)}
 
@@ -3692,16 +3797,20 @@
       }
     }
     body.wayon-workbench .ux-plan-quiz.is-mobile{
+      position:relative;
       flex:0 0 auto;
       display:flex;
       flex-direction:column;
       gap:0;
+      width:100%;
+      max-width:100%;
       min-width:0;
       margin-top:12px;
       padding:10px 0 0;
       border-top:1px solid var(--apple-hairline);
       background:transparent;
       box-sizing:border-box;
+      overflow-x:clip;
     }
     body.wayon-workbench .ux-plan-quiz.is-mobile.is-open{
       gap:10px;
@@ -3759,6 +3868,8 @@
       flex-direction:column;
       gap:10px;
       min-width:0;
+      max-width:100%;
+      box-sizing:border-box;
     }
     body.wayon-workbench .ux-plan-quiz-body[hidden]{
       display:none!important;
@@ -3772,7 +3883,19 @@
     body.wayon-workbench .ux-plan-quiz.is-mobile .ux-plan-quiz-head:not(:has(.ux-plan-quiz-members)) .ux-plan-quiz-head-acts{
       margin-left:auto!important;
     }
+    body.wayon-workbench .ux-plan-quiz.is-mobile.is-open .ux-plan-quiz-head:not(:has(.ux-plan-quiz-members)){
+      position:absolute!important;
+      top:12px!important;
+      right:40px!important;
+      z-index:2!important;
+      width:auto!important;
+      min-height:32px!important;
+      margin:0!important;
+      padding:0!important;
+    }
     @media(max-width:1023px){
+      body.wayon-workbench #list .item:not(.folded)>.ux-card-foot{order:80!important}
+      body.wayon-workbench #list .item:not(.folded)>.ux-plan-quiz.is-mobile{order:90!important}
       body.wayon-workbench[data-mode=plan] #list.ux-focus-layout>.ux-focus-stage>.ux-plan-quiz,
       body.wayon-workbench[data-mode=done] #list.ux-focus-layout>.ux-focus-stage>.ux-plan-quiz{
         display:none!important;
@@ -4096,6 +4219,11 @@
       color:var(--done-dark,#1B7F37)!important;
       box-shadow:inset 0 0 0 1px var(--done-border,rgba(52,199,89,.32)),0 1px 3px rgba(0,0,0,.1)!important;
     }
+    body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs button::after,
+    body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs button.on::after{
+      display:none!important;
+      content:none!important;
+    }
     body.wayon-workbench .ux-plan-quiz .vq-bar .vq-actions{
       display:inline-flex!important;
       align-items:center!important;
@@ -4111,7 +4239,7 @@
     body.wayon-workbench .ux-plan-quiz .vq-actions button.fb-icon-btn:not(.vq-primary-add),
     body.wayon-workbench .ux-plan-quiz .mr-bar-actions button.fb-icon-btn.wayon-icon-btn:not(.vq-primary-add),
     body.wayon-workbench .ux-plan-quiz .mr-row-acts button.fb-icon-btn.wayon-icon-btn,
-    body.wayon-workbench .ux-plan-quiz .vq-result-actions button.fb-icon-btn{
+    body.wayon-workbench .ux-plan-quiz .vq-result-actions button.fb-icon-btn:not(.pri):not(.vq-copy-res){
       width:28px!important;
       min-width:28px!important;
       height:28px!important;
@@ -4128,6 +4256,31 @@
       align-items:center!important;
       justify-content:center!important;
       transition:background-color .16s cubic-bezier(.23,1,.32,1),color .16s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)!important;
+    }
+    body.wayon-workbench .ux-plan-quiz .vq-done .vq-copy-res,
+    body.wayon-workbench .ux-plan-quiz .vq-result-actions button.fb-icon-btn.pri{
+      width:30px!important;
+      min-width:30px!important;
+      height:30px!important;
+      min-height:30px!important;
+      margin:0!important;
+      padding:0!important;
+      border:0!important;
+      border-radius:999px!important;
+      background:var(--wayon-ink)!important;
+      color:var(--wayon-ink-fg)!important;
+      box-shadow:0 2px 8px -2px rgba(15,23,42,.22)!important;
+      box-sizing:border-box!important;
+      display:inline-flex!important;
+      align-items:center!important;
+      justify-content:center!important;
+      transition:background-color .16s cubic-bezier(.23,1,.32,1),color .16s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)!important;
+    }
+    body.wayon-workbench .ux-plan-quiz .vq-done .vq-copy-res[data-copied="1"],
+    body.wayon-workbench .ux-plan-quiz .vq-result-actions button.fb-icon-btn.pri[data-copied="1"]{
+      background:var(--done-bg)!important;
+      color:var(--done-dark)!important;
+      box-shadow:none!important;
     }
     body.wayon-workbench .ux-plan-quiz-head-acts button.fb-icon-btn:not(.vq-primary-add) svg,
     body.wayon-workbench .ux-plan-quiz .vq-actions button.fb-icon-btn:not(.vq-primary-add) svg,
@@ -4230,7 +4383,6 @@
       line-height:1.45!important;
       color:var(--fg)!important;
       resize:none!important;
-      transition:min-height .2s cubic-bezier(.23,1,.32,1)!important;
     }
     body.wayon-workbench .ux-plan-quiz .vq-paste-wrap:focus-within .vq-paste textarea,
     body.wayon-workbench .ux-plan-quiz .vq-paste-wrap[data-has-text="1"] .vq-paste textarea{
@@ -4363,9 +4515,14 @@
       body.wayon-workbench .ux-plan-quiz-head-acts button.fb-icon-btn:not(.vq-primary-add):hover,
       body.wayon-workbench .ux-plan-quiz .vq-actions button.fb-icon-btn:not(.vq-primary-add):hover,
       body.wayon-workbench .ux-plan-quiz .vq-ready:not(.vq-done)>button.fb-icon-btn:not(.vq-start):hover,
-      body.wayon-workbench .ux-plan-quiz .vq-result-actions button.fb-icon-btn:hover{
+      body.wayon-workbench .ux-plan-quiz .vq-result-actions button.fb-icon-btn:not(.pri):not(.vq-copy-res):hover{
         background:var(--wayon-btn-hover)!important;
         color:var(--fg)!important;
+      }
+      body.wayon-workbench .ux-plan-quiz .vq-done .vq-copy-res:hover,
+      body.wayon-workbench .ux-plan-quiz .vq-result-actions button.fb-icon-btn.pri:hover{
+        background:var(--wayon-ink-hover)!important;
+        color:var(--wayon-ink-fg)!important;
       }
       body.wayon-workbench .ux-plan-quiz-head-acts .vq-primary-add:hover,
       body.wayon-workbench .ux-plan-quiz .ux-plan-quiz-head-acts button.fb-icon-btn.wayon-icon-btn.vq-primary-add:hover,
@@ -4400,9 +4557,17 @@
         transition:none!important;
       }
     }
-    body.wayon-workbench .ux-plan-quiz .vq-done{
+    body.wayon-workbench .ux-plan-quiz:not(.is-mobile) .vq-done{
       margin:0 -12px!important;
       width:calc(100% + 24px)!important;
+      padding:10px 12px!important;
+      border-radius:12px!important;
+      box-sizing:border-box!important;
+    }
+    body.wayon-workbench .ux-plan-quiz.is-mobile .vq-done{
+      margin:0!important;
+      width:100%!important;
+      max-width:100%!important;
       padding:10px 12px!important;
       border-radius:12px!important;
       box-sizing:border-box!important;
@@ -4643,7 +4808,14 @@
       color:var(--fg-secondary)!important;
       opacity:1!important;
       background:var(--wayon-btn-surface)!important;
-      transition:background-color .16s ease,color .16s ease!important;
+      transition:background-color .16s ease,color .16s ease,transform .12s cubic-bezier(0.23,1,0.32,1)!important;
+    }
+    body.wayon-workbench[data-mode=done] #list .item:not(.folded) .add-btn:not(.wayon-icon-control):has(>span:not([aria-hidden])){
+      width:auto!important;
+      padding:0 12px!important;
+      gap:6px!important;
+      font-size:12.5px!important;
+      font-weight:500!important;
     }
     body.wayon-workbench[data-mode=done] #list .item:not(.folded) .add-btn svg{width:14px!important;height:14px!important}
     body.wayon-workbench[data-mode=done] #list .item:not(.folded) .add-btn:hover{
@@ -4664,17 +4836,17 @@
       border:1.5px solid var(--wayon-ring-idle)!important;
       background:var(--wayon-ring-bg)!important;
       box-shadow:inset 0 1px 2px rgba(0,0,0,.04)!important;
-      transition:background-color .16s var(--apple-ease),border-color .16s var(--apple-ease),box-shadow .16s var(--apple-ease),transform .12s var(--apple-ease)!important;
+      transition:background-color .16s cubic-bezier(0.23,1,0.32,1),border-color .16s cubic-bezier(0.23,1,0.32,1),box-shadow .16s cubic-bezier(0.23,1,0.32,1),transform .12s cubic-bezier(0.23,1,0.32,1)!important;
     }
     body.wayon-workbench[data-mode=done] #list .task button.mark::after,
     body.wayon-workbench[data-mode=done] #list .study-mark::after{
       content:'';
       position:absolute;
-      inset:-7px;
+      inset:-9px;
       border-radius:50%;
     }
     body.wayon-workbench[data-mode=done] #list .task button.mark:active,
-    body.wayon-workbench[data-mode=done] #list .study-mark:active{transform:scale(.88)!important}
+    body.wayon-workbench[data-mode=done] #list .study-mark:active{transform:scale(.92)!important}
     @media(hover:hover){
       body.wayon-workbench[data-mode=done] #list .task button.mark[data-icon-action="Unmarked"]:hover{
         border-color:var(--wayon-sage)!important;
@@ -4692,18 +4864,59 @@
     }
     body.wayon-workbench[data-mode=done] #list .task button.mark[data-icon-action="Done"],
     body.wayon-workbench[data-mode=done] #list .study-mark.on[aria-label$="完成"]:not([aria-label$="未完成"]){
-      background:var(--wayon-sage)!important;
+      background:var(--wayon-mark-done-bg,#15803D)!important;
       border-color:transparent!important;
-      box-shadow:0 2px 8px -1px rgba(46,125,91,.36),inset 0 1px 0 rgba(255,255,255,.24)!important;
+      color:#FFFFFF!important;
+      box-shadow:0 2px 8px -1px rgba(21,128,61,.36),inset 0 1px 0 rgba(255,255,255,.24)!important;
     }
     body.wayon-workbench[data-mode=done] #list .task button.mark[data-icon-action="Not Done"],
     body.wayon-workbench[data-mode=done] #list .study-mark.on[aria-label$="未完成"]{
-      background:var(--wayon-urgent)!important;
+      background:var(--wayon-mark-fail-bg,#DC2626)!important;
       border-color:transparent!important;
-      box-shadow:0 2px 8px -1px rgba(200,67,57,.32),inset 0 1px 0 rgba(255,255,255,.2)!important;
+      color:#FFFFFF!important;
+      box-shadow:0 2px 8px -1px rgba(220,38,38,.32),inset 0 1px 0 rgba(255,255,255,.2)!important;
+    }
+    body.wayon-workbench[data-mode=done] #list .task button.mark[data-icon-action="Done"] svg,
+    body.wayon-workbench[data-mode=done] #list .task button.mark[data-icon-action="Not Done"] svg{
+      width:16px!important;
+      height:16px!important;
+      display:block!important;
+      color:#FFFFFF!important;
+    }
+    body.wayon-workbench[data-mode=done] #list .task button.mark[data-icon-action="Done"] svg :is(circle,rect),
+    body.wayon-workbench[data-mode=done] #list .task button.mark[data-icon-action="Not Done"] svg :is(circle,rect),
+    body.wayon-workbench[data-mode=done] #list .study-mark svg :is(circle,rect){
+      stroke:transparent!important;
+      fill:transparent!important;
+    }
+    body.wayon-workbench[data-mode=done] #list .task button.mark[data-icon-action="Done"] svg :is(path,polyline,line),
+    body.wayon-workbench[data-mode=done] #list .task button.mark[data-icon-action="Not Done"] svg :is(path,polyline,line){
+      stroke:#FFFFFF!important;
+      stroke-width:2.45!important;
+      fill:none!important;
+    }
+    body.wayon-workbench[data-mode=done] #list .study-mark svg{
+      width:15px!important;
+      height:15px!important;
+      display:block!important;
+    }
+    body.wayon-workbench[data-mode=done] #list .study-mark svg :is(path,polyline,line){
+      stroke:currentColor!important;
+      stroke-width:2.2!important;
+      fill:none!important;
+    }
+    body.wayon-workbench[data-mode=done] #list .study-mark.on svg,
+    body.wayon-workbench[data-mode=done] #list .study-mark.on svg :is(path,polyline,line){
+      color:#FFFFFF!important;
+      stroke:#FFFFFF!important;
+      stroke-width:2.4!important;
+    }
+    body.wayon-workbench[data-mode=done] #list .study-mark:has(svg)::before{
+      display:none!important;
+      content:none!important;
     }
     body.wayon-workbench[data-mode=done] #list .task button.mark[data-icon-action="Done"] .wayon-emoji:before,
-    body.wayon-workbench[data-mode=done] #list .study-mark:before{
+    body.wayon-workbench[data-mode=done] #list .study-mark:not(:has(svg)):before{
       content:''!important;
       width:14px;
       height:14px;
@@ -4713,7 +4926,7 @@
     }
     body.wayon-workbench[data-mode=done] #list .task button.mark[data-icon-action="Done"] .wayon-emoji:before{background:#fff!important}
     body.wayon-workbench[data-mode=done] #list .task button.mark[data-icon-action="Not Done"] .wayon-emoji:before,
-    body.wayon-workbench[data-mode=done] #list .study-mark[aria-label$="未完成"]:before{
+    body.wayon-workbench[data-mode=done] #list .study-mark[aria-label$="未完成"]:not(:has(svg)):before{
       content:''!important;
       width:12px;
       height:12px;
@@ -4924,10 +5137,28 @@
     body.wayon-workbench[data-mode=chasing] #list .task.no>button.small::after{
       content:'';
       position:absolute;
-      inset:-7px;
+      inset:-9px;
       border-radius:50%;
     }
-    body.wayon-workbench[data-mode=chasing] #list .task.no>button.small::before{
+    body.wayon-workbench[data-mode=chasing] #list .task.no>button.small:has(svg)::before{
+      display:none!important;
+      content:none!important;
+    }
+    body.wayon-workbench[data-mode=chasing] #list .task.no>button.small svg{
+      width:15px!important;
+      height:15px!important;
+      display:block!important;
+    }
+    body.wayon-workbench[data-mode=chasing] #list .task.no>button.small svg :is(circle,rect){
+      stroke:transparent!important;
+      fill:transparent!important;
+    }
+    body.wayon-workbench[data-mode=chasing] #list .task.no>button.small svg :is(path,polyline,line){
+      stroke:currentColor!important;
+      stroke-width:2.2!important;
+      fill:none!important;
+    }
+    body.wayon-workbench[data-mode=chasing] #list .task.no>button.small:not(:has(svg))::before{
       content:'';
       width:13px;
       height:13px;
@@ -4938,10 +5169,10 @@
       transition:opacity .16s ease;
     }
     body.wayon-workbench[data-mode=chasing] #list .task.no>button.small:not(:disabled):hover{
-      background:var(--wayon-sage)!important;
+      background:var(--wayon-mark-done-bg,#15803D)!important;
       border-color:transparent!important;
       color:#fff!important;
-      box-shadow:0 2px 8px -1px rgba(46,125,91,.34)!important;
+      box-shadow:0 2px 8px -1px rgba(21,128,61,.34)!important;
     }
     body.wayon-workbench[data-mode=chasing] #list .task.no>button.small:not(:disabled):hover::before{opacity:1}
     body.wayon-workbench[data-mode=chasing] #list .task.no>button.small:active{transform:scale(.88)}
@@ -5013,7 +5244,7 @@
         display:grid;
         grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));
         gap:12px;
-        align-items:stretch;
+        align-items:start;
       }
       body.wayon-workbench[data-mode=chasing] #list .ux-past>.item,
       body.wayon-workbench[data-mode=chasing] #list .chasing-stopped>.item{
@@ -5126,6 +5357,7 @@
       line-height:0!important;
     }
     body.wayon-workbench[data-mode=chasing] #list .ux-folded-rail>.item.folded[data-ux-chasing-name]::before{
+      display:inline-block!important;
       content:attr(data-ux-chasing-name);
       font-family:var(--wayon-name-font);
       font-size:15px;
@@ -5341,8 +5573,15 @@
       justify-content:center!important;
       transition:background-color .16s var(--apple-ease),color .16s ease,box-shadow .16s var(--apple-ease),transform .12s var(--apple-ease)!important;
     }
-    body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-fold svg{display:none!important}
-    body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-fold::before{
+    body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-fold svg{
+      display:block!important;
+      width:15px!important;
+      height:15px!important;
+      stroke:currentColor!important;
+      stroke-width:2.4!important;
+      pointer-events:none!important;
+    }
+    body.wayon-workbench[data-mode=quiz] #list .quiz .qgroup:not(.vq-collapsed) .vq-fold:not(:has(svg))::before{
       content:'';
       width:15px;
       height:15px;
@@ -6034,6 +6273,38 @@
         border-radius:999px!important;
         background:var(--wayon-panel-bg)!important;
       }
+      body.wayon-workbench #list>.ux-folded-rail:not([data-empty-folded="1"])>.ux-rail-head{
+        display:inline-flex!important;
+        flex:0 0 auto!important;
+        align-items:center!important;
+        gap:5px!important;
+        margin:0!important;
+        padding:0 6px 0 2px!important;
+        border:0!important;
+        font-size:12px!important;
+        font-weight:600!important;
+        color:var(--muted)!important;
+        white-space:nowrap!important;
+      }
+      body.wayon-workbench #list .ux-folded-rail>.item.folded:not([data-ux-chasing-name])::before{
+        content:'✓'!important;
+        display:inline-block!important;
+        color:var(--wayon-sage,#15803D)!important;
+        font-size:12px!important;
+        font-weight:700!important;
+        line-height:1!important;
+        flex:none!important;
+      }
+      body.wayon-workbench #list .ux-folded-rail>.item.folded:not([data-ux-chasing-name])[data-ux-copied-time]::after{
+        content:attr(data-ux-copied-time)!important;
+        display:inline-block!important;
+        color:var(--muted)!important;
+        font-size:11px!important;
+        font-weight:500!important;
+        font-variant-numeric:tabular-nums!important;
+        line-height:1!important;
+        flex:none!important;
+      }
     }
 
     @media(max-width:599px){
@@ -6218,13 +6489,13 @@
       }
     }
     @media(hover:hover) and (pointer:fine){
-      /* Topbar auxiliary controls (#study-slot '+', .ux-quiz-add '+', #workflow-tools 'ℹ / ☰ / ↻'): hover-reveal on topbar */
+      /* Topbar auxiliary controls (#study-slot '+', .ux-quiz-add '+', #workflow-tools 'ℹ / ☰ / ↻'): calm visible at rest, full opacity on hover */
       body.wayon-workbench .main-content>.ux-topbar-panel #study-slot,
       body.wayon-workbench[data-mode=quiz] .main-content>.ux-topbar-panel .ux-quiz-add:not([hidden]),
       body.wayon-workbench .main-content>.ux-topbar-panel #workflow-tools,
       body.wayon-workbench .sidebar-footer>#workflow-tools{
-        opacity:0;
-        transition:opacity .16s var(--apple-ease,ease)!important;
+        opacity:.85;
+        transition:opacity .16s cubic-bezier(0.23,1,0.32,1)!important;
       }
       body.wayon-workbench .main-content>.ux-topbar-panel:is(:hover,:focus-within) #study-slot,
       body.wayon-workbench[data-mode=quiz] .main-content>.ux-topbar-panel:is(:hover,:focus-within) .ux-quiz-add:not([hidden]),
@@ -6238,13 +6509,14 @@
       /* Zoned card hover: header zone vs. task rows vs. add-row vs. footer zone */
       body.wayon-workbench #list .item:not(.folded) .ux-card-foot,
       body.wayon-workbench #list .item:not(.folded) .head :is(button.small,button.copy,.study-actions){
-        opacity:0;
-        transition:opacity .16s var(--apple-ease,ease);
+        opacity:.85;
+        transition:opacity .16s cubic-bezier(0.23,1,0.32,1);
       }
       body.wayon-workbench #list .item:not(.folded) .head:is(:hover,:focus-within) :is(button.small,button.copy,.study-actions),
       body.wayon-workbench #list .item:not(.folded) .ux-card-foot:is(:hover,:focus-within),
       body.wayon-workbench[data-mode=plan] #list .item:not(.folded) .ux-card-foot,
       body.wayon-workbench[data-mode=done] #list .item:not(.folded) .ux-card-foot,
+      body.wayon-workbench[data-mode=chasing] #list .item:not(.folded) .ux-card-foot,
       body.wayon-workbench[data-mode=notice] #list .item:not(.folded):is(:hover,:focus-within) .ux-card-foot,
       body.wayon-workbench[data-mode=notice] #list .item:not(.folded) .ux-card-foot:has(>.ux-notice-prequiz),
       body.wayon-workbench #list .item:not(.folded) .ux-card-foot:has(button.copy[data-icon-action="Retry Copy"]),
@@ -6253,8 +6525,8 @@
       }
       body.wayon-workbench[data-mode=done] #list .item:not(.folded) .add-btn,
       body.wayon-workbench[data-mode=done] #list .item:not(.folded) .tasks~button{
-        opacity:0!important;
-        transition:opacity .16s var(--apple-ease,ease),background-color .16s ease,color .16s ease!important;
+        opacity:.85!important;
+        transition:opacity .16s cubic-bezier(0.23,1,0.32,1),background-color .16s ease,color .16s ease!important;
       }
       body.wayon-workbench[data-mode=done] #list .item:not(.folded) .tasks>div:last-child:is(:hover,:focus-within) .add-btn,
       body.wayon-workbench[data-mode=done] #list .item:not(.folded) .study-op-row:is(:hover,:focus-within) .add-btn,
@@ -6265,8 +6537,8 @@
       body.wayon-workbench[data-mode=chasing] #list .task.no>button.small,
       body.wayon-workbench[data-mode=chasing] #list .task.ok>button.small,
       body.wayon-workbench[data-mode=chasing] #list .chasing-stopped>.item.folded .head>button.small{
-        opacity:0;
-        transition:opacity .16s var(--apple-ease,ease),background-color .16s var(--apple-ease,ease),border-color .16s var(--apple-ease,ease),color .16s ease,transform .12s var(--apple-ease,ease)!important;
+        opacity:.85;
+        transition:opacity .16s cubic-bezier(0.23,1,0.32,1),background-color .16s cubic-bezier(0.23,1,0.32,1),border-color .16s cubic-bezier(0.23,1,0.32,1),color .16s ease,transform .12s cubic-bezier(0.23,1,0.32,1)!important;
       }
       body.wayon-workbench[data-mode=chasing] #list .task.no:is(:hover,:focus-within)>button.small,
       body.wayon-workbench[data-mode=chasing] #list .task.ok:is(:hover,:focus-within)>button.small,
@@ -6274,8 +6546,8 @@
         opacity:1;
       }
       body.wayon-workbench .ux-aircon button{
-        opacity:0;
-        transition:opacity .16s var(--apple-ease,ease),background-color .16s var(--apple-ease,ease),color .16s ease;
+        opacity:.88;
+        transition:opacity .16s cubic-bezier(0.23,1,0.32,1),background-color .16s cubic-bezier(0.23,1,0.32,1),color .16s ease;
       }
       body.wayon-workbench .ux-aircon:is(:hover,:focus-within) button{
         opacity:1;
@@ -6391,37 +6663,42 @@
       overscroll-behavior:contain;
     }
     @media(prefers-reduced-motion:no-preference){
-      body.wayon-workbench :is(#tabs button,#subtabs button,#days button,#wayon-rules-btn,#nav-ledger,.ux-quiz-add,.ux-aircon button,.ux-chip,.ux-plan-quiz-toggle,#ux-student button){
-        transition:background-color .16s var(--ux-ease-out),color .16s var(--ux-ease-out),border-color .16s var(--ux-ease-out),transform .12s var(--ux-ease-out),opacity .16s var(--ux-ease-out);
+      body.wayon-workbench :is(#tabs button,#subtabs button,#days button,#wayon-rules-btn,#nav-ledger,.ux-quiz-add,.ux-aircon button,.ux-chip,.ux-plan-quiz-toggle,#ux-student button,.workflow-icon,#study-add,#ux-cmdk-btn){
+        transition:background-color .16s var(--ux-ease-out),color .16s var(--ux-ease-out),border-color .16s var(--ux-ease-out),transform .15s var(--ux-ease-out),opacity .16s var(--ux-ease-out);
       }
-      body.wayon-workbench :is(#tabs button,#subtabs button,#days button,#wayon-rules-btn,#nav-ledger,.ux-quiz-add,.ux-aircon button,.ux-chip,.ux-plan-quiz-toggle,#ux-student button):active:not(:disabled){
-        transform:scale(.96);
+      body.wayon-workbench :is(#tabs button,#subtabs button,#days button,#wayon-rules-btn,#nav-ledger,.ux-quiz-add,.ux-aircon button,.ux-chip,.ux-plan-quiz-toggle,#ux-student button,.workflow-icon,#study-add,#ux-cmdk-btn,.ux-card-foot button):active:not(:disabled){
+        transform:scale(.97);
       }
       body.wayon-workbench #list .ux-roster-btn:active{
         transform:scale(.985);
       }
     }
     /* Native <dialog> #ux-student smooth entrance + ::backdrop sync via @starting-style */
-    body.wayon-workbench #ux-student[open]{
+    body.wayon-workbench #ux-student[open],
+    dialog#ux-shortcuts[open]{
       opacity:1;
       transform:scale(1);
       transition:opacity .18s var(--ux-ease-out),transform .2s var(--ux-ease-out),overlay .2s allow-discrete,display .2s allow-discrete;
     }
     @starting-style{
-      body.wayon-workbench #ux-student[open]{
+      body.wayon-workbench #ux-student[open],
+      dialog#ux-shortcuts[open]{
         opacity:0;
         transform:scale(.96);
       }
     }
-    body.wayon-workbench #ux-student::backdrop{
+    body.wayon-workbench #ux-student::backdrop,
+    dialog#ux-shortcuts::backdrop{
       opacity:0;
       transition:opacity .18s var(--ux-ease-out),overlay .2s allow-discrete,display .2s allow-discrete;
     }
-    body.wayon-workbench #ux-student[open]::backdrop{
+    body.wayon-workbench #ux-student[open]::backdrop,
+    dialog#ux-shortcuts[open]::backdrop{
       opacity:1;
     }
     @starting-style{
-      body.wayon-workbench #ux-student[open]::backdrop{
+      body.wayon-workbench #ux-student[open]::backdrop,
+      dialog#ux-shortcuts[open]::backdrop{
         opacity:0;
       }
     }
@@ -6431,6 +6708,8 @@
     @media(prefers-reduced-motion:reduce){
       body.wayon-workbench #ux-student[open],
       body.wayon-workbench #ux-student::backdrop,
+      dialog#ux-shortcuts[open],
+      dialog#ux-shortcuts::backdrop,
       body.wayon-workbench .ux-undo-toast{
         transition:none!important;
         transform:none!important;
@@ -6439,8 +6718,113 @@
         transform:translate(-50%,0)!important;
       }
       @starting-style{
-        body.wayon-workbench #ux-student[open]{transform:none}
+        body.wayon-workbench #ux-student[open],
+        dialog#ux-shortcuts[open]{transform:none}
       }
+    }
+
+    /* Lightweight keyboard shortcut cheat-sheet overlay (#ux-shortcuts) */
+    dialog#ux-shortcuts:not([open]){display:none!important}
+    dialog#ux-shortcuts[open]{
+      position:fixed;
+      inset:50% auto auto 50%;
+      margin:0;
+      translate:-50% -50%;
+      width:min(440px,calc(100vw - 24px));
+      max-height:min(80dvh,520px);
+      padding:0;
+      border:0;
+      border-radius:var(--wayon-r-panel,20px);
+      background:var(--card,#fff);
+      color:var(--fg,#1d1d1f);
+      box-shadow:0 28px 80px -16px rgba(0,0,0,.34),0 0 0 .5px var(--line-strong,rgba(15,23,42,.14));
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+      overscroll-behavior:contain;
+      font-family:var(--sans,-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif);
+    }
+    dialog#ux-shortcuts::backdrop{
+      background:rgba(15,23,42,.32);
+      backdrop-filter:blur(6px);
+      -webkit-backdrop-filter:blur(6px);
+    }
+    dialog#ux-shortcuts .ux-sc-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:14px 18px;
+      border-bottom:1px solid var(--line,rgba(15,23,42,.08));
+    }
+    dialog#ux-shortcuts .ux-sc-head h2{
+      margin:0;
+      font-size:15.5px;
+      font-weight:650;
+      letter-spacing:-.01em;
+    }
+    dialog#ux-shortcuts .ux-sc-close{
+      width:30px;
+      height:30px;
+      padding:0;
+      border:0;
+      border-radius:999px;
+      background:var(--wayon-btn-surface,#f3f4f6);
+      color:var(--fg-secondary,#515154);
+      font-size:18px;
+      line-height:1;
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      transition:background-color 150ms var(--ux-ease-out),color 150ms var(--ux-ease-out),transform 120ms var(--ux-ease-out);
+    }
+    dialog#ux-shortcuts .ux-sc-close:active{transform:scale(.97)}
+    dialog#ux-shortcuts .ux-sc-body{
+      padding:12px 18px 16px;
+      overflow-y:auto;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    dialog#ux-shortcuts .ux-sc-sec{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    dialog#ux-shortcuts .ux-sc-sec h3{
+      margin:0;
+      font-size:11.5px;
+      font-weight:600;
+      color:var(--muted,#6e6e73);
+      letter-spacing:.02em;
+    }
+    dialog#ux-shortcuts .ux-sc-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:5px 0;
+      font-size:13.5px;
+    }
+    dialog#ux-shortcuts .ux-sc-keys{
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      flex:none;
+    }
+    dialog#ux-shortcuts kbd{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width:24px;
+      height:22px;
+      padding:0 6px;
+      border-radius:6px;
+      background:var(--wayon-btn-surface,#f3f4f6);
+      border:1px solid var(--line-strong,rgba(15,23,42,.12));
+      color:var(--fg,#1d1d1f);
+      font:600 11.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
     }
 
     /* Native zero-dependency ⌘K / Ctrl+K quick-jump palette (#ux-cmdk) — intentionally zero open/close transition */
@@ -6499,14 +6883,28 @@
       color:var(--muted,#6e6e73);
       font-weight:400;
     }
-    dialog#ux-cmdk .ux-cmdk-kbd{
+    dialog#ux-cmdk .ux-cmdk-kbd,
+    dialog#ux-cmdk .ux-cmdk-close{
       flex:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
       font:500 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
       color:var(--muted,#6e6e73);
-      padding:4px 7px;
-      border-radius:6px;
+      padding:5px 8px;
+      border-radius:7px;
       background:var(--wayon-btn-surface,#f3f4f6);
       border:1px solid var(--line,rgba(15,23,42,.08));
+      cursor:pointer;
+      transition:background-color 140ms var(--ux-ease-out),color 140ms var(--ux-ease-out),transform 120ms var(--ux-ease-out);
+    }
+    dialog#ux-cmdk .ux-cmdk-close:active{transform:scale(.97)}
+    dialog#ux-cmdk .ux-cmdk-close .ux-cmdk-x{display:none;font-size:17px;line-height:1;font-family:inherit}
+    @media(hover:hover) and (pointer:fine){
+      dialog#ux-cmdk .ux-cmdk-close:hover{
+        background:var(--wayon-btn-hover,#e8eaee);
+        color:var(--fg,#1d1d1f);
+      }
     }
     dialog#ux-cmdk .ux-cmdk-list{
       flex:1 1 auto;
@@ -6552,14 +6950,38 @@
     }
     dialog#ux-cmdk .ux-cmdk-meta{
       flex:none;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
       font-size:12px;
       font-weight:450;
       color:var(--muted,#6e6e73);
       white-space:nowrap;
     }
+    dialog#ux-cmdk .ux-cmdk-status{
+      display:inline-flex;
+      align-items:center;
+      padding:1px 6px;
+      border-radius:999px;
+      font-size:10.5px;
+      font-weight:600;
+      line-height:1.45;
+    }
+    dialog#ux-cmdk .ux-cmdk-status.is-pending{
+      background:var(--wayon-urgent-soft,rgba(220,38,38,.12));
+      color:var(--wayon-urgent,#dc2626);
+    }
+    dialog#ux-cmdk .ux-cmdk-status.is-done{
+      background:var(--wayon-sage-pill,rgba(21,128,61,.12));
+      color:var(--wayon-sage,#15803d);
+    }
     dialog#ux-cmdk .ux-cmdk-item[aria-selected="true"] .ux-cmdk-meta{
       color:inherit;
-      opacity:.76;
+      opacity:.82;
+    }
+    dialog#ux-cmdk .ux-cmdk-item[aria-selected="true"] .ux-cmdk-status{
+      background:rgba(127,127,127,.26);
+      color:inherit;
     }
     dialog#ux-cmdk .ux-cmdk-empty{
       padding:24px 16px;
@@ -6586,9 +7008,17 @@
       dialog#ux-cmdk .ux-cmdk-input{font-size:16px}
       dialog#ux-cmdk .ux-cmdk-item{min-height:44px}
       dialog#ux-cmdk .ux-cmdk-foot{display:none}
+      dialog#ux-cmdk .ux-cmdk-close{
+        width:32px;
+        height:32px;
+        padding:0;
+        border-radius:999px;
+      }
+      dialog#ux-cmdk .ux-cmdk-close .ux-cmdk-esc{display:none}
+      dialog#ux-cmdk .ux-cmdk-close .ux-cmdk-x{display:inline}
     }
     @media(forced-colors:active){
-      dialog#ux-cmdk[open]{border:1px solid CanvasText;box-shadow:none}
+      dialog#ux-cmdk[open],dialog#ux-shortcuts[open]{border:1px solid CanvasText;box-shadow:none}
       dialog#ux-cmdk .ux-cmdk-item[aria-selected="true"]{outline:2px solid Highlight}
     }
   `;
@@ -6602,6 +7032,7 @@
       --word-blue:#0F6CBD;
       --word-blue-hover:#115EA3;
       --word-blue-deep:#185ABD;
+      --word-on-blue:#FFFFFF;
       --word-blue-soft:#EBF3FC;
       --word-blue-tint:#E1EBF4;
       --word-zebra-a:#FFFFFF;
@@ -6614,12 +7045,15 @@
       --word-ok-soft:#E6F4E6;
       --word-text:#1B1B1B;
       --word-muted:#5C6773;
+      --word-picker-bg:rgba(15,23,42,0.025);
+      --word-nav-hover:rgba(15,23,42,0.045);
     }
     @media(prefers-color-scheme:dark){
       :root:not([data-theme="light"]){
         --word-blue:#479EF5;
         --word-blue-hover:#62ABF5;
         --word-blue-deep:#479EF5;
+        --word-on-blue:#0B1220;
         --word-blue-soft:rgba(71,158,245,0.18);
         --word-blue-tint:#1C2733;
         --word-zebra-a:#1F242A;
@@ -6632,12 +7066,15 @@
         --word-ok-soft:rgba(84,176,84,0.18);
         --word-text:#F2F4F7;
         --word-muted:#A0AAB5;
+        --word-picker-bg:rgba(255,255,255,0.06);
+        --word-nav-hover:rgba(255,255,255,0.08);
       }
     }
     :root[data-theme="dark"]{
       --word-blue:#479EF5;
       --word-blue-hover:#62ABF5;
       --word-blue-deep:#479EF5;
+      --word-on-blue:#0B1220;
       --word-blue-soft:rgba(71,158,245,0.18);
       --word-blue-tint:#1C2733;
       --word-zebra-a:#1F242A;
@@ -6650,6 +7087,16 @@
       --word-ok-soft:rgba(84,176,84,0.18);
       --word-text:#F2F4F7;
       --word-muted:#A0AAB5;
+      --word-picker-bg:rgba(255,255,255,0.06);
+      --word-nav-hover:rgba(255,255,255,0.08);
+    }
+    :root[data-theme="light"]{
+      --word-blue:#0F6CBD;
+      --word-blue-hover:#115EA3;
+      --word-blue-deep:#185ABD;
+      --word-on-blue:#FFFFFF;
+      --word-picker-bg:rgba(15,23,42,0.025);
+      --word-nav-hover:rgba(15,23,42,0.045);
     }
 
     /* Row 2: Floating White Rounded Ribbon Pill Card */
@@ -6697,12 +7144,16 @@
       font-weight:500!important;
       height:36px!important;
       padding:0 12px!important;
-      transition:color 140ms ease,background-color 140ms ease!important;
+      transition:color 150ms cubic-bezier(0.23,1,0.32,1),background-color 150ms cubic-bezier(0.23,1,0.32,1),transform 120ms cubic-bezier(0.23,1,0.32,1)!important;
     }
-    body.wayon-workbench #subtabs button:hover,
-    body.wayon-workbench #subtabs button.ux-labelled:hover{
-      color:var(--word-text)!important;
-      background:var(--word-blue-soft)!important;
+    @media(hover:hover) and (pointer:fine){
+      body.wayon-workbench #subtabs button:hover,
+      body.wayon-workbench #subtabs button.ux-labelled:hover,
+      body.wayon-workbench .main-content>.ux-topbar-panel #subtabs button:not(.on):hover,
+      body.wayon-workbench .main-content>.ux-topbar-panel #subtabs button.ux-labelled:not(.on):hover{
+        color:var(--word-text)!important;
+        background-color:var(--word-blue-soft)!important;
+      }
     }
     body.wayon-workbench #subtabs button.on,
     body.wayon-workbench #subtabs button.ux-labelled.on,
@@ -6734,7 +7185,7 @@
     }
     body.wayon-workbench #subtabs button.on .ux-badge{
       background:var(--word-blue)!important;
-      color:#FFFFFF!important;
+      color:var(--word-on-blue,#FFFFFF)!important;
     }
 
     /* Unified Sans-Serif Typography & Calm macOS Neutral Paper-Grey Canvas */
@@ -6764,12 +7215,14 @@
       border-color:transparent!important;
       box-shadow:none!important;
     }
-    body.wayon-workbench .sidebar #tabs button:hover,
-    body.wayon-workbench .sidebar #nav-ledger:hover,
-    body.wayon-workbench .sidebar #wayon-rules-btn:hover,
-    body.wayon-workbench .sidebar #account-settings>summary:hover{
-      background:rgba(15,23,42,0.045)!important;
-      color:var(--word-text)!important;
+    @media(hover:hover) and (pointer:fine){
+      body.wayon-workbench .sidebar #tabs button:hover,
+      body.wayon-workbench .sidebar #nav-ledger:hover,
+      body.wayon-workbench .sidebar #wayon-rules-btn:hover,
+      body.wayon-workbench .sidebar #account-settings>summary:hover{
+        background:var(--word-nav-hover)!important;
+        color:var(--word-text)!important;
+      }
     }
     body.wayon-workbench:not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) .sidebar #tabs button.on,
     body.wayon-workbench[data-feedback-open] .sidebar #tabs #nav-feedback,
@@ -6777,7 +7230,7 @@
     body.wayon-workbench[data-memo-open] .sidebar #tabs #nav-memo,
     body.wayon-workbench[data-mocks-open] .sidebar #tabs #nav-mocks,
     body.wayon-workbench[data-aircon-open] .sidebar #tabs #nav-notice,
-    body.wayon-workbench[data-ledger-open] .sidebar #nav-ledger{
+    body.wayon-workbench[data-ledger-open]:not([data-ledger-space="private"]) .sidebar #nav-ledger{
       background:var(--word-blue-soft)!important;
       color:var(--word-blue)!important;
       font-weight:600!important;
@@ -6790,7 +7243,7 @@
     body.wayon-workbench[data-memo-open] .sidebar #tabs #nav-memo svg,
     body.wayon-workbench[data-mocks-open] .sidebar #tabs #nav-mocks svg,
     body.wayon-workbench[data-aircon-open] .sidebar #tabs #nav-notice svg,
-    body.wayon-workbench[data-ledger-open] .sidebar #nav-ledger svg{
+    body.wayon-workbench[data-ledger-open]:not([data-ledger-space="private"]) .sidebar #nav-ledger svg{
       color:var(--word-blue)!important;
     }
 
@@ -6849,7 +7302,7 @@
       font-size:0!important;
       gap:0!important;
       padding:0!important;
-      overflow:hidden!important;
+      overflow:visible!important;
     }
     body.wayon-workbench .main-content>.ux-topbar-panel #study-add>span:not(.study-ico):not([aria-hidden]){
       position:absolute!important;
@@ -6890,21 +7343,23 @@
       align-items:center!important;
       justify-content:center!important;
       cursor:pointer!important;
-      transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease,transform 120ms ease!important;
+      transition:background-color 150ms cubic-bezier(0.23,1,0.32,1),border-color 150ms cubic-bezier(0.23,1,0.32,1),color 150ms cubic-bezier(0.23,1,0.32,1),transform 120ms cubic-bezier(0.23,1,0.32,1)!important;
     }
     body.wayon-workbench #ux-cmdk-btn{
       order:-1!important;
       flex:0 0 auto!important;
     }
-    body.wayon-workbench #ux-cmdk-btn:hover,
-    body.wayon-workbench .main-content>.ux-topbar-panel .workflow-icon:hover,
-    body.wayon-workbench .main-content>.ux-topbar-panel .targeted-deploy-trigger:hover:not(:disabled),
-    body.wayon-workbench .main-content>.ux-topbar-panel .schedule-refresh-btn:hover:not(:disabled){
-      background:var(--word-blue-soft)!important;
-      border-color:rgba(15,108,189,0.16)!important;
-      color:var(--word-blue)!important;
+    @media(hover:hover) and (pointer:fine){
+      body.wayon-workbench #ux-cmdk-btn:hover,
+      body.wayon-workbench .main-content>.ux-topbar-panel .workflow-icon:hover,
+      body.wayon-workbench .main-content>.ux-topbar-panel .targeted-deploy-trigger:hover:not(:disabled),
+      body.wayon-workbench .main-content>.ux-topbar-panel .schedule-refresh-btn:hover:not(:disabled){
+        background:var(--word-blue-soft)!important;
+        border-color:rgba(15,108,189,0.18)!important;
+        color:var(--word-blue)!important;
+      }
     }
-    body.wayon-workbench #ux-cmdk-btn:active{transform:scale(0.96)!important}
+    body.wayon-workbench #ux-cmdk-btn:active{transform:scale(0.97)!important}
     body.wayon-workbench #ux-cmdk-btn svg{width:17px!important;height:17px!important;display:block!important}
 
     /* Soft Tinted Primary '+' Button (replaces loud solid dark-blue circle) */
@@ -6920,10 +7375,13 @@
       border-radius:8px!important;
       box-shadow:none!important;
     }
-    body.wayon-workbench .main-content>.ux-topbar-panel #study-add:hover,
-    body.wayon-workbench[data-mode=quiz] .ux-topbar-panel .ux-quiz-add:not([hidden]):hover{
-      background:var(--word-blue)!important;
-      color:#FFFFFF!important;
+    @media(hover:hover) and (pointer:fine){
+      body.wayon-workbench .main-content>.ux-topbar-panel #study-add:hover,
+      body.wayon-workbench[data-mode=quiz] .ux-topbar-panel .ux-quiz-add:not([hidden]):hover{
+        background:var(--word-blue)!important;
+        color:var(--word-on-blue,#FFFFFF)!important;
+        border-color:transparent!important;
+      }
     }
     body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel>.ux-aircon{
       border-left:0!important;
@@ -6936,6 +7394,13 @@
       border-radius:8px!important;
       box-shadow:none!important;
     }
+    @media(hover:hover) and (pointer:fine){
+      body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel>.ux-aircon button:hover{
+        background:var(--word-blue)!important;
+        color:var(--word-on-blue,#FFFFFF)!important;
+        border-color:transparent!important;
+      }
+    }
     /* Remove harsh dark-green top stripe on copied cards so cards look clean & unified */
     body.wayon-workbench #list .item.copied::before{
       display:none!important;
@@ -6947,18 +7412,27 @@
       padding-left:10px!important;
       border-left:1px solid var(--word-divider)!important;
     }
-    /* Word Date Picker Rounded-8px Control */
+    /* Word Date Picker Rounded-8px Control (use background-color so calendar/chevron icons & no-repeat stay intact) */
     body.wayon-workbench #day-picker,
     body.wayon-workbench #aircon-day-picker{
       height:34px!important;
       min-height:34px!important;
       border-radius:8px!important;
       border:1px solid var(--word-divider)!important;
-      background:rgba(15,23,42,0.025)!important;
+      background-color:var(--word-picker-bg,rgba(15,23,42,0.025))!important;
+      background-repeat:no-repeat!important;
       color:var(--word-text)!important;
       font-weight:550!important;
       font-size:13px!important;
       box-shadow:none!important;
+      transition:background-color 150ms cubic-bezier(0.23,1,0.32,1),border-color 150ms cubic-bezier(0.23,1,0.32,1)!important;
+    }
+    @media(hover:hover) and (pointer:fine){
+      body.wayon-workbench #day-picker:hover,
+      body.wayon-workbench #aircon-day-picker:hover{
+        background-color:var(--word-blue-soft)!important;
+        border-color:rgba(15,108,189,0.28)!important;
+      }
     }
     body.wayon-workbench #day-picker:focus,
     body.wayon-workbench #aircon-day-picker:focus{
@@ -6967,7 +7441,7 @@
       box-shadow:0 0 0 2px rgba(15,108,189,0.18)!important;
     }
 
-    /* Student Rail & Folded List: Word Recents Zebra Rows */
+    /* Student Rail & Folded List: Word Recents Zebra Rows (single crisp 3px left accent bar, no ::before double bar) */
     body.wayon-workbench #list>.ux-pending-rail,
     body.wayon-workbench #list>.ux-folded-rail{
       background:var(--card,var(--word-zebra-a))!important;
@@ -6976,13 +7450,17 @@
       box-shadow:var(--word-ribbon-shadow)!important;
       padding:6px!important;
     }
+    body.wayon-workbench #list .ux-pending-rail .ux-roster-btn::before{
+      display:none!important;
+      content:none!important;
+    }
     body.wayon-workbench #list .ux-pending-rail .ux-roster-btn,
     body.wayon-workbench #list .ux-folded-rail>.item.folded{
       border-radius:8px!important;
       border:0!important;
       border-left:3px solid transparent!important;
       margin:1px 0!important;
-      transition:background-color 120ms ease,border-color 120ms ease,color 120ms ease!important;
+      transition:background-color 140ms cubic-bezier(0.23,1,0.32,1),border-color 140ms cubic-bezier(0.23,1,0.32,1),color 140ms cubic-bezier(0.23,1,0.32,1),transform 120ms cubic-bezier(0.23,1,0.32,1)!important;
     }
     body.wayon-workbench #list .ux-pending-rail .ux-roster-btn:nth-child(odd),
     body.wayon-workbench #list .ux-folded-rail>.item.folded:nth-child(odd){
@@ -6992,9 +7470,11 @@
     body.wayon-workbench #list .ux-folded-rail>.item.folded:nth-child(even){
       background:var(--word-zebra-b)!important;
     }
-    body.wayon-workbench #list .ux-pending-rail .ux-roster-btn:hover,
-    body.wayon-workbench #list .ux-folded-rail>.item.folded:hover{
-      background:var(--word-blue-soft)!important;
+    @media(hover:hover) and (pointer:fine){
+      body.wayon-workbench #list .ux-pending-rail .ux-roster-btn:hover,
+      body.wayon-workbench #list .ux-folded-rail>.item.folded:hover{
+        background:var(--word-blue-soft)!important;
+      }
     }
     body.wayon-workbench #list .ux-pending-rail .ux-roster-btn.on,
     body.wayon-workbench #list .ux-pending-rail .ux-roster-btn[aria-selected="true"],
@@ -7005,6 +7485,14 @@
       border-left-color:var(--word-blue)!important;
       color:var(--word-blue-deep)!important;
       font-weight:600!important;
+    }
+    body.wayon-workbench #list .ux-pending-rail .ux-roster-btn[data-urgent="1"]{
+      border-left-color:var(--wayon-urgent,#DC2626)!important;
+    }
+    body.wayon-workbench #list .ux-pending-rail .ux-roster-btn.on[data-urgent="1"]{
+      background:var(--wayon-urgent-soft)!important;
+      border-left-color:var(--wayon-urgent,#DC2626)!important;
+      color:var(--wayon-urgent,#DC2626)!important;
     }
     /* Crisp Fluent 2 Duotone SVG Status Icon inside folded rows */
     body.wayon-workbench #list .ux-folded-rail .ux-fp-ico{
@@ -7050,14 +7538,14 @@
     }
     body.wayon-workbench #ux-student button.pri{
       background:var(--word-blue)!important;
-      color:#FFFFFF!important;
+      color:var(--word-on-blue,#FFFFFF)!important;
     }
     body.wayon-workbench #ux-student button.pri:hover:not(:disabled){
       background:var(--word-blue-hover)!important;
     }
 
     @media(max-width:859px){
-      /* Seamless unified white top header + 10-column nav bar without floating green #sync dot in the middle */
+      /* Seamless unified top header + sticky nav bar with #sync neatly in-flow (no floating top:-28px over Logo) */
       body.wayon-workbench .app-brand{
         background:var(--card,#FFFFFF)!important;
         padding:10px 16px 2px!important;
@@ -7069,22 +7557,25 @@
         font-size:32px!important;
       }
       body.wayon-workbench .sidebar{
-        position:relative!important;
+        position:sticky!important;
+        top:0!important;
+        z-index:40!important;
         background:var(--card,#FFFFFF)!important;
         border-bottom:1px solid var(--word-divider)!important;
         box-shadow:0 1px 4px rgba(15,23,42,0.04)!important;
         padding:4px 6px 6px!important;
       }
       body.wayon-workbench .sidebar #sync{
-        position:absolute!important;
-        top:-28px!important;
-        right:16px!important;
+        position:relative!important;
+        top:auto!important;
+        right:auto!important;
+        align-self:center!important;
         width:auto!important;
-        min-width:14px!important;
+        min-width:12px!important;
         height:18px!important;
-        flex:none!important;
-        margin:0!important;
-        z-index:5!important;
+        flex:0 0 auto!important;
+        margin:0 2px!important;
+        z-index:auto!important;
       }
     }
     @media(max-width:739px){
@@ -7111,17 +7602,25 @@
       body.wayon-workbench .main-content>.ux-topbar-panel .date-section{
         order:-5!important;
         flex:0 1 auto!important;
-        min-width:98px!important;
-        max-width:132px!important;
+        min-width:96px!important;
+        max-width:172px!important;
         margin:0!important;
       }
       body.wayon-workbench .main-content>.ux-topbar-panel #day-picker,
       body.wayon-workbench .main-content>.ux-topbar-panel #aircon-day-picker{
-        height:32px!important;
-        min-height:32px!important;
+        height:36px!important;
+        min-height:36px!important;
+        line-height:34px!important;
         padding:0 24px 0 10px!important;
-        font-size:12.5px!important;
+        background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%236e6e73%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E")!important;
         background-position:right 8px center!important;
+        background-repeat:no-repeat!important;
+        background-size:11px 11px!important;
+      }
+      body.wayon-workbench .main-content>.ux-topbar-panel #days:has(>.home-btn:not([hidden])) #day-picker{
+        padding:0 24px 0 36px!important;
+        background-position:right 8px center!important;
+        background-repeat:no-repeat!important;
       }
       body.wayon-workbench .main-content>.ux-topbar-panel #study-slot{
         order:-4!important;
@@ -7150,6 +7649,77 @@
         height:32px!important;
         min-height:32px!important;
         border-radius:8px!important;
+      }
+    }
+    /* Mobile & touch 44x44 invisible hit-area extension on high-frequency small controls */
+    @media(max-width:859px), (hover:none), (pointer:coarse){
+      body.wayon-workbench :is(
+        #list .task button.mark,
+        #list .study-mark,
+        #list .task .del-btn,
+        #list .quiz .vq-check,
+        .ux-aircon button,
+        .ux-topbar-panel #study-add,
+        .ux-topbar-panel .ux-quiz-add,
+        .ux-topbar-panel .workflow-icon,
+        .ux-topbar-panel .targeted-deploy-trigger,
+        .ux-topbar-panel .schedule-refresh-btn,
+        .ux-topbar-panel #ux-cmdk-btn,
+        #list .ux-card-foot button.small,
+        #list .ux-card-foot button.copy,
+        #list .ux-notice-prequiz-copy,
+        .wayon-sync-notice .ux-sync-close,
+        dialog#ux-cmdk .ux-cmdk-close
+      ){
+        position:relative!important;
+      }
+      body.wayon-workbench :is(
+        #list .task button.mark,
+        #list .study-mark,
+        #list .task .del-btn,
+        #list .quiz .vq-check,
+        .ux-aircon button,
+        .ux-topbar-panel #study-add,
+        .ux-topbar-panel .ux-quiz-add,
+        .ux-topbar-panel .workflow-icon,
+        .ux-topbar-panel .targeted-deploy-trigger,
+        .ux-topbar-panel .schedule-refresh-btn,
+        .ux-topbar-panel #ux-cmdk-btn,
+        #list .ux-card-foot button.small:not([data-icon-action="Resume Reminders"]),
+        #list .ux-card-foot button.copy,
+        #list .ux-notice-prequiz-copy,
+        .wayon-sync-notice .ux-sync-close,
+        dialog#ux-cmdk .ux-cmdk-close
+      )::after{
+        content:''!important;
+        position:absolute!important;
+        top:50%!important;
+        left:50%!important;
+        width:max(44px,100%)!important;
+        height:max(44px,100%)!important;
+        transform:translate(-50%,-50%)!important;
+        border-radius:inherit!important;
+      }
+    }
+    /* Prevent iOS Safari automatic focus zoom on form controls (<16px) */
+    @media(max-width:767px){
+      body.wayon-workbench :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea),
+      body.wayon-workbench #day-picker,
+      body.wayon-workbench #aircon-day-picker,
+      body.wayon-workbench .main-content>.ux-topbar-panel #day-picker,
+      body.wayon-workbench .main-content>.ux-topbar-panel #aircon-day-picker,
+      body.wayon-workbench #list .task .txt,
+      body.wayon-workbench #study-form input,
+      body.wayon-workbench #study-form textarea,
+      body.wayon-workbench .note-disclosure input.note{
+        font-size:max(16px, 1rem)!important;
+      }
+    }
+    @media(prefers-reduced-motion:reduce){
+      body.wayon-workbench *,
+      body.wayon-workbench *::before,
+      body.wayon-workbench *::after{
+        scroll-behavior:auto!important;
       }
     }
   `;
@@ -7394,14 +7964,15 @@
     if (n) { if (b.hasAttribute('data-zero')) b.removeAttribute('data-zero'); }
     else if (!b.hasAttribute('data-zero')) b.setAttribute('data-zero', '');
   }
-  function label(button, [short, long], count) {
+  function label(button, [short, long], count, explicitTip = false) {
     if (!$(':scope > .ux-label', button)) {
       for (const c of [...button.childNodes]) if (c.nodeType === 3 && c.textContent.trim()) c.remove();
       button.append(make('span', 'ux-label', short)); button.classList.add('ux-labelled');
     }
     const title = long + (count ? '（还有 ' + count + ' 项）' : '');
-    if (button.title !== title) button.title = title;
+    if (button.title !== title && !button.dataset?.wayonSavedTitle) button.title = title;
     if (button.getAttribute('aria-label') !== title) button.setAttribute('aria-label', title);
+    if (explicitTip && button.getAttribute('data-tip') !== title) button.setAttribute('data-tip', title);
   }
   // Counts made before the cloud copy arrives are counts of this device's stale state: they flashed
   // wrong numbers for a second or two. Show none until the cloud copy is in, or it is clear none is coming.
@@ -7426,17 +7997,22 @@
     for (const [id, text] of Object.entries(NAV)) {
       const b = document.getElementById(id); if (!b) continue;
       const n = id === 'nav-notice' ? noticeLeft : id === 'nav-today' ? todayLeft : undefined;
-      label(b, text, hold ? undefined : n); if (hold) badge(b, undefined); else if (n !== undefined) badge(b, n);
+      label(b, text, hold ? undefined : n, true); if (hold) badge(b, undefined); else if (n !== undefined) badge(b, n);
     }
     for (const [id, text] of Object.entries(TAB)) {
       const b = document.getElementById(id); if (!b) continue;
       const n = hold ? undefined : left[id.slice(4)];
-      label(b, text, n); badge(b, n);
+      label(b, text, n, false); badge(b, n);
     }
     const accSum = $('#account-settings > summary');
-    if (accSum && accSum.dataset?.iconAction && !$(':scope > .ux-label', accSum)) {
-      accSum.append(make('span', 'ux-label', '设置'));
-      accSum.classList?.add('ux-labelled');
+    if (accSum) {
+      if (accSum.dataset?.iconAction && !$(':scope > .ux-label', accSum)) {
+        accSum.append(make('span', 'ux-label', '设置'));
+        accSum.classList?.add('ux-labelled');
+      }
+      if (accSum.getAttribute?.('data-tip') !== '设置与账户') accSum.setAttribute?.('data-tip', '设置与账户');
+      if (accSum.getAttribute?.('aria-label') !== '设置与账户') accSum.setAttribute?.('aria-label', '设置与账户');
+      if (accSum.title !== '设置与账户' && !accSum.dataset?.wayonSavedTitle) accSum.title = '设置与账户';
     }
     const brand = $('.app-brand');
     if (brand) {
@@ -7533,8 +8109,13 @@
         || (c.tagName === 'BUTTON' && (c.classList?.contains('small') || c.classList?.contains('copy')))
       );
       let foot = kids.find(c => c.classList?.contains('ux-card-foot'));
+      const mobileDrawer = kids.find(c => c.classList?.contains('ux-plan-quiz') && c.classList?.contains('is-mobile'));
       if (actions.length) {
-        if (!foot) { foot = make('div', 'ux-card-foot'); card.append(foot); }
+        if (!foot) {
+          foot = make('div', 'ux-card-foot');
+          if (mobileDrawer && typeof mobileDrawer.before === 'function') mobileDrawer.before(foot);
+          else card.append(foot);
+        }
         const secondary = actions.filter(a => !a.classList?.contains('copy'));
         const primary = actions.filter(a => a.classList?.contains('copy'));
         for (const el of secondary) {
@@ -7542,6 +8123,10 @@
           if (existingCopy && existingCopy.before) existingCopy.before(el); else foot.append(el);
         }
         for (const el of primary) foot.append(el);
+      }
+      if (foot && mobileDrawer && typeof mobileDrawer.before === 'function') {
+        const curKids = [...(card.children || [])];
+        if (curKids.indexOf(foot) > curKids.indexOf(mobileDrawer)) mobileDrawer.before(foot);
       }
       if (m === 'done' && card.classList.contains('study-card') && foot && card.dataset?.studyId) {
         const skey = (page.cur || page.today || '') + '|' + card.dataset.studyId;
@@ -7740,6 +8325,7 @@
     const labelPart = raw.replace(/^\d+\.\s*/, '').replace(/\s*·\s*(?:自习|线上)/g, '').replace(/\s*✅.*$/, '').replace(/\s*\[(?:已停止|已停止催缴)[^\]]*\]/, '').replace(/\s*▸$/, '').trim();
     const displayName = shown(labelPart) || labelPart;
     el.dataset.uxFoldFmt = '1';
+    if (timeText) el.dataset.uxCopiedTime = timeText;
     el.setAttribute('aria-label', raw);
     el.title = (isOnline ? '线上 · ' : isStudy ? '自习 · ' : '') + (timeText ? '已复制 ' + timeText + ' · 单击展开 · 双击撤回' : '已收纳 · 单击展开 · 双击撤回');
     if (page.mode === 'chasing') {
@@ -7759,24 +8345,37 @@
     if (!el?.classList) return;
     el.classList.remove('ux-anim-from-left', 'ux-anim-from-right', 'ux-anim-next', 'ux-anim-fly-out');
   }
+  let pendingMobileScrollKey = null;
+  function flashLocatedCard(card) {
+    if (!card?.classList || prefersReducedMotion()) return;
+    card.classList.remove('ux-cmdk-hit');
+    try { void card.offsetWidth; } catch {}
+    card.classList.add('ux-cmdk-hit');
+    setTimeout(() => card.classList?.remove('ux-cmdk-hit'), 700);
+  }
   const sizedTextareaState = typeof WeakMap === 'function' ? new WeakMap() : null;
+  const supportsFieldSizing = (() => {
+    try { return typeof globalThis.CSS?.supports === 'function' && globalThis.CSS.supports('field-sizing', 'content'); }
+    catch { return false; }
+  })();
   function resizeVisibleTextareas(root, force = false) {
-    if (!root || typeof root.querySelectorAll !== 'function') return;
+    if (supportsFieldSizing || !root || typeof root.querySelectorAll !== 'function') return;
     const dirty = [];
     for (const ta of root.querySelectorAll('textarea.txt')) {
-      if (!ta.style) continue;
+      if (!ta.style || ta.closest?.('[data-ux-stage-hidden="1"], [hidden]')) continue;
+      if (typeof ta.clientWidth === 'number' && ta.clientWidth === 0) continue;
       const w = ta.clientWidth || 0;
       const sig = (ta.value || '') + '\0' + w;
       if (!force && sizedTextareaState?.get(ta) === sig && ta.style.height && ta.style.height !== 'auto') continue;
-      dirty.push(ta);
+      dirty.push({ta, sig});
     }
     if (!dirty.length) return;
-    for (const ta of dirty) ta.style.height = 'auto';
-    const heights = dirty.map(ta => ta.scrollHeight);
-    dirty.forEach((ta, idx) => {
+    for (const item of dirty) item.ta.style.height = 'auto';
+    const heights = dirty.map(item => item.ta.scrollHeight);
+    dirty.forEach((item, idx) => {
       if (heights[idx] > 0) {
-        ta.style.height = heights[idx] + 'px';
-        sizedTextareaState?.set(ta, (ta.value || '') + '\0' + (ta.clientWidth || 0));
+        item.ta.style.height = heights[idx] + 'px';
+        sizedTextareaState?.set(item.ta, item.sig);
       }
     });
   }
@@ -7992,23 +8591,43 @@
     }
   }
   function selectFocusCard(targetKey, dir) {
-    const list = $('#list'); if (!list || !list.classList?.contains('ux-focus-layout')) return;
+    const list = $('#list'); if (!list || !list.classList?.contains('ux-focus-layout')) return null;
     const scope = focusScope();
     const stage = [...(list.children || [])].find(c => c.classList?.contains('ux-focus-stage'));
     const pendingRail = [...(list.children || [])].find(c => c.classList?.contains('ux-pending-rail'));
     const foldedRail = [...(list.children || [])].find(c => c.classList?.contains('ux-folded-rail'));
-    if (!stage) return;
+    if (!stage) return null;
     const activeCards = [...(stage.children || [])].filter(c => c.classList?.contains('item') && !c.classList?.contains('folded'));
     const prevKey = focusSelected.get(scope);
-    if (prevKey === targetKey) return;
-    const prevCard = activeCards.find(c => c.dataset?.uxKey === prevKey) || null;
     const nextCard = activeCards.find(c => c.dataset?.uxKey === targetKey) || null;
-    if (!nextCard) return;
+    if (!nextCard) return null;
+    if (prevKey === targetKey) return nextCard;
+    const prevCard = activeCards.find(c => c.dataset?.uxKey === prevKey) || null;
     focusSelected.set(scope, targetKey);
-    focusNavIntent = {scope, key: targetKey, dir: dir || 'left', ts: Date.now()};
-    withViewTransition(prevCard, nextCard, () => {
-      applyStageSelection(list, activeCards, pendingRail, foldedRail, targetKey, dir || 'left');
-    });
+    const instant = dir === 'instant';
+    const animDir = instant ? '' : (dir || 'left');
+    focusNavIntent = {scope, key: targetKey, dir: animDir, ts: Date.now()};
+    if (instant) {
+      applyStageSelection(list, activeCards, pendingRail, foldedRail, targetKey, '');
+    } else {
+      withViewTransition(prevCard, nextCard, () => {
+        applyStageSelection(list, activeCards, pendingRail, foldedRail, targetKey, animDir);
+      });
+    }
+    return nextCard;
+  }
+  function scrollExpandedMobileCard(activeCards, scope) {
+    if (!pendingMobileScrollKey || pendingMobileScrollKey.scope !== scope || Date.now() - pendingMobileScrollKey.ts > 2600) return;
+    if (isDesktopFocus()) { pendingMobileScrollKey = null; return; }
+    const targetKey = pendingMobileScrollKey.key;
+    const hit = activeCards.find(c => c.dataset?.uxKey === targetKey || cardBaseIdentity(c) === targetKey);
+    if (!hit) return;
+    pendingMobileScrollKey = null;
+    const doScroll = () => {
+      try { hit.scrollIntoView?.({behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest'}); } catch { try { hit.scrollIntoView?.(); } catch {} }
+      flashLocatedCard(hit);
+    };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(doScroll); else doScroll();
   }
   function decorateFocusWorkbench(list, m) {
     const direct = [...(list.children || [])];
@@ -8100,7 +8719,7 @@
     const regularRoster = rosterData.filter(r => !r.isOnline);
     const onlineRoster = rosterData.filter(r => r.isOnline);
     const orderedRoster = [...regularRoster, ...onlineRoster];
-    const leftSig = leftTitle + '|' + orderedRoster.map(r => [r.key, r.displayName, r.isOnline ? 1 : 0, r.isStudy ? 1 : 0, r.urgent ? 1 : 0, r.badgeText, r.badgeKind].join('~')).join(';');
+    const leftSig = leftTitle + '|' + orderedRoster.map(r => [r.key, r.displayName, r.isOnline ? 1 : 0, r.isStudy ? 1 : 0, r.urgent ? 1 : 0, r.badgeText, r.badgeKind, members(r.displayName).length].join('~')).join(';');
     if (pendingRail.dataset?.sig !== leftSig) {
       pendingRail.dataset.sig = leftSig;
       const head = make('div', 'ux-rail-head');
@@ -8113,11 +8732,21 @@
           const btn = make('button', 'ux-roster-btn' + (r.isOnline ? ' is-online' : ''));
           btn.type = 'button';
           btn.dataset.uxKey = r.key;
+          btn.dataset.uxFullName = r.displayName;
           if (r.urgent) btn.dataset.urgent = '1';
           if (r.isOnline) btn.dataset.online = '1';
+          const groupMembers = members(r.displayName);
+          if (groupMembers.length >= 2) {
+            const fullTip = groupMembers.length + '人合班：' + groupMembers.join(' / ');
+            btn.setAttribute('data-tip', fullTip);
+            btn.setAttribute('aria-label', fullTip + (r.badgeText ? ' · ' + r.badgeText : ''));
+          }
           const main = make('span', 'ux-roster-main');
           if (r.urgent) { const dot = make('span', 'ux-roster-dot'); dot.setAttribute('aria-hidden', 'true'); main.append(dot); }
           main.append(make('span', 'ux-roster-name', r.displayName + (r.isStudy ? ' · 自习' : '')));
+          if (groupMembers.length >= 3) {
+            main.append(make('span', 'ux-roster-cnt', groupMembers.length + '人'));
+          }
           btn.append(main);
           if (r.badgeText) {
             const sub = make('span', 'ux-roster-sub' + (r.badgeKind ? ' ' + r.badgeKind : ''), r.badgeText);
@@ -8205,6 +8834,7 @@
     rail.dataset.emptyFolded = folded.length ? '0' : '1';
 
     applyStageSelection(list, activeCards, pendingRail, rail, selectedKey, animDir);
+    scrollExpandedMobileCard(activeCards, scope);
   }
   function decorateFoldedRail() {
     const m = page.mode;
@@ -8244,6 +8874,7 @@
         activeGrid.remove();
       }
       rail?.remove();
+      scrollExpandedMobileCard(activeCards, focusScope());
       return;
     }
     const shelfAnchor = direct.find(c => c.classList?.contains('ux-past') || c.classList?.contains('chasing-stopped') || c.classList?.contains('online-shelf'));
@@ -8275,6 +8906,17 @@
       rail.setAttribute('aria-label', '已收纳');
       if (shelfAnchor) shelfAnchor.before(rail); else list.append(rail);
     }
+    let noticeHead = [...(rail.children || [])].find(c => c.classList?.contains('ux-rail-head'));
+    const noticeHeadSig = '已复制|' + folded.length;
+    if (!noticeHead || noticeHead.dataset?.sig !== noticeHeadSig) {
+      noticeHead?.remove();
+      noticeHead = make('div', 'ux-rail-head');
+      noticeHead.dataset.sig = noticeHeadSig;
+      const cnt = make('span', 'ux-rail-count', String(folded.length));
+      cnt.dataset.hasItems = '1';
+      noticeHead.append(make('span', '', '已复制'), cnt);
+      rail.prepend(noticeHead);
+    }
     for (const item of folded) {
       formatFoldedNameOnly(item);
       if (item.parentElement !== rail) rail.append(item);
@@ -8283,6 +8925,8 @@
     if (!tip) { tip = make('div', 'ux-rail-tip', '双击姓名撤回'); rail.append(tip); }
     else if (rail.lastElementChild !== tip) rail.append(tip);
     rail.dataset.onlyFolded = activeCards.length ? '0' : '1';
+    rail.dataset.emptyFolded = folded.length ? '0' : '1';
+    scrollExpandedMobileCard(activeCards, focusScope());
   }
   function decorateQuizRail() {
     if (page.mode !== 'quiz') return;
@@ -8608,7 +9252,7 @@
     + '<path d="M625,395 C640,350 660,290 690,290 C716,290 715,330 700,355 C685,380 655,405 640,415 C648,455 680,465 710,458 C735,452 752,440 766,420"/>'
     + '<path d="M948,318 C975,335 990,360 1000,380"/></g>'
     + '<path class="ux-mark-o" d="M845,300 C800,295 765,330 762,385 C760,435 790,458 822,455 C865,450 885,400 878,345 C873,315 858,300 845,300 Z M865,315 C890,300 925,300 948,318"/>'
-    + '</g><circle class="ux-mark-hit" cx="835" cy="378" r="105" fill="transparent" tabindex="0" role="button" aria-label="o"/></svg>';
+    + '</g><circle class="ux-mark-hit" cx="835" cy="378" r="105" fill="transparent" aria-hidden="true"/></svg>';
   function brandMark() {
     const h = $('.app-brand .brand-title');
     if (!h || h.dataset.uxMark || h.textContent.trim() !== 'Wayon') return;
@@ -8941,6 +9585,9 @@
             focusSelected.set(scope, snapEl.dataset.uxKey);
             focusNavIntent = {scope, key: snapEl.dataset.uxKey, dir: 'right', ts: Date.now()};
           }
+          if (!isDesktopFocus() && snapEl.classList?.contains('folded')) {
+            pendingMobileScrollKey = {scope: focusScope(), key: snapEl.dataset?.uxKey || cardBaseIdentity(snapEl), ts: Date.now()};
+          }
           if (snapEl.dataset) snapEl.dataset.uxReplayClick = '1';
           if (typeof snapEl.click === 'function') snapEl.click();
           else snapEl.onclick?.();
@@ -8976,35 +9623,147 @@
     event.stopImmediatePropagation();
     undoCompletedEntry(page.mode, railHit);
   }, true);
-  // Keyboard Up/Down stepping through pending students + Escape to dismiss sync popup.
+  let openCmdkPalette = null;
+  let shortcutsDialog = null, shortcutsTrigger = null;
+  function toggleShortcutsModal() {
+    if (typeof document === 'undefined') return;
+    if (shortcutsDialog && shortcutsDialog.open) { shortcutsDialog.close(); return; }
+    const otherOpen = $('dialog[open]');
+    if (otherOpen && otherOpen !== shortcutsDialog) return;
+    if (!shortcutsDialog || shortcutsDialog.isConnected === false) {
+      const d = make('dialog');
+      d.id = 'ux-shortcuts';
+      d.setAttribute('closedby', 'any');
+      d.setAttribute('aria-label', '快捷键速查');
+      const head = make('div', 'ux-sc-head');
+      const closeBtn = make('button', 'ux-sc-close', '×');
+      closeBtn.type = 'button';
+      closeBtn.setAttribute('aria-label', '关闭');
+      closeBtn.onclick = () => d.close();
+      head.append(make('h2', '', '快捷键速查'), closeBtn);
+      const body = make('div', 'ux-sc-body');
+      const addSec = (title, rows) => {
+        const sec = make('section', 'ux-sc-sec');
+        sec.append(make('h3', '', title));
+        for (const [desc, keys] of rows) {
+          const row = make('div', 'ux-sc-row');
+          const kWrap = make('span', 'ux-sc-keys');
+          keys.forEach((k, i) => {
+            if (i > 0) kWrap.append(' / ');
+            kWrap.append(make('kbd', '', k));
+          });
+          row.append(make('span', '', desc), kWrap);
+          sec.append(row);
+        }
+        body.append(sec);
+      };
+      addSec('视图与快速跳转', [
+        ['切换到「今日安排」', ['1']],
+        ['切换到「完成记录」', ['2']],
+        ['切换到「待催作业」', ['3']],
+        ['快速搜索页面或学员', ['/', '⌘K']],
+        ['打开 / 关闭快捷键速查', ['?']]
+      ]);
+      addSec('极速批处理', [
+        ['切换下一位 / 上一位学员', ['J / K', '↓ / ↑']],
+        ['复制当前卡片并自动跳下一位', ['C']],
+        ['撤回右侧已复制学员', ['双击姓名']],
+        ['关闭当前弹窗', ['Esc']]
+      ]);
+      d.append(head, body);
+      d.addEventListener('click', e => { if (e.target === d) d.close(); });
+      d.addEventListener('close', () => {
+        const target = shortcutsTrigger;
+        shortcutsTrigger = null;
+        if (target && target.isConnected !== false && typeof target.focus === 'function') {
+          try { target.focus({preventScroll: true}); } catch { try { target.focus(); } catch {} }
+        }
+      });
+      document.body?.append?.(d);
+      shortcutsDialog = d;
+    }
+    const ae = document.activeElement;
+    shortcutsTrigger = ae && ae !== document.body && typeof ae.focus === 'function' ? ae : null;
+    if (typeof shortcutsDialog.showModal === 'function') shortcutsDialog.showModal();
+    else shortcutsDialog.setAttribute?.('open', '');
+  }
+  // Global keyboard workflow: 1/2/3 tabs, j/k/Up/Down stepping, c copy-and-advance, / search, ? help, Esc sync dismiss.
   document.addEventListener('keydown', event => {
+    if (event.isComposing || event.keyCode === 229) return;
     if (event.key === 'Escape') {
       const notice = $('.wayon-sync-notice');
       if (notice && !notice.hidden && notice.dataset?.uxDismissed !== '1') {
-        notice.dataset.uxDismissed = '1';
-        const bd = $('.ux-sync-backdrop'); if (bd) bd.hidden = true;
+        if (notice.dataset) notice.dataset.uxDismissed = '1';
+        for (const bd of $$('.ux-sync-backdrop')) { bd.hidden = true; bd.remove?.(); }
         return;
       }
     }
-    if ((event.key !== 'ArrowDown' && event.key !== 'ArrowUp') || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (!FOCUS_MODES.has(page.mode) || !isDesktopFocus()) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const active = document.activeElement;
     if (active && (/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) || active.isContentEditable)) return;
+    const k = String(event.key || '');
+    const kl = k.toLowerCase();
+    if (k === '?') {
+      const other = $('dialog[open], .vx-overlay');
+      if (other && other !== shortcutsDialog) return;
+      event.preventDefault();
+      toggleShortcutsModal();
+      return;
+    }
     if ($('dialog[open], .vx-overlay') || document.body.dataset.airconOpen || document.body.dataset.memoOpen
         || document.body.dataset.feedbackOpen || document.body.dataset.libraryOpen || document.body.dataset.mocksOpen || document.body.dataset.ledgerOpen) return;
+    if (k === '/' && !event.shiftKey) {
+      event.preventDefault();
+      if (typeof openCmdkPalette === 'function') openCmdkPalette();
+      return;
+    }
+    if ((k === '1' || k === '2' || k === '3') && !event.shiftKey) {
+      const tabId = k === '1' ? 'tab-plan' : k === '2' ? 'tab-done' : 'tab-chasing';
+      const tabBtn = document.getElementById(tabId);
+      if (tabBtn) {
+        event.preventDefault();
+        if (page.mode !== 'plan' && page.mode !== 'done' && page.mode !== 'chasing') $('#nav-today')?.click?.();
+        tabBtn.click();
+      }
+      return;
+    }
+    if (!FOCUS_MODES.has(page.mode) || !isDesktopFocus()) return;
+    if (kl === 'c' && !event.shiftKey) {
+      const list = $('#list');
+      const stage = list ? [...(list.children || [])].find(c => c.classList?.contains('ux-focus-stage')) : null;
+      const card = stage ? [...(stage.children || [])].find(c => c.classList?.contains('item') && !c.classList?.contains('folded') && c.getAttribute?.('data-ux-stage-hidden') !== '1') : null;
+      const copyBtn = card ? ($('.ux-card-foot button.copy', card) || $('.head button.copy', card)) : null;
+      if (copyBtn && !copyBtn.disabled) {
+        event.preventDefault();
+        const curName = cleanCardDisplayName($('.head .name', card)?.textContent || '');
+        const pendingRail = list ? [...(list.children || [])].find(c => c.classList?.contains('ux-pending-rail')) : null;
+        const btns = pendingRail ? [...(pendingRail.children || [])].filter(b => b.classList?.contains('ux-roster-btn')) : [];
+        const idx = btns.findIndex(b => b.dataset?.uxKey === card.dataset?.uxKey);
+        const nextBtn = idx >= 0 ? (btns[idx + 1] || btns[idx - 1] || null) : null;
+        const nextName = nextBtn ? (nextBtn.dataset?.uxFullName || $('.ux-roster-name', nextBtn)?.textContent || '') : '';
+        copyBtn.click();
+        if (curName) {
+          showUndoToast(nextName ? '已复制「' + curName + '」 → 下一位 ' + nextName : '已复制「' + curName + '」');
+        }
+      }
+      return;
+    }
+    const isNext = k === 'ArrowDown' || (kl === 'j' && !event.shiftKey);
+    const isPrev = k === 'ArrowUp' || (kl === 'k' && !event.shiftKey);
+    if (!isNext && !isPrev) return;
     const list = $('#list'); if (!list?.classList?.contains('ux-focus-layout')) return;
     const pendingRail = [...(list.children || [])].find(c => c.classList?.contains('ux-pending-rail'));
     const btns = pendingRail ? [...(pendingRail.children || [])].filter(c => c.classList?.contains('ux-roster-btn')) : [];
     if (btns.length < 2) return;
     const curKey = focusSelected.get(focusScope());
     const idx = btns.findIndex(b => b.dataset?.uxKey === curKey);
-    const nextIdx = event.key === 'ArrowDown'
+    const nextIdx = isNext
       ? (idx < 0 ? 0 : Math.min(btns.length - 1, idx + 1))
       : (idx < 0 ? 0 : Math.max(0, idx - 1));
     if (nextIdx !== idx && btns[nextIdx]?.dataset?.uxKey) {
       event.preventDefault();
-      selectFocusCard(btns[nextIdx].dataset.uxKey, 'left');
-      btns[nextIdx].scrollIntoView?.({block: 'nearest', behavior: 'smooth'});
+      selectFocusCard(btns[nextIdx].dataset.uxKey, 'instant');
+      btns[nextIdx].scrollIntoView?.({block: 'nearest'});
     }
   });
   // A task delete sits right beside the completion mark: ask first.
@@ -9121,9 +9880,16 @@
       cmdkBtn.setAttribute('data-tip', '快速搜索 (⌘K)');
       cmdkBtn.innerHTML = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.3" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.6"/><path d="M13 13l4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
       cmdkBtn.onclick = () => {
-        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true, cancelable: true }));
+        if (typeof openCmdkPalette === 'function') openCmdkPalette();
+        else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true, cancelable: true }));
       };
       wrap.append(cmdkBtn);
+    }
+    const studyAdd = $('#study-add', wrap);
+    if (studyAdd) {
+      if (studyAdd.getAttribute?.('data-tip') !== '新增自习任务') studyAdd.setAttribute?.('data-tip', '新增自习任务');
+      if (studyAdd.getAttribute?.('aria-label') !== '新增自习任务') studyAdd.setAttribute?.('aria-label', '新增自习任务');
+      if (studyAdd.title !== '新增自习任务' && !studyAdd.dataset?.wayonSavedTitle) studyAdd.title = '新增自习任务';
     }
     // Align #study-add's SVG stroke-width attribute with .ux-quiz-add & .fb-manual-add (1.9)
     const studySvg = $('#study-add svg', wrap);
@@ -9151,12 +9917,18 @@
   }
   // ---- sync notice popup: present unauthenticated cloud notice as a dismissible modal popup ----
   function decorateSyncPopup() {
+    const hideSyncBackdrops = () => {
+      for (const bd of $$('.ux-sync-backdrop')) {
+        bd.hidden = true;
+        bd.remove?.();
+      }
+    };
     const notice = $('.wayon-sync-notice');
-    let backdrop = $('.ux-sync-backdrop');
-    if (!notice) { backdrop?.remove(); return; }
+    if (!notice) { hideSyncBackdrops(); return; }
     const dismiss = () => {
-      if (notice.dataset) notice.dataset.uxDismissed = '1';
-      if (backdrop) backdrop.hidden = true;
+      const liveNotice = $('.wayon-sync-notice') || notice;
+      if (liveNotice?.dataset) liveNotice.dataset.uxDismissed = '1';
+      hideSyncBackdrops();
     };
     if (notice.dataset?.uxModal !== '1') {
       if (notice.dataset) notice.dataset.uxModal = '1';
@@ -9175,17 +9947,21 @@
       notice.prepend(head);
       const cta = [...(notice.querySelectorAll?.('button') || [])].find(b => b.classList?.contains('wayon-sync-cta'));
       cta?.addEventListener?.('click', dismiss, true);
+    } else {
+      const closeBtn = $('.ux-sync-close', notice);
+      if (closeBtn) closeBtn.onclick = dismiss;
     }
     const visible = !notice.hidden && notice.dataset?.uxDismissed !== '1' && !$('dialog[open]');
+    let backdrop = $('.ux-sync-backdrop');
     if (visible) {
       if (!backdrop) {
         backdrop = make('div', 'ux-sync-backdrop');
-        backdrop.onclick = dismiss;
         document.body.append(backdrop);
       }
+      backdrop.onclick = dismiss;
       if (backdrop.hidden) backdrop.hidden = false;
-    } else if (backdrop && !backdrop.hidden) {
-      backdrop.hidden = true;
+    } else {
+      hideSyncBackdrops();
     }
   }
 
@@ -9227,7 +10003,14 @@
   }
   function initThemeSync() {
     const docEl = document.documentElement;
-    if (!docEl || typeof MutationObserver !== 'function') return;
+    if (!docEl) return;
+    try {
+      if (!docEl.getAttribute?.('data-theme')) {
+        const savedTheme = globalThis.sessionStorage?.getItem?.('wayon-theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') docEl.setAttribute?.('data-theme', savedTheme);
+      }
+    } catch {}
+    if (typeof MutationObserver !== 'function') return;
     let timer = 0;
     let lastTheme = docEl.getAttribute?.('data-theme') || '';
     new MutationObserver(() => {
@@ -9259,7 +10042,16 @@
     if (node.hidden || node.getAttribute?.('aria-hidden') === 'true') return '';
     const cls = String(node.className || '').split(/\s+/);
     if (cls.some(c => TIP_SR_HIDDEN.has(c))) return '';
-    if (node.style?.display === 'none' || node.style?.visibility === 'hidden') return '';
+    if (node.style?.display === 'none' || node.style?.visibility === 'hidden' || node.style?.opacity === '0') return '';
+    if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+      try {
+        const cs = window.getComputedStyle(node);
+        if (cs) {
+          if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0' || cs.fontSize === '0px') return '';
+          if ((cs.position === 'absolute' || cs.position === 'fixed') && (cs.width === '1px' || cs.height === '1px') && cs.overflow === 'hidden') return '';
+        }
+      } catch {}
+    }
     let out = '';
     if (node.childNodes && node.childNodes.length) {
       for (const child of node.childNodes) out += visibleTextOf(child);
@@ -9304,6 +10096,7 @@
         try { if (el.title !== saved) el.title = saved; } catch {}
       }
     };
+    const isTaskMarkControl = el => Boolean(el?.classList?.contains('study-mark') || (el?.tagName === 'BUTTON' && el?.classList?.contains('mark') && el?.closest?.('.task')));
     const resolveTip = raw => {
       const node = raw?.nodeType === 1 ? raw : raw?.parentElement;
       const el = node?.closest?.(TIP_SEL);
@@ -9315,6 +10108,11 @@
       if (!isCtrl) return null;
       const rawLabel = (el.getAttribute?.('aria-label') || el.dataset?.wayonSavedTitle || el.getAttribute?.('title') || el.title || '').trim();
       if (!rawLabel || visibleTextOf(el)) return null;
+      if (el.classList?.contains('study-mark')) {
+        const isNo = el.classList.contains('no-btn') || /未完成$/.test(rawLabel);
+        const on = el.classList.contains('on');
+        return {el, text: isNo ? (on ? '取消未完成' : '标为未完成') : (on ? '取消完成' : '标为完成')};
+      }
       const mapped = (el.dataset?.iconAction && TIP_ZH[el.dataset.iconAction]) || rawLabel;
       return {el, text: mapped};
     };
@@ -9347,13 +10145,25 @@
       const tw = tr.width || 64, th = tr.height || 26;
       let place = 'top';
       let top = rect.top - th - GAP;
-      if (top < PAD) {
-        place = 'bottom';
-        top = rect.bottom + GAP;
-      }
-      top = Math.max(PAD, Math.min(vh - th - PAD, top));
       let left = rect.left + (rect.width - tw) / 2;
-      left = Math.max(PAD, Math.min(vw - tw - PAD, left));
+      if (isTaskMarkControl(el)) {
+        // Place beside check circle (right, or left when space is tight) so adjacent rows' circles are never occluded.
+        const stageQuiz = el.closest?.('.ux-focus-stage')?.querySelector?.(':scope > .ux-plan-quiz');
+        const quizLeft = stageQuiz?.getBoundingClientRect?.()?.left || vw;
+        const rightFits = rect.right + GAP + tw <= Math.min(vw - PAD, quizLeft - 4);
+        place = rightFits ? 'right' : 'left';
+        left = rightFits ? (rect.right + GAP) : (rect.left - tw - GAP);
+        top = rect.top + (rect.height - th) / 2;
+        top = Math.max(PAD, Math.min(vh - th - PAD, top));
+        left = Math.max(PAD, Math.min(vw - tw - PAD, left));
+      } else {
+        if (top < PAD) {
+          place = 'bottom';
+          top = rect.bottom + GAP;
+        }
+        top = Math.max(PAD, Math.min(vh - th - PAD, top));
+        left = Math.max(PAD, Math.min(vw - tw - PAD, left));
+      }
       if (tip.dataset) {
         tip.dataset.place = place;
         if (instant) tip.dataset.instant = '1'; else delete tip.dataset.instant;
@@ -9442,14 +10252,34 @@
       if (navId) $('#' + navId)?.click?.();
       if (subId) $('#' + subId)?.click?.();
     };
+    const studentMatchesTarget = (rawLabel, studentName) => {
+      if (!rawLabel || !studentName) return false;
+      if (matchDisplayName(rawLabel, studentName)) return true;
+      const cleaned = cleanCardDisplayName(rawLabel);
+      return members(cleaned).some(m => matchDisplayName(m, studentName));
+    };
     const findFocusRosterForStudent = studentName => {
-      if (!FOCUS_MODES.has(page.mode) || isOverlayOpen()) return null;
+      if ((!FOCUS_MODES.has(page.mode) && page.mode !== 'notice') || isOverlayOpen()) return null;
       const list = $('#list');
       if (!list) return null;
-      const hitBtn = $$('.ux-roster-btn', list).find(b => matchDisplayName(b.textContent || b.getAttribute?.('aria-label') || '', studentName));
-      if (hitBtn?.dataset?.uxKey) return {key: hitBtn.dataset.uxKey, btn: hitBtn};
-      const hitCard = $$('.item', list).find(card => matchDisplayName($('.head .name', card)?.textContent || '', studentName));
-      if (hitCard) return {card: hitCard};
+      const hitBtn = $$('.ux-roster-btn', list).find(b => {
+        const label = b.dataset?.uxFullName || $('.ux-roster-name', b)?.textContent || b.getAttribute?.('aria-label') || '';
+        return studentMatchesTarget(label, studentName);
+      });
+      if (hitBtn?.dataset?.uxKey) return {key: hitBtn.dataset.uxKey, btn: hitBtn, status: 'pending'};
+      const hitCard = $$('.item:not(.folded)', list).find(card => studentMatchesTarget($('.head .name', card)?.textContent || '', studentName));
+      if (hitCard) {
+        return {
+          key: hitCard.dataset?.uxKey || '',
+          card: hitCard,
+          status: hitCard.classList?.contains('copied') ? 'done' : 'pending'
+        };
+      }
+      const hitFolded = $$('.ux-folded-rail > .item.folded', list).find(el => {
+        const label = el.dataset?.uxChasingName || $('.ux-fp-name', el)?.textContent || el.getAttribute?.('aria-label') || el.textContent || '';
+        return studentMatchesTarget(label, studentName);
+      });
+      if (hitFolded) return {key: hitFolded.dataset?.uxKey || '', folded: hitFolded, status: 'done'};
       return null;
     };
     const collectEntries = () => {
@@ -9457,26 +10287,50 @@
       const addView = (label, meta, keywords, run, show = true) => {
         if (show) entries.push({group: '页面与功能', label, meta, search: (label + ' ' + meta + ' ' + keywords).toLowerCase(), run});
       };
-      addView('今日安排', '今天 › 安排', 'plan jinri anpai tasks', () => clickNav('nav-today', 'tab-plan'));
-      addView('完成记录', '今天 › 完成', 'done wancheng daka progress', () => clickNav('nav-today', 'tab-done'));
+      addView('今日安排', '今天 › 安排（含抽背）', 'plan jinri anpai tasks quiz vocab choubei danci 课前 课后 抽背', () => clickNav('nav-today', 'tab-plan'));
+      addView('完成记录', '今天 › 完成（含抽背）', 'done wancheng daka progress quiz choubei 抽背', () => clickNav('nav-today', 'tab-done'));
       addView('待催作业', '今天 › 待催', 'chasing daicui followups', () => clickNav('nav-today', 'tab-chasing'));
       addView('课程通知', '通知与空调', 'notice tongzhi aircon kongtiao', () => clickNav('nav-notice'));
       addView('教室使用', '教室排表', 'rooms jiaoshi classroom', () => clickNav('nav-rooms'));
       addView('考勤与课堂反馈', '考勤', 'feedback kaoqin ketang', () => clickNav('nav-feedback'));
       addView('资料库', '随课背诵 / 写作 / 完型', 'library ziliao vocab writing reading', () => clickNav('nav-library'));
-      addView('备忘录', '备忘', 'memo beiwang', () => clickNav('nav-memo'));
+      addView('备忘录', '备忘', 'memo beiwang bw', () => clickNav('nav-memo'));
       addView('模考链接', '模考', 'mocks mokao exam', () => clickNav('nav-mocks'));
-      addView('教务管理', '教务台账', 'ledger jiaowu taizhang', () => clickNav('nav-ledger'));
+      addView('教务管理', '教务台账', 'ledger jiaowu taizhang jw', () => {
+        if (typeof globalThis.wayonLedger?.openAcademic === 'function') globalThis.wayonLedger.openAcademic();
+        else clickNav('nav-ledger');
+      });
       addView('任务规则', '打开弹窗', 'rules guize', () => { if (typeof globalThis.wayonOpenRules === 'function') void globalThis.wayonOpenRules(); else $('#wayon-rules-btn')?.click?.(); });
+      addView('回到今天', '定位今日日期', 'today huidao jintian home 回到今天', () => {
+        const homeBtn = $('#days .home-btn');
+        if (homeBtn && !homeBtn.hidden) { homeBtn.click(); return; }
+        const picker = $('#day-picker');
+        if (picker && page.today && picker.value !== page.today) {
+          picker.value = page.today;
+          picker.dispatchEvent?.(new Event('change', {bubbles: true}));
+          return;
+        }
+        clickNav('nav-today');
+      });
+      addView('新增自习任务', '打开自习表单', 'study zixi xinzeng add task 自习 新增', () => {
+        const btn = $('#study-add');
+        if (btn && !isOverlayOpen() && (page.mode === 'plan' || page.mode === 'done')) btn.click();
+        else { clickNav('nav-today', 'tab-plan'); setTimeout(() => $('#study-add')?.click?.(), 40); }
+      });
+      const refreshBtn = $('#schedule-refresh') || $('#completion-refresh');
+      addView('刷新课表', '同步最新排课与状态', 'refresh shuaxin kebiao sync schedule 刷新 课表', () => refreshBtn?.click?.(), Boolean(refreshBtn));
       addView('操作顺序', '打开引导', 'workflow guide caozuo', () => $('#workflow-guide-open')?.click?.(), Boolean($('#workflow-guide-open')));
       const tdBtn = $('#targeted-deploy-open');
-      addView('定向补发', '打开补发弹窗', 'targeted deploy bufa', () => tdBtn?.click?.(), Boolean(tdBtn && !tdBtn.hidden));
+      addView('定向补发', '打开补发弹窗', 'targeted deploy bufa bf', () => tdBtn?.click?.(), Boolean(tdBtn && !tdBtn.hidden));
+      addView('快捷键速查', '按 ? 随时打开', 'shortcuts kuaijiejian help ? 快捷键', () => toggleShortcutsModal());
       const isDark = document.documentElement?.getAttribute?.('data-theme') === 'dark'
         || (document.documentElement?.getAttribute?.('data-theme') !== 'light'
           && typeof window !== 'undefined' && typeof window.matchMedia === 'function'
           && window.matchMedia('(prefers-color-scheme: dark)').matches);
       addView(isDark ? '切换为亮色外观' : '切换为暗色外观', '外观主题', 'theme dark light anse liangse', () => {
-        document.documentElement?.setAttribute?.('data-theme', isDark ? 'light' : 'dark');
+        const nextTheme = isDark ? 'light' : 'dark';
+        document.documentElement?.setAttribute?.('data-theme', nextTheme);
+        try { globalThis.sessionStorage?.setItem?.('wayon-theme', nextTheme); } catch {}
       });
       const seen = new Set();
       const pushStudent = raw => {
@@ -9485,18 +10339,42 @@
           if (!n || !k || seen.has(k)) continue;
           seen.add(k);
           const match = findFocusRosterForStudent(n);
+          const statusTag = match
+            ? (match.status === 'done' ? '已完' : (page.mode === 'chasing' ? '待催' : '未复制'))
+            : '';
+          const statusKind = match ? match.status : '';
           entries.push({
             group: '学员',
             label: n,
             meta: match ? '定位卡片' : '查看档案',
+            statusTag,
+            statusKind,
             search: (n + ' student xueyuan').toLowerCase(),
             run: () => {
               const live = findFocusRosterForStudent(n);
-              if (live?.key) {
-                selectFocusCard(live.key, 'left');
+              if (live?.folded) {
+                const scope = focusScope();
+                if (FOCUS_MODES.has(page.mode) && live.key) {
+                  focusSelected.set(scope, live.key);
+                  focusNavIntent = {scope, key: live.key, dir: 'right', ts: Date.now()};
+                }
+                if (!isDesktopFocus()) {
+                  pendingMobileScrollKey = {scope, key: live.key || cardBaseIdentity(live.folded), ts: Date.now()};
+                }
+                if (live.folded.dataset) live.folded.dataset.uxReplayClick = '1';
+                if (typeof live.folded.click === 'function') live.folded.click();
+                else live.folded.onclick?.();
+              } else if (live?.key && FOCUS_MODES.has(page.mode) && $('#list')?.classList?.contains('ux-focus-layout')) {
+                const card = selectFocusCard(live.key, 'instant');
                 live.btn?.scrollIntoView?.({block: 'nearest'});
+                const targetCard = card || live.card;
+                if (targetCard) {
+                  if (!isDesktopFocus()) targetCard.scrollIntoView?.({block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth'});
+                  flashLocatedCard(targetCard);
+                }
               } else if (live?.card) {
-                live.card.scrollIntoView?.({block: 'center'});
+                live.card.scrollIntoView?.({block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth'});
+                flashLocatedCard(live.card);
               } else {
                 void studentPage(n).catch(e => console.warn('ux cmdk student:', e));
               }
@@ -9539,8 +10417,16 @@
         btn.id = 'ux-cmdk-opt-' + idx;
         btn.setAttribute('role', 'option');
         btn.setAttribute('aria-selected', idx === activeIdx ? 'true' : 'false');
-        btn.append(make('span', '', it.label), make('span', 'ux-cmdk-meta', it.meta));
-        btn.onmouseenter = () => { if (activeIdx !== idx) { activeIdx = idx; syncActive(false); } };
+        const metaWrap = make('span', 'ux-cmdk-meta');
+        if (it.statusTag) {
+          metaWrap.append(make('span', 'ux-cmdk-status ' + (it.statusKind === 'done' ? 'is-done' : 'is-pending'), it.statusTag));
+        }
+        metaWrap.append(make('span', '', it.meta));
+        btn.append(make('span', '', it.label), metaWrap);
+        btn.addEventListener?.('pointerenter', e => {
+          if (e?.pointerType && e.pointerType !== 'mouse') return;
+          if (activeIdx !== idx) { activeIdx = idx; syncActive(false); }
+        });
         btn.onclick = () => runEntry(idx);
         listEl.append(btn);
       });
@@ -9583,13 +10469,19 @@
       input.setAttribute('role', 'combobox');
       input.setAttribute('aria-expanded', 'true');
       input.setAttribute('aria-controls', 'ux-cmdk-list');
-      const kbd = make('span', 'ux-cmdk-kbd', 'ESC');
-      head.append(ico, input, kbd);
+      const closeBtn = make('button', 'ux-cmdk-kbd ux-cmdk-close');
+      closeBtn.type = 'button';
+      closeBtn.setAttribute('aria-label', '关闭');
+      const xSpan = make('span', 'ux-cmdk-x', '×');
+      xSpan.setAttribute('aria-hidden', 'true');
+      closeBtn.append(make('span', 'ux-cmdk-esc', 'ESC'), xSpan);
+      closeBtn.onclick = () => cmdk.close();
+      head.append(ico, input, closeBtn);
       listEl = make('div', 'ux-cmdk-list');
       listEl.id = 'ux-cmdk-list';
       listEl.setAttribute('role', 'listbox');
       const foot = make('div', 'ux-cmdk-foot');
-      foot.append(make('span', '', '↑↓ 选择 · Enter 跳转'), make('span', '', '⌘K / Ctrl+K'));
+      foot.append(make('span', '', '↑↓ 选择 · Enter 跳转'), make('span', '', '⌘K / Ctrl+K · ? 快捷键'));
       cmdk.append(head, listEl, foot);
       cmdk.addEventListener('click', e => { if (e.target === cmdk) cmdk.close(); });
       cmdk.addEventListener('close', () => {
@@ -9602,6 +10494,7 @@
       });
       input.addEventListener('input', () => { activeIdx = 0; renderItems(); });
       input.addEventListener('keydown', e => {
+        if (e.isComposing || e.keyCode === 229) return;
         if (e.key === 'ArrowDown') {
           e.preventDefault();
           if (items.length) { activeIdx = (activeIdx + 1) % items.length; syncActive(true); }
@@ -9631,6 +10524,7 @@
       if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute?.('open', '');
       try { input?.focus?.({preventScroll: true}); } catch { try { input?.focus?.(); } catch {} }
     };
+    openCmdkPalette = togglePalette;
     document.addEventListener('keydown', e => {
       if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && String(e.key || '').toLowerCase() === 'k') {
         e.preventDefault();
@@ -9654,7 +10548,7 @@
     }, true));
     const inList = n => (n.nodeType === 1 ? n : n.parentElement)?.closest?.('#list');
     const inNav = n => (n.nodeType === 1 ? n : n.parentElement)?.closest?.('#tabs, #subtabs, .sidebar-footer');
-    const UX_IGNORE_SEL = '#wayon-hover-tip, #ux-cmdk, #feedback-panel, #library-panel, #memo-panel, #mocks-panel, #ledger-panel, .vx-overlay, .vx-toast, .wayon-vshare-toast, #wayon-rules-dialog, .ldg-dialog, .mr-dialog, .sp-dialog, .is-dialog, .ux-plan-quiz, .ux-notice-prequiz, .ux-past';
+    const UX_IGNORE_SEL = '#wayon-hover-tip, #ux-cmdk, #ux-shortcuts, #feedback-panel, #library-panel, #memo-panel, #mocks-panel, #ledger-panel, .vx-overlay, .vx-toast, .wayon-vshare-toast, #wayon-rules-dialog, .ldg-dialog, .mr-dialog, .sp-dialog, .is-dialog, .ux-plan-quiz, .ux-notice-prequiz, .ux-past';
     const isIgnoredTarget = n => Boolean((n?.nodeType === 1 ? n : n?.parentElement)?.closest?.(UX_IGNORE_SEL));
     const isIgnoredBodyOverlayRecord = r => {
       if (!r || r.type !== 'childList' || r.target !== document.body) return false;

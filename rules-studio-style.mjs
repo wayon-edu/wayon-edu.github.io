@@ -60,7 +60,7 @@ export const STYLE = String.raw`
   --rs-switch-mixed-light: #D97706;
   --rs-switch-mixed-dark: #F5B041;
 
-  --rs-orange-light: #B45309;
+  --rs-orange-light: #9A4306;
   --rs-orange-dark: #F5B041;
   --rs-orange-soft-light: rgba(217, 119, 6, 0.11);
   --rs-orange-soft-dark: rgba(245, 176, 65, 0.16);
@@ -89,6 +89,12 @@ export const STYLE = String.raw`
   --rs-island-bg-dark: rgba(46, 54, 66, 0.96);
   --rs-sb-thumb-light: rgba(15, 35, 65, 0.20);
   --rs-sb-thumb-dark: rgba(237, 241, 247, 0.24);
+  --rs-chev-default-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234A5668' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --rs-chev-default-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23B6C0CE' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --rs-chev-auto-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23107C41' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --rs-chev-auto-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%233CCB7F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --rs-chev-warn-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23C4314B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --rs-chev-warn-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23FF7B8E' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   /* Light defaults */
   --bg: var(--rs-bg-light);
@@ -129,6 +135,9 @@ export const STYLE = String.raw`
   --glass-bot: var(--rs-glass-bot-light);
   --island-bg: var(--rs-island-bg-light);
   --sb-thumb: var(--rs-sb-thumb-light);
+  --chev-default: var(--rs-chev-default-light);
+  --chev-auto: var(--rs-chev-auto-light);
+  --chev-warn: var(--rs-chev-warn-light);
 
   accent-color: var(--blue);
   scrollbar-color: var(--sb-thumb) transparent;
@@ -145,6 +154,9 @@ export const STYLE = String.raw`
 :root:has(> head > meta[name="color-scheme"][content="light"]) .rules-studio,
 :root:has(> head > meta[name="color-scheme"][content="light"]) .wayon-rules-dialog {
   color-scheme: light;
+  --chev-default: var(--rs-chev-default-light);
+  --chev-auto: var(--rs-chev-auto-light);
+  --chev-warn: var(--rs-chev-warn-light);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -188,6 +200,9 @@ export const STYLE = String.raw`
     --glass-bot: var(--rs-glass-bot-dark);
     --island-bg: var(--rs-island-bg-dark);
     --sb-thumb: var(--rs-sb-thumb-dark);
+    --chev-default: var(--rs-chev-default-dark);
+    --chev-auto: var(--rs-chev-auto-dark);
+    --chev-warn: var(--rs-chev-warn-dark);
   }
 }
 
@@ -233,6 +248,9 @@ export const STYLE = String.raw`
   --glass-bot: var(--rs-glass-bot-dark);
   --island-bg: var(--rs-island-bg-dark);
   --sb-thumb: var(--rs-sb-thumb-dark);
+  --chev-default: var(--rs-chev-default-dark);
+  --chev-auto: var(--rs-chev-auto-dark);
+  --chev-warn: var(--rs-chev-warn-dark);
 }
 
 @supports (color: light-dark(white, black)) {
@@ -469,7 +487,7 @@ export const STYLE = String.raw`
   appearance: none; -webkit-appearance: none;
   min-height: 28px; min-width: 96px; max-width: 158px; padding: 3px 26px 3px 10px; border: 1px solid var(--line-strong); border-radius: 7px;
   background-color: var(--surface); color: var(--secondary); font-size: 12px; font-weight: 600;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234A5668' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: var(--chev-default);
   background-repeat: no-repeat; background-position: right 8px center; background-size: 12px 12px;
   cursor: pointer;
   transition: background-color .14s ease, color .14s ease, border-color .14s ease;
@@ -477,12 +495,12 @@ export const STYLE = String.raw`
 .rules-studio .handler-select:hover { border-color: var(--blue); }
 .rules-studio .handler-select.state-auto {
   color: var(--green); background-color: var(--green-soft); border-color: color-mix(in srgb, var(--green) 28%, transparent);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23107C41' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: var(--chev-auto);
 }
-.rules-studio .handler-select.state-manual { color: var(--secondary); background-color: var(--seg-track); border-color: transparent; }
+.rules-studio .handler-select.state-manual { color: var(--secondary); background-color: var(--seg-track); border-color: transparent; background-image: var(--chev-default); }
 .rules-studio .handler-select.state-unknown, .rules-studio .handler-select.state-invalid {
   color: var(--red); background-color: var(--red-soft); border-color: color-mix(in srgb, var(--red) 30%, transparent);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23C4314B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: var(--chev-warn);
 }
 .rules-studio .handler-fixed { font-size: 12px; font-weight: 600; color: var(--secondary); background: var(--seg-track); border-radius: 6px; padding: 4px 10px; white-space: nowrap; }
 .rules-studio .icon-btn {
@@ -585,8 +603,11 @@ export const STYLE = String.raw`
 .rules-studio .status-switch.is-off { color: var(--muted); }
 .rules-studio .status-switch.is-off .switch-track { background: var(--switch-off); }
 .rules-studio .status-switch.is-off .switch-knob { transform: translate3d(0, 0, 0); }
-.rules-studio .status-switch.is-mixed { color: var(--orange); }
-.rules-studio .is-mixed .switch-track { background: var(--switch-mixed); }
+.rules-studio .status-switch.is-mixed,
+.rules-studio .status-switch.is-off.is-mixed { color: var(--orange); }
+.rules-studio .status-switch.is-mixed .switch-track,
+.rules-studio .status-switch.is-off.is-mixed .switch-track { background: var(--switch-mixed); }
+.rules-studio .status-switch.is-off.is-mixed .switch-knob { transform: translate3d(9px, 0, 0); }
 
 /* ---- Shared Fluent 2 Controls */
 .rules-studio .empty-state { padding: 44px 20px; text-align: center; color: var(--muted); font-size: 13.5px; }

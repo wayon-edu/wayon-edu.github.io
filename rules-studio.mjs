@@ -1,30 +1,30 @@
 import { SYSTEMS, clone, clean, todayShanghai, isoDatePart, isFrequencyExpired, isOverrideExpired, inspectTask, taskLines, manualTask, setManual, validateDraft, publicData } from './rules-model.mjs?v=20261206-11';
 import { canonical, saveCatalog } from './rules-store.mjs?v=20261111-studio4';
 import { buildRuleEntities, entityStatus, setEntityStatus, activeFrequencyRows, expiredFrequencyRows, ruleEntityDisplayName } from './rules-entities.mjs?v=20261206-11';
-import { STYLE } from './rules-studio-style.mjs?v=20261209-01';
+import { STYLE } from './rules-studio-style.mjs?v=20270102-01';
 import { parseTaskUnits, replaceTaskUnit, removeTaskUnit } from './rule-task-text.mjs?v=20261111-studio4';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const same = (a, b) => canonical(a) === canonical(b);
 const WEEKDAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
 const CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6.5 6.5 11 11M6.5 17.5 17.5 6.5"/></svg>';
-const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#107C41" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>';
-const EDIT = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m16 3 5 5-12 12-6 1 1-6Z" fill="#0F6CBD" fill-opacity="0.14" stroke="#0F6CBD" stroke-width="1.7" stroke-linejoin="round"/><path d="m14 5 5 5" stroke="#0F6CBD" stroke-width="1.7" stroke-linecap="round"/></svg>';
-const RELOAD = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6" stroke="#0F6CBD" stroke-width="1.8" stroke-linecap="round"/><path d="M20.5 3.5V9H15" stroke="#0F6CBD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const SPECIALS = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" fill="#D97706" fill-opacity="0.10" stroke="#D97706" stroke-width="1.5"/><path d="M7 9h10M7 13h10M7 17h6" stroke="#B45309" stroke-width="1.6" stroke-linecap="round"/><circle cx="17" cy="17" r="2.2" fill="#D97706"/></svg>';
-const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="#0F6CBD" fill-opacity="0.14" stroke="#0F6CBD"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>';
-const PLUS = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#107C41" fill-opacity="0.12"/><path d="M12 7.5v9M7.5 12h9" stroke="#107C41" stroke-width="2" stroke-linecap="round"/></svg>';
-const TAG_PLUS = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h5l8 8-6 6-8-8V7Z" fill="#D97706" fill-opacity="0.14" stroke="#B45309" stroke-width="1.6" stroke-linejoin="round"/><circle cx="8.5" cy="8.5" r="1.2" fill="#B45309"/><path d="M17.5 3.5v5M15 6h5" stroke="#107C41" stroke-width="2" stroke-linecap="round"/></svg>';
-const USER_PLUS = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9.5" cy="7.5" r="3.8" fill="#0F6CBD" fill-opacity="0.16" stroke="#0F6CBD" stroke-width="1.7"/><path d="M3 20v-1.5a4.5 4.5 0 0 1 4.5-4.5h4a4.5 4.5 0 0 1 4.5 4.5V20" stroke="#0F6CBD" stroke-width="1.7" stroke-linecap="round"/><path d="M19.5 7.5v5.5M16.75 10.25h5.5" stroke="#107C41" stroke-width="2" stroke-linecap="round"/></svg>';
-const RESTORE = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3L3.5 8.2" stroke="#0F6CBD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 3.5v4.7h4.7" stroke="#0F6CBD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const BRAND_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="2.5" width="18" height="19" rx="3" fill="#0F6CBD" fill-opacity="0.12" stroke="#0F6CBD" stroke-width="1.6"/><path d="M7.5 8h9M7.5 12h9M7.5 16h5.5" stroke="#0F6CBD" stroke-width="1.7" stroke-linecap="round"/><circle cx="17.5" cy="17.5" r="4" fill="#107C41"/><path d="M16 17.5l1.1 1.1 2-2.2" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>';
+const EDIT = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m16 3 5 5-12 12-6 1 1-6Z" fill="var(--blue, currentColor)" fill-opacity="0.16" stroke="var(--blue, currentColor)" stroke-width="1.7" stroke-linejoin="round"/><path d="m14 5 5 5" stroke="var(--blue, currentColor)" stroke-width="1.7" stroke-linecap="round"/></svg>';
+const RELOAD = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6" stroke="var(--blue, currentColor)" stroke-width="1.8" stroke-linecap="round"/><path d="M20.5 3.5V9H15" stroke="var(--blue, currentColor)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const SPECIALS = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" fill="var(--orange, currentColor)" fill-opacity="0.14" stroke="var(--orange, currentColor)" stroke-width="1.5"/><path d="M7 9h10M7 13h10M7 17h6" stroke="var(--orange, currentColor)" stroke-width="1.6" stroke-linecap="round"/><circle cx="17" cy="17" r="2.2" fill="var(--orange, currentColor)"/></svg>';
+const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="var(--blue, currentColor)" fill-opacity="0.16" stroke="var(--blue, currentColor)"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>';
+const PLUS = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="var(--green, currentColor)" fill-opacity="0.15"/><path d="M12 7.5v9M7.5 12h9" stroke="var(--green, currentColor)" stroke-width="2" stroke-linecap="round"/></svg>';
+const TAG_PLUS = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h5l8 8-6 6-8-8V7Z" fill="var(--orange, currentColor)" fill-opacity="0.15" stroke="var(--orange, currentColor)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="8.5" cy="8.5" r="1.2" fill="var(--orange, currentColor)"/><path d="M17.5 3.5v5M15 6h5" stroke="var(--green, currentColor)" stroke-width="2" stroke-linecap="round"/></svg>';
+const USER_PLUS = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9.5" cy="7.5" r="3.8" fill="var(--blue, currentColor)" fill-opacity="0.16" stroke="var(--blue, currentColor)" stroke-width="1.7"/><path d="M3 20v-1.5a4.5 4.5 0 0 1 4.5-4.5h4a4.5 4.5 0 0 1 4.5 4.5V20" stroke="var(--blue, currentColor)" stroke-width="1.7" stroke-linecap="round"/><path d="M19.5 7.5v5.5M16.75 10.25h5.5" stroke="var(--green, currentColor)" stroke-width="2" stroke-linecap="round"/></svg>';
+const RESTORE = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3L3.5 8.2" stroke="var(--blue, currentColor)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 3.5v4.7h4.7" stroke="var(--blue, currentColor)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const BRAND_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="2.5" width="18" height="19" rx="3" fill="var(--blue, currentColor)" fill-opacity="0.14" stroke="var(--blue, currentColor)" stroke-width="1.6"/><path d="M7.5 8h9M7.5 12h9M7.5 16h5.5" stroke="var(--blue, currentColor)" stroke-width="1.7" stroke-linecap="round"/><circle cx="17.5" cy="17.5" r="4" fill="var(--green, currentColor)"/><path d="M16 17.5l1.1 1.1 2-2.2" stroke="var(--ink-cta-fg, #FFFFFF)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const SAVE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3h9.4a1.5 1.5 0 0 1 1.06.44l2.6 2.6a1.5 1.5 0 0 1 .44 1.06V19.5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 5 19.5z"/><path d="M8.5 3v5h6.5V3"/><path d="M8.5 21v-6.5h7V21"/></svg>';
-const DIFF_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="10" height="16" rx="2" fill="#0F6CBD" fill-opacity="0.12" stroke="#0F6CBD" stroke-width="1.6"/><rect x="11" y="4" width="10" height="16" rx="2" fill="#FFFFFF" stroke="currentColor" stroke-width="1.6"/><path d="M14 9h4M14 13h4" stroke="#0F6CBD" stroke-width="1.5" stroke-linecap="round"/></svg>';
+const DIFF_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="10" height="16" rx="2" fill="var(--blue, currentColor)" fill-opacity="0.14" stroke="var(--blue, currentColor)" stroke-width="1.6"/><rect x="11" y="4" width="10" height="16" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.6"/><path d="M14 9h4M14 13h4" stroke="var(--blue, currentColor)" stroke-width="1.5" stroke-linecap="round"/></svg>';
 const VIEW_ICONS = {
-  person: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.6" fill="#0F6CBD" fill-opacity="0.15" stroke="#0F6CBD" stroke-width="1.6"/><path d="M5 20a7 7 0 0 1 14 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
-  attendance: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="#0F6CBD" fill-opacity="0.12" stroke="#0F6CBD" stroke-width="1.6"/><path d="M8 9h8M8 13h8M8 17h5" stroke="#0F6CBD" stroke-width="1.5" stroke-linecap="round"/></svg>',
-  checkin: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="#107C41" fill-opacity="0.12" stroke="#107C41" stroke-width="1.6"/><path d="m8.5 12.2 2.4 2.4 4.8-5.1" stroke="#107C41" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  archived: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="4" rx="1.2" fill="#D97706" fill-opacity="0.14" stroke="#B45309" stroke-width="1.5"/><path d="M5.5 9v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V9" stroke="currentColor" stroke-width="1.5"/><path d="M10 13.5h4" stroke="#B45309" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  person: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.6" fill="var(--blue, currentColor)" fill-opacity="0.16" stroke="var(--blue, currentColor)" stroke-width="1.6"/><path d="M5 20a7 7 0 0 1 14 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  attendance: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="var(--blue, currentColor)" fill-opacity="0.14" stroke="var(--blue, currentColor)" stroke-width="1.6"/><path d="M8 9h8M8 13h8M8 17h5" stroke="var(--blue, currentColor)" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  checkin: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="var(--green, currentColor)" fill-opacity="0.14" stroke="var(--green, currentColor)" stroke-width="1.6"/><path d="m8.5 12.2 2.4 2.4 4.8-5.1" stroke="var(--green, currentColor)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  archived: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="4" rx="1.2" fill="var(--orange, currentColor)" fill-opacity="0.15" stroke="var(--orange, currentColor)" stroke-width="1.5"/><path d="M5.5 9v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V9" stroke="currentColor" stroke-width="1.5"/><path d="M10 13.5h4" stroke="var(--orange, currentColor)" stroke-width="1.6" stroke-linecap="round"/></svg>',
 };
 const FILTERS = [['all', '全部'], ['on', '打卡中'], ['off', '打卡暂停']];
 const VIEWS = [['person', '按学员'], ['attendance', '全部随课'], ['checkin', '全部打卡'], ['archived', '已归档']];
@@ -106,6 +106,7 @@ const STUDIO_REFINED_STYLE = String.raw`
 .rules-studio .switch-track { width: 38px; height: 22px; }
 .rules-studio .switch-knob { width: 18px; height: 18px; transform: translate3d(16px, 0, 0); }
 .rules-studio .status-switch.is-off .switch-knob { transform: translate3d(0, 0, 0); }
+.rules-studio .status-switch.is-off.is-mixed .switch-knob { transform: translate3d(8px, 0, 0); }
 
 /* ---- Minimal hover/focus info tips (zero edge clipping) */
 .rules-studio .rs-tip-wrap { position: static; display: inline-flex; align-items: center; vertical-align: middle; flex: none; }
@@ -224,6 +225,8 @@ const STUDIO_REFINED_STYLE = String.raw`
 .rules-studio .add-inline-btn { width: 26px; height: 26px; padding: 0; color: var(--secondary); background: var(--well); box-shadow: 0 0 0 .5px var(--line-strong); }
 .rules-studio .add-inline-btn svg { width: 13px; height: 13px; }
 .rules-studio .add-inline-btn:hover { background: var(--blue); color: var(--ink-cta-fg); box-shadow: none; }
+.rules-studio .add-inline-btn:hover svg path { stroke: currentColor; }
+.rules-studio .add-inline-btn:hover svg circle { fill: currentColor; fill-opacity: 0.2; }
 
 /* ---- Inline new-task composer with quick-config pills */
 .rules-studio .task-composer {
@@ -334,11 +337,41 @@ const STUDIO_REFINED_STYLE = String.raw`
 .rules-studio .plan-note.is-rebuilding { background: var(--blue-soft); color: var(--blue); }
 
 /* ---- Crisp non-truncating footer */
-.rules-studio .footer { min-height: 54px; padding: 10px 0; gap: 12px; }
+.rules-studio .footer { min-height: 54px; padding: 10px 20px; margin: 6px -20px 0; gap: 12px; }
 .rules-studio .footer-status { position: relative; display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1; }
 .rules-studio .save-state { font-size: 12.5px; line-height: 1.45; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
 .rules-studio .footer-actions { gap: 6px; }
 .rules-studio .footer-actions .button { min-height: 34px; padding: 6px 14px; font-size: 12.5px; }
+.rules-studio .diff-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  background: var(--orange-soft); color: var(--orange);
+  font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1;
+}
+.rules-studio .diff-badge[hidden] { display: none; }
+.rules-studio .task-recipes {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+  margin-top: 6px;
+}
+.rules-studio .recipe-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  min-height: 24px; padding: 2px 9px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--blue) 28%, transparent);
+  background: var(--blue-soft); color: var(--blue-ink);
+  font-size: 11.5px; font-weight: 600; line-height: 1.25; cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease, transform .12s ease;
+}
+.rules-studio .recipe-pill:hover {
+  background: var(--blue); border-color: var(--blue); color: var(--ink-cta-fg);
+}
+.rules-studio .recipe-pill:active { transform: scale(.96); }
+.rules-studio .recipe-pill.is-manual {
+  border-color: var(--line-strong); background: var(--well); color: var(--secondary);
+}
+.rules-studio .recipe-pill.is-manual:hover {
+  background: var(--hover); border-color: var(--blue); color: var(--ink);
+}
 .rules-studio .ov-card .rule-block { margin-bottom: 10px; }
 
 /* ---- Auto-archived expired rules (quiet secondary shelf & dedicated view) */
@@ -424,19 +457,22 @@ const STUDIO_REFINED_STYLE = String.raw`
 .rules-studio .freq-group.is-archived .task-row:hover,
 .rules-studio .freq-group.is-archived .task-row:focus-within { opacity: 1; }
 .rules-studio .special-note.is-archived {
-  background: var(--well); color: var(--secondary); box-shadow: 0 0 0 .5px var(--line);
+  background: var(--well); color: var(--secondary);
+  border-color: var(--line); box-shadow: 0 0 0 .5px var(--line);
 }
 .rules-studio .special-note.is-archived .archive-date-pill { margin-right: 6px; }
 .rules-studio .archive-card .block-head { padding-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) {
   .rules-studio .archive-chevron { transition: none; }
   .rules-studio .rs-plan-reload.is-loading svg { animation: none; }
+  .rules-studio .recipe-pill { transition: none; }
 }
 
 @media (forced-colors: active) {
   .rules-studio .rs-tip-pop,
   .rules-studio .archive-disclosure,
-  .rules-studio .archive-date-pill { border: 1px solid CanvasText; }
+  .rules-studio .archive-date-pill,
+  .rules-studio .recipe-pill { border: 1px solid CanvasText; }
 }
 @media (max-width: 760px), (pointer: coarse) {
   .rules-studio .freq-gear-btn,
@@ -448,7 +484,8 @@ const STUDIO_REFINED_STYLE = String.raw`
   .rules-studio .roster-add-btn { width: 38px; height: 38px; padding: 0; }
   .rules-studio .task-row .delete-btn,
   .rules-studio .task-composer .delete-btn { width: 38px; height: 38px; padding: 0; opacity: .76; }
-  .rules-studio .quick-pill { min-height: 30px; padding: 4px 11px; font-size: 12px; }
+  .rules-studio .quick-pill,
+  .rules-studio .recipe-pill { min-height: 30px; padding: 4px 11px; font-size: 12px; }
 }
 @media (max-width: 760px) {
   .rules-studio.app { padding: 12px 14px 0; }
@@ -467,6 +504,7 @@ const STUDIO_REFINED_STYLE = String.raw`
   .rules-studio .archive-body { padding: 8px 12px 10px; }
   .rules-studio .freq-head { flex-wrap: wrap; }
   .rules-studio .plan-head-meta { gap: 6px; }
+  .rules-studio .footer { margin: 4px -14px 0; padding: 10px 14px max(10px, env(safe-area-inset-bottom)); }
   .rules-studio .footer-status { width: 100%; }
 }
 `;
@@ -739,6 +777,27 @@ export function planFor(data, entity, day) {
   return { known, rows, assign };
 }
 
+export function quickRecipesFor(text, system, inspected = inspectTask(text, system, false)) {
+  const trimmed = String(text || '').trim();
+  if (!trimmed || !inspected || inspected.mode !== 'unknown') return [];
+  const recipes = [];
+  const seen = new Set();
+  const tryAppend = (label, nextText) => {
+    if (seen.has(nextText)) return;
+    if (inspectTask(nextText, system, false).mode === 'auto') {
+      seen.add(nextText);
+      recipes.push({ kind: 'text', label, nextText });
+    }
+  };
+  tryAppend('+30个', trimmed + '30个');
+  tryAppend('+50个', trimmed + '50个');
+  tryAppend('+1套', trimmed + '一套');
+  if (!recipes.some(r => r.label === '+1套')) tryAppend('+1套', trimmed + '1套');
+  tryAppend('+5篇', trimmed + '5篇');
+  recipes.push({ kind: 'manual', label: '转交老师处理', nextText: '' });
+  return recipes;
+}
+
 export async function mountRules({ document, client, container, onClose, getToday = todayShanghai }) {
   if (!document.getElementById('wayon-rules-studio-style')) {
     const style = document.createElement('style'); style.id = 'wayon-rules-studio-style'; style.textContent = STYLE + '\n' + STUDIO_REFINED_STYLE;
@@ -748,9 +807,10 @@ export async function mountRules({ document, client, container, onClose, getToda
   const root = document.createElement('div'); root.className = 'rules-studio app'; host.replaceChildren(root);
   const q = selector => root.querySelector(selector);
   const state = { owner: null, email: '', nonOwner: false, base: null, draft: null, selected: null, query: '', filter: 'all', busy: false, message: '正在读取规则…', messageHint: '', error: false, editor: null, known: [], pending: null, settings: new Set(), archiveOpen: new Set(), rowErrors: new Map(), showDetail: false, view: 'person', plan: { status: 'idle', data: null, modified: null, rebuilding: false } };
-  let dialog, toastTimer, pointerActive = false, deferred = null;
+  let dialog, toastTimer, pointerActive = false, deferred = null, pendingCloseAction = null;
   const currentDay = () => getToday();
   const dirty = () => !!state.base && !!state.draft && !same(state.base.payload, state.draft);
+  const hasUnsavedChanges = () => dirty() || liveInputDirty();
   const entities = () => buildRuleEntities(state.draft || {});
   const selectedEntity = key => entities().find(entity => entity.key === key) || state.known.find(entity => entity.key === key);
   const items = (entity, scope) => scope === 'attendance' ? attendanceItems(state.draft, entity) : checkinItems(state.draft, entity);
@@ -836,6 +896,11 @@ export async function mountRules({ document, client, container, onClose, getToda
       tipWrap.hidden = !state.owner || !state.draft;
       tipBtn.title = hint;
       tipPop.textContent = hint;
+    }
+    const diffBadge = q('[data-role="diff-badge"]');
+    if (diffBadge) {
+      diffBadge.hidden = !effective;
+      diffBadge.textContent = effective ? String(effective) : '';
     }
     for (const action of ['save', 'discard', 'diff']) { const button = q(`.footer [data-action="${action}"]`); if (button) button.disabled = state.busy || !effective; }
   }
@@ -931,17 +996,35 @@ export async function mountRules({ document, client, container, onClose, getToda
     return `<select class="handler-select state-${state}" data-field="task-handler" aria-label="处理方式" title="识别结果；可改为交老师处理"><option value="system" ${manual ? '' : 'selected'}>${label}</option><option value="teacher" ${manual ? 'selected' : ''}>交老师处理</option></select>`;
   }
   function inputRows(text) { return Math.max(1, String(text).split('\n').length); }
+  function recipesHtml(text, system, inspected, { onlyAuto = false } = {}) {
+    const list = quickRecipesFor(text, system, inspected).filter(r => !onlyAuto || r.kind === 'text');
+    if (!list.length) return '';
+    return `<div class="task-recipes" role="group" aria-label="快捷补全">${list.map(r => `<button type="button" class="recipe-pill ${r.kind === 'manual' ? 'is-manual' : ''}" data-action="apply-recipe" data-recipe-kind="${r.kind}" data-recipe-text="${escape(r.nextText)}">${escape(r.label)}</button>`).join('')}</div>`;
+  }
   function taskRow(entity, scope, item) {
     const window = item.kind === 'window';
     const pending = state.rowErrors.get(item.ref);
     const text = pending?.text ?? item.text;
     const manual = manualTask(item.rule, item.text);
-    const inspected = window ? { mode: 'manual', label: '老师安排' } : inspectTask(text, item.rule.system || entity.system, manual);
+    const sys = item.rule.system || entity.system;
+    const inspected = window ? { mode: 'manual', label: '老师安排' } : inspectTask(text, sys, manual);
     const problem = ['unknown', 'invalid'].includes(inspected.mode);
     const hint = pending?.message || (window ? (item.window.tasks[item.index].weekend ? '老师安排 · 周末完成并汇总' : '老师安排 · 按当天课程') : problem ? inspected.label : '');
+    const recipes = !window && !pending && inspected.mode === 'unknown' ? recipesHtml(text, sys, inspected) : '';
     return `<div class="task-row ${pending ? 'has-error' : ''}" data-task="${escape(item.ref)}" data-scope="${scope}" data-person="${escape(entity.key)}">
-      <div class="task-main"><textarea class="task-input" data-field="task-text" rows="${inputRows(text)}" aria-label="任务内容" spellcheck="false">${escape(text)}</textarea>${hint ? `<div class="task-hint ${pending || problem ? 'warn' : ''}">${escape(hint)}</div>` : ''}</div>
-      <div class="task-actions">${item.kind === 'vocab' ? '<span class="task-kind">单词</span>' : ''}${handler(text, item.rule.system || entity.system, manual, window)}<button type="button" class="icon-btn delete-btn" data-action="delete-task" aria-label="删除${escape(item.text)}" data-tip="删除任务" title="删除任务">${CLOSE}</button></div></div>`;
+      <div class="task-main"><textarea class="task-input" data-field="task-text" rows="${inputRows(text)}" aria-label="任务内容" spellcheck="false">${escape(text)}</textarea>${hint ? `<div class="task-hint ${pending || problem ? 'warn' : ''}">${escape(hint)}</div>` : ''}${recipes}</div>
+      <div class="task-actions">${item.kind === 'vocab' ? '<span class="task-kind">单词</span>' : ''}${handler(text, sys, manual, window)}<button type="button" class="icon-btn delete-btn" data-action="delete-task" aria-label="删除${escape(item.text)}" data-tip="删除任务" title="删除任务">${CLOSE}</button></div></div>`;
+  }
+  function pendingRecipesHtml(text, system, manual) {
+    const trimmed = String(text || '').trim();
+    if (!trimmed) return '';
+    const inspected = inspectTask(trimmed, system, manual);
+    if (inspected.mode === 'unknown') return recipesHtml(trimmed, system, inspected);
+    if (manual) {
+      const raw = inspectTask(trimmed, system, false);
+      if (raw.mode === 'unknown') return recipesHtml(trimmed, system, raw, { onlyAuto: true });
+    }
+    return '';
   }
   function pendingRow(entity, scope, subject = '通用', groupKey = '') {
     const pending = state.pending;
@@ -951,6 +1034,7 @@ export async function mountRules({ document, client, container, onClose, getToda
     const isGroupInline = scope === 'checkin' && !!groupKey;
     const inspected = pending.text.trim() ? inspectTask(pending.text, entity.system, pending.manual) : null;
     const hint = pending.message || (inspected && ['unknown', 'invalid'].includes(inspected.mode) ? inspected.label : '');
+    const recipes = pendingRecipesHtml(pending.text, entity.system, pending.manual);
     const placeholder = scope === 'checkin'
       ? (isGroupInline ? '在此频率下添加任务，如：一套听力 / 朗读一篇（回车或点 ✓ 添加）' : '输入打卡任务，如：四级词汇15个 / 阅读两篇（回车或点 ✓ 添加）')
       : '输入随课任务，如：系统内单词30个 / 朗读一篇（回车或点 ✓ 添加）';
@@ -971,7 +1055,7 @@ export async function mountRules({ document, client, container, onClose, getToda
       ${pending.repeat === '每周固定几天' ? `<div class="quick-subrow"><div class="weekday-picker" role="group" aria-label="每周执行日">${WEEKDAYS.map(day => `<button type="button" class="${(pending.weekdays || []).includes(day) ? 'active' : ''}" data-action="pending-weekday" data-day="${day}" aria-pressed="${(pending.weekdays || []).includes(day)}">${day.slice(1)}</button>`).join('')}</div></div>` : ''}
       ${pending.showDates || pending.start || pending.end ? `<div class="quick-subrow"><label class="quick-date-field"><span>开始</span><input type="date" data-field="pending-start" value="${escape(pending.start || '')}"></label><label class="quick-date-field"><span>截止（含）</span><input type="date" data-field="pending-end" value="${escape(pending.end || '')}"></label></div>` : ''}
     </div>` : '';
-    return `<div class="task-composer is-new ${isGroupInline ? 'is-group-inline' : ''} ${pending.message ? 'has-error' : ''}" data-task="new" data-scope="${scope}" data-person="${escape(entity.key)}"><div class="task-composer-row"><div class="task-main"><textarea class="task-input" data-field="task-text" rows="${inputRows(pending.text)}" aria-label="新任务内容" placeholder="${placeholder}" spellcheck="false">${escape(pending.text)}</textarea>${hint ? `<div class="task-hint warn">${escape(hint)}</div>` : ''}</div><div class="task-actions">${handler(pending.text, entity.system, pending.manual)}<button type="button" class="icon-btn confirm-btn" data-action="confirm-new" aria-label="确认添加" data-tip="确认添加" title="确认添加">${CHECK}</button><button type="button" class="icon-btn delete-btn" data-action="cancel-new" aria-label="取消新任务" data-tip="取消" title="取消">${CLOSE}</button></div></div>${quick}</div>`;
+    return `<div class="task-composer is-new ${isGroupInline ? 'is-group-inline' : ''} ${pending.message ? 'has-error' : ''}" data-task="new" data-scope="${scope}" data-person="${escape(entity.key)}"><div class="task-composer-row"><div class="task-main"><textarea class="task-input" data-field="task-text" rows="${inputRows(pending.text)}" aria-label="新任务内容" placeholder="${placeholder}" spellcheck="false">${escape(pending.text)}</textarea>${hint ? `<div class="task-hint warn">${escape(hint)}</div>` : ''}<div class="task-recipes-slot">${recipes}</div></div><div class="task-actions">${handler(pending.text, entity.system, pending.manual)}<button type="button" class="icon-btn confirm-btn" data-action="confirm-new" aria-label="确认添加" data-tip="确认添加" title="确认添加">${CHECK}</button><button type="button" class="icon-btn delete-btn" data-action="cancel-new" aria-label="取消新任务" data-tip="取消" title="取消">${CLOSE}</button></div></div>${quick}</div>`;
   }
   function attendanceBlock(entity, head = `<div class="block-title-row"><h3>随课任务</h3>${infoTip('有课当天，课后布置', '随课任务说明')}</div>`) {
     const list = items(entity, 'attendance');
@@ -1243,16 +1327,26 @@ export async function mountRules({ document, client, container, onClose, getToda
     root.innerHTML = `<header class="topbar"><span class="brand">${BRAND_ICON}<span>Wayon</span></span>${ready ? `<div class="view-seg" role="group" aria-label="视图">${VIEWS.map(([key, text]) => `<button type="button" class="${state.view === key ? 'active' : ''}" data-action="view" data-view="${key}" aria-pressed="${state.view === key}">${VIEW_ICONS[key] || ''}<span>${text}</span>${key === 'archived' && archCount > 0 ? `<span class="tab-count">${archCount}</span>` : ''}</button>`).join('')}</div>` : ''}<div class="header-actions"><button type="button" class="icon-btn" data-action="reload" title="重新读取规则" data-tip="重新读取规则" aria-label="重新读取规则">${RELOAD}</button>${ready ? `<button type="button" class="icon-btn" data-action="specials" title="全部特殊安排" data-tip="全部特殊安排" aria-label="管理全部特殊安排">${SPECIALS}</button>` : ''}<span class="ribbon-divider" aria-hidden="true"></span><button type="button" class="icon-btn" data-action="close" title="关闭" data-tip="关闭" aria-label="关闭任务规则">${CLOSE}</button></div></header>
       ${ready ? `<div class="studio-body ${state.showDetail ? 'show-detail' : ''}"><aside class="roster-pane" aria-label="学员和班级"><div class="roster-search-row"><search class="roster-search"><label class="search"><span class="sr-only">搜索</span><input type="search" data-field="search" aria-label="搜索姓名或任务" placeholder="搜索姓名、拼音或任务" autocorrect="off" autocapitalize="none" autocomplete="off" spellcheck="false" value="${escape(state.query)}"></label></search><button type="button" class="icon-btn roster-add-btn" data-action="new-student" aria-label="添加学员或班级" data-tip="添加学员或班级" title="添加学员或班级">${USER_PLUS}</button></div><div class="filter-chips" role="group" aria-label="筛选">${FILTERS.map(([key, text]) => `<button type="button" class="chip ${state.filter === key ? 'active' : ''}" data-action="filter" data-filter="${key}" aria-pressed="${state.filter === key}">${text}</button>`).join('')}</div><div class="roster-bar"><div class="roster-count" aria-live="polite"></div><button type="button" class="roster-archive-link" data-action="view" data-view="archived" hidden></button></div><ul class="roster-list"></ul></aside><main class="detail-pane content" aria-label="规则内容"></main></div>`
         : `<main class="content" aria-label="规则内容">${state.owner ? `<div class="empty-state"><p>${state.nonOwner ? `当前账号${state.email ? '（' + escape(state.email) + '）' : ''}无权限，请切换本人账号。` : '规则未能读取。'}</p><div style="display:inline-flex;gap:8px;margin-top:8px;justify-content:center"><button type="button" class="button" data-action="reload"><span>重试</span></button><button type="button" class="button ghost" data-action="signout"><span>退出</span></button></div></div>` : '<form class="login-form"><h2>登录</h2><label class="field">邮箱<input name="email" type="email" autocomplete="username" required></label><label class="field">密码<input name="password" type="password" autocomplete="current-password" required></label><button type="submit" class="button primary"><span>登录</span></button></form>'}</main>`}
-      <footer class="footer"><div class="footer-status"><span class="save-state" role="status" aria-live="polite"></span><span class="rs-tip-wrap footer-tip-wrap" ${ready ? '' : 'hidden'}><button type="button" class="rs-info-tip" data-role="footer-tip-btn" aria-label="保存说明" title="${escape(DEFAULT_SAVE_HINT)}"><span aria-hidden="true">ⓘ</span></button><span class="rs-tip-pop" data-role="footer-tip-pop" role="tooltip">${escape(DEFAULT_SAVE_HINT)}</span></span></div><div class="footer-actions">${ready ? `<button type="button" class="button ghost" data-action="diff" aria-label="查看变更" title="查看变更">${DIFF_ICON}<span>变更</span></button><button type="button" class="button ghost" data-action="discard">${RESTORE}<span>放弃</span></button><button type="button" class="button primary" data-action="save">${SAVE_ICON}<span>保存</span></button>` : ''}</div></footer><dialog class="drawer-backdrop" aria-labelledby="rules-drawer-title"></dialog><div class="toast" role="status" aria-live="polite" hidden></div>`;
+      <footer class="footer"><div class="footer-status"><span class="save-state" role="status" aria-live="polite"></span><span class="rs-tip-wrap footer-tip-wrap" ${ready ? '' : 'hidden'}><button type="button" class="rs-info-tip" data-role="footer-tip-btn" aria-label="保存说明" title="${escape(DEFAULT_SAVE_HINT)}"><span aria-hidden="true">ⓘ</span></button><span class="rs-tip-pop" data-role="footer-tip-pop" role="tooltip">${escape(DEFAULT_SAVE_HINT)}</span></span></div><div class="footer-actions">${ready ? `<button type="button" class="button ghost" data-action="diff" aria-label="查看变更" title="查看变更">${DIFF_ICON}<span>变更</span><span class="diff-badge" data-role="diff-badge" hidden></span></button><button type="button" class="button ghost" data-action="discard">${RESTORE}<span>放弃</span></button><button type="button" class="button primary" data-action="save" title="保存修改（⌘/Ctrl+S）">${SAVE_ICON}<span>保存</span></button>` : ''}</div></footer><dialog class="drawer-backdrop" aria-labelledby="rules-drawer-title"></dialog><div class="toast" role="status" aria-live="polite" hidden></div>`;
     dialog = q('dialog');
-    dialog.addEventListener('close', () => { state.editor = null; });
+    dialog.addEventListener('close', () => { state.editor = null; pendingCloseAction = null; });
     dialog.addEventListener('click', event => { if (event.target === dialog) closeDrawer(); });
     if (ready) renderAll(); else footer();
   }
-  function closeDrawer() { if (dialog?.open) dialog.close(); state.editor = null; }
+  function closeDrawer() { if (dialog?.open) dialog.close(); state.editor = null; pendingCloseAction = null; }
   function showDrawer(title, body, buttons = '<button type="button" class="button primary" data-action="close-drawer"><span>关闭</span></button>') {
     dialog.innerHTML = `<section class="drawer"><header class="drawer-head"><h2 id="rules-drawer-title">${escape(title)}</h2><button type="button" class="icon-btn" data-action="close-drawer" aria-label="关闭" data-tip="关闭" title="关闭">${CLOSE}</button></header><div class="drawer-body">${body}</div><footer class="drawer-foot">${buttons}</footer></section>`;
     if (!dialog.open) dialog.showModal();
+  }
+  function requestClose(proceed = onClose) {
+    if (!hasUnsavedChanges()) { proceed?.(); return; }
+    pendingCloseAction = proceed || onClose;
+    const count = changeCount() || 1;
+    showDrawer(
+      '还有未保存的修改',
+      `<p>当前有 ${count} 处规则修改尚未保存，直接关闭将会丢失这些修改。</p>`,
+      '<button type="button" class="button danger delete-task-button" data-action="force-close"><span>不保存并关闭</span></button><button type="button" class="button" data-action="close-drawer"><span>继续编辑</span></button><button type="button" class="button primary" data-action="save-and-close"><span>保存并关闭</span></button>'
+    );
   }
   const field = (label, control, full = false) => `<label class="field ${full ? 'full' : ''}"><span>${label}</span>${control}</label>`;
   function formError(message) { const error = q('.editor-error'); error.textContent = message; error.hidden = false; }
@@ -1530,7 +1624,36 @@ export async function mountRules({ document, client, container, onClose, getToda
     modified(); renderAll();
     toast(`已添加「${name}」，请继续添加规则并保存`);
   }
+  function applyRecipe(row, kind, nextText) {
+    if (!row) return;
+    if (kind === 'manual') {
+      setHandler(row, true);
+      return;
+    }
+    if (!nextText) return;
+    if (row.dataset.task === 'new' && state.pending) {
+      state.pending.text = nextText;
+      state.pending.manual = false;
+      state.pending.handlerTouched = false;
+      state.pending.message = '';
+      state.pending.focus = true;
+      renderDetail();
+      footer();
+      return;
+    }
+    const { item } = findItem(row);
+    if (!item) return;
+    commitText(row, nextText);
+    const updated = findItem(row).item;
+    if (updated && updated.kind !== 'window') {
+      updateManual(updated.rule, row.dataset.scope, updated.text, updated.text, false);
+      modified();
+      later(renderDetail);
+    }
+  }
+  let lastSaveSucceeded = false;
   async function save() {
+    lastSaveSucceeded = false;
     if (state.busy) return;
     flushActiveInput();
     if (state.rowErrors.size || state.pending?.message) {
@@ -1580,6 +1703,7 @@ export async function mountRules({ document, client, container, onClose, getToda
           ? '正在按新规则重编今天和明天的计划；今天已发的作业不变，需要补发请用「指定学员补布置」。'
           : '今天的计划要在工作台点「刷新」后才更新；今天已发的作业不变，需要补发请用「指定学员补布置」。'
       );
+      lastSaveSucceeded = true;
       state.plan.rebuilding = refreshing; try { globalThis.dispatchEvent?.(new Event('wayon-rules-saved')); } catch {} setBusy(false); renderAll(); toast('规则已保存'); }
     catch (error) { setMessage(error.message === 'CONFLICT' ? '版本冲突，修改已保留。请核对最新规则后再保存。' : error.message === 'READBACK_FAILED' ? '保存结果尚未核实，修改已保留。请重新读取核对。' : '保存未成功，修改已保留，请稍后重试。', true); }
     finally { setBusy(false); }
@@ -1699,6 +1823,7 @@ export async function mountRules({ document, client, container, onClose, getToda
       startNew(current(), 'attendance', subject);
     }
     else if (action === 'delete-task' && row) deleteTask(row);
+    else if (action === 'apply-recipe' && row) applyRecipe(row, button.dataset.recipeKind, button.dataset.recipeText);
     else if (action === 'toggle-settings') {
       const ids = (button.dataset.rows ? button.dataset.rows.split(',') : [button.dataset.row]).filter(Boolean);
       const wasOpen = ids.some(id => state.settings.has(id));
@@ -1737,7 +1862,22 @@ export async function mountRules({ document, client, container, onClose, getToda
     else if (action === 'new-override') editOverride(undefined, button.dataset.person ? (selectedEntity(button.dataset.person)?.rawLabels[0] || '') : '');
     else if (action === 'delete-override' && state.editor?.type === 'override') { state.draft.overrides.splice(state.editor.index, 1); closeDrawer(); renderDetail(); modified(); }
     else if (action === 'reload-plan') void loadPlan();
-    else if (action === 'close') onClose?.();
+    else if (action === 'force-close') {
+      const go = pendingCloseAction || onClose;
+      const active = document.activeElement;
+      if (active?.dataset?.field === 'task-text' && root.contains(active)) { active.dataset.cancelled = '1'; active.blur?.(); }
+      if (state.base) state.draft = clone(state.base.payload);
+      state.pending = null; state.rowErrors.clear(); state.error = false;
+      closeDrawer();
+      renderAll();
+      go?.();
+    }
+    else if (action === 'save-and-close') {
+      const go = pendingCloseAction || onClose;
+      closeDrawer();
+      void save().then(() => { if (lastSaveSucceeded || !hasUnsavedChanges()) go?.(); });
+    }
+    else if (action === 'close') requestClose();
   });
   root.addEventListener('focusout', event => {
     const target = event.target;
@@ -1792,6 +1932,8 @@ export async function mountRules({ document, client, container, onClose, getToda
         if (!state.pending.handlerTouched) state.pending.manual = inspectTask(target.value, entity?.system, false).mode !== 'auto';
         const select = row.querySelector('[data-field="task-handler"]');
         if (select) select.outerHTML = handler(target.value, entity?.system, state.pending.manual);
+        const recSlot = row.querySelector('.task-recipes-slot');
+        if (recSlot) recSlot.innerHTML = pendingRecipesHtml(target.value, entity?.system, state.pending.manual);
       }
       footer();
     }
@@ -1813,11 +1955,24 @@ export async function mountRules({ document, client, container, onClose, getToda
       setBusy(true); try { const result = await client.auth.signInWithPassword({ email, password }); if (result.error) setMessage('登录未成功，请核对账号。', true); else { state.busy = false; await load(); } } catch { setMessage('登录未成功，请稍后重试。', true); } finally { setBusy(false); }
     }
   });
-  document.defaultView?.addEventListener('beforeunload', event => { if (dirty()) { event.preventDefault(); event.returnValue = ''; } });
+  const onDocKeydown = event => {
+    if (!root.isConnected) { document.removeEventListener?.('keydown', onDocKeydown); return; }
+    if (!(event.metaKey || event.ctrlKey) || event.altKey || (event.key !== 's' && event.key !== 'S')) return;
+    const hostDialog = root.closest?.('dialog');
+    if (hostDialog && !hostDialog.open) return;
+    if (!state.owner || !state.draft) return;
+    event.preventDefault();
+    if (state.busy) return;
+    flushActiveInput();
+    if (state.rowErrors.size || state.pending?.message || dirty()) void save();
+    else toast('当前规则已是最新，无需保存');
+  };
+  document.addEventListener?.('keydown', onDocKeydown);
+  document.defaultView?.addEventListener('beforeunload', event => { if (hasUnsavedChanges()) { event.preventDefault(); event.returnValue = ''; } });
   // The workbench announces a finished refresh; re-read the plan it just published.
   const onRefreshed = () => { if (!root.isConnected) { document.defaultView?.removeEventListener('wayon-refresh-updated', onRefreshed); return; } state.plan.rebuilding = false; void loadPlan(); };
   document.defaultView?.addEventListener('wayon-refresh-updated', onRefreshed);
   render(); await load();
   if (state.draft) void loadPlan();
-  return { getDraft: () => clone(state.draft), getBase: () => clone(state.base), reload: () => load(), refreshIfClean };
+  return { getDraft: () => clone(state.draft), getBase: () => clone(state.base), reload: () => load(), refreshIfClean, hasUnsavedChanges, requestClose };
 }

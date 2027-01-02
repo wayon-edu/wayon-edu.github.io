@@ -2426,16 +2426,44 @@
   const client = () => globalThis.wayonSupabaseClient?.client || null;
   const isLocal = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   let mode = 'pending', preview = null, index = null, activeOwner = null;
+  let readyInFlight = null, previewLocalMissing = false;
   const bodies = new Map(), vocabCache = new Map(), listCache = new Map();
   const capMap = (m, limit) => { while (m.size > limit) m.delete(m.keys().next().value); };
   async function ready() {
     if (mode === 'cloud' || mode === 'preview') return mode;
-    const c = client();
-    if (c) { try { const {data} = await vocabDeadline(c.auth.getSession()); if (data?.session) { activeOwner = data.session.user.id; setTimeout(() => void flushVocabBackups(activeOwner), 0); return (mode = 'cloud'); } } catch {} }
-    if (isLocal) {
-      try { const r = await fetch('./vocab-preview-local.json', {cache: 'no-store'}); if (r.ok) { preview = await r.json(); preview.lists = {}; preview.reviews = []; activeOwner = 'preview'; return (mode = 'preview'); } } catch {}
-    }
-    return (mode = c ? 'signedout' : 'none');
+    if (readyInFlight) return readyInFlight;
+    const p = (async () => {
+      const c = client();
+      if (c) {
+        try {
+          const {data} = await vocabDeadline(c.auth.getSession());
+          if (data?.session) {
+            activeOwner = data.session.user.id;
+            setTimeout(() => void flushVocabBackups(activeOwner), 0);
+            return (mode = 'cloud');
+          }
+        } catch {}
+      }
+      if (isLocal && !previewLocalMissing) {
+        try {
+          const r = await fetch('./vocab-preview-local.json', {cache: 'no-store'});
+          if (r.ok) {
+            preview = await r.json();
+            preview.lists = {};
+            preview.reviews = [];
+            activeOwner = 'preview';
+            return (mode = 'preview');
+          }
+          if (r.status === 404) previewLocalMissing = true;
+        } catch {
+          previewLocalMissing = true;
+        }
+      }
+      return (mode = c ? 'signedout' : 'none');
+    })();
+    readyInFlight = p;
+    try { return await p; }
+    finally { if (readyInFlight === p) readyInFlight = null; }
   }
   function cloudDeadline(work, ms) {
     const limitMs = Number(globalThis.__wayonCloudTimeoutMs) > 0 ? Number(globalThis.__wayonCloudTimeoutMs) : (ms || 12000);
@@ -3985,20 +4013,25 @@
     const ae = document.activeElement;
     return Boolean(ae && v?.contains?.(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName || ''));
   };
-  async function flushSaveKey(k) {
+  async function flushSaveKey(k, opts = {}) {
+    const silent = Boolean(opts?.silent);
     const t = saveTimers.get(k);
     if (t !== undefined) { clearTimeout(t); saveTimers.delete(k); }
+    let lastInFlightRes = null;
     while (flushingByKey.has(k)) {
       const prevGate = flushingByKey.get(k);
-      await vocabDeadline(Promise.resolve(prevGate).catch(() => {}), 8500).catch(() => {
+      try {
+        lastInFlightRes = await vocabDeadline(Promise.resolve(prevGate), 8500);
+      } catch (waitErr) {
         if (flushingByKey.get(k) === prevGate) flushingByKey.delete(k);
-      });
+        lastInFlightRes = {ok: false, error: waitErr};
+      }
       if (flushingByKey.get(k) === prevGate) flushingByKey.delete(k);
     }
     const t2 = saveTimers.get(k);
     if (t2 !== undefined) { clearTimeout(t2); saveTimers.delete(k); }
     const entry = pendingSaves.get(k);
-    if (!entry) return;
+    if (!entry) return lastInFlightRes || {ok: true, skipped: true};
     pendingSaves.delete(k);
     const {day, student, phase} = entry;
     const cacheKey = day + '|' + student;
@@ -4006,24 +4039,36 @@
     const gate = new Promise(r => { resolveGate = r; });
     flushingByKey.set(k, gate);
     savingListKeys.add(k);
+    let result = {ok: false, error: new Error('保存中断')};
     try {
       const cached = listCache.get(cacheKey);
       const liveItems = cached?.[phase];
       const items = Array.isArray(liveItems) ? liveItems.slice() : (Array.isArray(entry.items) ? entry.items.slice() : null);
-      if (!Array.isArray(items)) return;
+      if (!Array.isArray(items)) {
+        result = {ok: true, skipped: true};
+        return result;
+      }
       if (mode === 'preview') {
         const toStore = cached ? {...cached, [phase]: items} : {课前: [], 课后: [], 补充: [], 错词: [], [phase]: items};
         localStorage.setItem('wayon-vocab-lists-' + cacheKey, JSON.stringify(toStore));
       } else if (mode === 'cloud') {
         const {error} = await vocabDeadline(client().from('wayon_vocab_lists').upsert({day, student, phase, items}, {onConflict: 'owner_id,day,student,phase'}), 8000);
         if (error) throw error;
+      } else {
+        throw new Error('当前未登录或云端未就绪，无法保存');
       }
-      flash('已保存');
-    } catch (e) { flash('保存失败：' + (e.message || e), true); }
+      if (!silent) flash('已保存');
+      result = {ok: true};
+      return result;
+    } catch (e) {
+      if (!silent) flash('保存失败：' + (e.message || e), true);
+      result = {ok: false, error: e};
+      return result;
+    }
     finally {
       savingListKeys.delete(k);
       if (flushingByKey.get(k) === gate) flushingByKey.delete(k);
-      resolveGate();
+      resolveGate(result);
     }
   }
   function flushAllPendingSaves() {
@@ -4065,7 +4110,7 @@
     pendingSaves.set(k, {day, student, phase, items: Array.isArray(items) ? items.slice() : null});
     if (opts?.immediate) {
       void flushSaveKey(k);
-    } else {
+    } else if (!opts?.defer) {
       saveTimers.set(k, setTimeout(() => void flushSaveKey(k), 500));
     }
   }
@@ -4147,8 +4192,14 @@
     }
     return new Promise((resolve, reject) => { const r = db.transaction('records').objectStore('records').index('pendingOwner').getAll(IDBKeyRange.only([owner, 'pending'])); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(Error('本机待备份记录读取失败')); });
   }
-  function vocabDeadline(work, ms = 10000) {
-    let timer; return Promise.race([work, new Promise((_, reject) => { timer = setTimeout(() => reject(Error('备份暂未完成')), ms); })]).finally(() => clearTimeout(timer));
+  function vocabDeadline(work, ms = 10000, msg = '云端请求超时，请稍后重试') {
+    let timer;
+    return Promise.race([
+      work,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(Error(msg)), ms);
+      })
+    ]).finally(() => clearTimeout(timer));
   }
   const backupRunning = new Set(), backupListeners = new Map(), backupRetry = new Map(), backupRetryStep = new Map();
   function backupStatus(key, text) {
@@ -4937,7 +4988,7 @@
     .vq-paste-pill.is-wrong .cnt{color:var(--bad-dark,#b42318)}
     .vq-paste-pill.is-active{background:var(--wayon-ink,#18181b);border-color:var(--wayon-ink,#18181b);color:var(--wayon-ink-fg,#fff)}
     .vq-paste-pill.is-active:hover:not(:disabled){background:var(--wayon-ink-hover,#27272a);border-color:var(--wayon-ink-hover,#27272a);color:var(--wayon-ink-fg,#fff)}
-    .vq-paste-pill.is-active .cnt{color:rgba(255,255,255,.85)}
+    .vq-paste-pill.is-active .cnt{color:var(--wayon-ink-fg,#fff);opacity:.85}
     .vq-paste-pill.vq-paste-pick-toggle{margin-left:auto}
     .vq-paste-hint{font-size:12px;color:var(--muted);padding:0 2px}
     .vq-paste-preview{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
@@ -5027,7 +5078,13 @@
     .vx-quizov .vx-head .vx-hide button{width:30px;min-width:30px;min-height:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:999px}
     .vx-quizov .vx-head .vx-hide button svg{width:16px;height:16px;flex:none;pointer-events:none}
     .vx-quizov .vx-head .vx-allright.fb-icon-btn{margin-left:0}.vx-quizov .vx-head .vx-close.fb-icon-btn{margin-left:0}
-    @media(max-width:679px){.vx-quizov .vx-head{flex-wrap:wrap;padding:10px 14px}.vx-quizov .vx-head .vx-head-sep{display:none}}
+    @media(max-width:679px){
+      .vx-quizov .vx-head{flex-wrap:wrap;align-items:center;padding:8px 12px;gap:6px}
+      .vx-quizov .vx-head h3{order:0;flex:1 1 calc(100% - 54px);min-width:0}
+      .vx-quizov .vx-head .vx-close.fb-icon-btn{order:1;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;margin-left:auto}
+      .vx-quizov .vx-head .vx-copy-pair,.vx-quizov .vx-head .vx-accent,.vx-quizov .vx-head .vx-hide,.vx-quizov .vx-head .vx-allright{order:2}
+      .vx-quizov .vx-head .vx-head-sep{display:none}
+    }
     .vx-quizov .vx-body{padding:18px 20px 26px;background:var(--vl-canvas)}
     .vx-quizov .vx-list{display:flex;flex-direction:column;width:min(760px,100%);margin:0 auto}
     .vx-quizov .vx-subject-head{margin:10px 0 8px;padding:2px 6px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:16px;font-weight:700;letter-spacing:-.01em;color:var(--vl-fg)}
@@ -5036,13 +5093,16 @@
     .vx-quizov .vx-subject-count{padding:2px 9px;border-radius:999px;background:var(--vl-subtle);border:1px solid var(--vl-line);font-size:12px;font-weight:600;color:var(--vl-muted);font-variant-numeric:tabular-nums}
     .vx-quizov .vx-section{margin:0;padding:12px 16px;background:var(--vl-subtle);border:1px solid var(--vl-line);border-radius:18px 18px 0 0;font-size:14px;font-weight:650;color:var(--vl-brand);letter-spacing:-.01em;display:flex;align-items:center;justify-content:space-between;gap:8px}
     .vx-quizov .vx-section-count{font-size:12px;font-weight:500;color:var(--vl-muted);font-variant-numeric:tabular-nums}
-    .vx-quizov .vx-q{display:grid;grid-template-columns:24px minmax(0,1fr) 36px 36px 36px;align-items:start;gap:4px 10px;padding:13px 16px;background:var(--vl-card);border-left:1px solid var(--vl-line);border-right:1px solid var(--vl-line);border-top:1px solid var(--vl-line-soft);border-bottom:0;border-radius:0;transition:background-color 140ms ease}
+    .vx-quizov .vx-q{display:grid;grid-template-columns:24px minmax(0,1fr) 36px 36px 36px;align-items:start;gap:4px 10px;padding:13px 16px;background:var(--vl-card);border-left:1px solid var(--vl-line);border-right:1px solid var(--vl-line);border-top:1px solid var(--vl-line-soft);border-bottom:0;border-radius:0;transition:background-color 140ms ease,box-shadow 140ms ease}
     .vx-quizov .vx-q[data-sec-unheaded-first="1"]{border-top:1px solid var(--vl-line);border-top-left-radius:18px;border-top-right-radius:18px}
     .vx-quizov .vx-q[data-sec-headed-first="1"]{border-top:0}
     .vx-quizov .vx-q[data-sec-last="1"]{border-bottom:1px solid var(--vl-line);border-bottom-left-radius:18px;border-bottom-right-radius:18px;margin-bottom:14px;box-shadow:0 6px 18px -12px rgba(15,23,42,.08)}
     .vx-quizov .vx-q[data-sec-last="1"]:last-child{margin-bottom:2px}
     @media(hover:hover){.vx-quizov .vx-q:not(.right):not(.wrong):hover{background:rgba(40,85,163,.025)}}
     .vx-quizov .vx-q.right{background:var(--done-bg)}.vx-quizov .vx-q.wrong{background:var(--bad-bg)}
+    .vx-quizov .vx-q.is-kbd-focus{box-shadow:inset 3.5px 0 0 var(--w-blue,#0F6CBD);background:color-mix(in srgb,var(--w-blue,#0F6CBD) 7%,var(--vl-card))}
+    .vx-quizov .vx-q.right.is-kbd-focus{background:color-mix(in srgb,var(--w-blue,#0F6CBD) 8%,var(--done-bg))}
+    .vx-quizov .vx-q.wrong.is-kbd-focus{background:color-mix(in srgb,var(--w-blue,#0F6CBD) 8%,var(--bad-bg))}
     .vx-quizov .vx-no{width:24px;height:24px;margin-top:2px;border-radius:999px;background:var(--vl-subtle);color:var(--vl-muted);font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;text-align:center;font-variant-numeric:tabular-nums}
     .vx-quizov .vx-q.was-wrong .vx-no{background:var(--bad-bg);color:var(--bad)}
     .vx-quizov .vx-main{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;min-width:0;min-height:36px}
@@ -5061,8 +5121,12 @@
     .vx-quizov :is(.vx-ok,.vx-x){width:36px;height:36px;border-radius:10px;font-size:16px;background:var(--vl-card);border-color:var(--vl-line)}
     .vx-quizov .vx-why{margin:5px 8px 0 auto;flex:0 0 auto;display:flex;align-items:center;gap:6px;flex-wrap:nowrap}.vx-quizov .vx-why button{min-height:26px;height:26px;padding:0 10px}
     @media(hover:hover){.vx-quizov .vx-why button:not(.on):hover{background:var(--bad-bg);border-color:var(--bad)}}
-    .vx-quizov .vx-foot{align-items:center;justify-content:flex-end;padding:10px 18px;gap:8px;background:var(--vl-card);border-top:1px solid var(--vl-line)}.vx-quizov .vx-foot .fb-meta{margin-right:auto}
+    .vx-quizov .vx-foot{align-items:center;justify-content:flex-end;padding:10px 18px;gap:8px;background:var(--vl-card);border-top:1px solid var(--vl-line);flex-wrap:wrap}.vx-quizov .vx-foot .fb-meta{margin-right:auto}
+    .vx-quizov .vx-kbd-hint{margin-right:auto;font-size:11.5px;color:var(--vl-muted);display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;user-select:none}
+    .vx-quizov .vx-kbd-hint kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;border-radius:4px;border:1px solid var(--vl-line);background:var(--vl-subtle);color:var(--vl-fg-sec);font:600 10.5px/1 var(--sans)}
+    @media(hover:none),(pointer:coarse),(max-width:759px){.vx-quizov .vx-kbd-hint{display:none!important}}
     .vx-quizov .vx-foot .fb-btn{min-width:72px}
+    .vx-quizov .vx-foot .vx-sum-pill{min-height:34px;height:34px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
     .vx-quizov .vx-foot button.fb-icon-btn{width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border-radius:999px}
     .vx-quizov .vx-foot button.fb-icon-btn svg{width:17px;height:17px;flex:none;pointer-events:none}
     .vx-quizov .vx-foot button.fb-icon-btn.pri{background:var(--wayon-ink,#18181b);color:var(--wayon-ink-fg,#fff);border-color:transparent;box-shadow:0 2px 8px -2px rgba(15,23,42,.24)}
@@ -5070,8 +5134,15 @@
     .vx-quizov .vx-foot button.fb-icon-btn.vq-retry-wrong{background:var(--bad-bg,#fdecec);color:var(--bad-dark,#b42318);border-color:var(--bad-border,rgba(217,48,37,.22))}
     .vx-quizov .vx-foot button.fb-icon-btn[data-copied="1"]{background:var(--done-bg,#edf7ef);border-color:var(--done-border,#cce6d2);color:var(--done-dark,#1f7a3a);box-shadow:none}
     .vx-quizov .vx-summary{background:var(--vl-card);border:1px solid var(--vl-line);border-radius:18px;padding:16px}
+    .vx-sum-next-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--vl-line)}
+    .vx-sum-next-acts{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
+    .vq-empty-cta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;padding:9px 11px;border:1px dashed var(--line-strong,rgba(15,35,65,.14));border-radius:11px;background:color-mix(in srgb,var(--code-bg,#f5f5f7) 48%,transparent)}
+    .vq-empty-cta-txt{font-size:12px;color:var(--muted)}
+    .vq-empty-cta-acts{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .vq-empty-cta .fb-btn{min-height:28px;height:28px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
     @media (pointer:coarse){.vx-quizov .vx-speak{width:38px;height:38px;min-width:38px;min-height:38px}.vx-quizov :is(.vx-ok,.vx-x){width:40px;height:40px}.vx-quizov .vx-q{grid-template-columns:24px minmax(0,1fr) 38px 40px 40px}.vx-quizov .vx-main{min-height:40px}.vx-quizov .vx-why{margin-top:7px}}
     @media(max-width:599px){.vx-quizov .vx-body{padding:12px 12px 20px}.vx-quizov .vx-q{padding:12px 12px;gap:4px 7px;grid-template-columns:22px minmax(0,1fr) 34px 36px 36px}.vx-quizov .vx-main{flex-direction:column;align-items:stretch;gap:6px;min-height:0}.vx-quizov .vx-text{flex:none;width:100%}.vx-quizov .vx-why{margin:0;flex-wrap:wrap}}
+    @media(max-width:599px){.vx-quizov .vx-why:not(:empty){display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;margin:4px 0 0}.vx-quizov .vx-why button{padding:0 4px;font-size:11.5px;min-width:0;display:inline-flex;align-items:center;justify-content:center;text-align:center}}
     .vx-score{font-size:40px;font-weight:700;text-align:center;margin:10px 0}
     @media(max-width:599px){.vx-q{grid-template-columns:20px minmax(0,1fr) 36px 44px 44px}.vx-main{flex-direction:column;align-items:stretch;gap:6px}.vx-why{margin-left:0}.vq-meta{margin-left:0}}
     .vx-card{text-align:center;padding:30px 10px}
@@ -5085,7 +5156,11 @@
     .vx-big.right{background:var(--done-bg)!important;border-color:var(--done-border)!important;color:var(--done-dark)!important}
     .vx-big.wrong{background:var(--bad-bg)!important;border-color:var(--bad-border)!important;color:var(--bad-dark)!important}
     .vx-summary pre{white-space:pre-wrap;background:var(--code-bg);padding:12px;border-radius:var(--wayon-r-inner,12px);font:14px/1.7 var(--sans)}
-    .vx-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483602;padding:8px 14px;border-radius:999px;background:var(--fg);color:var(--card);font-size:13px;opacity:.92;pointer-events:none}
+    .vx-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483602;padding:8px 14px;border-radius:999px;background:var(--fg);color:var(--card);font-size:13px;opacity:.94;pointer-events:none;display:inline-flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);box-shadow:0 10px 28px rgba(0,0,0,.22)}
+    .vx-toast.has-act{pointer-events:auto;padding:7px 9px 7px 14px}
+    .vx-toast-act{appearance:none;border:0;border-radius:999px;padding:4px 10px;background:var(--w-blue,#0F6CBD);color:var(--w-blue-fg,#fff);font:620 12px/1.2 inherit;cursor:pointer;white-space:nowrap;transition:opacity .14s ease,transform .12s ease}
+    .vx-toast-act:hover{opacity:.92}
+    .vx-toast-act:active{transform:scale(.96)}
     .vx-toast.bad{background:var(--bad);color:#fff}
     .fb-cal-pop{position:absolute;top:calc(100% + 8px);right:0;z-index:2100;width:272px;padding:12px 12px 10px;border-radius:var(--wayon-r-card,18px);background:var(--card,#fff);color:var(--fg,#1d1d1f);border:1px solid var(--line-strong,rgba(0,0,0,.1));box-shadow:0 16px 40px rgba(0,0,0,.16),0 2px 8px rgba(0,0,0,.06);user-select:none}
     .fb-cal-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;padding:0 2px}
@@ -5228,12 +5303,13 @@
     .fb-stage-mount-link{appearance:none;display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 8px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--code-bg) 70%,transparent);color:var(--fg-secondary,var(--muted));font:550 11px/1 var(--sans);cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums;transition:background-color .14s cubic-bezier(.23,1,.32,1),color .14s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}
     .fb-stage-mount-link:active{transform:scale(.97)}
     .fb-stage-acts{display:inline-flex;align-items:center;gap:6px;flex:none;flex-wrap:wrap}
-    .fb-stage-acts .fb-btn{min-height:30px;height:30px;padding:0 11px;font-size:12px;font-weight:600;border-radius:999px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:background-color .15s cubic-bezier(.23,1,.32,1),color .15s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}
+    .fb-stage-acts .fb-btn{min-height:34px;height:34px;padding:0 12px;font-size:12.5px;font-weight:600;border-radius:999px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:background-color .15s cubic-bezier(.23,1,.32,1),color .15s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}
     .fb-stage-acts .fb-btn:active{transform:scale(.97)}
     .fb-stage-acts .fb-btn svg{width:14px;height:14px;flex:none}
     .fb-stage-acts .fb-btn.pri{background:var(--wayon-ink,#18181b);border-color:var(--wayon-ink,#18181b);color:var(--wayon-ink-fg,#fff)}
-    .fb-stage-acts .fb-icon-btn{width:30px;min-width:30px;height:30px;min-height:30px;background:transparent;box-shadow:none;color:var(--muted)}
-    .fb-stage-acts .fb-icon-btn svg{width:15px;height:15px}
+    body.wayon-workbench .fb-stage-acts .fb-icon-btn.wayon-icon-btn,
+    .fb-stage-acts .fb-icon-btn{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;background:transparent;box-shadow:none;color:var(--muted)}
+    .fb-stage-acts .fb-icon-btn svg{width:16px;height:16px}
     .fb-stage-head-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0;padding-top:2px}
     .fb-stage-head-sub[hidden]{display:none!important}
     .fb-stage-scope-toggle{margin-left:auto;margin-bottom:6px;flex:none}
@@ -5284,23 +5360,29 @@
     }
     @media(max-width:899px){
       body.wayon-workbench #library-panel .fb-head.fb-topbar:has(.fb-student-switcher),
-      .fb-head.fb-topbar:has(.fb-student-switcher){flex-wrap:wrap!important;row-gap:8px;padding:8px 10px;border-radius:18px}
+      .fb-head.fb-topbar:has(.fb-student-switcher){flex-wrap:wrap!important;row-gap:6px;padding:6px 10px;border-radius:14px}
       body.wayon-workbench #library-panel .fb-head.fb-topbar:has(.fb-student-switcher) .fb-topbar-right,
       .fb-head.fb-topbar:has(.fb-student-switcher) .fb-topbar-right{width:100%;margin-left:0}
       body.wayon-workbench #library-panel .fb-head.fb-topbar:has(.fb-student-switcher) .fb-search.fb-top-search:not(button),
       .fb-head.fb-topbar:has(.fb-student-switcher) .fb-top-search{flex:1 1 auto;min-width:0!important;width:auto!important;max-width:none!important}
-      .fb-recite-toolbar{flex-wrap:wrap;padding:0 2px 8px;gap:8px}
-      .fb-recite-toolbar-left{width:100%}
+      .fb-recite-toolbar{flex-wrap:wrap;padding:0 2px 6px;gap:6px;margin-bottom:8px}
+      .fb-recite-toolbar-left{width:100%;padding-right:16px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent)}
       .fb-recite-toolbar-right{width:100%;margin-left:0;justify-content:flex-end}
-      .fb-recite-split{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+      .fb-recite-split{display:flex;flex-direction:column;align-items:stretch;gap:8px}
       .fb-recite-rail{position:static;max-height:none;width:100%;flex:none;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:6px;gap:7px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
       .fb-recite-rail::-webkit-scrollbar{display:none}
       .fb-recite-stage{width:100%;flex:none}
-      .fb-rail-item{flex:0 0 198px;min-width:186px;padding:8px 10px;background:var(--card);border-color:var(--line)}
+      .fb-rail-item{flex:0 0 auto;min-width:228px;max-width:288px;padding:8px 10px;background:var(--card);border-color:var(--line)}
+      .fb-rail-row2{flex-wrap:wrap;row-gap:5px}
+      .fb-rail-counts{flex:1 1 auto;min-width:0}
+      .fb-rail-tags{flex:none;margin-left:auto}
       .fb-rail-item.fb-rail-all-mounts{flex:0 0 auto;min-width:124px;margin-bottom:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}
       .fb-stage-head{padding:10px 12px 0}
       .fb-stage-head:not(:has(.fb-stage-head-sub:not([hidden]))){padding-bottom:10px}
       .fb-stage-scope-toggle{margin-left:0}
+      .fb-stage-acts .fb-btn{min-height:36px;height:36px}
+      body.wayon-workbench .fb-stage-acts .fb-icon-btn.wayon-icon-btn,
+      .fb-stage-acts .fb-icon-btn{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important}
     }
     .fb-vocab-addbar{margin-bottom:10px;padding:12px 14px;border:1px dashed var(--line-strong);border-radius:var(--wayon-r-card,18px);background:var(--card);display:flex;flex-direction:column;gap:10px}
     .fb-vocab-addbar .fb-row{gap:8px}
@@ -5361,38 +5443,58 @@
     .vx-dispatch-days-hint{font-size:11.5px;color:var(--muted)}
     .vx-dispatch-days{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
     .vx-day-chip{display:inline-flex;align-items:center;gap:5px;height:29px;padding:0 10px;border:1px solid var(--line-strong,var(--line));border-radius:7px;background:var(--card);color:var(--fg);font:inherit;font-size:12px;font-weight:550;cursor:pointer;user-select:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),border-color .14s,background-color .14s,color .14s}
-    .vx-day-chip:hover{border-color:#0F6CBD;background:color-mix(in srgb,#0F6CBD 6%,var(--card))}
+    .vx-day-chip:hover{border-color:var(--w-blue,#0F6CBD);background:color-mix(in srgb,var(--w-blue,#0F6CBD) 8%,var(--card))}
     .vx-day-chip:active,.vx-dispatch-add-day:active,.vx-dispatch-mode-btn:active{transform:scale(.97)}
-    .vx-day-chip.on{border-color:#0F6CBD;background:color-mix(in srgb,#0F6CBD 12%,var(--card));color:#0F6CBD;font-weight:650;box-shadow:inset 0 0 0 1px color-mix(in srgb,#0F6CBD 28%,transparent)}
-    .vx-day-chip .vx-day-dot{width:6px;height:6px;border-radius:50%;background:#0F6CBD;opacity:.75;flex:none}
-    .vx-day-chip.on .vx-day-dot{background:#0F6CBD;opacity:1}
-    .vx-day-chip.vx-day-reset{border-style:dashed;color:var(--muted);font-weight:500;padding:0 8px}
-    .vx-day-chip.vx-day-reset:hover{color:#0F6CBD;border-color:#0F6CBD}
-    .vx-dispatch-add-day{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 10px;border:1px solid var(--line-strong,var(--line));border-radius:8px;background:var(--card);color:#0F6CBD;font:inherit;font-size:12px;font-weight:600;cursor:pointer;flex:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),border-color .14s,background-color .14s}
-    .vx-dispatch-add-day:hover{border-color:#0F6CBD;background:color-mix(in srgb,#0F6CBD 8%,var(--card))}
+    .vx-day-chip.on{border-color:var(--w-blue,#0F6CBD);background:color-mix(in srgb,var(--w-blue,#0F6CBD) 14%,var(--card));color:var(--w-blue,#0F6CBD);font-weight:650;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--w-blue,#0F6CBD) 30%,transparent)}
+    .vx-day-chip .vx-day-dot{width:6px;height:6px;border-radius:50%;background:var(--w-blue,#0F6CBD);opacity:.85;flex:none}
+    .vx-day-chip.on .vx-day-dot{background:var(--w-blue,#0F6CBD);opacity:1}
+    .vx-day-chip.vx-day-reset,.vx-day-chip.vx-day-week-class{border-style:dashed;color:var(--w-blue,#0F6CBD);font-weight:600;padding:0 9px}
+    .vx-day-chip.vx-day-reset{color:var(--muted);font-weight:500}
+    .vx-day-chip.vx-day-reset:hover,.vx-day-chip.vx-day-week-class:hover{color:var(--w-blue,#0F6CBD);border-color:var(--w-blue,#0F6CBD)}
+    .vx-day-chip.vx-day-week-class.on{border-style:solid}
+    .vx-dispatch-add-day{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 10px;border:1px solid var(--line-strong,var(--line));border-radius:8px;background:var(--card);color:var(--w-blue,#0F6CBD);font:inherit;font-size:12px;font-weight:600;cursor:pointer;flex:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),border-color .14s,background-color .14s}
+    .vx-dispatch-add-day:hover{border-color:var(--w-blue,#0F6CBD);background:color-mix(in srgb,var(--w-blue,#0F6CBD) 10%,var(--card))}
     .vx-dispatch-multiday{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed var(--line)}
     .vx-dispatch-mode-seg{display:inline-flex;align-items:center;padding:2px;border-radius:8px;background:var(--code-bg);border:1px solid var(--line);flex:none}
     .vx-dispatch-mode-btn{height:26px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color .14s,color .14s}
-    .vx-dispatch-mode-btn.on{background:var(--card);color:#0F6CBD;box-shadow:0 1px 2px rgba(15,23,42,.08)}
-    .vx-dispatch-mode-meta{font-size:11.5px;color:var(--muted);line-height:1.45;min-width:0;flex:1 1 180px}
+    .vx-dispatch-mode-btn.on{background:var(--card);color:var(--w-blue,#0F6CBD);box-shadow:0 1px 2px rgba(15,23,42,.08)}
+    .vx-dispatch-mode-meta{font-size:11.5px;color:var(--muted);line-height:1.5;min-width:0;flex:1 1 180px}
+    .vx-dispatch-rec{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 9px;border-radius:8px;background:color-mix(in srgb,var(--w-blue,#0F6CBD) 10%,var(--card));border:1px solid color-mix(in srgb,var(--w-blue,#0F6CBD) 26%,transparent);color:var(--w-blue,#0F6CBD);font-size:11.5px;line-height:1.45}
+    .vx-dispatch-rec[hidden]{display:none!important}
+    .vx-dispatch-rec-btn{appearance:none;border:1px solid color-mix(in srgb,var(--w-blue,#0F6CBD) 36%,transparent);background:var(--card);color:var(--w-blue,#0F6CBD);border-radius:999px;padding:2px 9px;font:600 11.5px/1.3 inherit;cursor:pointer;white-space:nowrap}
+    .vx-dispatch-rec-btn:hover{background:color-mix(in srgb,var(--w-blue,#0F6CBD) 12%,var(--card))}
+    .vx-dispatch-err{padding:8px 10px;margin:0 0 8px;border-radius:9px;border:1px solid color-mix(in srgb,var(--w-danger,#D13438) 38%,transparent);background:color-mix(in srgb,var(--w-danger,#D13438) 10%,var(--card));color:var(--w-danger,#D13438);font-size:12px;line-height:1.5}
+    .vx-dispatch-err[hidden]{display:none!important}
+    .vx-dispatch-cap-warn{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--w-danger,#D13438) 13%,var(--card));border:1px solid color-mix(in srgb,var(--w-danger,#D13438) 34%,transparent);color:var(--w-danger,#D13438);font-size:11.5px;font-weight:650;white-space:nowrap}
+    .vx-dispatch-cap-warn[hidden]{display:none!important}
     .vx-dispatch-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
     .vx-dispatch-bar .fb-search{flex:1 1 170px;min-width:140px;height:32px;min-height:32px;padding:0 11px;font-size:13px}
     .vx-dispatch-list{display:flex;flex-direction:column;gap:4px;max-height:min(42vh,330px);overflow:auto;padding:2px 1px}
     .vx-dispatch-sec{font-size:11.5px;font-weight:650;color:var(--muted);padding:6px 4px 2px;letter-spacing:.01em}
     .vx-dispatch-row{display:flex;align-items:center;gap:10px;padding:8px 11px;border:1px solid var(--line);border-radius:var(--wayon-r-inner,10px);background:var(--card);cursor:pointer;transition:border-color .14s,background-color .14s}
-    .vx-dispatch-row:hover{border-color:color-mix(in srgb,#0F6CBD 42%,var(--line))}
-    .vx-dispatch-row.is-picked{border-color:#0F6CBD;background:color-mix(in srgb,#0F6CBD 6%,var(--card))}
-    .vx-dispatch-row input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:#0F6CBD;cursor:pointer;flex:none}
+    .vx-dispatch-row:hover{border-color:color-mix(in srgb,var(--w-blue,#0F6CBD) 45%,var(--line))}
+    .vx-dispatch-row.is-picked{border-color:var(--w-blue,#0F6CBD);background:color-mix(in srgb,var(--w-blue,#0F6CBD) 8%,var(--card))}
+    .vx-dispatch-row input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--w-blue,#0F6CBD);cursor:pointer;flex:none}
     .vx-dispatch-name{font-size:14px;font-weight:600;color:var(--fg);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .vx-dispatch-badges{margin-left:auto;display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
     .vx-dispatch-badges .fb-pill{font-size:11px;padding:2px 7px}
-    .fb-pill.cur{background:color-mix(in srgb,#0F6CBD 11%,var(--code-bg));color:#0F6CBD}
+    .fb-pill.cur{background:color-mix(in srgb,var(--w-blue,#0F6CBD) 13%,var(--code-bg));color:var(--w-blue,#0F6CBD)}
     .vx-dispatch-date{height:32px;min-height:32px;padding:0 10px;font-size:12.5px;width:136px;flex:none}
     .vx-dispatch-sync-wrap{display:flex;align-items:center;gap:8px;padding:8px 11px;margin:2px 0 8px;border:1px solid var(--line);border-radius:var(--wayon-r-inner,12px);background:color-mix(in srgb,var(--code-bg) 52%,var(--card));font-size:12.5px;color:var(--fg);cursor:pointer;user-select:none}
     .vx-dispatch-sync-wrap input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--wayon-ink,#18181b);cursor:pointer;flex:none}
     .vx-dispatch-sync-hint{color:var(--muted);font-size:11.5px;margin-left:auto}
     .vx-dispatch-add-custom{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:9px 12px;margin-top:4px;border:1px dashed var(--line-strong);border-radius:var(--wayon-r-inner,12px);background:transparent;color:var(--fg);font:inherit;font-size:13px;font-weight:550;cursor:pointer;transition:border-color .15s,background-color .15s}
     .vx-dispatch-add-custom:hover{border-color:var(--wayon-ink,#18181b);background:color-mix(in srgb,var(--wayon-ink,#18181b) 4%,transparent)}
+    @media(max-width:599px){
+      .vx-dispatch-overlay .vx-dispatch-list{max-height:none;overflow:visible}
+      .vx-dispatch-overlay .vx-dispatch-row{flex-wrap:wrap;row-gap:6px;align-items:center}
+      .vx-dispatch-overlay .vx-dispatch-name{flex:1 1 auto;min-width:84px;white-space:normal;overflow-wrap:anywhere}
+      .vx-dispatch-overlay .vx-dispatch-badges{flex:1 1 100%;margin-left:27px;justify-content:flex-start}
+      .vx-dispatch-overlay .vx-dispatch-sync-wrap{flex-wrap:wrap;row-gap:4px}
+      .vx-dispatch-overlay .vx-dispatch-sync-hint{margin-left:24px;flex:1 1 100%}
+      .vx-dispatch-overlay .vx-foot{flex-wrap:wrap;gap:6px}
+      .vx-dispatch-cap-warn{white-space:normal;line-height:1.35}
+    }
     .fb-stage-sample{display:inline-flex;align-items:center;gap:5px}
     .fb-stage-sample svg{width:14px;height:14px;flex:none}
     .vx-sample-row,.vx-sample-lessons{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:9px}
@@ -5430,8 +5532,8 @@
     .fb-sat-bar-acts .fb-icon-btn:hover{background:color-mix(in srgb,var(--fg,#18181b) 7%,transparent);color:var(--fg);box-shadow:none}
     body.wayon-workbench .fb-sat-bar-acts .fb-icon-btn.wayon-icon-btn[data-copied="1"],
     .fb-sat-bar-acts .fb-icon-btn[data-copied="1"]{color:var(--done-dark,#1f7a3a)}
-    .fb-sat-table-wrap{overflow-x:auto}
-    .fb-sat-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.5;background:var(--card,#fff);min-width:540px}
+    .fb-sat-table-wrap{overflow-x:auto;position:relative;-webkit-overflow-scrolling:touch}
+    .fb-sat-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:14px;line-height:1.5;background:var(--card,#fff);min-width:540px}
     .fb-sat-table th,.fb-sat-table td{border-bottom:1px solid var(--line-strong,#e5e7eb);border-right:1px solid var(--line-strong,#e5e7eb);padding:0;vertical-align:middle;text-align:left}
     .fb-sat-table tr:last-child td{border-bottom:0}
     .fb-sat-table th:last-child,.fb-sat-table td:last-child{border-right:0}
@@ -5442,6 +5544,13 @@
     .fb-sat-table th.col-pos,.fb-sat-table td.col-pos{width:26%}
     .fb-sat-table th.col-mean,.fb-sat-table td.col-mean{border-right:0}
     .fb-sat-table th.col-ops,.fb-sat-table td.col-ops{width:68px;padding:0 6px;text-align:right}
+    @media(max-width:759px){
+      .fb-sat-table th.col-pick,.fb-sat-table td.col-pick{position:sticky;left:0;z-index:2;background:var(--card,#fff)}
+      .fb-sat-table th.col-word,.fb-sat-table td.col-word{position:sticky;left:38px;z-index:2;background:var(--card,#fff);box-shadow:3px 0 8px -4px rgba(15,23,42,.18)}
+      .fb-sat-table thead th.col-pick,.fb-sat-table thead th.col-word{z-index:3}
+      .fb-sat-row.is-picked td.col-pick,.fb-sat-row.is-picked td.col-word{background:color-mix(in srgb,var(--wayon-ink,#18181b) 7%,var(--card,#fff))}
+      .fb-sat-row.is-draft td.col-pick,.fb-sat-row.is-draft td.col-word{background:color-mix(in srgb,var(--code-bg) 35%,var(--card,#fff))}
+    }
     .fb-sat-table input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--wayon-ink,#18181b);cursor:pointer;vertical-align:middle;touch-action:none}
     .fb-sat-inp,.fb-sat-ta{width:100%;box-sizing:border-box;border:0;border-radius:0;background:transparent;color:var(--fg,#111827);font:inherit;line-height:1.5;padding:11px 14px;margin:0;outline:none;display:block;transition:background-color .12s ease}
     .fb-sat-ta{resize:none;overflow:hidden;min-height:44px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -5449,8 +5558,12 @@
     .fb-sat-inp:focus,.fb-sat-ta:focus{background:color-mix(in srgb,var(--wayon-ink,#18181b) 3%,var(--card,#fff));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--wayon-ink,#18181b) 34%,transparent)}
     .fb-sat-row.is-picked td{background:color-mix(in srgb,var(--wayon-ink,#18181b) 5%,transparent)}
     .fb-sat-row.is-draft td{background:color-mix(in srgb,var(--code-bg) 35%,var(--card))}
-    .fb-sat-ops{display:inline-flex;align-items:center;justify-content:center;gap:2px;opacity:0;transition:opacity .15s ease}
-    .fb-sat-row:hover .fb-sat-ops,.fb-sat-row:focus-within .fb-sat-ops,.fb-sat-row.is-draft .fb-sat-ops{opacity:1}
+    .fb-sat-ops{display:inline-flex;align-items:center;justify-content:center;gap:2px;opacity:1;transition:opacity .15s ease}
+    @media (hover:hover) and (pointer:fine){
+      .fb-sat-ops{opacity:0}
+      .fb-sat-row:hover .fb-sat-ops,.fb-sat-row:focus-within .fb-sat-ops,.fb-sat-row.is-draft .fb-sat-ops{opacity:1}
+    }
+    @media (hover:none),(pointer:coarse){.fb-sat-ops{opacity:1}}
     body.wayon-workbench .fb-sat-ops .fb-icon-btn.wayon-icon-btn,
     .fb-sat-ops .fb-icon-btn{width:28px;min-width:28px;height:28px;min-height:28px;border-radius:7px;background:transparent;box-shadow:none}
     body.wayon-workbench .fb-sat-ops .fb-icon-btn.wayon-icon-btn svg,
@@ -5600,12 +5713,20 @@
     .vx-pick-wrong-btn:active:not(:disabled){transform:scale(.95)}
     .vx-pick-wrong-btn.on{background:var(--bad-dark,#b42318);border-color:var(--bad-dark,#b42318);color:#fff}
     .vx-pick-wrong-btn.on:hover:not(:disabled){background:var(--bad,#d93025);border-color:var(--bad,#d93025);color:#fff}
+    .vx-picker-filter-toggle{display:none;align-items:center;justify-content:center;gap:4px;height:30px;padding:0 10px;border:1px solid var(--line-strong,rgba(24,24,27,.14));border-radius:999px;background:var(--code-bg);color:var(--fg-secondary);font:580 12px/1 var(--sans);cursor:pointer;white-space:nowrap;flex:none}
+    .vx-picker-filter-toggle.on{border-color:var(--w-blue,#0F6CBD);background:color-mix(in srgb,var(--w-blue,#0F6CBD) 12%,var(--card));color:var(--w-blue,#0F6CBD)}
     @media (hover:hover) and (pointer:fine){
       .vx-pick-wrong-btn:not(.on){opacity:0;pointer-events:none;transform:translateX(4px)}
+      .fb-rail-item .vx-pick-wrong-btn:not(.on),
+      .vx-rail-item.is-active .vx-pick-wrong-btn:not(.on){opacity:.78;pointer-events:auto;transform:none}
       .vx-pick-lesson>summary:hover .vx-pick-wrong-btn,
       .vx-pick-lesson>summary:focus-within .vx-pick-wrong-btn,
       .vx-pick-lesson.vx-rail-item:hover .vx-pick-wrong-btn,
-      .vx-pick-lesson.vx-rail-item:focus-within .vx-pick-wrong-btn{opacity:1;pointer-events:auto;transform:none}
+      .vx-pick-lesson.vx-rail-item:focus-within .vx-pick-wrong-btn,
+      .vx-pick-lesson.vx-rail-item.is-active .vx-pick-wrong-btn,
+      .fb-rail-item:hover .vx-pick-wrong-btn,
+      .fb-rail-item:focus-within .vx-pick-wrong-btn,
+      .fb-rail-item.is-active .vx-pick-wrong-btn{opacity:1;pointer-events:auto;transform:none}
       .vx-subj-pill:not(.on):hover{background:color-mix(in srgb,var(--fg,#18181b) 6%,transparent);color:var(--fg)}
       .vx-quick-pill:hover:not(:disabled):not(.on){border-color:var(--wayon-ink,#18181b);color:var(--fg)}
       .vx-rail-item.fb-lesson:not(.is-active):hover{background:color-mix(in srgb,var(--card) 82%,transparent)}
@@ -5624,21 +5745,27 @@
     :root[data-theme="dark"] .vx-picker-box .vx-bank-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important}
     @media (max-width:759px){
       .vx-overlay.vx-picker-ov{align-items:flex-end;padding:0}
-      .vx-box.vx-picker-box{width:100%;height:92dvh;max-height:92dvh;border-radius:20px 20px 0 0;border-bottom:0}
-      .vx-picker-box>.vx-head{padding:11px 12px 11px 16px;gap:6px}
-      .vx-picker-box .vx-bank-select{max-width:142px;font-size:11.5px!important}
-      .vx-picker-chrome{padding:8px 12px;gap:7px}
-      .vx-picker-bar{flex-wrap:wrap;gap:6px}
-      .vx-picker-search-wrap{flex:1 1 160px}
-      .vx-picker-sub{flex-direction:column;align-items:stretch;gap:6px}
+      .vx-box.vx-picker-box{width:100%;height:94dvh;max-height:94dvh;border-radius:20px 20px 0 0;border-bottom:0}
+      .vx-picker-box>.vx-head{padding:8px 10px 8px 14px;gap:6px}
+      .vx-picker-box .vx-bank-select{max-width:132px;font-size:11.5px!important}
+      .vx-picker-chrome{padding:6px 12px;gap:6px}
+      .vx-picker-chrome.is-mobile-collapsed .vx-banks,
+      .vx-picker-chrome.is-mobile-collapsed .vx-picker-sub{display:none!important}
+      .vx-picker-filter-toggle{display:inline-flex}
+      .vx-picker-bar{flex-wrap:wrap;gap:6px;align-items:center}
+      .vx-picker-bar .fb-tabs{gap:10px!important}
+      .vx-picker-search-wrap{flex:1 1 130px;min-width:110px}
+      .vx-picker-sub{flex-direction:column;align-items:stretch;gap:5px}
       .vx-picker-main:not(.is-flat){display:flex;flex-direction:column}
-      .vx-picker-rail{flex:none;flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line);padding:7px 10px;gap:7px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+      .vx-picker-rail{flex:none;flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line);padding:6px 10px;gap:7px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
       .vx-picker-rail::-webkit-scrollbar{display:none}
-      .vx-rail-item.fb-lesson{flex:0 0 252px;min-width:240px;background:var(--card);border-color:var(--line)}
-      .vx-rail-row2{padding-left:0}
-      .vx-stage-head{padding:9px 12px;flex-wrap:wrap;gap:6px}
+      .vx-rail-item.fb-lesson{flex:0 0 auto;min-width:214px;max-width:264px;overflow:hidden;padding:7px 9px;background:var(--card);border-color:var(--line)}
+      .vx-rail-row2{padding-left:0;flex-wrap:wrap;row-gap:4px}
+      .vx-rail-row2 .vx-tags{max-width:100%;flex-wrap:wrap}
+      .vx-rail-row2 .vx-bank-tag{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .vx-stage-head{padding:8px 12px;flex-wrap:wrap;gap:6px}
       .vx-stage-body{padding:6px 10px 14px}
-      .vx-picker-box>.vx-foot{padding:10px 12px}
+      .vx-picker-box>.vx-foot{padding:9px 12px}
     }
     @media (prefers-reduced-motion:reduce){
       .vx-picker-box .vx-bank-pill,.vx-picker-bar .fb-tabs button,.vx-subj-pill,.vx-quick-pill,.vx-rail-item.fb-lesson,.vx-stage-act,.vx-picked-toggle,.vx-picked-toggle svg,.vx-picker-box>.vx-foot .fb-btn,.vx-pick-wrong-btn{transition:none!important}
@@ -5675,8 +5802,16 @@
       body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-share.fb-icon-btn.wayon-icon-btn,
       body.wayon-workbench[data-mode=quiz] #list .quiz .vq-ready:not(.vq-done) .vq-start.fb-icon-btn.wayon-icon-btn{width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important}
     }
+    .fb-att-quick-full{appearance:none;display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 9px;border:1px solid color-mix(in srgb,var(--w-green,#107C41) 34%,transparent);border-radius:999px;background:color-mix(in srgb,var(--w-green,#107C41) 12%,var(--card,#fff));color:var(--w-green,#107C41);font:620 11.5px/1 var(--sans);cursor:pointer;white-space:nowrap;transition:background-color .14s ease,border-color .14s ease,transform .12s ease}
+    .fb-att-quick-full:hover:not(:disabled){background:color-mix(in srgb,var(--w-green,#107C41) 20%,var(--card,#fff));border-color:var(--w-green,#107C41)}
+    .fb-att-quick-full:active:not(:disabled){transform:scale(.96)}
+    .fb-att-quick-full:disabled{opacity:.55;cursor:default}
+    .fb-collect-dispatch{appearance:none;display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px;border:1px solid color-mix(in srgb,var(--w-blue,#0F6CBD) 30%,transparent);border-radius:999px;background:color-mix(in srgb,var(--w-blue,#0F6CBD) 10%,var(--card,#fff));color:var(--w-blue,#0F6CBD);font:620 11.5px/1 var(--sans);cursor:pointer;white-space:nowrap;transition:background-color .14s ease,border-color .14s ease,transform .12s ease}
+    .fb-collect-dispatch:hover:not(:disabled){background:color-mix(in srgb,var(--w-blue,#0F6CBD) 18%,var(--card,#fff));border-color:var(--w-blue,#0F6CBD)}
+    .fb-collect-dispatch:active:not(:disabled){transform:scale(.96)}
+    .fb-collect-dispatch.is-fresh{background:var(--w-blue,#0F6CBD);border-color:var(--w-blue,#0F6CBD);color:var(--w-blue-fg,#fff)}
     @media (hover:hover) and (pointer:fine){
-      .fb-topbar .fb-topbar-right :is(button.fb-icon-btn,a.fb-icon-btn,.ir-icon-btn,.ir-sync-btn){opacity:0;transition:opacity .16s ease,background-color .16s ease,color .16s ease,box-shadow .16s ease}
+      .fb-topbar .fb-topbar-right :is(button.fb-icon-btn,a.fb-icon-btn,.ir-icon-btn,.ir-sync-btn){opacity:.78;transition:opacity .16s ease,background-color .16s ease,color .16s ease,box-shadow .16s ease}
       .fb-topbar:has(.fb-student-switcher) .fb-topbar-right button.fb-icon-btn{opacity:1}
       .fb-topbar:hover .fb-topbar-right :is(button.fb-icon-btn,a.fb-icon-btn,.ir-icon-btn,.ir-sync-btn),.fb-topbar:focus-within .fb-topbar-right :is(button.fb-icon-btn,a.fb-icon-btn,.ir-icon-btn,.ir-sync-btn),.fb-topbar .fb-topbar-right :is(button.fb-icon-btn,a.fb-icon-btn,.ir-icon-btn,.ir-sync-btn):is([aria-expanded="true"],[data-copied="1"],[aria-busy="true"],:disabled){opacity:1}
       .fb-vrow:has([data-speaking="1"]) .fb-vrow-acts,.fb-vrow:has(.fb-vrow-edit) .fb-vrow-acts{opacity:1}
@@ -5693,10 +5828,9 @@
       .fb-kind-bar:hover .fb-icon-btn,.fb-kind-bar:focus-within .fb-icon-btn{opacity:1}
       .fb-words .fb-words-copy{opacity:0;transition:opacity .15s ease,background-color .15s ease,color .15s ease}
       .fb-words-head:hover .fb-words-copy,.fb-words-head:focus-within .fb-words-copy,.fb-words .fb-words-copy[data-copied="1"]{opacity:1}
-      .fb-collect .fb-collect-acts,.fb-collect-head>.fb-att-btn:not(.todo){opacity:0;transition:opacity .15s ease}
+      .fb-collect.done .fb-collect-acts,.fb-collect-head>.fb-att-btn:not(.todo){opacity:0;transition:opacity .15s ease}
+      .fb-collect:not(.done) .fb-collect-acts,.fb-audit-item .fb-audit-acts{opacity:1}
       .fb-collect-top:hover .fb-collect-acts,.fb-collect-top:focus-within .fb-collect-acts,.fb-collect>summary:hover .fb-collect-acts,.fb-collect>summary:focus-within .fb-collect-acts,.fb-collect-top:hover .fb-collect-head>.fb-att-btn:not(.todo),.fb-collect-top:focus-within .fb-collect-head>.fb-att-btn:not(.todo),.fb-collect>summary:hover .fb-collect-head>.fb-att-btn:not(.todo),.fb-collect>summary:focus-within .fb-collect-head>.fb-att-btn:not(.todo){opacity:1}
-      .fb-audit-item .fb-audit-acts{opacity:0;transition:opacity .15s ease}
-      .fb-audit-row:hover .fb-audit-acts,.fb-audit-row:focus-within .fb-audit-acts{opacity:1}
       .vq-card:not(.vq-collapsed)>.qhead .vq-fold,.vq-card:not(.vq-collapsed) .vq-remove-extra,.vq-card:not(.vq-collapsed) button.vq-check:not(.on),.vq-card .vq-bar .vq-actions,.vq-card .vq-ready:not(.vq-done)>button,.vq-card .vq-result-actions,.vq-card .vq-paste .vq-paste-add{opacity:0;transition:opacity .15s ease}
       .vq-card:not(.vq-collapsed)>.qhead:hover .vq-fold,.vq-card:not(.vq-collapsed)>.qhead:focus-within .vq-fold,.vq-card:not(.vq-collapsed)>.qhead:hover .vq-remove-extra,.vq-card:not(.vq-collapsed)>.qhead:focus-within .vq-remove-extra,.vq-card:not(.vq-collapsed)>.qhead:hover button.vq-check:not(.on),.vq-card:not(.vq-collapsed)>.qhead:focus-within button.vq-check:not(.on){opacity:1}
       .vq-card .vq-bar:hover .vq-actions,.vq-card .vq-bar:focus-within .vq-actions,.vq-card .vq-bar .vq-actions:has([data-copied="1"]){opacity:1}
@@ -5711,23 +5845,25 @@
     @media(max-width:599px){.vx-overlay{padding:0;align-items:stretch}.vx-box{max-height:100dvh;border-radius:0}.vq-item span{max-width:8em}.fb-cal-pop{right:0;width:min(280px,calc(100vw - 32px))}}
 
     /* === Microsoft Word for Mac (Fluent 2 Office Ribbon & Backstage) — Track 4 === */
-    #feedback-panel,#library-panel{
+    #feedback-panel,#library-panel,.vx-overlay,.vx-picker-box,.ux-plan-quiz,.qgroup.vq-card{
       --w-mica:#EEF2F7;
       --w-ribbon:#FFFFFF;
       --w-border:rgba(15,35,65,0.08);
       --w-divider:#DCE2EC;
       --w-blue:#0F6CBD;
       --w-blue-hover:#115EA3;
+      --w-blue-fg:#FFFFFF;
       --w-underline:#185ABD;
       --w-tint:#EBF3FC;
       --w-zebra:#F7F9FC;
       --w-green:#107C41;
       --w-danger:#D13438;
+      --w-danger-bg:#D13438;
       --w-ink:#111827;
       --w-shadow:0 3px 10px rgba(15,35,65,0.06);
       --wayon-ink:var(--w-blue);
       --wayon-ink-hover:var(--w-blue-hover);
-      --wayon-ink-fg:#FFFFFF;
+      --wayon-ink-fg:var(--w-blue-fg);
       --done-dark:var(--w-green);
       --bad-dark:var(--w-danger);
     }
@@ -5809,6 +5945,10 @@
       border-radius:999px;
       background:var(--w-underline,#185ABD);
     }
+    body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs button.on::after{
+      content:none!important;
+      display:none!important;
+    }
     /* Sub-tabs underline alignment */
     .fb-vocab-filters .fb-btn.on::after{
       height:2.5px;
@@ -5818,7 +5958,7 @@
     .fb-vocab-subjects .fb-btn.on{
       background:var(--w-blue,#0F6CBD);
       border-color:var(--w-blue,#0F6CBD);
-      color:#FFFFFF;
+      color:var(--w-blue-fg,#FFFFFF);
     }
     /* Preserve quiz pending/done semantic cues without boxy fills */
     .vq-bar .vq-tabs button[data-quiz-state="pending"]{color:var(--w-danger,#D13438)!important;background:transparent!important}
@@ -5831,12 +5971,16 @@
     .vq-card .fb-btn.pri,
     .fb-stage-acts .fb-btn.pri,
     .vq-mount-card-acts .fb-btn.pri,
+    .vx-overlay .fb-btn.pri,
+    .ux-plan-quiz .fb-btn.pri,
     #feedback-panel .fb-icon-btn.pri,
     #library-panel .fb-icon-btn.pri,
-    .vq-card .fb-icon-btn.pri{
+    .vq-card .fb-icon-btn.pri,
+    .vx-overlay .fb-icon-btn.pri,
+    .ux-plan-quiz .fb-icon-btn.pri{
       background:var(--w-blue,#0F6CBD)!important;
       border-color:var(--w-blue,#0F6CBD)!important;
-      color:#FFFFFF!important;
+      color:var(--w-blue-fg,#FFFFFF)!important;
       box-shadow:0 2px 6px rgba(15,108,189,0.20)!important;
     }
     #feedback-panel .fb-btn.pri:hover:not(:disabled),
@@ -5844,29 +5988,36 @@
     .vq-card .fb-btn.pri:hover:not(:disabled),
     .fb-stage-acts .fb-btn.pri:hover:not(:disabled),
     .vq-mount-card-acts .fb-btn.pri:hover:not(:disabled),
+    .vx-overlay .fb-btn.pri:hover:not(:disabled),
+    .ux-plan-quiz .fb-btn.pri:hover:not(:disabled),
     #feedback-panel .fb-icon-btn.pri:hover:not(:disabled),
     #library-panel .fb-icon-btn.pri:hover:not(:disabled),
-    .vq-card .fb-icon-btn.pri:hover:not(:disabled){
+    .vq-card .fb-icon-btn.pri:hover:not(:disabled),
+    .vx-overlay .fb-icon-btn.pri:hover:not(:disabled),
+    .ux-plan-quiz .fb-icon-btn.pri:hover:not(:disabled){
       background:var(--w-blue-hover,#115EA3)!important;
       border-color:var(--w-blue-hover,#115EA3)!important;
+      color:var(--w-blue-fg,#FFFFFF)!important;
     }
-    #feedback-panel .fb-btn.pri svg *,
-    #library-panel .fb-btn.pri svg *,
-    #feedback-panel .fb-icon-btn.pri svg *,
-    #library-panel .fb-icon-btn.pri svg *{
+    :is(#feedback-panel,#library-panel,.vq-card,.fb-stage-acts,.vq-mount-card-acts,.vx-overlay,.ux-plan-quiz) :is(.fb-btn.pri,.fb-icon-btn.pri,.vq-start,.vq-primary-add) svg:not([stroke="none"]) :not([stroke="none"]){
       stroke:currentColor;
+    }
+    :is(#feedback-panel,#library-panel,.vq-card,.fb-stage-acts,.vq-mount-card-acts,.vx-overlay,.ux-plan-quiz) :is(.fb-btn.pri,.fb-icon-btn.pri,.vq-start,.vq-primary-add) svg [fill-opacity]{
+      fill:currentColor;
     }
     #feedback-panel .fb-btn.danger,
     #library-panel .fb-btn.danger,
-    .vq-card .fb-btn.danger{
-      background:var(--w-danger,#D13438)!important;
-      border-color:var(--w-danger,#D13438)!important;
+    .vq-card .fb-btn.danger,
+    .vx-overlay .fb-btn.danger{
+      background:var(--w-danger-bg,#D13438)!important;
+      border-color:var(--w-danger-bg,#D13438)!important;
       color:#FFFFFF!important;
     }
     /* Tactile press feedback */
     #feedback-panel .fb-btn:active:not(:disabled),
     #library-panel .fb-btn:active:not(:disabled),
     .vq-card .fb-btn:active:not(:disabled),
+    .vx-overlay .fb-btn:active:not(:disabled),
     .vq-wrong-pill:active:not(:disabled),
     .vq-check:active:not(:disabled){
       transform:scale(0.98);
@@ -5877,20 +6028,20 @@
     .qgroup.vq-card,
     .ux-plan-quiz .qgroup.vq-card,
     .fb-vocab-list{
-      background:#FFFFFF;
-      border:1px solid rgba(15,35,65,0.08);
+      background:var(--w-ribbon,#FFFFFF);
+      border:1px solid var(--w-border,rgba(15,35,65,0.08));
       border-radius:14px;
-      box-shadow:0 3px 10px rgba(15,35,65,0.05);
+      box-shadow:var(--w-shadow,0 3px 10px rgba(15,35,65,0.05));
     }
     .fb-recite-rail{
       background:var(--w-mica,#EEF2F7);
-      border:1px solid rgba(15,35,65,0.08);
+      border:1px solid var(--w-border,rgba(15,35,65,0.08));
       border-radius:14px;
     }
     .fb-rail-item:hover,
     .fb-topbar .fb-date-pill:hover,
     .fb-topbar .fb-date-pill[aria-expanded="true"],
-    .fb-icon-btn:hover:not(:disabled){
+    .fb-icon-btn:not(.pri):not([data-copied="1"]):not(.vq-retry-wrong):not(.vq-start):not(.vq-primary-add):hover:not(:disabled){
       background:var(--w-tint,#EBF3FC)!important;
     }
     .fb-rail-item.on,
@@ -5905,7 +6056,7 @@
     }
     .fb-cal-day.is-selected{
       background:var(--w-blue,#0F6CBD)!important;
-      color:#FFFFFF!important;
+      color:var(--w-blue-fg,#FFFFFF)!important;
     }
     /* Zebra-striped Word table / list rows */
     .fb-vocab-list .vx-row,
@@ -5917,60 +6068,247 @@
     .fb-vocab-list .vx-row:nth-child(odd),
     .vq-items .vx-row:nth-child(odd),
     .ux-plan-quiz .vx-row:nth-child(odd){
-      background:#F7F9FC;
+      background:var(--w-zebra,#F7F9FC);
     }
     .fb-vocab-list .vx-row:nth-child(even),
     .vq-items .vx-row:nth-child(even),
     .ux-plan-quiz .vx-row:nth-child(even){
-      background:#FFFFFF;
+      background:var(--w-ribbon,#FFFFFF);
     }
     .fb-vocab-list .vx-row:hover,
     .vq-items .vx-row:hover,
     .ux-plan-quiz .vx-row:hover{
-      background:#EBF3FC;
+      background:var(--w-tint,#EBF3FC);
     }
-    .fb-entry.fb-lesson:nth-child(odd){background:#F7F9FC}
-    .fb-entry.fb-lesson:nth-child(even){background:#FFFFFF}
-    .fb-entry.fb-lesson:hover{background:#EBF3FC}
-    /* Dark mode harmony for Word Fluent 2 tokens */
+    .fb-entry.fb-lesson:nth-child(odd){background:var(--w-zebra,#F7F9FC)}
+    .fb-entry.fb-lesson:nth-child(even){background:var(--w-ribbon,#FFFFFF)}
+    .fb-entry.fb-lesson:hover{background:var(--w-tint,#EBF3FC)}
+    /* Dark mode harmony for Word Fluent 2 tokens — dual-mode (explicit data-theme="dark" + system prefers-color-scheme:dark) */
     :root[data-theme="dark"] #feedback-panel,
-    :root[data-theme="dark"] #library-panel{
-      --w-mica:#1E242D;
+    :root[data-theme="dark"] #library-panel,
+    :root[data-theme="dark"] .vx-overlay,
+    :root[data-theme="dark"] .vx-picker-box,
+    :root[data-theme="dark"] .ux-plan-quiz,
+    :root[data-theme="dark"] .qgroup.vq-card{
+      --w-mica:#191E26;
       --w-ribbon:#252C37;
       --w-border:rgba(255,255,255,0.10);
-      --w-divider:rgba(255,255,255,0.12);
-      --w-blue:#479EF5;
-      --w-blue-hover:#62ABF5;
-      --w-underline:#479EF5;
-      --w-tint:rgba(71,158,245,0.16);
-      --w-zebra:rgba(255,255,255,0.03);
+      --w-divider:rgba(255,255,255,0.14);
+      --w-blue:#62ABF5;
+      --w-blue-hover:#7CC0FF;
+      --w-blue-fg:#0B1220;
+      --w-underline:#62ABF5;
+      --w-tint:rgba(98,171,245,0.16);
+      --w-zebra:rgba(255,255,255,0.035);
+      --w-green:#6CE9A6;
+      --w-danger:#FF8B8B;
+      --w-danger-bg:#DC3545;
       --w-ink:#F3F4F6;
-      --w-shadow:0 4px 14px rgba(0,0,0,0.35);
+      --w-shadow:0 4px 14px rgba(0,0,0,0.38);
+      --wayon-ink:var(--w-blue);
+      --wayon-ink-hover:var(--w-blue-hover);
+      --wayon-ink-fg:var(--w-blue-fg);
+      --done-dark:var(--w-green);
+      --bad-dark:var(--w-danger);
     }
-    :root[data-theme="dark"] #feedback-panel .fb-card,
-    :root[data-theme="dark"] #library-panel .fb-card,
+    :root[data-theme="dark"] .fb-card,
+    :root[data-theme="dark"] .fb-lesson,
     :root[data-theme="dark"] .qgroup.vq-card,
+    :root[data-theme="dark"] .ux-plan-quiz .qgroup.vq-card,
     :root[data-theme="dark"] .fb-vocab-list,
     :root[data-theme="dark"] .fb-entry.fb-lesson{
       background:var(--w-ribbon,#252C37);
-      border-color:var(--w-border);
+      border-color:var(--w-border,rgba(255,255,255,0.10));
+      color:#F3F4F6;
+    }
+    :root[data-theme="dark"] .fb-recite-rail .fb-rail-item:not(.is-active),
+    :root[data-theme="dark"] .vx-picker-rail .vx-rail-item.fb-lesson:not(.is-active){
+      background:rgba(255,255,255,0.035);
+      border-color:rgba(255,255,255,0.08);
+      color:#E5E7EB;
+    }
+    :root[data-theme="dark"] .fb-recite-rail .fb-rail-item.is-active,
+    :root[data-theme="dark"] .vx-picker-rail .vx-rail-item.fb-lesson.is-active{
+      background:#2B3442;
+      border-color:rgba(98,171,245,0.46);
+      color:#F8FAFC;
     }
     :root[data-theme="dark"] .fb-vocab-list .vx-row:nth-child(odd),
     :root[data-theme="dark"] .vq-items .vx-row:nth-child(odd),
+    :root[data-theme="dark"] .ux-plan-quiz .vx-row:nth-child(odd),
     :root[data-theme="dark"] .fb-entry.fb-lesson:nth-child(odd){
-      background:var(--w-zebra);
+      background:var(--w-zebra,rgba(255,255,255,0.035));
+    }
+    :root[data-theme="dark"] .fb-vocab-list .vx-row:nth-child(even),
+    :root[data-theme="dark"] .vq-items .vx-row:nth-child(even),
+    :root[data-theme="dark"] .ux-plan-quiz .vx-row:nth-child(even),
+    :root[data-theme="dark"] .fb-entry.fb-lesson:nth-child(even){
+      background:var(--w-ribbon,#252C37);
+    }
+    :root[data-theme="dark"] .fb-vocab-list .vx-row:hover,
+    :root[data-theme="dark"] .vq-items .vx-row:hover,
+    :root[data-theme="dark"] .ux-plan-quiz .vx-row:hover,
+    :root[data-theme="dark"] .fb-entry.fb-lesson:hover{
+      background:var(--w-tint,rgba(98,171,245,0.16));
     }
     :root[data-theme="dark"] #feedback-panel .fb-tabs button,
     :root[data-theme="dark"] #library-panel .fb-tabs button,
-    :root[data-theme="dark"] .vq-bar .vq-tabs button{
-      color:#9CA3AF;
+    :root[data-theme="dark"] .vq-bar .vq-tabs button,
+    :root[data-theme="dark"] .vx-picker-bar .fb-tabs button{
+      color:#C5CAD4;
+    }
+    :root[data-theme="dark"] #feedback-panel .fb-tabs button:hover,
+    :root[data-theme="dark"] #library-panel .fb-tabs button:hover,
+    :root[data-theme="dark"] .vq-bar .vq-tabs button:hover,
+    :root[data-theme="dark"] .vx-picker-bar .fb-tabs button:hover,
+    :root[data-theme="dark"] #feedback-panel .fb-tabs button.on,
+    :root[data-theme="dark"] #library-panel .fb-tabs button.on,
+    :root[data-theme="dark"] .vq-bar .vq-tabs button.on,
+    :root[data-theme="dark"] .vx-picker-bar .fb-tabs button.on{
+      color:#F8FAFC!important;
+    }
+    :root[data-theme="dark"] .fb-audit-title,
+    :root[data-theme="dark"] .fb-cal-foot-btn.warn{color:#FF8B8B}
+    :root[data-theme="dark"] .fb-pill.month-audit{color:#FF8B8B;border-color:rgba(255,139,139,0.36);background:rgba(255,69,58,0.16)}
+    :root[data-theme="dark"] .vx-day-chip.on{color:#93C5FD;border-color:#62ABF5;background:rgba(98,171,245,0.18)}
+    :root[data-theme="dark"] .vx-day-chip.on .vx-day-dot{background:#BAE6FD}
+    :root[data-theme="dark"] .fb-pill.cur{background:rgba(98,171,245,0.18);color:#93C5FD}
+    :root[data-theme="dark"] .fb-sat-table th.col-pick,
+    :root[data-theme="dark"] .fb-sat-table td.col-pick,
+    :root[data-theme="dark"] .fb-sat-table th.col-word,
+    :root[data-theme="dark"] .fb-sat-table td.col-word{background:var(--card,#1c1c1e)}
+    :root[data-theme="dark"] :is(#feedback-panel,#library-panel,.vx-overlay,.ux-plan-quiz,.qgroup.vq-card) svg [stroke="#0F6CBD"]{stroke:#62ABF5}
+    :root[data-theme="dark"] :is(#feedback-panel,#library-panel,.vx-overlay,.ux-plan-quiz,.qgroup.vq-card) svg [stroke="#107C41"]{stroke:#6CE9A6}
+    :root[data-theme="dark"] :is(#feedback-panel,#library-panel,.vx-overlay,.ux-plan-quiz,.qgroup.vq-card) svg [stroke="#D13438"]{stroke:#FF8B8B}
+    :root[data-theme="dark"] :is(#feedback-panel,#library-panel,.vx-overlay,.ux-plan-quiz,.qgroup.vq-card) svg [stroke="#D97706"]{stroke:#FBBF24}
+    :root[data-theme="dark"] :is(#feedback-panel,#library-panel,.vq-card,.fb-stage-acts,.vq-mount-card-acts,.vx-overlay,.ux-plan-quiz) :is(.fb-btn.pri,.fb-icon-btn.pri,.vq-start,.vq-primary-add) svg:not([stroke="none"]) :not([stroke="none"]){stroke:currentColor}
+    @media (prefers-color-scheme:dark){
+      :root:not([data-theme="light"]) #feedback-panel,
+      :root:not([data-theme="light"]) #library-panel,
+      :root:not([data-theme="light"]) .vx-overlay,
+      :root:not([data-theme="light"]) .vx-picker-box,
+      :root:not([data-theme="light"]) .ux-plan-quiz,
+      :root:not([data-theme="light"]) .qgroup.vq-card{
+        --w-mica:#191E26;
+        --w-ribbon:#252C37;
+        --w-border:rgba(255,255,255,0.10);
+        --w-divider:rgba(255,255,255,0.14);
+        --w-blue:#62ABF5;
+        --w-blue-hover:#7CC0FF;
+        --w-blue-fg:#0B1220;
+        --w-underline:#62ABF5;
+        --w-tint:rgba(98,171,245,0.16);
+        --w-zebra:rgba(255,255,255,0.035);
+        --w-green:#6CE9A6;
+        --w-danger:#FF8B8B;
+        --w-danger-bg:#DC3545;
+        --w-ink:#F3F4F6;
+        --w-shadow:0 4px 14px rgba(0,0,0,0.38);
+        --wayon-ink:var(--w-blue);
+        --wayon-ink-hover:var(--w-blue-hover);
+        --wayon-ink-fg:var(--w-blue-fg);
+        --done-dark:var(--w-green);
+        --bad-dark:var(--w-danger);
+      }
+      :root:not([data-theme="light"]) .fb-card,
+      :root:not([data-theme="light"]) .fb-lesson,
+      :root:not([data-theme="light"]) .qgroup.vq-card,
+      :root:not([data-theme="light"]) .ux-plan-quiz .qgroup.vq-card,
+      :root:not([data-theme="light"]) .fb-vocab-list,
+      :root:not([data-theme="light"]) .fb-entry.fb-lesson{
+        background:var(--w-ribbon,#252C37);
+        border-color:var(--w-border,rgba(255,255,255,0.10));
+        color:#F3F4F6;
+      }
+      :root:not([data-theme="light"]) .fb-recite-rail .fb-rail-item:not(.is-active),
+      :root:not([data-theme="light"]) .vx-picker-rail .vx-rail-item.fb-lesson:not(.is-active){
+        background:rgba(255,255,255,0.035);
+        border-color:rgba(255,255,255,0.08);
+        color:#E5E7EB;
+      }
+      :root:not([data-theme="light"]) .fb-recite-rail .fb-rail-item.is-active,
+      :root:not([data-theme="light"]) .vx-picker-rail .vx-rail-item.fb-lesson.is-active{
+        background:#2B3442;
+        border-color:rgba(98,171,245,0.46);
+        color:#F8FAFC;
+      }
+      :root:not([data-theme="light"]) .fb-vocab-list .vx-row:nth-child(odd),
+      :root:not([data-theme="light"]) .vq-items .vx-row:nth-child(odd),
+      :root:not([data-theme="light"]) .ux-plan-quiz .vx-row:nth-child(odd),
+      :root:not([data-theme="light"]) .fb-entry.fb-lesson:nth-child(odd){
+        background:var(--w-zebra,rgba(255,255,255,0.035));
+      }
+      :root:not([data-theme="light"]) .fb-vocab-list .vx-row:nth-child(even),
+      :root:not([data-theme="light"]) .vq-items .vx-row:nth-child(even),
+      :root:not([data-theme="light"]) .ux-plan-quiz .vx-row:nth-child(even),
+      :root:not([data-theme="light"]) .fb-entry.fb-lesson:nth-child(even){
+        background:var(--w-ribbon,#252C37);
+      }
+      :root:not([data-theme="light"]) .fb-vocab-list .vx-row:hover,
+      :root:not([data-theme="light"]) .vq-items .vx-row:hover,
+      :root:not([data-theme="light"]) .ux-plan-quiz .vx-row:hover,
+      :root:not([data-theme="light"]) .fb-entry.fb-lesson:hover{
+        background:var(--w-tint,rgba(98,171,245,0.16));
+      }
+      :root:not([data-theme="light"]) #feedback-panel .fb-tabs button,
+      :root:not([data-theme="light"]) #library-panel .fb-tabs button,
+      :root:not([data-theme="light"]) .vq-bar .vq-tabs button,
+      :root:not([data-theme="light"]) .vx-picker-bar .fb-tabs button{
+        color:#C5CAD4;
+      }
+      :root:not([data-theme="light"]) #feedback-panel .fb-tabs button:hover,
+      :root:not([data-theme="light"]) #library-panel .fb-tabs button:hover,
+      :root:not([data-theme="light"]) .vq-bar .vq-tabs button:hover,
+      :root:not([data-theme="light"]) .vx-picker-bar .fb-tabs button:hover,
+      :root:not([data-theme="light"]) #feedback-panel .fb-tabs button.on,
+      :root:not([data-theme="light"]) #library-panel .fb-tabs button.on,
+      :root:not([data-theme="light"]) .vq-bar .vq-tabs button.on,
+      :root:not([data-theme="light"]) .vx-picker-bar .fb-tabs button.on{
+        color:#F8FAFC!important;
+      }
+      :root:not([data-theme="light"]) .fb-audit-title,
+      :root:not([data-theme="light"]) .fb-cal-foot-btn.warn{color:#FF8B8B}
+      :root:not([data-theme="light"]) .fb-pill.month-audit{color:#FF8B8B;border-color:rgba(255,139,139,0.36);background:rgba(255,69,58,0.16)}
+      :root:not([data-theme="light"]) .vx-day-chip.on{color:#93C5FD;border-color:#62ABF5;background:rgba(98,171,245,0.18)}
+      :root:not([data-theme="light"]) .vx-day-chip.on .vx-day-dot{background:#BAE6FD}
+      :root:not([data-theme="light"]) .fb-pill.cur{background:rgba(98,171,245,0.18);color:#93C5FD}
+      :root:not([data-theme="light"]) .fb-sat-table th.col-pick,
+      :root:not([data-theme="light"]) .fb-sat-table td.col-pick,
+      :root:not([data-theme="light"]) .fb-sat-table th.col-word,
+      :root:not([data-theme="light"]) .fb-sat-table td.col-word{background:var(--card,#1c1c1e)}
+      :root:not([data-theme="light"]) :is(#feedback-panel,#library-panel,.vx-overlay,.ux-plan-quiz,.qgroup.vq-card) svg [stroke="#0F6CBD"]{stroke:#62ABF5}
+      :root:not([data-theme="light"]) :is(#feedback-panel,#library-panel,.vx-overlay,.ux-plan-quiz,.qgroup.vq-card) svg [stroke="#107C41"]{stroke:#6CE9A6}
+      :root:not([data-theme="light"]) :is(#feedback-panel,#library-panel,.vx-overlay,.ux-plan-quiz,.qgroup.vq-card) svg [stroke="#D13438"]{stroke:#FF8B8B}
+      :root:not([data-theme="light"]) :is(#feedback-panel,#library-panel,.vx-overlay,.ux-plan-quiz,.qgroup.vq-card) svg [stroke="#D97706"]{stroke:#FBBF24}
+      :root:not([data-theme="light"]) :is(#feedback-panel,#library-panel,.vq-card,.fb-stage-acts,.vq-mount-card-acts,.vx-overlay,.ux-plan-quiz) :is(.fb-btn.pri,.fb-icon-btn.pri,.vq-start,.vq-primary-add) svg:not([stroke="none"]) :not([stroke="none"]){stroke:currentColor}
     }
   `; document.head.append(style);
   let toastTimer = 0;
-  function flash(text, bad) {
+  function flash(text, bad, opts) {
     let t = document.querySelector('.vx-toast'); if (!t) { t = make('div', 'vx-toast'); document.body.append(t); }
-    t.textContent = text; t.classList.toggle('bad', !!bad); t.hidden = false;
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, bad ? 4000 : 1200);
+    t.textContent = '';
+    const hasAct = Boolean(opts?.actionLabel && typeof opts?.onAction === 'function');
+    t.classList.toggle('bad', !!bad);
+    t.classList.toggle('has-act', hasAct);
+    if (hasAct) {
+      t.append(make('span', '', text));
+      const actBtn = make('button', 'vx-toast-act', opts.actionLabel);
+      actBtn.type = 'button';
+      actBtn.onclick = e => {
+        e?.stopPropagation?.();
+        t.hidden = true;
+        clearTimeout(toastTimer);
+        opts.onAction();
+      };
+      t.append(actBtn);
+    } else {
+      t.textContent = text;
+    }
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    const ms = Number(opts?.duration) > 0 ? Number(opts.duration) : (hasAct ? 6500 : (bad ? 4000 : 1200));
+    toastTimer = setTimeout(() => { t.hidden = true; }, ms);
+    if (typeof toastTimer === 'object' && toastTimer?.unref) toastTimer.unref();
   }
   function overlay(title, opts) {
     const ov = make('div', 'vx-overlay'), box = make('div', 'vx-box'), head = make('div', 'vx-head'), body = make('div', 'vx-body'), foot = make('div', 'vx-foot');
@@ -7415,6 +7753,49 @@
     };
     return b;
   }
+  const formatGroupDisplay = raw => String(raw || '').replace(/\s*[&＆/／]\s*/g, '、');
+  let lastSavedFeedbackLessonId = '';
+  function makeQuickFullAttendanceBtn(info, attCheck) {
+    if (attCheck) return null;
+    const scheduledCount = sessionScheduledCount(info);
+    const dayIso = info.lessonDate || info.date || collectDay || today();
+    const ym = dayIso.slice(0, 7);
+    const slotKey = normalizeSlotKey(info.slotKey || info.slot_key || makeScheduleSlotKey(info));
+    const roster = sessionRoster(info);
+    const b = make('button', 'fb-att-quick-full', '✓ 全到');
+    b.type = 'button';
+    b.setAttribute('aria-label', `一键确认全到（${scheduledCount}人）`);
+    b.dataset.tip = b.title = `一键确认 1对${scheduledCount} 全员到齐并同步教务课时`;
+    b.onclick = async e => {
+      e.preventDefault();
+      e.stopPropagation();
+      b.disabled = true;
+      try {
+        const res = await saveAttendanceCheck(ym, slotKey, {
+          date: dayIso,
+          time: info.time || '',
+          teacher: info.teacher || '',
+          scheduled_student: info.scheduledWho || info.student || info.who || info.learner || roster.join('&'),
+          scheduled_count: scheduledCount,
+          roster,
+          present: roster.slice(),
+          absent: [],
+          actual_count: scheduledCount,
+          note: '',
+        });
+        if (res.cloudError) flash('云端保存失败，已暂存本机：' + res.cloudError, true);
+        else if (res.archivedSkipped) flash(`已一键确认全到 ${scheduledCount}/${scheduledCount} 人（已归档月份不改写总表）`);
+        else if (res.syncedBilling) flash(`已一键确认全到（${scheduledCount}人），已同步教务课时`);
+        else flash(`已一键确认全到（${scheduledCount}人）`);
+        renderPanel();
+        void updateBadge();
+      } catch (err) {
+        b.disabled = false;
+        flash('确认全到失败：' + (err?.message || err), true);
+      }
+    };
+    return b;
+  }
   function buildCalendarPopover(viewedDay, onClose) {
     const activeYm = calMonth || viewedDay.slice(0, 7);
     const audit = getMonthAuditSummary(activeYm);
@@ -7547,7 +7928,7 @@
           dateBtn,
           make('span', 'fb-audit-time', it.time || '—'),
           subjectChip(it.course || it.subject),
-          make('span', 'fb-audit-who', String(it.student || '').replace(/\//g, '、')),
+          make('span', 'fb-audit-who', formatGroupDisplay(it.student)),
           make('span', 'fb-audit-teacher', it.teacher || '')
         );
         const acts = make('div', 'fb-audit-acts');
@@ -7593,20 +7974,22 @@
           dateBtn,
           make('span', 'fb-audit-time', it.time || '—'),
           subjectChip(it.course || it.subject),
-          make('span', 'fb-audit-who', String(it.student || '').replace(/\//g, '、')),
+          make('span', 'fb-audit-who', formatGroupDisplay(it.student)),
           make('span', 'fb-group-tag', `1对${cnt}`),
           make('span', 'fb-audit-teacher', it.teacher || '')
         );
         const acts = make('div', 'fb-audit-acts');
         const attSlot = make('div', 'fb-att-slot');
         attSlot.hidden = true;
+        const attInfo = {who: it.student, scheduledWho: it.student, scheduledCount: cnt, time: it.time, teacher: it.teacher, slotKey: it.slot_key, lessonDate: it.date};
+        const quickFullBtn = makeQuickFullAttendanceBtn(attInfo, null);
         const attBtn = makeAttendanceTriggerBtn(
-          {who: it.student, scheduledWho: it.student, scheduledCount: cnt, time: it.time, teacher: it.teacher, slotKey: it.slot_key, lessonDate: it.date},
+          attInfo,
           null,
           trigger => {
             if (!attSlot.hidden) { attSlot.hidden = true; attSlot.textContent = ''; trigger.setAttribute('aria-expanded', 'false'); return; }
             attSlot.replaceChildren(buildAttendancePanel(
-              {who: it.student, scheduledWho: it.student, scheduledCount: cnt, time: it.time, teacher: it.teacher, slotKey: it.slot_key, lessonDate: it.date},
+              attInfo,
               null,
               () => { attSlot.hidden = true; attSlot.textContent = ''; trigger.setAttribute('aria-expanded', 'false'); }
             ));
@@ -7614,6 +7997,7 @@
             trigger.setAttribute('aria-expanded', 'true');
           }
         );
+        if (quickFullBtn) acts.append(quickFullBtn);
         acts.append(attBtn);
         row.append(acts);
         itemWrap.append(row, attSlot);
@@ -7627,7 +8011,7 @@
       foot.append(make('span', '', `已免收 ${audit.exempt_rows} 节`));
       const resetWrap = make('span');
       audit.exempt_items.forEach(ex => {
-        const b = btn('fb-cal-foot-btn', `撤销 ${md(ex.date)} ${ex.student}`, async () => {
+        const b = btn('fb-cal-foot-btn', `撤销 ${md(ex.date)} ${formatGroupDisplay(ex.student)}`, async () => {
           await setSlotExempt(ym, ex.slot_key, false);
           renderPanel();
         });
@@ -7778,7 +8162,7 @@
     const timeCol = () => { const c = make('div', 'fb-time'); c.append(make('b', '', t1 || '—'), make('small', '', t2 || '')); return c; };
     const headLine = right => {
       const h = make('div', 'fb-collect-head');
-      h.append(subjectChip(s.course || s.subject), make('span', 'fb-who', String(s.learner || '').replace(/\//g, '、')));
+      h.append(subjectChip(s.course || s.subject), make('span', 'fb-who', formatGroupDisplay(s.learner)));
       if (isGroup) h.append(make('span', 'fb-group-tag', `1对${scheduledCount}`));
       h.append(make('span', 'fb-teacher', s.teacher || ''), ...right);
       return h;
@@ -7815,12 +8199,39 @@
       const attSlot = make('div', 'fb-att-slot');
       attSlot.hidden = true;
       let openedByAtt = false;
+      const quickFullBtn = isGroup ? makeQuickFullAttendanceBtn(s, attCheck) : null;
       const attBtn = buildAttControl(
         attSlot,
         () => { if (!card.open) { openedByAtt = true; card.open = true; } },
         () => { if (openedByAtt) { openedByAtt = false; card.open = false; } }
       );
-      sum.append(timeCol(), headLine([...(attBtn ? [attBtn] : []), words, make('span', 'fb-chev', '')]));
+      const isFreshSaved = Boolean(lastSavedFeedbackLessonId && s.done.some(l => l.id === lastSavedFeedbackLessonId));
+      const dispatchPill = make('button', 'fb-collect-dispatch' + (isFreshSaved ? ' is-fresh' : ''), '');
+      dispatchPill.type = 'button';
+      dispatchPill.hidden = true;
+      dispatchPill.dataset.tip = '一键派发本节生词到抽背清单';
+      dispatchPill.title = dispatchPill.dataset.tip;
+      let cachedCollectWords = [];
+      dispatchPill.onclick = async e => {
+        e.preventDefault();
+        e.stopPropagation();
+        const primaryLesson = s.done[0] || null;
+        const label = primaryLesson ? lessonTag(primaryLesson) : subjectOf(s.course || s.subject);
+        let dispatchRows = cachedCollectWords;
+        if (!dispatchRows.length) {
+          try {
+            const perLesson = await Promise.all(s.done.map(async l => {
+              const lib = await vocabFor([l.learner]).catch(() => []);
+              const ws = await rowsForLesson(l, lib);
+              return ws.map(r => ({...r, lesson_id: r.lesson_id || l.id, learner: r.learner || l.learner}));
+            }));
+            dispatchRows = perLesson.flat();
+          } catch {}
+        }
+        if (!dispatchRows.length) { flash('本节暂无可派发的生词'); return; }
+        void openAddToTodayQuizModal(formatGroupDisplay(s.learner), s.learner, dispatchRows, {lessonLabel: label, lessonObj: primaryLesson});
+      };
+      sum.append(timeCol(), headLine([...(quickFullBtn ? [quickFullBtn] : []), ...(attBtn ? [attBtn] : []), dispatchPill, words, make('span', 'fb-chev', '')]));
       card.append(sum);
       const body = make('div', 'fb-collect-body');
       body.append(attSlot);
@@ -7830,6 +8241,14 @@
         Promise.all(s.done.map(l => lessonWords(l.id))).then(ls => {
           const n = ls.reduce((k, w) => k + w.length, 0);
           words.lastChild.textContent = ' ' + curNoLabel + (mountOnly ? ('已挂载' + (n ? ' · ' + n + ' 词' : ' · 待补反馈')) : (n + ' 词'));
+          cachedCollectWords = [];
+          if (n > 0) {
+            dispatchPill.textContent = '派发本节 ' + n + ' 词 →';
+            dispatchPill.setAttribute('aria-label', '派发本节 ' + n + ' 词');
+            dispatchPill.hidden = false;
+          } else {
+            dispatchPill.hidden = true;
+          }
         }).catch(() => {});
       };
       s.done.forEach(l => body.append(lessonDetails(l, syncWordsSummary)));
@@ -7878,6 +8297,7 @@
     const slot = make('div', 'fb-collect-body');
     const status = make('span', 'fb-wait', '');
     const acts = make('div', 'fb-collect-acts');
+    const quickFullBtn = isGroup ? makeQuickFullAttendanceBtn(s, attCheck) : null;
     const attBtn = buildAttControl(attSlot);
     const canExempt = Boolean(s.slotKey && isAuditEffectiveDay(dayIso));
     const exBtn = canExempt ? iconBtn('fb-exempt-btn', SVG_ICON.skip, async () => {
@@ -7898,6 +8318,7 @@
         acts.append(openBtn);
       }, true));
     }, '粘贴反馈', '粘贴反馈');
+    if (quickFullBtn) acts.append(quickFullBtn);
     if (attBtn) acts.append(attBtn);
     if (exBtn) acts.append(exBtn);
     acts.append(openBtn);
@@ -7964,9 +8385,32 @@
         }, ws, ed.edited));
         if (r.duplicate) { renderDupNotice(status, r.existing, {learner: who, targetSubject: subj, onResolved: () => { renderPanel(); }}); save.disabled = false; ta.focus(); return; }   // keep the box open to paste the right text
         const codeText = r.lesson_code || (r.fixed_no ? '#' + r.fixed_no : '');
+        lastSavedFeedbackLessonId = r.id || '';
+        const savedWordCount = ws.length || r.total || r.added || 0;
+        const savedLearner = r.learner || who;
+        const savedLessonMeta = {id: r.id, learner: savedLearner, subject: subj, lesson_date: d, title: spanPrefix + rawTitle, fixed_no: r.fixed_no || null, lesson_code: r.lesson_code || null};
+        const dispatchOpts = savedWordCount > 0 ? {
+          actionLabel: '派发本节 ' + savedWordCount + ' 词 →',
+          onAction: async () => {
+            let rows = [];
+            try {
+              const lib = await vocabFor([savedLearner]);
+              rows = lib.filter(x => x.lesson_id === r.id);
+              if (!rows.length) rows = await rowsForLesson(savedLessonMeta, lib);
+            } catch {}
+            if (!rows.length) {
+              rows = ws.map(w => ({...w, learner: savedLearner, subject: subj, lesson_date: d, lesson_id: r.id || null}));
+            }
+            if (!rows.length) { flash('本节暂无可派发的生词'); return; }
+            void openAddToTodayQuizModal(formatGroupDisplay(savedLearner), savedLearner, rows, {
+              lessonLabel: codeText || (subj + ' ' + md(d)),
+              lessonObj: savedLessonMeta,
+            });
+          },
+        } : undefined;
         flash(r.mergedMount
           ? ('已合并至固定课号 ' + (codeText || '原挂载课') + '（保留挂载），新增 ' + r.added + ' 个生词')
-          : ('已保存' + (codeText ? ' · ' + codeText : '') + '，新增 ' + r.added + ' 个生词'));
+          : ('已保存' + (codeText ? ' · ' + codeText : '') + '，新增 ' + r.added + ' 个生词'), false, dispatchOpts);
         renderPanel();
       } catch (e) { status.textContent = '保存失败：' + (e.message || e); save.disabled = false; }
     });
@@ -9188,6 +9632,29 @@
     const wk = Number.isNaN(t.getTime()) ? '' : (' 周' + '日一二三四五六'[t.getUTCDay()]);
     return md(d) + wk;
   }
+  function offlineQuizRowsForDay(day, data = pageData()) {
+    if (!day) return [];
+    const sessMap = data?._sess;
+    if (sessMap && typeof sessMap === 'object' && Object.keys(sessMap).length > 0) {
+      const src = (Array.isArray(sessMap[day]) ? sessMap[day] : []).filter(s => Array.isArray(s) && s.length >= 5 && s[4] === '线下' && s[0]);
+      const out = [];
+      src.slice().sort((a, b) => String(a[1] || '').localeCompare(String(b[1] || ''))).forEach(s => {
+        String(s[0]).split(LEARNER_SPLIT_RE).map(x => x.trim()).filter(Boolean).forEach(n => {
+          out.push([n, String(s[1] || '').trim(), String(s[2] || '').trim(), String(s[3] || '').trim(), s[0]]);
+        });
+      });
+      return out;
+    }
+    const rows = Array.isArray(data?.[day]) ? data[day] : [];
+    const out = [];
+    rows.forEach(r => {
+      if (!Array.isArray(r) || !r[0]) return;
+      String(r[0]).split(LEARNER_SPLIT_RE).map(x => x.trim()).filter(Boolean).forEach(n => {
+        out.push([n, String(r[1] || '').trim(), String(r[2] || '').trim(), '', r[0]]);
+      });
+    });
+    return out;
+  }
   function collectTodayDispatchCandidates(dayOrDays, primaryLearner, studentDisplay) {
     const daysList = (Array.isArray(dayOrDays) ? dayOrDays : [dayOrDays]).filter(Boolean);
     const primaryDay = daysList[0] || curDay();
@@ -9281,17 +9748,13 @@
       const e = ensure(m);
       if (e) { e.isCurrent = true; if (idx + 100 < e.currentRank) e.currentRank = idx + 100; }
     });
-    // 2. Scheduled classes & self-study rows across selected target day(s)
+    // 2. Scheduled classes & self-study rows strictly scoped to each target day (never cross-day via cur)
     for (const day of daysList) {
-      try {
-        if (typeof quizRows === 'function') {
-          for (const r of (quizRows(data?.[day] || []) || [])) {
-            const slot = String(r?.[1] || '').trim();
-            const isSt = /自习/.test(slot);
-            splitNames(r?.[0]).forEach(m => markDaySchedule(ensure(m), day, isSt ? 'study' : 'class', slot));
-          }
-        }
-      } catch {}
+      for (const r of offlineQuizRowsForDay(day, data)) {
+        const slot = String(r?.[1] || '').trim();
+        const isSt = /自习/.test(slot) || /自习/.test(String(r?.[2] || ''));
+        splitNames(r?.[0]).forEach(m => markDaySchedule(ensure(m), day, isSt ? 'study' : 'class', slot));
+      }
       for (const r of (Array.isArray(data?.[day]) ? data[day] : [])) {
         const slot = String(r?.[1] || '').trim();
         const isSt = /自习/.test(slot);
@@ -9352,7 +9815,10 @@
     return all;
   }
   async function openAddToTodayQuizModal(studentDisplay, primaryLearner, selectedRows, opts = {}) {
-    if (!Array.isArray(selectedRows) || !selectedRows.length) return;
+    if (!Array.isArray(selectedRows) || !selectedRows.length) {
+      flash('请先选择至少 1 个单词再派发', true);
+      return;
+    }
     // Prevent duplicate stacked dispatch modals or re-entrant clicks while submitting
     const existingDispatch = document.querySelector?.('.vx-overlay.vx-dispatch-overlay');
     if (existingDispatch) {
@@ -9393,11 +9859,38 @@
     let phase = opts.defaultPhase || vqTab.get(firstPickedName) || '课前';
     let showAllStudents = Boolean(opts.showAllStudents);
 
+    // Keep preview order aligned with actual feedbackOrder dispatch order
+    const rawStagedBase = selectedRows.map(r => (r.vocab_id !== undefined && !r.id) ? {...r} : fromRow(r, r.lesson_id || null));
+    let previewOrderedRows = rawStagedBase.slice();
+    let orderHydratedPhase = null;
+    const syncPreviewOrderAsync = targetPhase => {
+      if (isMultiBatchPhase(targetPhase) || rawStagedBase.length <= 1) {
+        previewOrderedRows = rawStagedBase.slice();
+        orderHydratedPhase = targetPhase;
+        return;
+      }
+      if (orderHydratedPhase === targetPhase) return;
+      void (async () => {
+        try {
+          const ordered = flattenGroupedItems(await vocabDeadline(feedbackOrder(rawStagedBase.map(x => ({...x}))), 3500), {phase: targetPhase});
+          if (!o.ov.isConnected || phase !== targetPhase) return;
+          previewOrderedRows = ordered;
+          orderHydratedPhase = targetPhase;
+          paintDaysStrip();
+        } catch {}
+      })();
+    };
+
     const topRow = make('div', 'vx-dispatch-top');
     const tabs = make('div', 'fb-tabs');
     const paintTabs = () => {
       tabs.textContent = '';
-      ['课前', '课后', '补充', '错词'].forEach(p => tabs.append(btn(phase === p ? 'on' : '', p, () => { phase = p; paintTabs(); })));
+      ['课前', '课后', '补充', '错词'].forEach(p => tabs.append(btn(phase === p ? 'on' : '', p, () => {
+        phase = p;
+        paintTabs();
+        syncPreviewOrderAsync(phase);
+        paintDaysStrip();
+      })));
     };
     paintTabs();
     const dayIn = make('input');
@@ -9435,11 +9928,13 @@
     const daysHint = make('span', 'vx-dispatch-days-hint', '');
     daysHead.append(daysTitle, daysHint);
     const daysChipsRow = make('div', 'vx-dispatch-days');
+    const recBanner = make('div', 'vx-dispatch-rec');
+    recBanner.hidden = true;
     const multiDayRow = make('div', 'vx-dispatch-multiday');
     const modeSeg = make('div', 'vx-dispatch-mode-seg');
     const modeMeta = make('span', 'vx-dispatch-mode-meta');
     multiDayRow.append(modeSeg, modeMeta);
-    daysWrap.append(daysHead, daysChipsRow, multiDayRow);
+    daysWrap.append(daysHead, daysChipsRow, recBanner, multiDayRow);
 
     const curMemberLowerSet = new Set([
       ...canonicalMemberList(primaryLearner || '', {sort: false}),
@@ -9460,16 +9955,31 @@
       return false;
     };
 
+    const getEffectiveDayCount = sorted => {
+      if (sorted.length <= 1 || multiMode !== 'split') return sorted.length;
+      return Math.min(sorted.length, selectedRows.length);
+    };
+    const getMaxWordsPerDay = sorted => {
+      if (!selectedRows.length) return 0;
+      if (sorted.length <= 1 || multiMode !== 'split') return selectedRows.length;
+      const eff = Math.max(1, getEffectiveDayCount(sorted));
+      return Math.ceil(selectedRows.length / eff);
+    };
+
     const paintDaysStrip = () => {
       const sorted = getSortedDays();
       targetDay = sorted[0] || baseToday;
-      daysTitle.textContent = sorted.length > 1 ? ('派发日期 · 已选 ' + sorted.length + ' 天') : '派发日期（点选多个日期可连派多日）';
+      const effDays = getEffectiveDayCount(sorted);
+      daysTitle.textContent = sorted.length > 1
+        ? ('派发日期 · 已选 ' + effDays + ' 天' + (effDays < sorted.length ? '（已省 ' + (sorted.length - effDays) + ' 空日）' : ''))
+        : '派发日期（点选多个日期可连派多日）';
       daysHint.textContent = '蓝点 = 当前学生该日有课/自习';
       daysChipsRow.textContent = '';
       const windowDays = new Set();
       for (let i = 0; i < 7; i++) windowDays.add(addDays(baseToday, i));
       for (const d of sorted) windowDays.add(d);
       const chipDays = [...windowDays].sort();
+      const weekClassDays = chipDays.filter(d => hasCurrentStudentScheduleOn(d));
       for (const d of chipDays) {
         const isOn = selectedDays.has(d);
         const hasCls = hasCurrentStudentScheduleOn(d);
@@ -9498,6 +10008,18 @@
         };
         daysChipsRow.append(chip);
       }
+      if (weekClassDays.length > 0) {
+        const isExactWeekClass = weekClassDays.length === sorted.length && weekClassDays.every(d => selectedDays.has(d));
+        const weekChip = btnSpan('vx-day-chip vx-day-week-class' + (isExactWeekClass ? ' on' : ''), '选本周有课日 (' + weekClassDays.length + ')', () => {
+          selectedDays.clear();
+          weekClassDays.forEach(d => selectedDays.add(d));
+          dayIn.value = weekClassDays[0];
+          refreshDaysAndCandidates();
+        });
+        weekChip.dataset.tip = '一键勾选未来 7 天内当前学生全部有课/自习日';
+        weekChip.title = weekChip.dataset.tip;
+        daysChipsRow.append(weekChip);
+      }
       if (sorted.length > 1) {
         const resetChip = btnSpan('vx-day-chip vx-day-reset', '只留 ' + md(sorted[0]), () => {
           const keep = sorted[0];
@@ -9507,6 +10029,31 @@
           refreshDaysAndCandidates();
         });
         daysChipsRow.append(resetChip);
+      }
+      // Recommend split dispatch when > 30 words are selected
+      recBanner.textContent = '';
+      if (selectedRows.length > 30 && !(sorted.length > 1 && multiMode === 'split')) {
+        const suggestDays = Math.min(7, Math.max(2, Math.ceil(selectedRows.length / 25)));
+        const recText = sorted.length > 1
+          ? ('当前共 ' + selectedRows.length + ' 词，建议切换「按天拆批」（每日约 ' + Math.ceil(selectedRows.length / sorted.length) + ' 词）')
+          : ('当前共 ' + selectedRows.length + ' 词，建议分 ' + suggestDays + ' 天「按天拆批」（每日约 20–30 词）');
+        recBanner.append(make('span', '', recText));
+        const recBtn = make('button', 'vx-dispatch-rec-btn', sorted.length > 1 ? '切至按天拆批' : ('一键拆 ' + suggestDays + ' 天'));
+        recBtn.type = 'button';
+        recBtn.onclick = () => {
+          if (sorted.length <= 1) {
+            const preferred = weekClassDays.length >= 2 ? weekClassDays.slice(0, suggestDays) : Array.from({length: suggestDays}, (_, idx) => addDays(sorted[0] || baseToday, idx));
+            selectedDays.clear();
+            preferred.forEach(d => selectedDays.add(d));
+            dayIn.value = preferred[0] || baseToday;
+          }
+          multiMode = 'split';
+          refreshDaysAndCandidates();
+        };
+        recBanner.append(recBtn);
+        recBanner.hidden = false;
+      } else {
+        recBanner.hidden = true;
       }
       multiDayRow.hidden = sorted.length <= 1;
       if (sorted.length > 1) {
@@ -9527,8 +10074,16 @@
         if (multiMode === 'same') {
           modeMeta.textContent = '每天均派发全部 ' + selectedRows.length + ' 词（共 ' + sorted.length + ' 天）';
         } else {
-          const slices = splitDispatchRowsAcrossDays(selectedRows, sorted);
-          modeMeta.textContent = '按词序均分：' + slices.map(s => md(s.day) + '(' + s.items.length + '词)').join(' · ');
+          const rawSlices = splitDispatchRowsAcrossDays(previewOrderedRows, sorted);
+          const nonEmpty = rawSlices.filter(s => s.items.length > 0);
+          const skippedEmpty = rawSlices.length - nonEmpty.length;
+          const summaryParts = nonEmpty.map(s => {
+            const firstW = String(s.items[0]?.word || '').trim();
+            const lastW = String(s.items[s.items.length - 1]?.word || '').trim();
+            const range = firstW ? (s.items.length > 1 && lastW && lastW !== firstW ? (' ' + firstW + '–' + lastW) : (' ' + firstW)) : '';
+            return md(s.day) + '(' + s.items.length + '词)' + range;
+          });
+          modeMeta.textContent = '按词序均分：' + summaryParts.join(' · ') + (skippedEmpty > 0 ? ('（已自动跳过 ' + skippedEmpty + ' 个空日）') : '');
         }
       }
     };
@@ -9571,8 +10126,14 @@
       make('span', 'vx-dispatch-sync-hint', '派发给其他同学时同步建表归档')
     );
 
+    const errBanner = make('div', 'vx-dispatch-err');
+    errBanner.hidden = true;
+    errBanner.setAttribute('role', 'alert');
+
     const listWrap = make('div', 'vx-dispatch-list');
     const footMeta = make('span', 'fb-meta');
+    const capWarn = make('span', 'vx-dispatch-cap-warn');
+    capWarn.hidden = true;
     const sourceNamesSet = new Set([
       ...canonicalMemberList(primaryLearner || '', {sort: false}),
       ...canonicalMemberList(studentDisplay || '', {sort: false}),
@@ -9588,22 +10149,27 @@
       if (!targets.length) { flash('请至少选择 1 名学生', true); return; }
       const sortedDays = getSortedDays();
       if (!sortedDays.length) { flash('请至少选择 1 个派发日期', true); return; }
+      errBanner.hidden = true;
+      errBanner.textContent = '';
       go.disabled = true;
       o.ov.dataset.submitting = '1';
       try {
-        let stagedItems = selectedRows.map(r => (r.vocab_id !== undefined && !r.id) ? {...r} : fromRow(r, r.lesson_id || null));
-        if (stagedItems.some(it => it._pending)) {
-          try {
-            await vocabDeadline(materializeItems(stagedItems), 8000);
-            allVocabCache = null;
-          } catch {
-            // Keep pending items dispatchable locally even if cloud materialization timed out
+        if (mode !== 'cloud' && mode !== 'preview') {
+          try { await vocabDeadline(ready(), 4500); } catch {}
+          if (mode !== 'cloud' && mode !== 'preview') {
+            throw new Error('当前未登录或云端未就绪，请先登录后重试');
           }
+        }
+        const withNetLimit = (work, ms) => (mode === 'cloud' ? vocabDeadline(work, ms) : work);
+        let stagedItems = rawStagedBase.map(x => ({...x}));
+        if (stagedItems.some(it => it._pending)) {
+          await withNetLimit(materializeItems(stagedItems), 8000);
+          allVocabCache = null;
         }
         // Pre-order staged items once upfront instead of O(days * students) repeated lessonWords fetches
         if (!isMultiBatchPhase(phase) && stagedItems.length > 1) {
           try {
-            stagedItems = flattenGroupedItems(await vocabDeadline(feedbackOrder(stagedItems.map(x => ({...x}))), 4000), {phase});
+            stagedItems = flattenGroupedItems(await withNetLimit(feedbackOrder(stagedItems.map(x => ({...x}))), 4000), {phase});
           } catch {}
         }
         const dayPlans = (sortedDays.length > 1 && multiMode === 'split')
@@ -9617,30 +10183,36 @@
         }
 
         const schedRowsByDay = new Map();
+        const curPageData = pageData();
         for (const plan of dayPlans) {
-          let sRows = [];
-          try { if (typeof quizRows === 'function') sRows = quizRows(pageData()?.[plan.day] || []) || []; } catch {}
-          schedRowsByDay.set(plan.day, sRows);
+          schedRowsByDay.set(plan.day, offlineQuizRowsForDay(plan.day, curPageData));
         }
 
         let totalAddedAcrossDays = 0;
         let maxAddedSingleList = 0;
         let syncedBankCount = 0;
+        let cappedSkippedTotal = 0;
+        let succeededFlushes = 0;
+        let alreadyPresentCount = 0;
+        const failedDispatches = [];
+        const failedBankStudents = new Set();
         const wantBankSync = Boolean(syncToBankCb.checked);
         const srcLesson = opts.lessonObj || null;
         const srcSubj = srcLesson?.subject || (isAllSatRows(selectedRows) ? 'SAT' : (stagedItems[0]?.subject || itemSubject(stagedItems[0]) || null));
         const srcDate = srcLesson?.lesson_date || selectedRows[0]?.lesson_date || sortedDays[0];
         const srcTitle = srcLesson?.title || (opts.lessonLabel ? (srcDate + ' ' + opts.lessonLabel + ' 课堂生词') : (srcDate + ' ' + (srcSubj || '生词') + ' 课堂生词'));
 
-        // Pre-map recipient vocab rows if wantBankSync is checked (once per recipient student)
+        // Pre-map recipient vocab rows if wantBankSync is checked (once per recipient student; never swallow failure or leak cross-student vocab_id)
         const recipientByWordMap = new Map();
         const clonedLessonByStudent = new Map();
+        const targetLearnerByStudent = new Map();
         if (wantBankSync) {
           for (const t of targets) {
             const targetStudent = t.name;
             const isOtherStudent = !sourceNamesSet.has(String(targetStudent || '').trim().toLowerCase());
             if (!isOtherStudent) continue;
             const targetLearner = canonicalLearner(targetStudent, allLearners()) || targetStudent;
+            targetLearnerByStudent.set(targetStudent, targetLearner);
             const bankWords = stagedItems.map(it => ({
               word: it.word,
               pos: it.pos || null,
@@ -9649,117 +10221,212 @@
               subject: it.subject || srcSubj || null,
               lesson_date: srcDate,
             }));
-            let clonedLessonId = null;
-            if (srcLesson || isSatSubject(srcSubj)) {
-              const body = isSatSubject(srcSubj)
-                ? buildSatLessonBody(srcTitle, bankWords)
-                : [srcTitle, '', ...bankWords.map((w, i) => (i + 1) + '. ' + w.word + (w.pos ? ' ' + formatSatPos(w.pos) : '') + (w.meaning ? ' ' + w.meaning : ''))].join('\n');
-              const saved = await vocabDeadline(saveLesson({learner: targetLearner, subject: srcSubj || 'SAT', lesson_date: srcDate, title: srcTitle, body}, bankWords, true), 8000);
-              clonedLessonId = saved?.id || saved?.existing?.id || null;
-              if (saved?.duplicate) {
-                await vocabDeadline(addVocab(targetLearner, bankWords.map(w => ({...w, lesson_id: clonedLessonId}))), 8000);
-              }
-            } else {
-              await vocabDeadline(addVocab(targetLearner, bankWords), 8000);
-            }
-            allVocabCache = null;
-            dropVocabCache(targetLearner);
-            syncedBankCount++;
-            clonedLessonByStudent.set(targetStudent, clonedLessonId);
             try {
-              const recipientRows = await vocabDeadline(vocabFor([targetLearner]), 6000);
+              let clonedLessonId = null;
+              if (srcLesson || isSatSubject(srcSubj)) {
+                const body = isSatSubject(srcSubj)
+                  ? buildSatLessonBody(srcTitle, bankWords)
+                  : [srcTitle, '', ...bankWords.map((w, i) => (i + 1) + '. ' + w.word + (w.pos ? ' ' + formatSatPos(w.pos) : '') + (w.meaning ? ' ' + w.meaning : ''))].join('\n');
+                const saved = await withNetLimit(saveLesson({learner: targetLearner, subject: srcSubj || 'SAT', lesson_date: srcDate, title: srcTitle, body}, bankWords, true), 8000);
+                clonedLessonId = saved?.id || saved?.existing?.id || null;
+                if (saved?.duplicate) {
+                  await withNetLimit(addVocab(targetLearner, bankWords.map(w => ({...w, lesson_id: clonedLessonId}))), 8000);
+                }
+              } else {
+                await withNetLimit(addVocab(targetLearner, bankWords), 8000);
+              }
+              allVocabCache = null;
+              dropVocabCache(targetLearner);
+              const recipientRows = await withNetLimit(vocabFor([targetLearner]), 6000);
               recipientByWordMap.set(targetStudent, new Map(recipientRows.map(r => [wordKey(r.word), r])));
-            } catch {}
+              clonedLessonByStudent.set(targetStudent, clonedLessonId);
+              syncedBankCount++;
+            } catch (syncErr) {
+              failedBankStudents.add(targetStudent);
+              failedDispatches.push({day: '词库同步', student: targetStudent, reason: syncErr?.message || String(syncErr)});
+            }
           }
         }
 
-        // Pre-fetch all (day, student) lists in parallel with timeout fallback so N days * M students never serializes network latency
+        // Pre-fetch all (day, student) lists in parallel; capture failure explicitly and NEVER fabricate empty lists!
         const listPairs = [];
         for (const plan of dayPlans) {
-          for (const t of targets) listPairs.push([plan.day, t.name]);
+          for (const t of targets) {
+            if (!failedBankStudents.has(t.name)) listPairs.push([plan.day, t.name]);
+          }
         }
-        await Promise.all(listPairs.map(([d, st]) => getLists(d, st).catch(() => null)));
+        const fetchedListsMap = new Map();
+        await Promise.all(listPairs.map(async ([d, st]) => {
+          const ck = d + '|' + st;
+          try {
+            const loaded = await getLists(d, st);
+            fetchedListsMap.set(ck, {ok: true, lists: loaded});
+          } catch (loadErr) {
+            fetchedListsMap.set(ck, {ok: false, error: loadErr});
+          }
+        }));
 
-        const flushKeys = [];
+        const flushTasks = [];
         const perDayAddedCounts = new Map();
         for (const plan of dayPlans) {
           const d = plan.day;
           const schedRows = schedRowsByDay.get(d) || [];
-          let dayMaxAdded = 0;
           for (const t of targets) {
             const targetStudent = t.name;
+            if (failedBankStudents.has(targetStudent)) continue;
+            const isOtherStudent = !sourceNamesSet.has(String(targetStudent || '').trim().toLowerCase());
+            const targetLearner = targetLearnerByStudent.get(targetStudent) || canonicalLearner(targetStudent, allLearners()) || targetStudent;
             const recByWord = recipientByWordMap.get(targetStudent);
             const clonedLessonId = clonedLessonByStudent.get(targetStudent) || null;
-            const itemsForTarget = recByWord
+            const itemsForTarget = (wantBankSync && isOtherStudent)
               ? plan.items.map(it => {
-                  const match = recByWord.get(wordKey(it.word));
-                  return match ? fromRow(match, match.lesson_id || clonedLessonId || null) : {...it};
+                  const match = recByWord?.get(wordKey(it.word));
+                  if (match) return fromRow(match, match.lesson_id || clonedLessonId || null);
+                  return {...it, vocab_id: null, learner: targetLearner, lesson_id: clonedLessonId};
                 })
               : plan.items;
 
-            let lists = listCache.get(d + '|' + targetStudent);
+            const targetCacheKey = d + '|' + targetStudent;
+            const fetchEntry = fetchedListsMap.get(targetCacheKey);
+            let lists = listCache.get(targetCacheKey) || (fetchEntry?.ok ? fetchEntry.lists : null);
             if (!lists) {
-              try { lists = await getLists(d, targetStudent); }
-              catch { lists = {课前: [], 课后: [], 补充: [], 错词: []}; listCache.set(d + '|' + targetStudent, lists); }
+              if (fetchEntry && !fetchEntry.ok) {
+                failedDispatches.push({day: d, student: targetStudent, reason: '读取原词单失败：' + (fetchEntry.error?.message || fetchEntry.error)});
+                continue;
+              }
+              try {
+                lists = await getLists(d, targetStudent);
+              } catch (loadErr) {
+                failedDispatches.push({day: d, student: targetStudent, reason: '读取原词单失败：' + (loadErr?.message || loadErr)});
+                continue;
+              }
             }
-            const curItems = lists[phase] || (lists[phase] = []);
-            const hadExisting = curItems.length > 0;
-            const haveKey = new Set(curItems.map(x => entryKey(x)));
+
+            const prevItems = Array.isArray(lists[phase]) ? lists[phase].slice() : [];
+            const nextItems = prevItems.slice();
+            const hadExisting = prevItems.length > 0;
+            const haveKey = new Set(nextItems.map(x => entryKey(x)));
             let added = 0;
+            let cappedHere = 0;
             for (const it of itemsForTarget) {
               const k = entryKey(it);
               if (!k || haveKey.has(k)) continue;
-              if (curItems.length >= MAX_QUIZ_ITEMS) { flash('单份抽背清单最多 ' + MAX_QUIZ_ITEMS + ' 项', true); break; }
+              if (nextItems.length >= MAX_QUIZ_ITEMS) { cappedHere++; continue; }
               haveKey.add(k);
               const subj = it.subject || itemSubject(it);
-              curItems.push(subj ? {...it, subject: subj} : {...it});
+              nextItems.push(subj ? {...it, subject: subj} : {...it});
               added++;
             }
-            if (added > 0 && hadExisting && !isMultiBatchPhase(phase)) {
+            cappedSkippedTotal += cappedHere;
+            const inDefaultQuizRows = schedRows.some(r => displayStudent(r?.[0]) === targetStudent || sameSinglePerson(r?.[0], targetStudent));
+            if (added === 0) {
+              alreadyPresentCount++;
+              if (!inDefaultQuizRows && nextItems.length) saveQuizExtra(d, targetStudent, true);
+              continue;
+            }
+            if (hadExisting && !isMultiBatchPhase(phase)) {
               try {
-                const normCur = flattenGroupedItems(await vocabDeadline(feedbackOrder(curItems), 3500), {phase});
-                curItems.splice(0, curItems.length, ...normCur);
+                const normCur = flattenGroupedItems(await withNetLimit(feedbackOrder(nextItems), 3500), {phase});
+                nextItems.splice(0, nextItems.length, ...normCur);
               } catch {}
             }
-            if (added > dayMaxAdded) dayMaxAdded = added;
-            if (added > maxAddedSingleList) maxAddedSingleList = added;
-            if (phase === '补充') freshSuppLists.add(d + '|' + targetStudent);
-            if (phase === '错词') freshWrongLists.add(d + '|' + targetStudent);
-            const targetCacheKey = d + '|' + targetStudent;
             let cachedTarget = listCache.get(targetCacheKey);
             if (!cachedTarget) {
               cachedTarget = lists;
               listCache.set(targetCacheKey, cachedTarget);
-            } else if (cachedTarget[phase] !== curItems) {
-              cachedTarget[phase] = curItems;
             }
-            vqTab.set(targetStudent, phase);
-            saveList(d, targetStudent, phase, {items: curItems});
-            flushKeys.push(d + '|' + targetStudent + '|' + phase);
-            const inDefaultQuizRows = schedRows.some(r => displayStudent(r?.[0]) === targetStudent || sameSinglePerson(r?.[0], targetStudent));
-            if (!inDefaultQuizRows) saveQuizExtra(d, targetStudent, true);
+            cachedTarget[phase] = nextItems;
+            saveList(d, targetStudent, phase, {items: nextItems, defer: true});
+            flushTasks.push({
+              fk: d + '|' + targetStudent + '|' + phase,
+              day: d,
+              student: targetStudent,
+              phase,
+              cacheKey: targetCacheKey,
+              cachedTarget,
+              prevItems,
+              nextItems,
+              added,
+              inDefaultQuizRows,
+            });
           }
-          totalAddedAcrossDays += dayMaxAdded;
-          perDayAddedCounts.set(d, dayMaxAdded);
         }
 
-        // Parallel bounded flush across all days & students
-        await Promise.allSettled(flushKeys.map(fk => flushSaveKey(fk)));
+        // Parallel flush across all mutated (day, student) pairs; inspect real {ok, error} results
+        const flushResults = await Promise.all(flushTasks.map(task => flushSaveKey(task.fk, {silent: true})));
+        const succeededDays = new Set();
+        for (let i = 0; i < flushTasks.length; i++) {
+          const task = flushTasks[i];
+          const res = flushResults[i];
+          if (res && res.ok) {
+            succeededFlushes++;
+            succeededDays.add(task.day);
+            const prevDayMax = perDayAddedCounts.get(task.day) || 0;
+            if (task.added > prevDayMax) perDayAddedCounts.set(task.day, task.added);
+            if (task.added > maxAddedSingleList) maxAddedSingleList = task.added;
+            if (task.phase === '补充') freshSuppLists.add(task.cacheKey);
+            if (task.phase === '错词') freshWrongLists.add(task.cacheKey);
+            vqTab.set(task.student, task.phase);
+            if (!task.inDefaultQuizRows) saveQuizExtra(task.day, task.student, true);
+          } else {
+            // Rollback local cache to pre-dispatch snapshot so cloud & local stay consistent and retry works cleanly
+            task.cachedTarget[task.phase] = task.prevItems;
+            try {
+              const st = displayStudent(task.student);
+              if (task.phase === '课前' && st && typeof preQuizCountCache !== 'undefined') {
+                const m = preQuizCountCache.get(task.day);
+                if (m) m.set(keyOf(st), task.prevItems.length);
+                const sm = typeof preQuizSigCache !== 'undefined' ? preQuizSigCache.get(task.day) : null;
+                if (sm) sm.set(keyOf(st), preQuizListSig(task.prevItems));
+              }
+            } catch {}
+            failedDispatches.push({
+              day: task.day,
+              student: task.student,
+              reason: res?.error?.message || String(res?.error || '保存失败'),
+            });
+          }
+        }
+        for (const cnt of perDayAddedCounts.values()) totalAddedAcrossDays += cnt;
+
+        if (failedDispatches.length > 0) {
+          delete o.ov.dataset.submitting;
+          go.disabled = false;
+          const details = failedDispatches.slice(0, 4).map(f => (f.day === '词库同步' ? '词库同步' : md(f.day)) + ' ' + f.student + '（' + f.reason + '）').join('；');
+          const moreNote = failedDispatches.length > 4 ? (' 等共 ' + failedDispatches.length + ' 项') : '';
+          const summaryMsg = (succeededFlushes > 0 || alreadyPresentCount > 0)
+            ? ('部分派发失败（成功 ' + succeededFlushes + ' 份，失败 ' + failedDispatches.length + ' 份），原云端词单已保护未覆盖：' + details + moreNote)
+            : ('派发失败（共 ' + failedDispatches.length + ' 份未写入），原云端词单未被覆盖：' + details + moreNote);
+          errBanner.textContent = summaryMsg + ' — 可直接点击「加入」重试。';
+          errBanner.hidden = false;
+          flash(summaryMsg, true);
+          if (succeededFlushes > 0) {
+            deferPostDispatchUi(() => {
+              decorateQuiz();
+              syncExtraQuizCards();
+              for (const d of succeededDays) syncNoticePreQuizChips(d);
+              syncPlanQuizHost();
+              refreshVocabLists();
+            });
+          }
+          return;
+        }
 
         o.close();
         const namesLabel = targets.map(t => t.name).join('、');
         const syncNote = syncedBankCount ? '，已同步写入词库' : '';
+        const capNote = cappedSkippedTotal > 0 ? ('（单份上限 ' + MAX_QUIZ_ITEMS + ' 项，已略过 ' + cappedSkippedTotal + ' 词）') : '';
         if (dayPlans.length === 1) {
           const singleDay = dayPlans[0].day;
           const dayLabel = singleDay === baseToday ? '今日' : (md(singleDay) + ' ');
-          flash(maxAddedSingleList
+          flash((maxAddedSingleList
             ? ('已加入' + dayLabel + phase + '抽背 · ' + namesLabel + '（' + maxAddedSingleList + ' 词' + syncNote + '）')
-            : ('所选单词已在 ' + namesLabel + ' ' + dayLabel + phase + '清单中' + (syncedBankCount ? '（已同步写入词库）' : '')));
+            : ('所选单词已在 ' + namesLabel + ' ' + dayLabel + phase + '清单中' + (syncedBankCount ? '（已同步写入词库）' : ''))) + capNote, cappedSkippedTotal > 0);
         } else {
           const daysSummary = dayPlans.map(p => md(p.day) + (multiMode === 'split' ? ('(' + (perDayAddedCounts.get(p.day) || 0) + '词)') : '')).join('、');
-          flash(totalAddedAcrossDays
+          flash((totalAddedAcrossDays
             ? ('已派发 ' + dayPlans.length + ' 天' + phase + '抽背（' + daysSummary + '）· ' + namesLabel + (multiMode === 'same' ? ('（每日 ' + maxAddedSingleList + ' 词' + syncNote + '）') : (syncNote ? '（' + syncNote.slice(1) + '）' : '')))
-            : ('所选单词已在 ' + namesLabel + ' 所选 ' + dayPlans.length + ' 天的' + phase + '清单中' + (syncedBankCount ? '（已同步写入词库）' : '')));
+            : ('所选单词已在 ' + namesLabel + ' 所选 ' + dayPlans.length + ' 天的' + phase + '清单中' + (syncedBankCount ? '（已同步写入词库）' : ''))) + capNote, cappedSkippedTotal > 0);
         }
         deferPostDispatchUi(() => {
           decorateQuiz();
@@ -9771,7 +10438,10 @@
       } catch (e) {
         delete o.ov.dataset.submitting;
         go.disabled = false;
-        flash('加入失败：' + (e?.message || e), true);
+        const msg = '加入失败：' + (e?.message || e);
+        errBanner.textContent = msg;
+        errBanner.hidden = false;
+        flash(msg, true);
       }
     });
 
@@ -9799,10 +10469,18 @@
     const syncFooter = () => {
       const picked = candidates.filter(c => chosenKeys.has(c.key));
       const sorted = getSortedDays();
-      const dayPart = sorted.length > 1 ? ('已选 ' + sorted.length + ' 天 · ') : '已选 ';
+      const effDays = getEffectiveDayCount(sorted);
+      const dayPart = effDays > 1 ? ('已选 ' + effDays + ' 天 · ') : '已选 ';
       footMeta.textContent = picked.length
         ? (dayPart + picked.length + ' 人：' + picked.slice(0, 3).map(c => c.name).join('、') + (picked.length > 3 ? ' 等' : ''))
         : '未选择学生';
+      const maxPerDay = getMaxWordsPerDay(sorted);
+      if (maxPerDay > MAX_QUIZ_ITEMS) {
+        capWarn.textContent = '⚠ 单日 ' + maxPerDay + ' 词超上限 ' + MAX_QUIZ_ITEMS + '（建议拆批）';
+        capWarn.hidden = false;
+      } else {
+        capWarn.hidden = true;
+      }
       go.disabled = picked.length === 0;
       syncQuickPills();
     };
@@ -9953,10 +10631,11 @@
       refreshDaysAndCandidates();
     };
     search.oninput = search.onsearch = paintList;
-    o.body.append(topRow, daysWrap, bar, syncWrap, listWrap);
-    o.foot.append(footMeta, btnSpan('fb-btn', '取消', () => o.close()), go);
+    o.body.append(topRow, daysWrap, bar, syncWrap, errBanner, listWrap);
+    o.foot.append(footMeta, capWarn, btnSpan('fb-btn', '取消', () => o.close()), go);
     paintDaysStrip();
     paintList();
+    syncPreviewOrderAsync(phase);
 
     // Non-blocking background index hydration: never blocks modal paint or traps clicks if offline/stalled
     if (!index && (mode === 'cloud' || mode === 'preview' || mode === 'pending')) {
@@ -12802,16 +13481,9 @@
   function scheduledQuizSet(day) {
     const set = new Set();
     try {
-      if (day === curDay() && typeof quizRows === 'function') {
-        for (const r of quizRows(pageData()?.[day] || [])) {
-          const name = displayStudent(r[0]);
-          if (name) set.add(name);
-        }
-      } else {
-        for (const s of (pageData()?._sess?.[day] || [])) {
-          if (!Array.isArray(s) || s.length < 5 || s[4] !== '线下') continue;
-          String(s[0] || '').split(LEARNER_SPLIT_RE).map(x => displayStudent(x)).filter(Boolean).forEach(n => set.add(n));
-        }
+      for (const r of offlineQuizRowsForDay(day, pageData())) {
+        const name = displayStudent(r?.[0]);
+        if (name) set.add(name);
       }
     } catch {}
     return set;
@@ -14313,6 +14985,7 @@
       return;
     }
     if (isMountPhase && hasMountSurface) {
+      ensureLessonMountsStyles();
       const mountActions = make('div', 'vq-actions');
       if (embedHeadActs) {
         embedHeadActs.textContent = '';
@@ -14418,6 +15091,7 @@
           return;
         }
 
+        ensureLessonMountsStyles();
         const typeLabelMap = {sentence_build: '完成句子', reading_cloze: '阅读完型', recitation: '随课背诵', note: '课堂备注'};
         const statusLabelMap = {pending: ['status-pending', '待抽背'], needs_review: ['status-needs_review', '需复盘'], passed: ['status-passed', '已通过']};
         const listEl = make('div', 'vq-mount-list');
@@ -14584,6 +15258,7 @@
     if (previousResult && !(isMultiBatchPhase(phase) ? prevShownInMulti : doneNow)) {
       actions.append(iconBtn('vq-prev', SVG_ICON.history, () => showResult(previousResult.value, '上次抽背结果'), '上次结果', '上次结果'));
     }
+    let recActionBtn = null, allActionBtn = null;
     if (phase === '课前') {
       const recBtn = iconBtn('vq-rec', SVG_ICON.rec, async () => {
         recBtn.disabled = true;
@@ -14605,6 +15280,7 @@
         } catch (e) { flash('推荐未能保存：' + (e.message || e), true); }
         finally { recBtn.disabled = false; }
       }, '推荐', '推荐生词');
+      recActionBtn = recBtn;
       actions.append(recBtn);
     }
     if (phase === '课后') {
@@ -14633,6 +15309,7 @@
         } catch (e) { flash('读取本节生词失败：' + (e.message || e), true); }
         finally { allBtn.disabled = false; }
       }, '本节全部内容', '本节全部生词');
+      allActionBtn = allBtn;
       actions.append(allBtn);
     }
     if (phase === '错词') {
@@ -15298,6 +15975,7 @@
       const startOpts = {
         ...(rowBatchKey ? {batchKey: rowBatchKey} : {}),
         ...(rowOpts.partialGroup ? {partialGroup: true} : {}),
+        ...(rowOpts.nextBatch ? {nextBatch: rowOpts.nextBatch} : {}),
       };
       const startBtn = iconBtn('pri vq-start', SVG_ICON.play, () => startQuiz(student, phase, rowBatchKey ? rowItems.slice() : items, redraw, startOpts), startLabel, startLabel);
       startBtn.title = startLabel;
@@ -15314,11 +15992,13 @@
     if (phase === '补充') {
       const suppGroups = !draft ? (splitGroupsByPhase['补充'] || []) : [];
       if (hasPendingSupp && suppGroups.length >= 2) {
-        for (const g of suppGroups) {
+        for (let gi = 0; gi < suppGroups.length; gi++) {
+          const g = suppGroups[gi];
           const gDraftKey = activeOwner ? draftKey(activeOwner, day, student, '补充', g.key) : null;
           const gDraft = groupDraftMap.get('补充|' + g.key) || null;
           const gLabel = g.key === 'pasted' && suppCompleted.length ? ('补充 #' + (suppCompleted.length + 1)) : g.tag;
           const gTip = g.lesson ? displayListTooltip(g.items, '补充', g.lesson) : '';
+          const nextG = suppGroups[gi + 1] || suppGroups.find(x => x.key !== g.key) || null;
           await renderReadyRow({
             rowItems: g.items,
             rowLabel: gLabel,
@@ -15329,6 +16009,12 @@
             batchKey: g.key,
             removeGroup: g,
             partialGroup: suppGroups.length > 1,
+            nextBatch: nextG ? {
+              label: nextG.key === 'pasted' && suppCompleted.length ? ('补充 #' + (suppCompleted.length + 1)) : nextG.tag,
+              items: nextG.items.slice(),
+              batchKey: nextG.key,
+              partialGroup: suppGroups.length > 2,
+            } : null,
           });
         }
       } else if (hasPendingSupp) {
@@ -15353,6 +16039,7 @@
         vq.append(row);
       }
     } else if (curSplit?.split) {
+      const pendingGroups = curSplit.groups.filter(x => !(x.done && !x.draft));
       for (const g of curSplit.groups) {
         const gDraftKey = activeOwner ? draftKey(activeOwner, day, student, phase, g.key) : null;
         const gTip = displayListTooltip(g.items, phase, g.lesson);
@@ -15363,6 +16050,8 @@
             tooltip: gTip,
           }));
         } else {
+          const pIdx = pendingGroups.findIndex(x => x.key === g.key);
+          const nextPend = (pIdx >= 0 && pendingGroups[pIdx + 1]) || pendingGroups.find(x => x.key !== g.key) || null;
           await renderReadyRow({
             rowItems: g.items,
             rowLabel: g.tag,
@@ -15373,6 +16062,12 @@
             batchKey: g.key,
             removeGroup: g,
             partialGroup: curSplit.pendingGroups > 1,
+            nextBatch: nextPend ? {
+              label: nextPend.tag,
+              items: nextPend.items.slice(),
+              batchKey: nextPend.key,
+              partialGroup: pendingGroups.length > 2,
+            } : null,
           });
         }
       }
@@ -15383,6 +16078,24 @@
       vq.append(row);
     } else if (items.length || draft) {
       await renderReadyRow();
+    } else if (phase === '课前' || phase === '课后') {
+      const emptyGuide = make('div', 'vq-empty-cta');
+      emptyGuide.append(make('span', 'vq-empty-cta-txt', phase === '课前' ? '暂无课前词单' : '暂无课后词单'));
+      const ctaActs = make('div', 'vq-empty-cta-acts');
+      if (phase === '课前' && recActionBtn) {
+        const quickRec = btnSpan('fb-btn', '✨ 一键推荐', () => recActionBtn.onclick?.());
+        quickRec.title = '一键推荐上节课生词与历史错词';
+        ctaActs.append(quickRec);
+      } else if (phase === '课后' && allActionBtn) {
+        const quickAll = btnSpan('fb-btn', '本节全部', () => allActionBtn.onclick?.());
+        quickAll.title = '一键载入今日已收课堂反馈全部生词';
+        ctaActs.append(quickAll);
+      }
+      const quickPick = btnSpan('fb-btn pri', '+ 选词', () => primaryPickBtn.onclick?.());
+      quickPick.title = '从词库挑选抽背单词';
+      ctaActs.append(quickPick);
+      emptyGuide.append(ctaActs);
+      vq.append(emptyGuide);
     }
   }
   const selectedListCopyText = (student, phase, sourceItems, day) => {
@@ -15896,10 +16609,10 @@
     const subjectTone = name => 'tone-' + (['blue', 'green', 'amber', 'purple', 'teal', 'pink', 'coral', 'gray'][Math.abs([...String(name || '')].reduce((h, c) => h + c.charCodeAt(0), 0)) % 8]);
 
     let mode = 'lesson', pickedView = false, filter = 'all', lessonSubject = '', subject = '', pickerWordLimit = 150;
-    let activeLessonId = null, stageLoadSeq = 0;
+    let activeLessonId = null, stageLoadSeq = 0, mobileFiltersOpen = false;
 
-    // Top chrome (compact 2-row controls)
-    const chrome = make('div', 'vx-picker-chrome');
+    // Top chrome (compact 2-row controls; collapsible secondary filters on mobile <=759px)
+    const chrome = make('div', 'vx-picker-chrome is-mobile-collapsed');
     const bankBar = make('div', 'vx-banks');
     const pickerBar = make('div', 'vx-picker-bar');
     const modes = make('div', 'fb-tabs');
@@ -15914,7 +16627,22 @@
     clearSearchBtn.setAttribute('aria-label', '清空搜索');
     clearSearchBtn.innerHTML = SVG_ICON.close;
     searchWrap.append(searchIco, search, clearSearchBtn);
-    pickerBar.append(modes, searchWrap);
+    const mobileFilterBtn = make('button', 'vx-picker-filter-toggle', '筛选');
+    mobileFilterBtn.type = 'button';
+    mobileFilterBtn.setAttribute('aria-expanded', 'false');
+    mobileFilterBtn.setAttribute('aria-label', '展开或收起筛选条件');
+    const syncMobileFilterBtn = () => {
+      const hasNarrow = Boolean(lessonSubject || subject || filter !== 'all' || (activeGroupSig && activeGroupSig !== '__ALL__' && buildSemanticGroups().length > 1));
+      chrome.classList.toggle('is-mobile-collapsed', !mobileFiltersOpen);
+      mobileFilterBtn.classList.toggle('on', mobileFiltersOpen || hasNarrow);
+      mobileFilterBtn.setAttribute('aria-expanded', mobileFiltersOpen ? 'true' : 'false');
+      mobileFilterBtn.textContent = mobileFiltersOpen ? '收起筛选' : (hasNarrow ? '筛选 · 已选' : '筛选');
+    };
+    mobileFilterBtn.onclick = () => {
+      mobileFiltersOpen = !mobileFiltersOpen;
+      syncMobileFilterBtn();
+    };
+    pickerBar.append(modes, searchWrap, mobileFilterBtn);
 
     const subBar = make('div', 'vx-picker-sub');
     const subLeft = make('div', 'vx-picker-sub-left');
@@ -16460,6 +17188,10 @@
           ctl.card.classList.toggle('is-active', on);
           ctl.card.setAttribute('aria-selected', on ? 'true' : 'false');
         }
+        if (typeof card.scrollIntoView === 'function') {
+          try { card.scrollIntoView({inline: 'center', block: 'nearest', behavior: 'auto'}); }
+          catch { try { card.scrollIntoView(); } catch {} }
+        }
         void loadStageForLesson(l);
       };
       card.onclick = e => {
@@ -16673,6 +17405,7 @@
       const rawQ = search.value.trim(), day = opts?.day || curDay();
       const {activeLearners, activeLib} = activeScope();
       subBar.hidden = pickedView;
+      syncMobileFilterBtn();
       paintQuickPicks();
 
       if (pickedView) {
@@ -16751,6 +17484,15 @@
         const showSubjChip = !lessonSubject && subjGroups.size > 1;
         visibleLessons.forEach(l => rail.append(lessonRailCard(l, {showSubjChip})));
         const activeLesson = visibleLessons.find(l => l.id === activeLessonId) || visibleLessons[0];
+        const activeCardEl = railRegistry.get(activeLesson.id)?.card;
+        if (activeCardEl && typeof activeCardEl.scrollIntoView === 'function') {
+          const scrollAct = () => {
+            try { activeCardEl.scrollIntoView({inline: 'center', block: 'nearest', behavior: 'auto'}); }
+            catch { try { activeCardEl.scrollIntoView(); } catch {} }
+          };
+          if (typeof requestAnimationFrame === 'function') requestAnimationFrame(scrollAct);
+          else scrollAct();
+        }
         void loadStageForLesson(activeLesson);
         return;
       }
@@ -16897,19 +17639,27 @@
     let finishing = false, choosingFinish = false, summaryShown = false;
     let hide = resume?.payload?.hide || localStorage.getItem('wayon-vocab-hide') || 'none';
     const extraQuizLessons = extraCourseLessons(items, phase, resume?.payload?.course_lessons);
-    const extraQuizLabel = extraQuizLessons.length > 1
-      ? formatLessonsTitle(extraQuizLessons)
-      : (extraQuizLessons.length === 1 ? lessonTag(extraQuizLessons[0]) : '');
+    const phaseQuizLessons = extraQuizLessons.length
+      ? extraQuizLessons
+      : ((phase === '课前' || phase === '课后') ? resolveLessons(items, {phase, fallbackLessons: resume?.payload?.course_lessons}) : []);
+    const extraQuizLabel = phaseQuizLessons.length > 1
+      ? formatLessonsTitle(phaseQuizLessons)
+      : (phaseQuizLessons.length === 1 ? lessonTag(phaseQuizLessons[0]) : '');
     const quizModalTitle = extraQuizLabel
       ? (displayStudent(student) + ' · ' + extraQuizLabel + (reQuiz ? ' 错词复抽' : '') + ' · ' + items.length + ' 项')
       : (displayStudent(student) + ' · ' + phase + (reQuiz ? '错词复抽' : '抽背') + ' · ' + items.length + ' 项');
+    let cleanupQuizKeys = () => {};
     const o = overlay(quizModalTitle, {
       onClose: () => {
         if (finishing || choosingFinish) return false;
-        if (summaryShown) { done(); return true; }
-        return !marks.size || confirm('不保存这次抽背结果？');
+        if (summaryShown) { cleanupQuizKeys(); done(); return true; }
+        const okToClose = !marks.size || confirm('不保存这次抽背结果？');
+        if (okToClose) cleanupQuizKeys();
+        return okToClose;
       }
     });
+    const origOverlayClose = o.close;
+    o.close = () => { cleanupQuizKeys(); origOverlayClose(); };
     o.ov.classList.add('vx-quizov');
     const orderedItems = quizLayout.orderedItems;
     const makeQuizCopyBtn = (cls, svgIcon, tip, getText, emptyMsg, unitLabel, fallbackTitle, flashTextFn = null) => {
@@ -17032,7 +17782,20 @@
     const quit = () => o.requestClose();
     o.head.querySelector('.vx-close').onclick = quit;
     const list = make('div', 'vx-list'); list.dataset.hide = hide; o.body.append(list);
-    const painters = [], recount = () => {};
+    const painters = [], rowHandles = [], recount = () => {};
+    let focusIdx = 0, kbdActive = false;
+    const setFocusIdx = (nextIdx, {scroll = true, activate = true} = {}) => {
+      if (!rowHandles.length) return;
+      focusIdx = Math.max(0, Math.min(rowHandles.length - 1, nextIdx));
+      if (activate) kbdActive = true;
+      for (let idx = 0; idx < rowHandles.length; idx++) {
+        rowHandles[idx].row.classList.toggle('is-kbd-focus', kbdActive && idx === focusIdx);
+      }
+      if (scroll && typeof rowHandles[focusIdx].row.scrollIntoView === 'function') {
+        try { rowHandles[focusIdx].row.scrollIntoView({block: 'nearest', behavior: 'auto'}); }
+        catch { try { rowHandles[focusIdx].row.scrollIntoView(); } catch {} }
+      }
+    };
     for (const subjGroup of quizLayout.subjects) {
       if (quizLayout.hasSubjects) {
         const subjHead = make('h3', 'vx-subject-head');
@@ -17053,6 +17816,7 @@
           list.append(secHead);
         }
         sec.entries.forEach(({it, origIdx: i, displayIdx}, idxInSec) => {
+          const rowPos = rowHandles.length;
           const row = make('div', 'vx-q' + (it.wrong ? ' was-wrong' : ''));
           row.dataset.index = String(displayIdx);
           if (idxInSec === 0) {
@@ -17093,10 +17857,10 @@
           speak.dataset.tip = '朗读发音';
           speak.setAttribute('aria-label', '朗读：' + it.word);
           speak.setAttribute('aria-pressed', 'false');
-          speak.onclick = e => { e.stopPropagation(); speakQuizItem(it, speak); };
+          speak.onclick = e => { e.stopPropagation(); setFocusIdx(rowPos, {scroll: false, activate: kbdActive}); speakQuizItem(it, speak); };
           speak.ondblclick = e => { e.stopPropagation(); };
-          const ok = btn('vx-ok', '✓', () => { if (marks.get(i)?.result === 'right') marks.delete(i); else marks.set(i, {result: 'right'}); paintRow(); recount(); }, '答对：' + it.word, '标为答对');
-          const x = btn('vx-x', '✗', () => { if (marks.get(i)?.result === 'wrong') marks.delete(i); else marks.set(i, {result: 'wrong', reasons: [], reason: ''}); paintRow(); recount(); }, '答错：' + it.word, '标为答错');
+          const ok = btn('vx-ok', '✓', () => { setFocusIdx(rowPos, {scroll: false, activate: kbdActive}); if (marks.get(i)?.result === 'right') marks.delete(i); else marks.set(i, {result: 'right'}); paintRow(); recount(); }, '答对：' + it.word, '标为答对');
+          const x = btn('vx-x', '✗', () => { setFocusIdx(rowPos, {scroll: false, activate: kbdActive}); if (marks.get(i)?.result === 'wrong') marks.delete(i); else marks.set(i, {result: 'wrong', reasons: [], reason: ''}); paintRow(); recount(); }, '答错：' + it.word, '标为答错');
           const reasons = make('div', 'vx-why');
           const paintRow = () => {
             const m = marks.get(i);
@@ -17120,7 +17884,8 @@
             }
           };
           painters.push(paintRow);
-          text.onclick = () => row.classList.toggle('peek');
+          rowHandles.push({origIdx: i, displayIdx, it, row, speak, ok, x, paintRow});
+          text.onclick = () => { setFocusIdx(rowPos, {scroll: false, activate: kbdActive}); row.classList.toggle('peek'); };
           const main = make('div', 'vx-main');
           main.append(text, reasons);
           row.append(no, main, speak, ok, x); list.append(row); paintRow();
@@ -17128,7 +17893,8 @@
       }
     }
     paintTools(); recount();
-    const finishClick = async () => {
+    let pendingFinishAutoCopy = false;
+    const finishClick = async (finishOpts = {}) => {
       if (finishing || choosingFinish) return;
       const unmarked = items.length - marks.size;
       if (unmarked > 0) {
@@ -17148,15 +17914,99 @@
           recount();
         }
       }
+      pendingFinishAutoCopy = Boolean(finishOpts?.autoCopy);
       await finish('completed');
     };
+    const onQuizKeyDown = e => {
+      if (!o.ov.isConnected) { cleanupQuizKeys(); return; }
+      if (summaryShown || finishing || choosingFinish || e?.isComposing || e?.keyCode === 229) return;
+      if (document.querySelector?.('dialog[open]')) return;
+      const allOvs = document.querySelectorAll?.('.vx-overlay');
+      if (allOvs && allOvs.length > 0 && allOvs[allOvs.length - 1] !== o.ov) return;
+      const ae = document.activeElement;
+      if (ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName || '') || ae.isContentEditable)) return;
+      const isBtnFocused = Boolean(ae && (/^(BUTTON|A|SUMMARY)$/.test(ae.tagName || '') || ae.getAttribute?.('role') === 'button'));
+      const k = e.key;
+      if ((e.metaKey || e.ctrlKey) && k === 'Enter') {
+        e.preventDefault?.();
+        void finishClick({autoCopy: true});
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (k === 'ArrowDown' || k === 'j' || k === 'J') {
+        e.preventDefault?.();
+        setFocusIdx(kbdActive ? focusIdx + 1 : 0);
+      } else if (k === 'ArrowUp' || k === 'k' || k === 'K') {
+        e.preventDefault?.();
+        setFocusIdx(kbdActive ? focusIdx - 1 : 0);
+      } else if (k === 'ArrowRight' || k === 'Enter') {
+        if (k === 'Enter' && isBtnFocused) return;
+        e.preventDefault?.();
+        const h = rowHandles[focusIdx];
+        if (!h) return;
+        marks.set(h.origIdx, {result: 'right'});
+        h.paintRow();
+        recount();
+        setFocusIdx(Math.min(rowHandles.length - 1, focusIdx + 1));
+      } else if (k === 'ArrowLeft' || k === 'x' || k === 'X') {
+        e.preventDefault?.();
+        const h = rowHandles[focusIdx];
+        if (!h) return;
+        if (marks.get(h.origIdx)?.result === 'wrong') marks.delete(h.origIdx);
+        else marks.set(h.origIdx, {result: 'wrong', reasons: [], reason: ''});
+        h.paintRow();
+        recount();
+        setFocusIdx(focusIdx, {scroll: false});
+      } else if (k === '1' || k === '2' || k === '3' || k === '4') {
+        e.preventDefault?.();
+        const h = rowHandles[focusIdx];
+        const reason = QUIZ_REASON_ORDER[Number(k) - 1];
+        if (!h || !reason) return;
+        let m = marks.get(h.origIdx);
+        if (!m || m.result !== 'wrong') {
+          m = {result: 'wrong', reasons: [reason], reason: rpcSafeQuizReason([reason]) || ''};
+          marks.set(h.origIdx, m);
+        } else {
+          const cur = normQuizReasons(m);
+          const next = cur.includes(reason) ? cur.filter(v => v !== reason) : QUIZ_REASON_ORDER.filter(v => v === reason || cur.includes(v));
+          m.reasons = next;
+          m.reason = rpcSafeQuizReason(next) || '';
+        }
+        h.paintRow();
+        recount();
+        setFocusIdx(focusIdx, {scroll: false});
+      } else if (k === ' ' || k === 'Spacebar') {
+        if (isBtnFocused) return;
+        e.preventDefault?.();
+        const h = rowHandles[focusIdx];
+        if (!h) return;
+        setFocusIdx(focusIdx, {scroll: false});
+        speakQuizItem(h.it, h.speak);
+      } else if (k === 'h' || k === 'H') {
+        e.preventDefault?.();
+        const order = ['none', 'en', 'zh'];
+        hide = order[(order.indexOf(hide) + 1) % order.length];
+        try { localStorage.setItem('wayon-vocab-hide', hide); } catch {}
+        paintTools();
+        list.dataset.hide = hide;
+      }
+    };
+    cleanupQuizKeys = () => {
+      try { document.removeEventListener('keydown', onQuizKeyDown); } catch {}
+    };
+    try { document.addEventListener('keydown', onQuizKeyDown); } catch {}
+    const kbdHint = make('span', 'vx-kbd-hint');
+    kbdHint.innerHTML = '<kbd>↑↓</kbd>切词 <kbd>→</kbd>对 <kbd>←</kbd>/<kbd>X</kbd>错 <kbd>1-4</kbd>错因 <kbd>Space</kbd>朗读 <kbd>H</kbd>遮罩 <kbd>⌘↵</kbd>完成并复制';
     o.foot.append(
+      kbdHint,
       ...(reQuiz || keepDraft ? [] : [iconBtn('vx-draft', SVG_ICON.saveDraft, () => finish('draft'), '暂存', '暂存进度')]),
-      iconBtn('pri vx-finish', SVG_ICON.check, finishClick, '完成并保存', '完成并保存')
+      iconBtn('pri vx-finish', SVG_ICON.check, () => finishClick(), '完成并保存', '完成并保存')
     );
     if (resume) { requestAnimationFrame(() => { o.body.scrollTop = resume.payload.scroll_top || 0; }); flash('已恢复暂存'); }
     async function finish(state) {
       if (finishing) return;
+      const shouldAutoCopy = pendingFinishAutoCopy;
+      pendingFinishAutoCopy = false;
       finishing = true; o.ov.querySelectorAll('button').forEach(b => { b.disabled = true; });
       const now = new Date();
       const day = bjDay(now), savedAt = now.toISOString();
@@ -17202,6 +18052,7 @@
       setTimeout(() => void flushVocabBackups(owner), 0);
       if (state === 'draft') { finishing = false; o.close(); flash('已暂存本机'); done(); return; }
       stopQuizSpeech();
+      cleanupQuizKeys();
       finishing = false; summaryShown = true;
       copyPair.remove(); sep1.remove(); accentToggle.remove(); tools.remove(); sep2.remove(); allRight.remove(); Object.assign(o.head.querySelector('.vx-close'), {disabled: false, onclick: () => o.requestClose()});
       marks.forEach((m, i) => { items[i].wrong = m.result === 'wrong'; });
@@ -17230,6 +18081,84 @@
       if (!reQuiz && !partialGroup) markChecked(student, phase, snapshot);
       list.textContent = ''; o.foot.textContent = '';
       const sum = make('div', 'vx-summary'); sum.append(make('div', 'fb-meta', '✅ ' + right + ' · ❌ ' + wrong.length + ' · 未标 ' + (totalCount - marks.size)), make('pre', '', text));
+      const nextBatch = opts?.nextBatch;
+      if ((nextBatch && Array.isArray(nextBatch.items) && nextBatch.items.length) || wrong.length > 0) {
+        const nextBar = make('div', 'vx-sum-next-bar');
+        const nextActs = make('div', 'vx-sum-next-acts');
+        if (wrong.length > 0) {
+          const poolBtn = btnSpan('fb-btn vx-sum-pill vx-sum-wrong-pool', '加入错词池 (' + wrong.length + ')', async () => {
+            poolBtn.disabled = true;
+            let rollbackWrong = null;
+            try {
+              const targetLists = await getLists(listDay, student);
+              const prevWrong = Array.isArray(targetLists['错词']) ? targetLists['错词'].slice() : [];
+              const nextWrong = prevWrong.slice();
+              const have = new Set(nextWrong.map(x => entryKey(x)));
+              let addedW = 0;
+              for (const wIt of wrong) {
+                const ek = entryKey(wIt);
+                if (!ek || have.has(ek) || nextWrong.length >= MAX_QUIZ_ITEMS) continue;
+                have.add(ek);
+                nextWrong.push({...wIt, wrong: true});
+                addedW++;
+              }
+              if (addedW > 0) {
+                const cacheKey = listDay + '|' + student;
+                let cached = listCache.get(cacheKey);
+                if (!cached) { cached = targetLists; listCache.set(cacheKey, cached); }
+                rollbackWrong = () => {
+                  cached['错词'] = prevWrong;
+                  targetLists['错词'] = prevWrong;
+                };
+                cached['错词'] = nextWrong;
+                saveList(listDay, student, '错词', {items: nextWrong, defer: true});
+                const flushRes = await flushSaveKey(cacheKey + '|错词', {silent: true});
+                if (!flushRes?.ok) {
+                  rollbackWrong();
+                  poolBtn.disabled = false;
+                  flash('写入错词池失败：' + (flushRes?.error?.message || flushRes?.error || '请重试'), true);
+                  return;
+                }
+                rollbackWrong = null;
+                freshWrongLists.add(cacheKey);
+              }
+              poolBtn.textContent = '✓ 已入错词池';
+              flash(addedW > 0 ? ('已将 ' + addedW + ' 个错词加入今日错词池') : '本轮错词已在今日错词池中');
+            } catch (err) {
+              rollbackWrong?.();
+              poolBtn.disabled = false;
+              flash('加入错词池失败：' + (err?.message || err), true);
+            }
+          });
+          const dispWrongBtn = btnSpan('fb-btn vx-sum-pill vx-sum-wrong-dispatch', '派发错词', () => {
+            void openAddToTodayQuizModal(displayStudent(student), student, wrong.map(w => ({...w, wrong: true})), {
+              defaultPhase: '错词',
+              lessonLabel: (extraQuizLabel || phase) + ' 错词',
+            });
+          });
+          nextActs.append(poolBtn, dispWrongBtn);
+          if (isTableImageVocabRows(items)) {
+            const imgBtn = btnSpan('fb-btn vx-sum-pill vx-sum-wrong-img', '复制错词表图', async () => {
+              const ok = await copySatTableImage(wrong, vocabTableImageOpts(displayStudent(student) + ' · ' + (extraQuizLabel || phase) + ' 错词', wrong.length));
+              if (!ok) flash('复制表图失败', true);
+            });
+            nextActs.append(imgBtn);
+          }
+        }
+        if (nextBatch && Array.isArray(nextBatch.items) && nextBatch.items.length) {
+          const nextBtn = btnSpan('fb-btn pri vx-sum-pill vx-sum-next', '▶ 继续抽下一课（' + nextBatch.label + '）', () => {
+            o.close();
+            done();
+            void startQuiz(student, phase, nextBatch.items.slice(), done, {
+              batchKey: nextBatch.batchKey,
+              partialGroup: nextBatch.partialGroup,
+            });
+          });
+          nextActs.append(nextBtn);
+        }
+        nextBar.append(make('span', 'fb-meta', nextBatch?.items?.length ? '同页签还有待抽课次' : '错词跟进'), nextActs);
+        sum.append(nextBar);
+      }
       list.append(sum);
       const status = make('span', 'fb-meta', owner === 'preview' ? '已存本机' : '已存本机 · 正在备份');
       backupListeners.set(snapshotKey, value => { if (!status.isConnected) return false; status.textContent = value; });
@@ -17247,6 +18176,16 @@
       o.foot.append(status, sumCopyBtn);
       if (wrong.length) o.foot.append(iconBtn('vq-retry-wrong', SVG_ICON.retryWrong, () => { o.close(); done(); startQuiz(student, phase, wrong, done, {reQuiz: true}); }, '重抽错词', '重抽错词'));
       o.foot.append(iconBtn('vx-sum-done', SVG_ICON.check, () => { o.close(); done(); }, '完成', '完成并关闭'));
+      if (shouldAutoCopy) {
+        const ok = await copyPlain(text);
+        if (ok) {
+          flash('已完成并复制抽背结果');
+          sumCopyBtn.innerHTML = SVG_ICON.check;
+          sumCopyBtn.dataset.copied = '1';
+          clearTimeout(sumCopyReset);
+          sumCopyReset = setTimeout(() => { if (sumCopyBtn.isConnected) sumCopyBtn.innerHTML = SVG_ICON.copy; delete sumCopyBtn.dataset.copied; }, 1400);
+        }
+      }
     }
   }
   // Tick the existing 课前/课后 check for this student once a quiz is finished.
@@ -17401,6 +18340,20 @@
     }
   }
   let lessonMountsInited = false;
+  function ensureLessonMountsStyles() {
+    ensureLessonMountsInit();
+    try {
+      if (typeof document === 'undefined' || !document.head) return;
+      if (document.getElementById?.('wayon-lesson-mounts-css')) return;
+      if (document.querySelector?.('link[href*="lesson-mounts.css"]')) return;
+      const link = document.createElement('link');
+      link.id = 'wayon-lesson-mounts-css';
+      link.rel = 'stylesheet';
+      link.href = './lesson-mounts.css?v=20270102-01';
+      if (typeof document.head.appendChild === 'function') document.head.appendChild(link);
+      else document.head.append?.(link);
+    } catch {}
+  }
   function ensureLessonMountsInit() {
     if (lessonMountsInited || typeof globalThis.wayonLessonMounts?.init !== 'function') return;
     lessonMountsInited = true;

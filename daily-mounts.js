@@ -4,27 +4,28 @@
 (() => {
   if (globalThis.wayonDailyMounts) return;
 
-  const ASSET_VER = '20261231-03';
+  const ASSET_VER = '20270102-01';
   const DOC_SLUG_PREFIX = 'daily-mounts-v1-';
   const LOCAL_KEY_PREFIX = 'wayon-daily-mounts-v1:';
   const CLOUD_TIMEOUT_MS = 20000;
   const CATALOG_TTL_MS = 45000;
 
-  /* Fluent 2 Duotone Office SVG Icons */
+  /* Fluent 2 Duotone Office SVG Icons (theme-adaptive currentColor + translucent tint) */
   const SVG = {
-    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="#107C41" fill-opacity="0.14" stroke="none"/><path d="M12 5.5v13M5.5 12h13" stroke="#107C41"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="currentColor" fill-opacity="0.14" stroke="none"/><path d="M12 5.5v13M5.5 12h13"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.8" fill="#0F6CBD" fill-opacity="0.12"/><path d="M20 20l-3.5-3.5" stroke="#0F6CBD"/></svg>',
-    play: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#0F6CBD" fill-opacity="0.15" stroke="currentColor" stroke-width="1.65"/><path d="M9.6 7.8l7.2 4.2-7.2 4.2V7.8z" fill="#0F6CBD" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg>',
-    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#107C41" fill-opacity="0.15" stroke="none"/><path d="M19.5 6.5L9.2 16.8l-4.7-4.7"/></svg>',
-    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h12l-1 14H7L6 6z" fill="#C42B1C" fill-opacity="0.14"/><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M10 11v5M14 11v5" stroke="#C42B1C"/></svg>',
-    print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V4h12v5" fill="#0F6CBD" fill-opacity="0.14"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="6" rx="1" fill="#FFFFFF" stroke="#0F6CBD"/></svg>',
-    eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" fill="#0F6CBD" fill-opacity="0.12"/><circle cx="12" cy="12" r="3" fill="#0F6CBD" fill-opacity="0.28" stroke="#0F6CBD"/></svg>',
-    clipboardCheck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" fill="#0F6CBD" fill-opacity="0.1"/><path d="M9 4h6a1 1 0 0 1 1 1v2H8V5a1 1 0 0 1 1-1z" fill="#0F6CBD" fill-opacity="0.24"/><path d="M9 14l2 2 4-4" stroke="#107C41"/></svg>',
-    image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="#2B7CD3" fill-opacity="0.12"/><circle cx="8.5" cy="9.5" r="1.5" fill="#0F6CBD" stroke="none"/><path d="M21 15l-5-5L5 20" stroke="#0F6CBD"/></svg>',
-    external: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="6" width="12" height="12" rx="2" fill="#0F6CBD" fill-opacity="0.1" stroke="none"/><path d="M14 4h6v6" stroke="#0F6CBD"/><path d="M10 14L20 4" stroke="#0F6CBD"/><path d="M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"/></svg>',
-    send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2l-7 20-4-9-9-4 20-7z" fill="#0F6CBD" fill-opacity="0.18"/><path d="M22 2L11 13" stroke="#0F6CBD"/></svg>',
-    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6z" fill="#0F6CBD" fill-opacity="0.18"/><path d="M12 14v8" stroke="#0F6CBD"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.8" fill="currentColor" fill-opacity="0.12"/><path d="M20 20l-3.5-3.5"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.65"/><path d="M9.6 7.8l7.2 4.2-7.2 4.2V7.8z" fill="currentColor" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.15" stroke="none"/><path d="M19.5 6.5L9.2 16.8l-4.7-4.7"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h12l-1 14H7L6 6z" fill="currentColor" fill-opacity="0.14"/><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M10 11v5M14 11v5"/></svg>',
+    print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V4h12v5" fill="currentColor" fill-opacity="0.14"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="6" rx="1" fill="currentColor" fill-opacity="0.18"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" fill="currentColor" fill-opacity="0.12"/><circle cx="12" cy="12" r="3" fill="currentColor" fill-opacity="0.24"/></svg>',
+    clipboardCheck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" fill="currentColor" fill-opacity="0.1"/><path d="M9 4h6a1 1 0 0 1 1 1v2H8V5a1 1 0 0 1 1-1z" fill="currentColor" fill-opacity="0.22"/><path d="M9 14l2 2 4-4"/></svg>',
+    image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="currentColor" fill-opacity="0.12"/><circle cx="8.5" cy="9.5" r="1.5" fill="currentColor" stroke="none"/><path d="M21 15l-5-5L5 20"/></svg>',
+    external: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="6" width="12" height="12" rx="2" fill="currentColor" fill-opacity="0.1" stroke="none"/><path d="M14 4h6v6"/><path d="M10 14L20 4"/><path d="M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"/></svg>',
+    send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2l-7 20-4-9-9-4 20-7z" fill="currentColor" fill-opacity="0.16"/><path d="M22 2L11 13"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6z" fill="currentColor" fill-opacity="0.16"/><path d="M12 14v8"/></svg>',
+    chevronDown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
   };
 
   const SOURCE_TABS = [
@@ -338,12 +339,186 @@
     };
   }
 
+  function clipText(raw, maxLen = 88) {
+    const s = String(raw || '').replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    return s.length > maxLen ? `${s.slice(0, maxLen - 1)}…` : s;
+  }
+
+  function buildPreviewSummary(sourceKind, rawItem, opts = {}) {
+    const lines = [];
+    let totalCount = 0;
+    let metaNote = '';
+    if (!rawItem || typeof rawItem !== 'object') {
+      return { lines: [{ lead: '·', text: '暂无可预览摘要' }], totalCount: 0, metaNote: '' };
+    }
+
+    if (sourceKind === 'supplement') {
+      const payload = rawItem.payload && typeof rawItem.payload === 'object' ? rawItem.payload : {};
+      if (Array.isArray(payload.questions) && payload.questions.length) {
+        totalCount = payload.questions.length;
+        for (let i = 0; i < Math.min(5, payload.questions.length); i++) {
+          const q = payload.questions[i] || {};
+          const head = [q.word || '', q.pos ? `(${q.pos})` : '', q.zh || ''].filter(Boolean).join(' ');
+          const stem = clipText(q.stem || q.prompt || '', head ? 54 : 88);
+          const text = head && stem ? `${head} · ${stem}` : (head || stem || `第 ${q.num || i + 1} 题`);
+          lines.push({ lead: `#${q.num || i + 1}`, text });
+        }
+      } else if (Array.isArray(payload.sections) || Array.isArray(payload.items)) {
+        const flat = [];
+        if (Array.isArray(payload.sections)) {
+          for (const sec of payload.sections) {
+            for (const it of (Array.isArray(sec?.items) ? sec.items : [])) flat.push(it);
+          }
+        } else {
+          flat.push(...payload.items);
+        }
+        totalCount = flat.length;
+        for (let i = 0; i < Math.min(5, flat.length); i++) {
+          const it = flat[i] || {};
+          const en = String(it.en || it.word || '').trim();
+          const pos = String(it.pos || '').trim();
+          const zh = String(it.zh || it.meaning || '').trim();
+          const text = [en, pos, zh ? `— ${zh}` : ''].filter(Boolean).join(' ');
+          if (text) lines.push({ lead: `${i + 1}.`, text: clipText(text, 92) });
+        }
+      } else if (Array.isArray(payload.blocks) && payload.blocks.length) {
+        const flat = [];
+        for (const blk of payload.blocks) {
+          for (const ln of (Array.isArray(blk?.lines) ? blk.lines : [])) flat.push(ln);
+        }
+        totalCount = flat.length;
+        for (let i = 0; i < Math.min(5, flat.length); i++) {
+          const ln = flat[i] || {};
+          const rawTxt = typeof ln === 'string' ? ln : (ln.text || ln.raw || '');
+          const clean = String(rawTxt).replace(/\[\[([^\]]+)\]\]/g, '[$1]');
+          const prefix = ln.label ? `【${ln.label}】` : '';
+          lines.push({ lead: `${i + 1}.`, text: clipText(`${prefix}${clean}`, 92) });
+        }
+      }
+      if (!lines.length) {
+        const flags = [];
+        if (rawItem.student_file_path) flags.push('含学生卷 PDF');
+        if (rawItem.answer_file_path) flags.push('含答案 PDF');
+        if (rawItem.docx_file_path) flags.push('含 Word 原稿');
+        if (rawItem.subtitle) lines.push({ lead: '说明', text: clipText(rawItem.subtitle, 92) });
+        if (flags.length) lines.push({ lead: '附件', text: flags.join(' · ') });
+        if (!lines.length) lines.push({ lead: '资料', text: [rawItem.series || rawItem.category, rawItem.item_count ? `${rawItem.item_count} 项` : 'PDF 补充资料'].filter(Boolean).join(' · ') });
+      }
+    } else if (sourceKind === 'lesson_mount') {
+      const items = Array.isArray(rawItem.items) ? rawItem.items : [];
+      totalCount = items.length;
+      const isQ = rawItem.mount_type === 'sentence_build' || rawItem.mount_type === 'reading_cloze';
+      for (let i = 0; i < Math.min(5, items.length); i++) {
+        const it = items[i];
+        let text = '';
+        if (typeof it === 'string') {
+          text = clipText(it, 92);
+        } else if (it && typeof it === 'object') {
+          const prompt = clipText(it.prompt || '', 54);
+          const full = clipText(it.full_sentence || '', 54);
+          const zh = clipText(it.zh_hint || it.zh || '', 36);
+          if (prompt && full) text = `${prompt} → ${full}`;
+          else if (prompt && zh) text = `${prompt}（${zh}）`;
+          else text = clipText(it.prompt || it.full_sentence || it.text || it.sentence || it.content || (Array.isArray(it.answer_tokens) ? it.answer_tokens.join(' / ') : ''), 92);
+        }
+        if (text) lines.push({ lead: isQ ? `Q${i + 1}` : `${i + 1}.`, text });
+      }
+      metaNote = [rawItem.lesson_code, rawItem.learner, rawItem.lesson_date].filter(Boolean).join(' · ');
+      if (!lines.length) lines.push({ lead: '题面', text: metaNote || '点击开始抽背后查看详情' });
+    } else if (sourceKind === 'ielts_speaking') {
+      if (rawItem.part === 'part1' && Array.isArray(rawItem.questions) && rawItem.questions.length) {
+        totalCount = rawItem.questions.length;
+        for (let i = 0; i < Math.min(5, rawItem.questions.length); i++) {
+          const q = rawItem.questions[i];
+          const txt = typeof q === 'string' ? q : (q?.q || q?.question || q?.en || q?.text || '');
+          if (txt) lines.push({ lead: `Q${i + 1}`, text: clipText(txt, 92) });
+        }
+      } else {
+        const cc = rawItem.cue_card && typeof rawItem.cue_card === 'object' ? rawItem.cue_card : null;
+        if (cc?.prompt) lines.push({ lead: 'P2', text: clipText(cc.prompt, 92) });
+        const bullets = Array.isArray(cc?.bullets) ? cc.bullets : [];
+        for (const b of bullets.slice(0, 2)) {
+          if (lines.length < 5 && b) lines.push({ lead: '•', text: clipText(b, 84) });
+        }
+        const p3 = Array.isArray(rawItem.part3_questions) ? rawItem.part3_questions : [];
+        totalCount = (cc?.prompt ? 1 : 0) + p3.length;
+        for (let i = 0; i < p3.length && lines.length < 5; i++) {
+          const q = p3[i];
+          const txt = typeof q === 'string' ? q : (q?.q || q?.question || q?.en || q?.text || '');
+          if (txt) lines.push({ lead: `P3`, text: clipText(txt, 90) });
+        }
+      }
+      if (!lines.length) {
+        const fallback = [rawItem.title_en, rawItem.title_zh].filter(Boolean).join(' · ');
+        lines.push({ lead: rawItem.part === 'part1' ? 'P1' : 'P2', text: clipText(fallback || rawItem.slug || '口语话题', 92) });
+        metaNote = [rawItem.season, rawItem.category].filter(Boolean).join(' · ');
+      }
+    } else if (sourceKind === 'ielts_reading') {
+      const passages = Array.isArray(rawItem.passages) ? rawItem.passages : [];
+      const pNum = Number.isFinite(Number(opts.passageNum)) && Number(opts.passageNum) >= 1 ? Number(opts.passageNum) : null;
+      if (pNum) {
+        const pObj = passages.find((p, idx) => Number(p?.passage_num || p?.num || idx + 1) === pNum) || passages[pNum - 1];
+        if (pObj?.title) lines.push({ lead: `P${pNum}`, text: clipText(pObj.title, 92) });
+        const groups = Array.isArray(pObj?.question_groups) ? pObj.question_groups : [];
+        totalCount = groups.length;
+        for (let i = 0; i < groups.length && lines.length < 5; i++) {
+          const g = groups[i] || {};
+          const nums = Array.isArray(g.questions) && g.questions.length
+            ? `Q${g.questions[0]?.num || ''}${g.questions.length > 1 ? '-' + (g.questions[g.questions.length - 1]?.num || '') : ''}`
+            : `G${i + 1}`;
+          const desc = clipText(g.type || g.heading || g.instruction || '', 72);
+          lines.push({ lead: nums, text: desc || '题组' });
+        }
+        if (lines.length < 2 && Array.isArray(pObj?.paragraphs) && pObj.paragraphs[0]) {
+          const firstP = typeof pObj.paragraphs[0] === 'string' ? pObj.paragraphs[0] : (pObj.paragraphs[0]?.text || '');
+          if (firstP) lines.push({ lead: '首段', text: clipText(firstP, 96) });
+        }
+      } else {
+        totalCount = passages.length;
+        for (let i = 0; i < Math.min(5, passages.length); i++) {
+          const p = passages[i] || {};
+          const num = Number(p.passage_num || p.num || i + 1);
+          const qCnt = Array.isArray(p.question_groups)
+            ? p.question_groups.reduce((acc, g) => acc + (Array.isArray(g?.questions) ? g.questions.length : 0), 0)
+            : 0;
+          const desc = [p.title || `Passage ${num}`, qCnt ? `${qCnt} 题` : ''].filter(Boolean).join(' · ');
+          lines.push({ lead: `P${num}`, text: clipText(desc, 92) });
+        }
+      }
+      if (!lines.length) lines.push({ lead: '题库', text: clipText(rawItem.title || rawItem.test_code || '雅思阅读套题', 92) });
+    } else if (sourceKind === 'passage') {
+      metaNote = [rawItem.titleZh, rawItem.source].filter(Boolean).join(' · ');
+      const vocab = Array.isArray(rawItem.vocab) ? rawItem.vocab : [];
+      if (vocab.length) {
+        totalCount = vocab.length;
+        for (let i = 0; i < Math.min(5, vocab.length); i++) {
+          const v = vocab[i] || {};
+          const text = [v.word || v.en || '', v.pos || '', (v.meaning || v.zh) ? `— ${v.meaning || v.zh}` : ''].filter(Boolean).join(' ');
+          if (text) lines.push({ lead: `${i + 1}.`, text: clipText(text, 90) });
+        }
+      } else if (Array.isArray(rawItem.paragraphs) && rawItem.paragraphs.length) {
+        totalCount = rawItem.paragraphs.length;
+        for (let i = 0; i < Math.min(5, rawItem.paragraphs.length); i++) {
+          const p = typeof rawItem.paragraphs[i] === 'string' ? rawItem.paragraphs[i] : (rawItem.paragraphs[i]?.text || '');
+          if (p) lines.push({ lead: `P${i + 1}`, text: clipText(p, 96) });
+        }
+      } else {
+        lines.push({ lead: '美文', text: clipText([rawItem.title, rawItem.category, rawItem.wordCount ? `${rawItem.wordCount} 词` : ''].filter(Boolean).join(' · '), 92) });
+      }
+    }
+
+    return { lines, totalCount, metaNote };
+  }
+
   // ==================== Store & Cloud Sync Layer ====================
 
   const dayCache = new Map();       // day -> { doc, docId, loadedAt }
   const dayInflight = new Map();    // day -> Promise
   const previewStore = new Map();   // day -> parsed doc (preview/test mode)
   const changeListeners = new Set();
+  let recentDaysLoadedAt = 0;
+  let recentDaysOwner = '';
   const catalogCache = {
     supplements: { list: null, at: 0 },
     speaking: { list: null, at: 0 },
@@ -527,6 +702,97 @@
     return null;
   }
 
+  function collectRecentStudentMounts(student, excludeDay = '') {
+    const out = new Map(); // itemKey -> { lastDay, count, status, resultText }
+    const cleanStu = String(student || '').trim();
+    if (!cleanStu) return out;
+    const skipDay = excludeDay ? normDay(excludeDay) : '';
+    const docsByDay = new Map();
+
+    // 1. Persisted local cache (covers days loaded in recent sessions)
+    try {
+      if (typeof localStorage !== 'undefined' && typeof localStorage.length === 'number' && typeof localStorage.key === 'function') {
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (!key || !key.startsWith(LOCAL_KEY_PREFIX)) continue;
+          const m = key.match(/:(\d{4}-\d{2}-\d{2})$/);
+          if (!m) continue;
+          const d = m[1];
+          if (d === skipDay || docsByDay.has(d)) continue;
+          const raw = localStorage.getItem(key);
+          if (raw) docsByDay.set(d, parseDayDoc(raw, d));
+        }
+      }
+    } catch {}
+
+    // 2. Preview store
+    for (const [d, doc] of previewStore.entries()) {
+      if (d && d !== skipDay && doc) docsByDay.set(d, doc);
+    }
+
+    // 3. In-memory freshest day cache
+    for (const [d, entry] of dayCache.entries()) {
+      if (d && d !== skipDay && entry?.doc) docsByDay.set(d, entry.doc);
+    }
+
+    for (const [d, doc] of docsByDay.entries()) {
+      const items = readStudentBucket(doc, cleanStu);
+      for (const it of items) {
+        const k = itemKey(it);
+        if (!k) continue;
+        const prev = out.get(k);
+        if (!prev) {
+          out.set(k, { lastDay: d, count: 1, status: it.status || 'pending', resultText: it.result_text || '' });
+        } else {
+          prev.count += 1;
+          if (d > prev.lastDay) {
+            prev.lastDay = d;
+            prev.status = it.status || 'pending';
+            prev.resultText = it.result_text || '';
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  async function loadRecentDays(opts = {}, baseDay = todayIso()) {
+    if (resolveMode(opts) !== 'cloud') return;
+    const c = resolveClient(opts);
+    const ownerId = await resolveOwnerId(opts);
+    if (!c || !ownerId) return;
+    if (recentDaysOwner === ownerId && (Date.now() - recentDaysLoadedAt < CATALOG_TTL_MS)) return;
+    try {
+      const sinceDay = addDaysIso(baseDay, -30);
+      const q = c.from('wayon_reference_docs')
+        .select('id,slug,body_md,updated_at')
+        .eq('owner_id', ownerId);
+      if (typeof q?.like !== 'function' || typeof q?.gte !== 'function') return;
+      const res = await withTimeout(
+        q.like('slug', `${DOC_SLUG_PREFIX}%`)
+          .gte('slug', `${DOC_SLUG_PREFIX}${sinceDay}`)
+          .order('slug', { ascending: false })
+          .limit(31),
+        CLOUD_TIMEOUT_MS,
+        '读取近期挂载记录超时'
+      );
+      if (res?.error || !Array.isArray(res?.data)) return;
+      const now = Date.now();
+      for (const row of res.data) {
+        const slug = String(row?.slug || '');
+        if (!slug.startsWith(DOC_SLUG_PREFIX)) continue;
+        const d = slug.slice(DOC_SLUG_PREFIX.length);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
+        if (dayCache.has(d)) continue;
+        const doc = parseDayDoc(row.body_md, d);
+        dayCache.set(d, { doc, docId: row.id || null, loadedAt: now });
+        writeLocalDay(ownerId, d, doc);
+      }
+      recentDaysOwner = ownerId;
+      recentDaysLoadedAt = now;
+    } catch {}
+  }
+
   async function addMountsForStudent(day, student, draftItems, opts = {}) {
     const cleanDay = normDay(day);
     const cleanStu = String(student || '').trim();
@@ -666,7 +932,7 @@
     if (!c) return catalogCache.speaking.list || [];
     const res = await withTimeout(
       c.from('wayon_ielts_speaking_topics')
-        .select('slug,part,season,category,title_en,title_zh,sort_order')
+        .select('slug,part,season,category,title_en,title_zh,sort_order,questions,cue_card,part3_questions')
         .order('part', { ascending: true })
         .order('sort_order', { ascending: true })
         .order('slug', { ascending: true }),
@@ -863,7 +1129,9 @@
     let autoInitialized = false;
 
     const pickedMap = new Map(); // itemKey -> draft
+    const expandedPreviewKeys = new Set(); // itemKey
     let existingKeys = new Set();
+    let recentMountMap = collectRecentStudentMounts(student, targetDay);
 
     const dataState = {
       supplement: { loading: false, loaded: false, items: [], error: '' },
@@ -1014,6 +1282,7 @@
       } catch {
         existingKeys = new Set();
       }
+      recentMountMap = collectRecentStudentMounts(student, targetDay);
     }
 
     function countPickedForTab(tabKey) {
@@ -1115,7 +1384,13 @@
       if (activeTab === 'supplement') {
         drafts = raw
           .filter((s) => (suppCat === '全部' || s.category === suppCat) && (suppSeries === '全部' || s.series === suppSeries))
-          .map((s) => ({ draft: buildDraftFromSupplement(s), tag: s.series || s.category || '补充', extraBadge: s.payload?.quiz_mode === 'choice' ? '选择题' : '' }));
+          .map((s) => ({
+            draft: buildDraftFromSupplement(s),
+            rawItem: s,
+            passageNum: null,
+            tag: s.series || s.category || '补充',
+            extraBadge: s.payload?.quiz_mode === 'choice' ? '选择题' : '',
+          }));
       } else if (activeTab === 'lesson_mount') {
         drafts = raw
           .filter((m) => {
@@ -1125,29 +1400,55 @@
           })
           .map((m) => ({
             draft: buildDraftFromLessonMount(m),
+            rawItem: m,
+            passageNum: null,
             tag: LESSON_MOUNT_TYPE_LABEL[m.mount_type] || '随课',
             extraBadge: m.status === 'passed' ? '已通过' : (m.status === 'needs_review' ? '需复盘' : '待抽背'),
           }));
       } else if (activeTab === 'ielts_speaking') {
         drafts = raw
           .filter((t) => spPart === '全部' || t.part === spPart)
-          .map((t) => ({ draft: buildDraftFromSpeakingTopic(t), tag: t.part === 'part1' ? 'Part 1' : 'Part 2&3', extraBadge: t.season || '' }));
+          .map((t) => ({
+            draft: buildDraftFromSpeakingTopic(t),
+            rawItem: t,
+            passageNum: null,
+            tag: t.part === 'part1' ? 'Part 1' : 'Part 2&3',
+            extraBadge: t.season || '',
+          }));
       } else if (activeTab === 'ielts_reading') {
         const filteredTests = raw.filter((t) => rdBook === '全部' || t.book === rdBook);
         for (const t of filteredTests) {
           if (rdGranularity === 'passage' && Array.isArray(t.passages) && t.passages.length) {
             for (let i = 0; i < t.passages.length; i++) {
-              const pNum = Number(t.passages[i]?.num || i + 1);
-              drafts.push({ draft: buildDraftFromReadingTest(t, pNum), tag: t.test_code, extraBadge: `P${pNum}` });
+              const pNum = Number(t.passages[i]?.passage_num || t.passages[i]?.num || i + 1);
+              drafts.push({
+                draft: buildDraftFromReadingTest(t, pNum),
+                rawItem: t,
+                passageNum: pNum,
+                tag: t.test_code,
+                extraBadge: `P${pNum}`,
+              });
             }
           } else {
-            drafts.push({ draft: buildDraftFromReadingTest(t, null), tag: t.book ? `C${t.book}` : '题库', extraBadge: '' });
+            drafts.push({
+              draft: buildDraftFromReadingTest(t, null),
+              rawItem: t,
+              passageNum: null,
+              tag: t.book ? `C${t.book}` : '题库',
+              extraBadge: '',
+            });
           }
         }
       } else if (activeTab === 'passage') {
         drafts = raw
           .filter((p) => mrCat === '全部' || p.category === mrCat)
-          .map((p) => ({ draft: buildDraftFromPassage(p), tag: p.category || '美文', extraBadge: mrMode }));
+          .map((p) => ({
+            draft: buildDraftFromPassage(p),
+            rawItem: p,
+            passageNum: null,
+            tag: p.category || '美文',
+            extraBadge: mrMode,
+          }));
       }
 
       if (q) {
@@ -1157,6 +1458,29 @@
         });
       }
       return drafts.filter((x) => x.draft);
+    }
+
+    function buildPreviewPanel(draft, rawItem, passageNum) {
+      const summary = buildPreviewSummary(draft.source_kind, rawItem, { passageNum });
+      const panel = make('div', 'dm-pick-preview');
+      panel.onclick = (e) => { e?.stopPropagation?.(); };
+      const ul = make('ul', 'dm-preview-list');
+      for (const ln of summary.lines) {
+        const li = make('li', 'dm-preview-item');
+        if (ln.lead) li.appendChild(make('span', 'dm-preview-lead', ln.lead));
+        li.appendChild(make('span', 'dm-preview-txt', ln.text));
+        ul.appendChild(li);
+      }
+      panel.appendChild(ul);
+      const footNotes = [];
+      if (summary.totalCount > summary.lines.length) {
+        footNotes.push(`共 ${summary.totalCount} 条，展示前 ${summary.lines.length} 条`);
+      }
+      if (summary.metaNote) footNotes.push(summary.metaNote);
+      if (footNotes.length) {
+        panel.appendChild(make('div', 'dm-preview-more', footNotes.join(' · ')));
+      }
+      return panel;
     }
 
     function renderBody() {
@@ -1181,12 +1505,15 @@
 
       const limit = Math.min(rows.length, 150);
       for (let i = 0; i < limit; i++) {
-        const { draft, tag, extraBadge } = rows[i];
+        const { draft, rawItem, passageNum, tag, extraBadge } = rows[i];
         const k = itemKey(draft);
         const alreadyMounted = draft.source_kind !== 'passage' && existingKeys.has(k);
+        const recentInfo = (!alreadyMounted && draft.source_kind !== 'passage') ? recentMountMap.get(k) : null;
         const isPicked = pickedMap.has(k);
+        const isPreviewOpen = expandedPreviewKeys.has(k);
 
         const row = make('div', `dm-pick-row${isPicked ? ' is-picked' : ''}${alreadyMounted ? ' is-mounted' : ''}`);
+        const rowTop = make('div', 'dm-pick-row-top');
         const chk = make('input', 'dm-pick-chk');
         chk.type = 'checkbox';
         chk.checked = alreadyMounted || isPicked;
@@ -1204,7 +1531,47 @@
         const right = make('div', 'dm-pick-right');
         if (alreadyMounted) {
           right.appendChild(make('span', 'dm-status is-done', '当日已挂'));
+        } else if (recentInfo) {
+          const badge = make('span', 'dm-recent-badge', `已挂 ${shortMd(recentInfo.lastDay)}`);
+          const statusNote = recentInfo.status === 'done'
+            ? (recentInfo.resultText ? `已完成 · ${recentInfo.resultText}` : '已完成')
+            : (recentInfo.status === 'needs_review' ? '需复盘' : '待查');
+          const tip = `近期已给 ${student} 挂载（${recentInfo.lastDay} · ${statusNote}${recentInfo.count > 1 ? ` · 共 ${recentInfo.count} 次` : ''}）`;
+          badge.title = tip;
+          badge.dataset.tip = tip;
+          right.appendChild(badge);
         }
+
+        let previewPanel = null;
+        const previewBtn = make('button', 'dm-preview-btn');
+        previewBtn.type = 'button';
+        previewBtn.setAttribute('aria-expanded', isPreviewOpen ? 'true' : 'false');
+        previewBtn.setAttribute('aria-label', `预览「${draft.title}」内容摘要`);
+        const previewLbl = make('span', '', isPreviewOpen ? '收起' : '预览');
+        previewBtn.appendChild(previewLbl);
+        previewBtn.insertAdjacentHTML('beforeend', SVG.chevronDown);
+        previewBtn.onclick = (e) => {
+          e?.preventDefault?.();
+          e?.stopPropagation?.();
+          if (expandedPreviewKeys.has(k)) {
+            expandedPreviewKeys.delete(k);
+            previewBtn.setAttribute('aria-expanded', 'false');
+            previewLbl.textContent = '预览';
+            if (previewPanel) {
+              previewPanel.remove();
+              previewPanel = null;
+            }
+          } else {
+            expandedPreviewKeys.add(k);
+            previewBtn.setAttribute('aria-expanded', 'true');
+            previewLbl.textContent = '收起';
+            if (!previewPanel) {
+              previewPanel = buildPreviewPanel(draft, rawItem, passageNum);
+              row.appendChild(previewPanel);
+            }
+          }
+        };
+        right.appendChild(previewBtn);
 
         const toggle = () => {
           if (alreadyMounted) return;
@@ -1216,11 +1583,18 @@
         };
         chk.onchange = toggle;
         row.onclick = (e) => {
-          if (e?.target === chk) return;
+          const t = e?.target;
+          if (t === chk || t === previewBtn) return;
+          if (typeof t?.closest === 'function' && t.closest('.dm-preview-btn, .dm-pick-preview')) return;
           toggle();
         };
 
-        row.append(chk, main, right);
+        rowTop.append(chk, main, right);
+        row.appendChild(rowTop);
+        if (isPreviewOpen) {
+          previewPanel = buildPreviewPanel(draft, rawItem, passageNum);
+          row.appendChild(previewPanel);
+        }
         body.appendChild(row);
       }
       if (rows.length > limit) {
@@ -1263,13 +1637,15 @@
       }
     }
 
-    // Smart initial tab + exclusive series auto-select
+    // Smart initial tab + exclusive series auto-select + recent mount history hydration
     (async () => {
       await Promise.all([
         refreshExistingKeys(),
+        loadRecentDays(opts, targetDay),
         ensureTabLoaded('supplement'),
         ensureTabLoaded('lesson_mount'),
       ]);
+      recentMountMap = collectRecentStudentMounts(student, targetDay);
       if (!autoInitialized) {
         autoInitialized = true;
         const supps = dataState.supplement.items || [];
@@ -1800,6 +2176,8 @@
   function setPreviewData({ dayDocs = {}, catalog = null } = {}) {
     previewStore.clear();
     dayCache.clear();
+    recentDaysLoadedAt = 0;
+    recentDaysOwner = '';
     for (const [d, doc] of Object.entries(dayDocs)) {
       const cleanDay = normDay(d);
       const parsed = parseDayDoc(doc, cleanDay);
@@ -1815,6 +2193,8 @@
     dayInflight.clear();
     previewStore.clear();
     previewCatalog = null;
+    recentDaysLoadedAt = 0;
+    recentDaysOwner = '';
     catalogCache.supplements = { list: null, at: 0 };
     catalogCache.speaking = { list: null, at: 0 };
     catalogCache.reading = { list: null, at: 0 };
@@ -1841,10 +2221,12 @@
     buildDraftFromSpeakingTopic,
     buildDraftFromReadingTest,
     buildDraftFromPassage,
+    buildPreviewSummary,
     // Store operations
     loadDay,
     getStudentMounts,
     getCachedStudentMounts,
+    collectRecentStudentMounts,
     addMountsForStudent,
     removeMountItem,
     updateMountStatus,
