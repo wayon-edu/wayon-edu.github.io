@@ -4410,8 +4410,9 @@
     body.wayon-workbench .ux-plan-quiz .vq-ready:not(.vq-done){
       display:flex!important;
       align-items:center!important;
+      justify-content:flex-end!important;
       flex-wrap:wrap!important;
-      gap:6px!important;
+      gap:4px!important;
       width:100%!important;
       margin:2px 0 0!important;
       padding:10px 8px 10px 12px!important;
@@ -4430,13 +4431,19 @@
       letter-spacing:-.01em;
       color:var(--fg);
       flex:0 1 auto;
-      min-width:0;
+      min-width:48px;
+      max-width:calc(100% - 176px);
       overflow:hidden;
       text-overflow:ellipsis;
       white-space:nowrap;
     }
+    body.wayon-workbench .ux-plan-quiz .vq-ready:not(.vq-done):has(>button:nth-of-type(5))>.vq-label{
+      max-width:calc(100% - 208px);
+    }
     body.wayon-workbench .ux-plan-quiz .vq-ready:not(.vq-done)>.vq-n{
       flex:none;
+      margin-right:auto;
+      padding-left:2px;
       font-size:12px;
       font-weight:500;
       font-variant-numeric:tabular-nums;
@@ -4449,10 +4456,10 @@
       color:var(--muted);
     }
     body.wayon-workbench .ux-plan-quiz .vq-ready:not(.vq-done)>button.fb-icon-btn:not(.vq-start){
-      width:30px!important;
-      min-width:30px!important;
-      height:30px!important;
-      min-height:30px!important;
+      width:28px!important;
+      min-width:28px!important;
+      height:28px!important;
+      min-height:28px!important;
       margin:0!important;
       padding:0!important;
       border:0!important;
@@ -7136,10 +7143,22 @@
       height:1px!important;
       pointer-events:none!important;
     }
-    /* Group '+' (#study-slot / .ux-quiz-add) directly alongside right-hand action tools (🎯 ⓘ ☰ ↻) */
+    /* Anchor shared utility block [ ⓘ ☰ ↻ 🔍 ] permanently at far right (order -2, -1); place view-specific [ 今天 1/2 ▾, +, 🎯 ] immediately to its left (order -4, -3) so [ ⓘ ☰ ↻ 🔍 ] never shifts 0px across 安排 / 完成 / 待催 */
+    body.wayon-workbench .main-content>.ux-topbar-panel .date-section{
+      order:-4!important;
+      flex:0 0 auto!important;
+      margin:0!important;
+      padding-left:0!important;
+      border-left:0!important;
+      display:inline-flex!important;
+      align-items:center!important;
+    }
+    body.wayon-workbench .main-content>.ux-topbar-panel .date-section[hidden]{
+      display:none!important;
+    }
     body.wayon-workbench .main-content>.ux-topbar-panel #study-slot,
     body.wayon-workbench[data-mode=quiz] .main-content>.ux-topbar-panel .ux-quiz-add:not([hidden]){
-      order:-4!important;
+      order:-3!important;
       flex:0 0 auto!important;
       margin:0!important;
       display:inline-flex!important;
@@ -7152,7 +7171,7 @@
       display:none!important;
     }
     body.wayon-workbench .main-content>.ux-topbar-panel #workflow-tools{
-      order:-3!important;
+      order:-2!important;
       flex:0 0 auto!important;
       margin:0!important;
       padding-left:0!important;
@@ -7164,17 +7183,29 @@
     body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel #workflow-tools:not(:has(>#schedule-refresh:not([hidden]))):not(:has(>#workflow-checks[open])){
       display:none!important;
     }
-    body.wayon-workbench .main-content>.ux-topbar-panel .date-section{
-      order:-2!important;
-      flex:0 0 auto!important;
-      margin:0!important;
-      padding-left:10px!important;
-      border-left:1px solid var(--word-divider)!important;
-      display:inline-flex!important;
-      align-items:center!important;
-    }
-    body.wayon-workbench .main-content>.ux-topbar-panel .date-section[hidden]{
-      display:none!important;
+    @media(min-width:860px){
+      body.wayon-workbench:is([data-mode="plan"],[data-mode="done"]) .main-content>.ux-topbar-panel #workflow-checks{
+        position:static!important;
+        margin-left:8px!important;
+      }
+      body.wayon-workbench:is([data-mode="plan"],[data-mode="done"]) .main-content>.ux-topbar-panel #workflow-checks>summary.workflow-icon{
+        position:relative!important;
+      }
+      body.wayon-workbench:is([data-mode="plan"],[data-mode="done"]) .main-content>.ux-topbar-panel #workflow-checks>summary.workflow-icon::before{
+        content:''!important;
+        position:absolute!important;
+        left:-7px!important;
+        top:8px!important;
+        bottom:8px!important;
+        width:1px!important;
+        background:var(--word-divider)!important;
+        pointer-events:none!important;
+      }
+      body.wayon-workbench[data-mode="notice"] .main-content>.ux-topbar-panel .date-section:not([hidden]){
+        padding-right:10px!important;
+        margin-right:2px!important;
+        border-right:1px solid var(--word-divider)!important;
+      }
     }
     body.wayon-workbench .main-content>.ux-topbar-panel>#ux-cmdk-btn{
       order:-1!important;

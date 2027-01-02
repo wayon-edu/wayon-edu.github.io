@@ -4,7 +4,7 @@
 (() => {
   if (globalThis.wayonLessonMounts) return;
 
-  const ASSET_VER = '20270102-02';
+  const ASSET_VER = '20270102-03';
   const DEFAULT_PUBLIC_BASE = 'https://wayon-edu.github.io';
   const CLOUD_TIMEOUT_MS = 20000;
   const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';

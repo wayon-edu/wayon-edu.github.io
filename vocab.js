@@ -18610,7 +18610,7 @@
       const link = document.createElement('link');
       link.id = 'wayon-lesson-mounts-css';
       link.rel = 'stylesheet';
-      link.href = './lesson-mounts.css?v=20270102-02';
+      link.href = './lesson-mounts.css?v=20270102-03';
       if (typeof document.head.appendChild === 'function') document.head.appendChild(link);
       else document.head.append?.(link);
     } catch {}
