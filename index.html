@@ -3,6 +3,7 @@
 <meta charset="utf-8"><link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png"><link rel="apple-touch-icon" href="./favicon-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<script>(function(){try{var s=localStorage.getItem('wayon-skin');if(/^(spatial|retro-cobalt|retro-zine|retro-mono|editorial|neobrutalist)$/.test(s||''))document.documentElement.dataset.skin=s;}catch(_){}})();</script>
 <title>Wayon-edu</title>
 <style>
   :root,
@@ -167,7 +168,7 @@
       const response=await fetch('./workspace-source.html?release='+Date.now(),{cache:'no-store'});
       if(!response.ok)throw Error('PAGE_UNAVAILABLE');
       const source=await response.text();
-      const stamp='20270102-06';
+      const stamp='20270102-07';
       const pattern=/import\(\s*(['"])\.\/checks-sync(?:-\d{8}-\d{2})?\.mjs(?:\?[^'"]*)?\1\s*\)/g;
       let replacements=0;
       let next=source.replace(pattern,()=>{replacements++;return "import('./checks-sync-20261024-02.mjs?v="+stamp+"')";});
@@ -175,6 +176,10 @@
       next=next.replace(/(<script\b[^>]*\bsrc=(['"])\.\/[A-Za-z0-9._-]+\.(?:m?js))(?:\?[^'"]*)?\2/g,'$1?v='+stamp+'$2');
       next=next.replace(/(<link\b[^>]*\bhref=(['"])(?:\.\/)?[A-Za-z0-9._-]+\.(?:m?js|css))(?:\?[^'"]*)?\2/g,'$1?v='+stamp+'$2');
       next=next.replace(/<html\b([^>]*)>/i,(m,attrs)=>/\bdata-skin\s*=/.test(attrs)?m:'<html'+attrs+' data-skin="spatial">');
+      const skinBoot="<script>(function(){try{var s=localStorage.getItem('wayon-skin');if(/^(spatial|retro-cobalt|retro-zine|retro-mono|editorial|neobrutalist)$/.test(s||''))document.documentElement.dataset.skin=s;}catch(_){}})();<"+"/script>";
+      if(!/getItem\(['"]wayon-skin['"]\)/.test(next)){
+        next=/<head\b[^>]*>/i.test(next)?next.replace(/(<head\b[^>]*>)/i,'$1'+skinBoot):next.replace(/(<html\b[^>]*>)/i,'$1'+skinBoot);
+      }
       next=next.replace(/<title>[\s\S]*?<\/title>/i,'<title>Wayon-edu</title>');
       const colorMeta=!/<meta\b[^>]*name=['"]color-scheme['"]/i.test(next)?'<meta name="color-scheme" content="light dark">':'';
       // Critical spacing and subtitle styles apply even when the cloud SDK is unavailable.
@@ -188,12 +193,14 @@
       const ieltsSpeaking=!/src=['"]\.\/ielts-speaking\.js\b/.test(next)?'<script defer src="./ielts-speaking.js?v='+stamp+'"><'+'/script>':'';
       const planView=!/src=['"]\.\/plan-presentation\.mjs\b/.test(next)?'<script type="module" src="./plan-presentation.mjs?v='+stamp+'"><'+'/script>':'';
       const rulesEntry=!(/src=['"]\.\/rules-entry\.js\b/.test(next)||next.includes('wayonRulesEntryMounted'))?'<script src="./rules-entry.js?v='+stamp+'"><'+'/script>':'';
+      const skinsCss=!/href=['"](?:\.\/)?wayon-skins\.css\b/.test(next)?'<link rel="stylesheet" href="./wayon-skins.css?v='+stamp+'">':'';
+      const skinsJs=!/src=['"](?:\.\/)?wayon-skins\.js\b/.test(next)?'<script defer src="./wayon-skins.js?v='+stamp+'"><'+'/script>':'';
       const hasVocabScript=/<script\b[^>]*\bsrc=['"]\.\/vocab\.js\b[^>]*>\s*<\/script>/i.test(next);
       if((lessonMountsUi||dailyMountsUi||selfQuizInbox)&&hasVocabScript){
         next=next.replace(/(<script\b[^>]*\bsrc=['"]\.\/vocab\.js\b[^>]*>\s*<\/script>)/i,lessonMountsUi+dailyMountsUi+'$1'+selfQuizInbox);
-        next=next.replace('</head>',colorMeta+polish+lessonMountsCss+dailyMountsCss+roomLayout+ieltsSpeaking+rulesEntry+planView+'</head>');
+        next=next.replace('</head>',colorMeta+polish+lessonMountsCss+dailyMountsCss+roomLayout+ieltsSpeaking+rulesEntry+planView+skinsCss+skinsJs+'</head>');
       }else{
-        next=next.replace('</head>',colorMeta+polish+lessonMountsCss+dailyMountsCss+lessonMountsUi+dailyMountsUi+selfQuizInbox+roomLayout+ieltsSpeaking+rulesEntry+planView+'</head>');
+        next=next.replace('</head>',colorMeta+polish+lessonMountsCss+dailyMountsCss+lessonMountsUi+dailyMountsUi+selfQuizInbox+roomLayout+ieltsSpeaking+rulesEntry+planView+skinsCss+skinsJs+'</head>');
       }
       document.open();document.write(next);document.close();
     } catch {

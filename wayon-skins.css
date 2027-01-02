@@ -1,0 +1,2824 @@
+/* ==========================================================================
+ * Wayon Multi-Skin Design System (Manager/web/wayon-skins.css)
+ * Zero external dependencies · Pure CSS · Full Light + Dual-Track Dark mode
+ *
+ * Skins registered (matching Manager/web/wayon-skins.js):
+ *   1. spatial        (Default Glacier Frosted Glass — owned by apple-workbench.css)
+ *   2. retro-cobalt   (Classic Mac OS dot-matrix desktop + Cobalt blue deck)
+ *   3. retro-zine     (Warm dot-matrix paper + Coral active + Butter yellow deck + Mint stamp)
+ *   4. retro-mono     (Monochrome OS + Solid black dots + Film amber + Obsidian deck)
+ *   5. editorial      (Gallery monochrome hairline minimalism, 0 shadow, 0 blur)
+ *   6. neobrutalist   (Thick ink outline + solid offset shadow + Lavender/Lime/Coral pops)
+ *
+ * Also includes:
+ *   - #wayon-skin-trigger (desktop Dock tile + mobile floating circular button)
+ *   - .wayon-skin-settings-row (shortcut row inside #account-settings)
+ *   - dialog#wayon-skin-dialog (2x3 visual mini-workbench preview picker)
+ *   - @media (prefers-reduced-motion: reduce) & @media print safety nets
+ *
+ * Protected invariants (NEVER overridden):
+ *   - .ldg-lt-banner (#2855a3 Wayon official blue teacher ledger banner)
+ *   - .brand-mark (#2855a3 Wayon official student header mark)
+ *   - .wayon-room .c.bad (conflict red outline) & 5 teacher color stripes
+ *   - Right-axis alignment between .fb-head.fb-topbar and .fb-collect / .fb-collect-head
+ * ========================================================================== */
+
+/* --------------------------------------------------------------------------
+ * 0. Global token-bridging defaults for all non-spatial skins
+ *    (spatial remains untouched inside apple-workbench.css)
+ * -------------------------------------------------------------------------- */
+:root[data-skin="retro-cobalt"],
+:root[data-skin="retro-zine"],
+:root[data-skin="retro-mono"],
+:root[data-skin="editorial"],
+:root[data-skin="neobrutalist"] {
+  /* Legacy aliases mapped to --wayon-skin-* */
+  --bg: var(--wayon-skin-canvas);
+  --sidebar: var(--wayon-skin-glass-bg);
+  --card: var(--wayon-skin-glass-bg);
+  --card-elevated: var(--wayon-skin-glass-strong);
+  --fg: var(--wayon-skin-ink);
+  --fg-secondary: var(--wayon-skin-ink-2);
+  --muted: var(--wayon-skin-muted);
+  --line: var(--wayon-skin-hairline);
+  --line-strong: var(--wayon-skin-hairline-strong);
+  --sheet-border: var(--ws-border);
+  --zebra: var(--wayon-skin-glass-subtle);
+  --accent: var(--wayon-skin-accent);
+  --accent-hover: var(--wayon-skin-cta-hover);
+  --accent-active: var(--wayon-skin-cta-bg);
+  --accent-subtle: var(--wayon-skin-accent-soft);
+  --nav-active-bg: var(--ws-active-bg);
+  --code-bg: var(--wayon-skin-glass-subtle);
+  --done: var(--wayon-skin-ok);
+  --done-dark: var(--wayon-skin-ok-ink);
+  --done-bg: var(--wayon-skin-ok-soft);
+  --done-border: var(--wayon-skin-ok-border);
+  --bad: var(--wayon-skin-bad);
+  --bad-dark: var(--wayon-skin-bad-ink);
+  --bad-bg: var(--wayon-skin-bad-soft);
+  --bad-border: var(--wayon-skin-bad-border);
+  --warning-bg: var(--wayon-skin-warn-soft);
+  --warning-fg: var(--wayon-skin-warn-ink);
+  --shadow-card: var(--wayon-skin-shadow-panel);
+  --shadow-ribbon: var(--wayon-skin-shadow-float);
+  --shadow-brand: var(--wayon-skin-shadow-panel);
+
+  /* ux.js / vocab.js / ledger.js / aircon.js / memo.js / mocks bridge tokens */
+  --wayon-ink: var(--wayon-skin-cta-bg);
+  --wayon-ink-hover: var(--wayon-skin-cta-hover);
+  --wayon-ink-fg: var(--wayon-skin-cta-fg);
+  --wayon-brand-cta: var(--wayon-skin-cta-bg);
+  --wayon-brand-cta-hover: var(--wayon-skin-cta-hover);
+  --wayon-brand-cta-fg: var(--wayon-skin-cta-fg);
+  --wayon-brand-ring: var(--wayon-skin-focus-ring);
+  --wayon-panel-bg: var(--wayon-skin-glass-bg);
+  --wayon-panel-border: var(--ws-border);
+  --wayon-panel-shadow: var(--wayon-skin-shadow-panel);
+  --wayon-canvas: var(--wayon-skin-canvas);
+  --wayon-divider: var(--wayon-skin-hairline);
+  --wayon-card-head-line: var(--wayon-skin-hairline);
+  --wayon-btn-surface: var(--wayon-skin-glass-strong);
+  --wayon-btn-hover: var(--wayon-skin-accent-soft);
+  --wayon-sage: var(--wayon-skin-ok-ink);
+  --wayon-sage-pill: var(--wayon-skin-ok-soft);
+  --wayon-frost-bg: var(--wayon-skin-glass-bg);
+  --wayon-frost-strong: var(--wayon-skin-glass-strong);
+  --wayon-frost-subtle: var(--wayon-skin-glass-subtle);
+  --wayon-frost-blur: none;
+  --wayon-frost-edge: var(--ws-border);
+  --wayon-frost-hair: var(--wayon-skin-hairline);
+  --wayon-frost-rim: none;
+  --wayon-frost-panel-shadow: var(--wayon-skin-shadow-panel);
+  --wayon-frost-float-shadow: var(--wayon-skin-shadow-float);
+  --wayon-frost-btn-bg: var(--wayon-skin-glass-strong);
+  --wayon-frost-btn-hover: var(--wayon-skin-accent-soft);
+  --wayon-frost-pill-track: var(--wayon-skin-glass-subtle);
+  --wayon-frost-pill-active: var(--ws-tab-active-bg);
+  --wayon-frost-pill-shadow: var(--ws-pill-shadow);
+  --wayon-frost-cta-bg: var(--wayon-skin-cta-bg);
+  --wayon-frost-cta-hover: var(--wayon-skin-cta-hover);
+  --wayon-frost-cta-fg: var(--wayon-skin-cta-fg);
+  --wayon-frost-cta-rim: none;
+  --wayon-frost-cta-shadow: var(--wayon-skin-cta-shadow);
+  --wayon-frost-focus: var(--wayon-skin-focus-ring);
+  --wayon-frost-canvas: var(--wayon-skin-canvas);
+  --wayon-frost-canvas-img: var(--wayon-skin-canvas-bg);
+  --word-blue: var(--wayon-skin-accent);
+  --word-blue-hover: var(--wayon-skin-cta-hover);
+  --word-blue-deep: var(--wayon-skin-ink);
+  --word-on-blue: var(--wayon-skin-cta-fg);
+  --word-blue-soft: var(--wayon-skin-accent-soft);
+  --word-blue-tint: var(--wayon-skin-glass-subtle);
+  --word-zebra-a: var(--wayon-skin-glass-bg);
+  --word-zebra-b: var(--wayon-skin-glass-subtle);
+  --word-divider: var(--wayon-skin-hairline);
+  --word-border: var(--ws-border);
+  --word-ribbon-shadow: var(--wayon-skin-shadow-panel);
+  --word-page-shadow: var(--wayon-skin-shadow-float);
+  --word-ok: var(--wayon-skin-ok-ink);
+  --word-ok-soft: var(--wayon-skin-ok-soft);
+  --word-text: var(--wayon-skin-ink);
+  --word-muted: var(--wayon-skin-muted);
+  --word-picker-bg: var(--wayon-skin-glass-strong);
+  --word-nav-hover: var(--wayon-skin-accent-soft);
+  --apple-surface: var(--wayon-skin-glass-bg);
+  --apple-surface-subtle: var(--wayon-skin-glass-subtle);
+  --apple-hairline: var(--wayon-skin-hairline);
+  --apple-hairline-strong: var(--wayon-skin-hairline-strong);
+  --apple-card-rim: transparent;
+  --apple-glass-rim-top: transparent;
+  --apple-glass-bar-top: var(--wayon-skin-glass-bg);
+  --apple-glass-bar-bot: var(--wayon-skin-glass-bg);
+  --apple-seg-track: var(--wayon-skin-glass-subtle);
+  --apple-seg-thumb-top: var(--ws-tab-active-bg);
+  --apple-seg-thumb-bot: var(--ws-tab-active-bg);
+  --apple-seg-thumb-rim: transparent;
+  --apple-seg-thumb-shadow: none;
+  --apple-input-ring: var(--ws-border);
+  --apple-glass-shadow-tight: transparent;
+  --mocks-accent: var(--wayon-skin-cta-bg);
+  --mocks-accent-hover: var(--wayon-skin-cta-hover);
+  --mocks-accent-fg: var(--wayon-skin-cta-fg);
+  --mocks-fg: var(--wayon-skin-ink);
+  --mocks-panel: var(--wayon-skin-glass-bg);
+  --mocks-panel-border: var(--ws-border);
+  --mocks-panel-shadow: var(--wayon-skin-shadow-panel);
+  --mocks-pill-bg: var(--wayon-skin-glass-strong);
+  --mocks-pill-hover: var(--wayon-skin-accent-soft);
+  --mocks-sheet: var(--wayon-skin-glass-strong);
+  --mocks-ring: var(--ws-border);
+  --mocks-input: var(--wayon-skin-glass-subtle);
+  --mocks-hairline: var(--wayon-skin-hairline);
+  --mocks-hairline-strong: var(--wayon-skin-hairline-strong);
+  --aircon-surface: var(--wayon-skin-glass-bg);
+  --aircon-surface-strong: var(--wayon-skin-glass-strong);
+  --aircon-surface-subtle: var(--wayon-skin-glass-subtle);
+  --aircon-blur: none;
+  --aircon-border: var(--ws-border);
+  --aircon-hairline: var(--wayon-skin-hairline);
+  --aircon-rim: none;
+  --aircon-cta-bg: var(--wayon-skin-cta-bg);
+  --aircon-cta-hover: var(--wayon-skin-cta-hover);
+  --aircon-cta-fg: var(--wayon-skin-cta-fg);
+  --aircon-accent: var(--wayon-skin-accent);
+  --aircon-accent-soft: var(--wayon-skin-accent-soft);
+  --aircon-code-bg: var(--wayon-skin-glass-subtle);
+  --aircon-btn-fg: var(--wayon-skin-ink-2);
+  --aircon-btn-hover-fg: var(--wayon-skin-ink);
+
+  /* Student standalone pages variable bridge */
+  --canvas: var(--wayon-skin-canvas);
+  --canvas-bg: var(--wayon-skin-canvas-bg);
+  --surface: var(--wayon-skin-glass-bg);
+  --surface-subtle: var(--wayon-skin-glass-subtle);
+  --surface-chip: var(--wayon-skin-glass-strong);
+  --surface-hover: var(--wayon-skin-accent-soft);
+  --fg-muted: var(--wayon-skin-muted);
+  --brand: var(--wayon-skin-cta-bg);
+  --brand-hover: var(--wayon-skin-cta-hover);
+  --brand-fg: var(--wayon-skin-cta-fg);
+  --brand-subtle: var(--wayon-skin-accent-soft);
+  --brand-subtle-strong: var(--wayon-skin-accent-border);
+  --hairline: var(--wayon-skin-hairline);
+  --hairline-strong: var(--wayon-skin-hairline-strong);
+  --glass-bg: var(--wayon-skin-glass-bg);
+  --glass-border: var(--ws-border);
+  --glass-rim: none;
+  --glass-dock: var(--wayon-skin-glass-strong);
+  --shadow-float: var(--wayon-skin-shadow-float);
+  --cta-shadow: var(--wayon-skin-cta-shadow);
+  --seg-track: var(--wayon-skin-glass-subtle);
+  --seg-thumb: var(--ws-tab-active-bg);
+  --ok-bg: var(--wayon-skin-ok-soft);
+  --ok-fg: var(--wayon-skin-ok-ink);
+  --ir-canvas: var(--wayon-skin-canvas);
+  --ir-surface: var(--wayon-skin-glass-bg);
+  --ir-elevated: var(--wayon-skin-glass-strong);
+  --ir-fg: var(--wayon-skin-ink);
+  --ir-fg2: var(--wayon-skin-ink-2);
+  --ir-muted: var(--wayon-skin-muted);
+  --ir-line: var(--wayon-skin-hairline);
+  --ir-line-strong: var(--wayon-skin-hairline-strong);
+  --ir-ink: var(--wayon-skin-cta-bg);
+  --ir-ink-fg: var(--wayon-skin-cta-fg);
+  --is-canvas: var(--wayon-skin-canvas);
+  --is-surface: var(--wayon-skin-glass-bg);
+  --is-elevated: var(--wayon-skin-glass-strong);
+  --is-fg: var(--wayon-skin-ink);
+  --is-fg2: var(--wayon-skin-ink-2);
+  --is-muted: var(--wayon-skin-muted);
+  --is-line: var(--wayon-skin-hairline);
+  --is-line-strong: var(--wayon-skin-hairline-strong);
+  --is-ink: var(--wayon-skin-cta-bg);
+  --is-ink-fg: var(--wayon-skin-cta-fg);
+}
+
+/* ==========================================================================
+ * 1. SKIN: retro-cobalt — 复古 Wayon OS · 钴蓝
+ *    Dot-matrix desktop · Opaque white Mac OS windows · Cobalt #2563EB deck
+ * ========================================================================== */
+:root[data-skin="retro-cobalt"] {
+  color-scheme: light;
+  --wayon-skin-canvas: #F2F4F8;
+  --wayon-skin-canvas-bg: radial-gradient(rgba(20, 23, 31, 0.18) 1px, transparent 1px) 0 0 / 14px 14px;
+  --wayon-skin-glass-bg: #FFFFFF;
+  --wayon-skin-glass-strong: #FFFFFF;
+  --wayon-skin-glass-subtle: #EDF1F7;
+  --wayon-skin-glass-blur: none;
+  --wayon-skin-border: #14171F;
+  --wayon-skin-hairline: rgba(20, 23, 31, 0.20);
+  --wayon-skin-hairline-strong: #14171F;
+  --wayon-skin-rim: none;
+  --wayon-skin-shadow-panel: 3px 3px 0 #14171F;
+  --wayon-skin-shadow-float: 4px 4px 0 #14171F;
+  --wayon-skin-ink: #14171F;
+  --wayon-skin-ink-2: #2D3648;
+  --wayon-skin-muted: #4B5565;
+  --wayon-skin-cta-bg: #2563EB;
+  --wayon-skin-cta-hover: #1D4ED8;
+  --wayon-skin-cta-fg: #FFFFFF;
+  --wayon-skin-cta-shadow: 2px 2px 0 #14171F;
+  --wayon-skin-accent: #2563EB;
+  --wayon-skin-accent-soft: #DBEAFE;
+  --wayon-skin-accent-border: #2563EB;
+  --wayon-skin-ok: #15803D;
+  --wayon-skin-ok-ink: #14532D;
+  --wayon-skin-ok-soft: #DCFCE7;
+  --wayon-skin-ok-border: #15803D;
+  --wayon-skin-warn: #B45309;
+  --wayon-skin-warn-ink: #78350F;
+  --wayon-skin-warn-soft: #FEF3C7;
+  --wayon-skin-bad: #DC2626;
+  --wayon-skin-bad-ink: #991B1B;
+  --wayon-skin-bad-soft: #FEE2E2;
+  --wayon-skin-bad-border: #DC2626;
+  --wayon-skin-focus-ring: #2563EB;
+  --wayon-r-panel: 12px;
+  --wayon-r-card: 12px;
+  --wayon-r-bar: 12px;
+  --wayon-r-inner: 8px;
+  --wayon-r-btn: 9px;
+
+  --ws-bw: 1.5px;
+  --ws-border: #14171F;
+  --ws-shadow-color: #14171F;
+  --ws-shadow-sm: 2px 2px 0 #14171F;
+  --ws-shadow-md: 3px 3px 0 #14171F;
+  --ws-shadow-lg: 4px 4px 0 #14171F;
+  --ws-titlebar-bg: #EEF2F8;
+  --ws-dots-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2210%22%20viewBox%3D%220%200%2036%2010%22%3E%3Ccircle%20cx%3D%225%22%20cy%3D%225%22%20r%3D%223.6%22%20fill%3D%22%23FF5F57%22%20stroke%3D%22%2314171F%22%20stroke-width%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%225%22%20r%3D%223.6%22%20fill%3D%22%23FEBC2E%22%20stroke%3D%22%2314171F%22%20stroke-width%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%225%22%20r%3D%223.6%22%20fill%3D%22%2328C840%22%20stroke%3D%22%2314171F%22%20stroke-width%3D%221.2%22%2F%3E%3C%2Fsvg%3E");
+  --ws-active-bg: #2563EB;
+  --ws-active-fg: #FFFFFF;
+  --ws-active-border: #14171F;
+  --ws-tab-active-bg: #2563EB;
+  --ws-tab-active-fg: #FFFFFF;
+  --ws-pill-shadow: 2px 2px 0 #14171F;
+  --ws-deck-bg: #2563EB;
+  --ws-deck-fg: #FFFFFF;
+  --ws-deck-inner: #FFFFFF;
+  --ws-deck-inner-fg: #14171F;
+  --ws-deck-border: #14171F;
+  --ws-chev: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2314171F%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="retro-cobalt"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --wayon-skin-canvas: #11151E;
+    --wayon-skin-canvas-bg: radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px) 0 0 / 14px 14px;
+    --wayon-skin-glass-bg: #1A202D;
+    --wayon-skin-glass-strong: #222A3B;
+    --wayon-skin-glass-subtle: #141925;
+    --wayon-skin-border: #CBD5E1;
+    --wayon-skin-hairline: rgba(203, 213, 225, 0.24);
+    --wayon-skin-hairline-strong: #CBD5E1;
+    --wayon-skin-shadow-panel: 3px 3px 0 #05070B;
+    --wayon-skin-shadow-float: 4px 4px 0 #05070B;
+    --wayon-skin-ink: #F1F5F9;
+    --wayon-skin-ink-2: #CBD5E1;
+    --wayon-skin-muted: #94A3B8;
+    --wayon-skin-cta-bg: #2563EB;
+    --wayon-skin-cta-hover: #1D4ED8;
+    --wayon-skin-cta-fg: #FFFFFF;
+    --wayon-skin-cta-shadow: 2px 2px 0 #05070B;
+    --wayon-skin-accent: #60A5FA;
+    --wayon-skin-accent-soft: #1E2E4A;
+    --wayon-skin-accent-border: #60A5FA;
+    --wayon-skin-ok: #4ADE80;
+    --wayon-skin-ok-ink: #86EFAC;
+    --wayon-skin-ok-soft: #122B20;
+    --wayon-skin-ok-border: #4ADE80;
+    --wayon-skin-warn: #FBBF24;
+    --wayon-skin-warn-ink: #FDE68A;
+    --wayon-skin-warn-soft: #2D2310;
+    --wayon-skin-bad: #F87171;
+    --wayon-skin-bad-ink: #FECACA;
+    --wayon-skin-bad-soft: #31171A;
+    --wayon-skin-bad-border: #F87171;
+    --wayon-skin-focus-ring: #60A5FA;
+    --ws-border: #CBD5E1;
+    --ws-shadow-color: #05070B;
+    --ws-shadow-sm: 2px 2px 0 #05070B;
+    --ws-shadow-md: 3px 3px 0 #05070B;
+    --ws-shadow-lg: 4px 4px 0 #05070B;
+    --ws-titlebar-bg: #141A26;
+    --ws-active-bg: #2563EB;
+    --ws-active-fg: #FFFFFF;
+    --ws-active-border: #CBD5E1;
+    --ws-tab-active-bg: #2563EB;
+    --ws-tab-active-fg: #FFFFFF;
+    --ws-pill-shadow: 2px 2px 0 #05070B;
+    --ws-deck-bg: #1D4ED8;
+    --ws-deck-fg: #FFFFFF;
+    --ws-deck-inner: #111723;
+    --ws-deck-inner-fg: #F1F5F9;
+    --ws-deck-border: #CBD5E1;
+    --ws-chev: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23F1F5F9%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
+  }
+}
+
+:root[data-skin="retro-cobalt"][data-theme="dark"] {
+  color-scheme: dark;
+  --wayon-skin-canvas: #11151E;
+  --wayon-skin-canvas-bg: radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px) 0 0 / 14px 14px;
+  --wayon-skin-glass-bg: #1A202D;
+  --wayon-skin-glass-strong: #222A3B;
+  --wayon-skin-glass-subtle: #141925;
+  --wayon-skin-border: #CBD5E1;
+  --wayon-skin-hairline: rgba(203, 213, 225, 0.24);
+  --wayon-skin-hairline-strong: #CBD5E1;
+  --wayon-skin-shadow-panel: 3px 3px 0 #05070B;
+  --wayon-skin-shadow-float: 4px 4px 0 #05070B;
+  --wayon-skin-ink: #F1F5F9;
+  --wayon-skin-ink-2: #CBD5E1;
+  --wayon-skin-muted: #94A3B8;
+  --wayon-skin-cta-bg: #2563EB;
+  --wayon-skin-cta-hover: #1D4ED8;
+  --wayon-skin-cta-fg: #FFFFFF;
+  --wayon-skin-cta-shadow: 2px 2px 0 #05070B;
+  --wayon-skin-accent: #60A5FA;
+  --wayon-skin-accent-soft: #1E2E4A;
+  --wayon-skin-accent-border: #60A5FA;
+  --wayon-skin-ok: #4ADE80;
+  --wayon-skin-ok-ink: #86EFAC;
+  --wayon-skin-ok-soft: #122B20;
+  --wayon-skin-ok-border: #4ADE80;
+  --wayon-skin-warn: #FBBF24;
+  --wayon-skin-warn-ink: #FDE68A;
+  --wayon-skin-warn-soft: #2D2310;
+  --wayon-skin-bad: #F87171;
+  --wayon-skin-bad-ink: #FECACA;
+  --wayon-skin-bad-soft: #31171A;
+  --wayon-skin-bad-border: #F87171;
+  --wayon-skin-focus-ring: #60A5FA;
+  --ws-border: #CBD5E1;
+  --ws-shadow-color: #05070B;
+  --ws-shadow-sm: 2px 2px 0 #05070B;
+  --ws-shadow-md: 3px 3px 0 #05070B;
+  --ws-shadow-lg: 4px 4px 0 #05070B;
+  --ws-titlebar-bg: #141A26;
+  --ws-active-bg: #2563EB;
+  --ws-active-fg: #FFFFFF;
+  --ws-active-border: #CBD5E1;
+  --ws-tab-active-bg: #2563EB;
+  --ws-tab-active-fg: #FFFFFF;
+  --ws-pill-shadow: 2px 2px 0 #05070B;
+  --ws-deck-bg: #1D4ED8;
+  --ws-deck-fg: #FFFFFF;
+  --ws-deck-inner: #111723;
+  --ws-deck-inner-fg: #F1F5F9;
+  --ws-deck-border: #CBD5E1;
+  --ws-chev: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23F1F5F9%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
+}
+
+/* ==========================================================================
+ * 2. SKIN: retro-zine — 复古 Wayon OS · 手绘明黄
+ *    Warm paper dots · Coral #FF5C5C active (ink #14171F CR 5.92:1) ·
+ *    Butter yellow #FFE885 deck · Mint #A7F3D0 stamp badges
+ *    (Dark coral uses #C83232 + #FFFFFF for CR 5.31:1 WCAG AA compliance)
+ * ========================================================================== */
+:root[data-skin="retro-zine"] {
+  color-scheme: light;
+  --wayon-skin-canvas: #FAF9F5;
+  --wayon-skin-canvas-bg: radial-gradient(rgba(20, 23, 31, 0.16) 1px, transparent 1px) 0 0 / 14px 14px;
+  --wayon-skin-glass-bg: #FFFFFF;
+  --wayon-skin-glass-strong: #FFFDF7;
+  --wayon-skin-glass-subtle: #F4F1E8;
+  --wayon-skin-glass-blur: none;
+  --wayon-skin-border: #14171F;
+  --wayon-skin-hairline: rgba(20, 23, 31, 0.18);
+  --wayon-skin-hairline-strong: #14171F;
+  --wayon-skin-rim: none;
+  --wayon-skin-shadow-panel: 3px 3px 0 #14171F;
+  --wayon-skin-shadow-float: 4px 4px 0 #14171F;
+  --wayon-skin-ink: #14171F;
+  --wayon-skin-ink-2: #2C2926;
+  --wayon-skin-muted: #524C44;
+  --wayon-skin-cta-bg: #14171F;
+  --wayon-skin-cta-hover: #2C2926;
+  --wayon-skin-cta-fg: #FFE885;
+  --wayon-skin-cta-shadow: 2px 2px 0 #14171F;
+  --wayon-skin-accent: #14171F;
+  --wayon-skin-accent-soft: #FFF3B0;
+  --wayon-skin-accent-border: #14171F;
+  --wayon-skin-ok: #059669;
+  --wayon-skin-ok-ink: #064E3B;
+  --wayon-skin-ok-soft: #A7F3D0;
+  --wayon-skin-ok-border: #059669;
+  --wayon-skin-warn: #B45309;
+  --wayon-skin-warn-ink: #78350F;
+  --wayon-skin-warn-soft: #FFE885;
+  --wayon-skin-bad: #DC2626;
+  --wayon-skin-bad-ink: #7F1D1D;
+  --wayon-skin-bad-soft: #FECACA;
+  --wayon-skin-bad-border: #B91C1C;
+  --wayon-skin-focus-ring: #14171F;
+  --wayon-r-panel: 12px;
+  --wayon-r-card: 12px;
+  --wayon-r-bar: 12px;
+  --wayon-r-inner: 8px;
+  --wayon-r-btn: 9px;
+
+  --ws-bw: 1.5px;
+  --ws-border: #14171F;
+  --ws-shadow-color: #14171F;
+  --ws-shadow-sm: 2px 2px 0 #14171F;
+  --ws-shadow-md: 3px 3px 0 #14171F;
+  --ws-shadow-lg: 4px 4px 0 #14171F;
+  --ws-titlebar-bg: #F6F2E7;
+  --ws-dots-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2210%22%20viewBox%3D%220%200%2036%2010%22%3E%3Ccircle%20cx%3D%225%22%20cy%3D%225%22%20r%3D%223.6%22%20fill%3D%22%23FF5C5C%22%20stroke%3D%22%2314171F%22%20stroke-width%3D%221.3%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%225%22%20r%3D%223.6%22%20fill%3D%22%23FFE885%22%20stroke%3D%22%2314171F%22%20stroke-width%3D%221.3%22%2F%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%225%22%20r%3D%223.6%22%20fill%3D%22%236EE7B7%22%20stroke%3D%22%2314171F%22%20stroke-width%3D%221.3%22%2F%3E%3C%2Fsvg%3E");
+  --ws-active-bg: #FF5C5C;
+  --ws-active-fg: #14171F;
+  --ws-active-border: #14171F;
+  --ws-tab-active-bg: #FFE885;
+  --ws-tab-active-fg: #14171F;
+  --ws-pill-shadow: 2px 2px 0 #14171F;
+  --ws-deck-bg: #FFE885;
+  --ws-deck-fg: #14171F;
+  --ws-deck-inner: #FFFDF5;
+  --ws-deck-inner-fg: #14171F;
+  --ws-deck-border: #14171F;
+  --ws-chev: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2314171F%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="retro-zine"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --wayon-skin-canvas: #161513;
+    --wayon-skin-canvas-bg: radial-gradient(rgba(231, 229, 224, 0.12) 1px, transparent 1px) 0 0 / 14px 14px;
+    --wayon-skin-glass-bg: #1F1D1A;
+    --wayon-skin-glass-strong: #282521;
+    --wayon-skin-glass-subtle: #191714;
+    --wayon-skin-border: #E7E5E0;
+    --wayon-skin-hairline: rgba(231, 229, 224, 0.22);
+    --wayon-skin-hairline-strong: #E7E5E0;
+    --wayon-skin-shadow-panel: 3px 3px 0 #070605;
+    --wayon-skin-shadow-float: 4px 4px 0 #070605;
+    --wayon-skin-ink: #F5F2EB;
+    --wayon-skin-ink-2: #DDD7CB;
+    --wayon-skin-muted: #AEA698;
+    --wayon-skin-cta-bg: #FFE885;
+    --wayon-skin-cta-hover: #FDE047;
+    --wayon-skin-cta-fg: #14171F;
+    --wayon-skin-cta-shadow: 2px 2px 0 #070605;
+    --wayon-skin-accent: #FFE885;
+    --wayon-skin-accent-soft: #2B2514;
+    --wayon-skin-accent-border: #FDE047;
+    --wayon-skin-ok: #6EE7B7;
+    --wayon-skin-ok-ink: #6EE7B7;
+    --wayon-skin-ok-soft: #0F2F24;
+    --wayon-skin-ok-border: #10B981;
+    --wayon-skin-warn: #FCD34D;
+    --wayon-skin-warn-ink: #FDE68A;
+    --wayon-skin-warn-soft: #2B2514;
+    --wayon-skin-bad: #FCA5A5;
+    --wayon-skin-bad-ink: #FECACA;
+    --wayon-skin-bad-soft: #351919;
+    --wayon-skin-bad-border: #EF4444;
+    --wayon-skin-focus-ring: #FDE047;
+    --ws-border: #E7E5E0;
+    --ws-shadow-color: #070605;
+    --ws-shadow-sm: 2px 2px 0 #070605;
+    --ws-shadow-md: 3px 3px 0 #070605;
+    --ws-shadow-lg: 4px 4px 0 #070605;
+    --ws-titlebar-bg: #181613;
+    --ws-active-bg: #C83232;
+    --ws-active-fg: #FFFFFF;
+    --ws-active-border: #E7E5E0;
+    --ws-tab-active-bg: #FFE885;
+    --ws-tab-active-fg: #14171F;
+    --ws-pill-shadow: 2px 2px 0 #070605;
+    --ws-deck-bg: #2B2514;
+    --ws-deck-fg: #FDE047;
+    --ws-deck-inner: #1D1A12;
+    --ws-deck-inner-fg: #F5F2EB;
+    --ws-deck-border: #FDE047;
+    --ws-chev: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23F5F2EB%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
+  }
+}
+
+:root[data-skin="retro-zine"][data-theme="dark"] {
+  color-scheme: dark;
+  --wayon-skin-canvas: #161513;
+  --wayon-skin-canvas-bg: radial-gradient(rgba(231, 229, 224, 0.12) 1px, transparent 1px) 0 0 / 14px 14px;
+  --wayon-skin-glass-bg: #1F1D1A;
+  --wayon-skin-glass-strong: #282521;
+  --wayon-skin-glass-subtle: #191714;
+  --wayon-skin-border: #E7E5E0;
+  --wayon-skin-hairline: rgba(231, 229, 224, 0.22);
+  --wayon-skin-hairline-strong: #E7E5E0;
+  --wayon-skin-shadow-panel: 3px 3px 0 #070605;
+  --wayon-skin-shadow-float: 4px 4px 0 #070605;
+  --wayon-skin-ink: #F5F2EB;
+  --wayon-skin-ink-2: #DDD7CB;
+  --wayon-skin-muted: #AEA698;
+  --wayon-skin-cta-bg: #FFE885;
+  --wayon-skin-cta-hover: #FDE047;
+  --wayon-skin-cta-fg: #14171F;
+  --wayon-skin-cta-shadow: 2px 2px 0 #070605;
+  --wayon-skin-accent: #FFE885;
+  --wayon-skin-accent-soft: #2B2514;
+  --wayon-skin-accent-border: #FDE047;
+  --wayon-skin-ok: #6EE7B7;
+  --wayon-skin-ok-ink: #6EE7B7;
+  --wayon-skin-ok-soft: #0F2F24;
+  --wayon-skin-ok-border: #10B981;
+  --wayon-skin-warn: #FCD34D;
+  --wayon-skin-warn-ink: #FDE68A;
+  --wayon-skin-warn-soft: #2B2514;
+  --wayon-skin-bad: #FCA5A5;
+  --wayon-skin-bad-ink: #FECACA;
+  --wayon-skin-bad-soft: #351919;
+  --wayon-skin-bad-border: #EF4444;
+  --wayon-skin-focus-ring: #FDE047;
+  --ws-border: #E7E5E0;
+  --ws-shadow-color: #070605;
+  --ws-shadow-sm: 2px 2px 0 #070605;
+  --ws-shadow-md: 3px 3px 0 #070605;
+  --ws-shadow-lg: 4px 4px 0 #070605;
+  --ws-titlebar-bg: #181613;
+  --ws-active-bg: #C83232;
+  --ws-active-fg: #FFFFFF;
+  --ws-active-border: #E7E5E0;
+  --ws-tab-active-bg: #FFE885;
+  --ws-tab-active-fg: #14171F;
+  --ws-pill-shadow: 2px 2px 0 #070605;
+  --ws-deck-bg: #2B2514;
+  --ws-deck-fg: #FDE047;
+  --ws-deck-inner: #1D1A12;
+  --ws-deck-inner-fg: #F5F2EB;
+  --ws-deck-border: #FDE047;
+  --ws-chev: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23F5F2EB%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
+}
+
+/* ==========================================================================
+ * 3. SKIN: retro-mono — 复古 Wayon OS · 黑黄胶片
+ *    Silver dot-matrix · Solid black 3-dots · Film amber #FACC15 (CR 12.1:1) ·
+ *    Obsidian #181A20 deck framing crisp white word cards
+ * ========================================================================== */
+:root[data-skin="retro-mono"] {
+  color-scheme: light;
+  --wayon-skin-canvas: #ECEEF2;
+  --wayon-skin-canvas-bg: radial-gradient(rgba(17, 19, 24, 0.18) 1px, transparent 1px) 0 0 / 14px 14px;
+  --wayon-skin-glass-bg: #FFFFFF;
+  --wayon-skin-glass-strong: #FFFFFF;
+  --wayon-skin-glass-subtle: #F1F2F5;
+  --wayon-skin-glass-blur: none;
+  --wayon-skin-border: #111318;
+  --wayon-skin-hairline: rgba(17, 19, 24, 0.22);
+  --wayon-skin-hairline-strong: #111318;
+  --wayon-skin-rim: none;
+  --wayon-skin-shadow-panel: 3px 3px 0 #111318;
+  --wayon-skin-shadow-float: 4px 4px 0 #111318;
+  --wayon-skin-ink: #111318;
+  --wayon-skin-ink-2: #2B2F38;
+  --wayon-skin-muted: #4C5260;
+  --wayon-skin-cta-bg: #FACC15;
+  --wayon-skin-cta-hover: #EAB308;
+  --wayon-skin-cta-fg: #111318;
+  --wayon-skin-cta-shadow: 2px 2px 0 #111318;
+  --wayon-skin-accent: #111318;
+  --wayon-skin-accent-soft: #FEF08A;
+  --wayon-skin-accent-border: #111318;
+  --wayon-skin-ok: #111318;
+  --wayon-skin-ok-ink: #111318;
+  --wayon-skin-ok-soft: #F3F4F6;
+  --wayon-skin-ok-border: #111318;
+  --wayon-skin-warn: #854D0E;
+  --wayon-skin-warn-ink: #713F12;
+  --wayon-skin-warn-soft: #FEF08A;
+  --wayon-skin-bad: #B91C1C;
+  --wayon-skin-bad-ink: #991B1B;
+  --wayon-skin-bad-soft: #FEE2E2;
+  --wayon-skin-bad-border: #991B1B;
+  --wayon-skin-focus-ring: #111318;
+  --wayon-r-panel: 12px;
+  --wayon-r-card: 12px;
+  --wayon-r-bar: 12px;
+  --wayon-r-inner: 8px;
+  --wayon-r-btn: 9px;
+
+  --ws-bw: 1.5px;
+  --ws-border: #111318;
+  --ws-shadow-color: #111318;
+  --ws-shadow-sm: 2px 2px 0 #111318;
+  --ws-shadow-md: 3px 3px 0 #111318;
+  --ws-shadow-lg: 4px 4px 0 #111318;
+  --ws-titlebar-bg: #E5E7EC;
+  --ws-dots-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2210%22%20viewBox%3D%220%200%2036%2010%22%3E%3Ccircle%20cx%3D%225%22%20cy%3D%225%22%20r%3D%223.4%22%20fill%3D%22%23111318%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%225%22%20r%3D%223.4%22%20fill%3D%22%23111318%22%2F%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%225%22%20r%3D%223.4%22%20fill%3D%22%23111318%22%2F%3E%3C%2Fsvg%3E");
+  --ws-active-bg: #FACC15;
+  --ws-active-fg: #111318;
+  --ws-active-border: #111318;
+  --ws-tab-active-bg: #FACC15;
+  --ws-tab-active-fg: #111318;
+  --ws-pill-shadow: 2px 2px 0 #111318;
+  --ws-deck-bg: #181A20;
+  --ws-deck-fg: #FFFFFF;
+  --ws-deck-inner: #FFFFFF;
+  --ws-deck-inner-fg: #111318;
+  --ws-deck-border: #111318;
+  --ws-chev: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23111318%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="retro-mono"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --wayon-skin-canvas: #0E1014;
+    --wayon-skin-canvas-bg: radial-gradient(rgba(244, 245, 247, 0.11) 1px, transparent 1px) 0 0 / 14px 14px;
+    --wayon-skin-glass-bg: #181C24;
+    --wayon-skin-glass-strong: #222731;
+    --wayon-skin-glass-subtle: #11141A;
+    --wayon-skin-border: #E5E7EB;
+    --wayon-skin-hairline: rgba(229, 231, 235, 0.22);
+    --wayon-skin-hairline-strong: #E5E7EB;
+    --wayon-skin-shadow-panel: 3px 3px 0 #000000;
+    --wayon-skin-shadow-float: 4px 4px 0 #000000;
+    --wayon-skin-ink: #F4F5F7;
+    --wayon-skin-ink-2: #D1D5DB;
+    --wayon-skin-muted: #9CA3AF;
+    --wayon-skin-cta-bg: #FACC15;
+    --wayon-skin-cta-hover: #FDE047;
+    --wayon-skin-cta-fg: #111318;
+    --wayon-skin-cta-shadow: 2px 2px 0 #000000;
+    --wayon-skin-accent: #FACC15;
+    --wayon-skin-accent-soft: #2C2610;
+    --wayon-skin-accent-border: #FACC15;
+    --wayon-skin-ok: #E5E7EB;
+    --wayon-skin-ok-ink: #F4F5F7;
+    --wayon-skin-ok-soft: #232730;
+    --wayon-skin-ok-border: #E5E7EB;
+    --wayon-skin-warn: #FACC15;
+    --wayon-skin-warn-ink: #FEF08A;
+    --wayon-skin-warn-soft: #2C2610;
+    --wayon-skin-bad: #F87171;
+    --wayon-skin-bad-ink: #FECACA;
+    --wayon-skin-bad-soft: #31171A;
+    --wayon-skin-bad-border: #F87171;
+    --wayon-skin-focus-ring: #FACC15;
+    --ws-border: #E5E7EB;
+    --ws-shadow-color: #000000;
+    --ws-shadow-sm: 2px 2px 0 #000000;
+    --ws-shadow-md: 3px 3px 0 #000000;
+    --ws-shadow-lg: 4px 4px 0 #000000;
+    --ws-titlebar-bg: #12151B;
+    --ws-dots-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2210%22%20viewBox%3D%220%200%2036%2010%22%3E%3Ccircle%20cx%3D%225%22%20cy%3D%225%22%20r%3D%223.4%22%20fill%3D%22%23F4F5F7%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%225%22%20r%3D%223.4%22%20fill%3D%22%23F4F5F7%22%2F%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%225%22%20r%3D%223.4%22%20fill%3D%22%23F4F5F7%22%2F%3E%3C%2Fsvg%3E");
+    --ws-active-bg: #FACC15;
+    --ws-active-fg: #111318;
+    --ws-active-border: #E5E7EB;
+    --ws-tab-active-bg: #FACC15;
+    --ws-tab-active-fg: #111318;
+    --ws-pill-shadow: 2px 2px 0 #000000;
+    --ws-deck-bg: #0A0C10;
+    --ws-deck-fg: #F4F5F7;
+    --ws-deck-inner: #1E222B;
+    --ws-deck-inner-fg: #F4F5F7;
+    --ws-deck-border: #E5E7EB;
+    --ws-chev: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23F4F5F7%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
+  }
+}
+
+:root[data-skin="retro-mono"][data-theme="dark"] {
+  color-scheme: dark;
+  --wayon-skin-canvas: #0E1014;
+  --wayon-skin-canvas-bg: radial-gradient(rgba(244, 245, 247, 0.11) 1px, transparent 1px) 0 0 / 14px 14px;
+  --wayon-skin-glass-bg: #181C24;
+  --wayon-skin-glass-strong: #222731;
+  --wayon-skin-glass-subtle: #11141A;
+  --wayon-skin-border: #E5E7EB;
+  --wayon-skin-hairline: rgba(229, 231, 235, 0.22);
+  --wayon-skin-hairline-strong: #E5E7EB;
+  --wayon-skin-shadow-panel: 3px 3px 0 #000000;
+  --wayon-skin-shadow-float: 4px 4px 0 #000000;
+  --wayon-skin-ink: #F4F5F7;
+  --wayon-skin-ink-2: #D1D5DB;
+  --wayon-skin-muted: #9CA3AF;
+  --wayon-skin-cta-bg: #FACC15;
+  --wayon-skin-cta-hover: #FDE047;
+  --wayon-skin-cta-fg: #111318;
+  --wayon-skin-cta-shadow: 2px 2px 0 #000000;
+  --wayon-skin-accent: #FACC15;
+  --wayon-skin-accent-soft: #2C2610;
+  --wayon-skin-accent-border: #FACC15;
+  --wayon-skin-ok: #E5E7EB;
+  --wayon-skin-ok-ink: #F4F5F7;
+  --wayon-skin-ok-soft: #232730;
+  --wayon-skin-ok-border: #E5E7EB;
+  --wayon-skin-warn: #FACC15;
+  --wayon-skin-warn-ink: #FEF08A;
+  --wayon-skin-warn-soft: #2C2610;
+  --wayon-skin-bad: #F87171;
+  --wayon-skin-bad-ink: #FECACA;
+  --wayon-skin-bad-soft: #31171A;
+  --wayon-skin-bad-border: #F87171;
+  --wayon-skin-focus-ring: #FACC15;
+  --ws-border: #E5E7EB;
+  --ws-shadow-color: #000000;
+  --ws-shadow-sm: 2px 2px 0 #000000;
+  --ws-shadow-md: 3px 3px 0 #000000;
+  --ws-shadow-lg: 4px 4px 0 #000000;
+  --ws-titlebar-bg: #12151B;
+  --ws-dots-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2210%22%20viewBox%3D%220%200%2036%2010%22%3E%3Ccircle%20cx%3D%225%22%20cy%3D%225%22%20r%3D%223.4%22%20fill%3D%22%23F4F5F7%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%225%22%20r%3D%223.4%22%20fill%3D%22%23F4F5F7%22%2F%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%225%22%20r%3D%223.4%22%20fill%3D%22%23F4F5F7%22%2F%3E%3C%2Fsvg%3E");
+  --ws-active-bg: #FACC15;
+  --ws-active-fg: #111318;
+  --ws-active-border: #E5E7EB;
+  --ws-tab-active-bg: #FACC15;
+  --ws-tab-active-fg: #111318;
+  --ws-pill-shadow: 2px 2px 0 #000000;
+  --ws-deck-bg: #0A0C10;
+  --ws-deck-fg: #F4F5F7;
+  --ws-deck-inner: #1E222B;
+  --ws-deck-inner-fg: #F4F5F7;
+  --ws-deck-border: #E5E7EB;
+  --ws-chev: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23F4F5F7%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
+}
+
+/* ==========================================================================
+ * 4. SKIN: editorial — 黑白画廊极简
+ *    Plaster white #F5F4F1 · Hairline 1px · Zero shadow · Zero blur ·
+ *    Architectural 4px/2px corners · 95% monochrome gallery typography
+ * ========================================================================== */
+:root[data-skin="editorial"] {
+  color-scheme: light;
+  --wayon-skin-canvas: #F5F4F1;
+  --wayon-skin-canvas-bg: none;
+  --wayon-skin-glass-bg: #FFFFFF;
+  --wayon-skin-glass-strong: #FFFFFF;
+  --wayon-skin-glass-subtle: #F0EFEA;
+  --wayon-skin-glass-blur: none;
+  --wayon-skin-border: rgba(17, 17, 17, 0.14);
+  --wayon-skin-hairline: rgba(17, 17, 17, 0.14);
+  --wayon-skin-hairline-strong: rgba(17, 17, 17, 0.30);
+  --wayon-skin-rim: none;
+  --wayon-skin-shadow-panel: none;
+  --wayon-skin-shadow-float: none;
+  --wayon-skin-ink: #111111;
+  --wayon-skin-ink-2: #333330;
+  --wayon-skin-muted: #575753;
+  --wayon-skin-cta-bg: #111111;
+  --wayon-skin-cta-hover: #2E2E2B;
+  --wayon-skin-cta-fg: #FFFFFF;
+  --wayon-skin-cta-shadow: none;
+  --wayon-skin-accent: #111111;
+  --wayon-skin-accent-soft: rgba(17, 17, 17, 0.055);
+  --wayon-skin-accent-border: rgba(17, 17, 17, 0.30);
+  --wayon-skin-ok: #15803D;
+  --wayon-skin-ok-ink: #14532D;
+  --wayon-skin-ok-soft: rgba(17, 17, 17, 0.045);
+  --wayon-skin-ok-border: rgba(17, 17, 17, 0.22);
+  --wayon-skin-warn: #854D0E;
+  --wayon-skin-warn-ink: #713F12;
+  --wayon-skin-warn-soft: rgba(17, 17, 17, 0.05);
+  --wayon-skin-bad: #DC2626;
+  --wayon-skin-bad-ink: #991B1B;
+  --wayon-skin-bad-soft: rgba(220, 38, 38, 0.07);
+  --wayon-skin-bad-border: rgba(220, 38, 38, 0.28);
+  --wayon-skin-focus-ring: rgba(17, 17, 17, 0.45);
+  --wayon-r-panel: 4px;
+  --wayon-r-card: 4px;
+  --wayon-r-bar: 4px;
+  --wayon-r-inner: 2px;
+  --wayon-r-btn: 999px;
+
+  --ws-bw: 1px;
+  --ws-border: rgba(17, 17, 17, 0.14);
+  --ws-active-bg: #FFFFFF;
+  --ws-active-fg: #111111;
+  --ws-active-border: #111111;
+  --ws-tab-active-bg: #111111;
+  --ws-tab-active-fg: #FFFFFF;
+  --ws-pill-shadow: none;
+  --ws-chev: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23111111%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="editorial"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --wayon-skin-canvas: #111110;
+    --wayon-skin-canvas-bg: none;
+    --wayon-skin-glass-bg: #1A1A18;
+    --wayon-skin-glass-strong: #22221F;
+    --wayon-skin-glass-subtle: #151513;
+    --wayon-skin-border: rgba(245, 244, 241, 0.14);
+    --wayon-skin-hairline: rgba(245, 244, 241, 0.14);
+    --wayon-skin-hairline-strong: rgba(245, 244, 241, 0.30);
+    --wayon-skin-ink: #F5F4F1;
+    --wayon-skin-ink-2: #D4D3CE;
+    --wayon-skin-muted: #A3A39D;
+    --wayon-skin-cta-bg: #F5F4F1;
+    --wayon-skin-cta-hover: #FFFFFF;
+    --wayon-skin-cta-fg: #111110;
+    --wayon-skin-accent: #F5F4F1;
+    --wayon-skin-accent-soft: rgba(245, 244, 241, 0.08);
+    --wayon-skin-accent-border: rgba(245, 244, 241, 0.30);
+    --wayon-skin-ok: #4ADE80;
+    --wayon-skin-ok-ink: #86EFAC;
+    --wayon-skin-ok-soft: rgba(245, 244, 241, 0.07);
+    --wayon-skin-ok-border: rgba(245, 244, 241, 0.24);
+    --wayon-skin-warn: #FBBF24;
+    --wayon-skin-warn-ink: #FDE68A;
+    --wayon-skin-warn-soft: rgba(245, 244, 241, 0.07);
+    --wayon-skin-bad: #F87171;
+    --wayon-skin-bad-ink: #FECACA;
+    --wayon-skin-bad-soft: rgba(248, 113, 113, 0.12);
+    --wayon-skin-bad-border: rgba(248, 113, 113, 0.34);
+    --wayon-skin-focus-ring: rgba(245, 244, 241, 0.50);
+    --ws-border: rgba(245, 244, 241, 0.14);
+    --ws-active-bg: #22221F;
+    --ws-active-fg: #F5F4F1;
+    --ws-active-border: #F5F4F1;
+    --ws-tab-active-bg: #F5F4F1;
+    --ws-tab-active-fg: #111110;
+    --ws-chev: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23F5F4F1%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
+  }
+}
+
+:root[data-skin="editorial"][data-theme="dark"] {
+  color-scheme: dark;
+  --wayon-skin-canvas: #111110;
+  --wayon-skin-canvas-bg: none;
+  --wayon-skin-glass-bg: #1A1A18;
+  --wayon-skin-glass-strong: #22221F;
+  --wayon-skin-glass-subtle: #151513;
+  --wayon-skin-border: rgba(245, 244, 241, 0.14);
+  --wayon-skin-hairline: rgba(245, 244, 241, 0.14);
+  --wayon-skin-hairline-strong: rgba(245, 244, 241, 0.30);
+  --wayon-skin-ink: #F5F4F1;
+  --wayon-skin-ink-2: #D4D3CE;
+  --wayon-skin-muted: #A3A39D;
+  --wayon-skin-cta-bg: #F5F4F1;
+  --wayon-skin-cta-hover: #FFFFFF;
+  --wayon-skin-cta-fg: #111110;
+  --wayon-skin-accent: #F5F4F1;
+  --wayon-skin-accent-soft: rgba(245, 244, 241, 0.08);
+  --wayon-skin-accent-border: rgba(245, 244, 241, 0.30);
+  --wayon-skin-ok: #4ADE80;
+  --wayon-skin-ok-ink: #86EFAC;
+  --wayon-skin-ok-soft: rgba(245, 244, 241, 0.07);
+  --wayon-skin-ok-border: rgba(245, 244, 241, 0.24);
+  --wayon-skin-warn: #FBBF24;
+  --wayon-skin-warn-ink: #FDE68A;
+  --wayon-skin-warn-soft: rgba(245, 244, 241, 0.07);
+  --wayon-skin-bad: #F87171;
+  --wayon-skin-bad-ink: #FECACA;
+  --wayon-skin-bad-soft: rgba(248, 113, 113, 0.12);
+  --wayon-skin-bad-border: rgba(248, 113, 113, 0.34);
+  --wayon-skin-focus-ring: rgba(245, 244, 241, 0.50);
+  --ws-border: rgba(245, 244, 241, 0.14);
+  --ws-active-bg: #22221F;
+  --ws-active-fg: #F5F4F1;
+  --ws-active-border: #F5F4F1;
+  --ws-tab-active-bg: #F5F4F1;
+  --ws-tab-active-fg: #111110;
+  --ws-chev: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23F5F4F1%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
+}
+
+/* ==========================================================================
+ * 5. SKIN: neobrutalist — 新粗野海报
+ *    2px solid #111111 · 3px 3px 0 solid shadow · Lavender #DDD6FE ·
+ *    Acid lime #D9F99D · Coral orange #FF6B4A (ink #111111 CR 6.70:1)
+ * ========================================================================== */
+:root[data-skin="neobrutalist"] {
+  color-scheme: light;
+  --wayon-skin-canvas: #FAFAFA;
+  --wayon-skin-canvas-bg: none;
+  --wayon-skin-glass-bg: #FFFFFF;
+  --wayon-skin-glass-strong: #FFFFFF;
+  --wayon-skin-glass-subtle: #F4F4F5;
+  --wayon-skin-glass-blur: none;
+  --wayon-skin-border: #111111;
+  --wayon-skin-hairline: rgba(17, 17, 17, 0.22);
+  --wayon-skin-hairline-strong: #111111;
+  --wayon-skin-rim: none;
+  --wayon-skin-shadow-panel: 3px 3px 0 #111111;
+  --wayon-skin-shadow-float: 4px 4px 0 #111111;
+  --wayon-skin-ink: #111111;
+  --wayon-skin-ink-2: #27272A;
+  --wayon-skin-muted: #52525B;
+  --wayon-skin-cta-bg: #FF6B4A;
+  --wayon-skin-cta-hover: #FF5530;
+  --wayon-skin-cta-fg: #111111;
+  --wayon-skin-cta-shadow: 2px 2px 0 #111111;
+  --wayon-skin-accent: #111111;
+  --wayon-skin-accent-soft: #EDE9FE;
+  --wayon-skin-accent-border: #111111;
+  --wayon-skin-ok: #4D7C0F;
+  --wayon-skin-ok-ink: #111111;
+  --wayon-skin-ok-soft: #D9F99D;
+  --wayon-skin-ok-border: #111111;
+  --wayon-skin-warn: #C2410C;
+  --wayon-skin-warn-ink: #111111;
+  --wayon-skin-warn-soft: #FF6B4A;
+  --wayon-skin-bad: #DC2626;
+  --wayon-skin-bad-ink: #7F1D1D;
+  --wayon-skin-bad-soft: #FECACA;
+  --wayon-skin-bad-border: #111111;
+  --wayon-skin-focus-ring: #111111;
+  --wayon-r-panel: 12px;
+  --wayon-r-card: 12px;
+  --wayon-r-bar: 12px;
+  --wayon-r-inner: 8px;
+  --wayon-r-btn: 999px;
+
+  --ws-bw: 2px;
+  --ws-border: #111111;
+  --ws-shadow-color: #111111;
+  --ws-shadow-sm: 2px 2px 0 #111111;
+  --ws-shadow-md: 3px 3px 0 #111111;
+  --ws-shadow-lg: 4px 4px 0 #111111;
+  --ws-active-bg: #DDD6FE;
+  --ws-active-fg: #111111;
+  --ws-active-border: #111111;
+  --ws-tab-active-bg: #111111;
+  --ws-tab-active-fg: #FFFFFF;
+  --ws-pill-shadow: 2px 2px 0 #111111;
+  --ws-seg-active-bg: #DDD6FE;
+  --ws-seg-active-fg: #111111;
+  --ws-chev: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23111111%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="neobrutalist"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --wayon-skin-canvas: #111116;
+    --wayon-skin-canvas-bg: none;
+    --wayon-skin-glass-bg: #1A1A22;
+    --wayon-skin-glass-strong: #23232E;
+    --wayon-skin-glass-subtle: #14141B;
+    --wayon-skin-border: #F4F4F5;
+    --wayon-skin-hairline: rgba(244, 244, 245, 0.24);
+    --wayon-skin-hairline-strong: #F4F4F5;
+    --wayon-skin-shadow-panel: 3px 3px 0 #000000;
+    --wayon-skin-shadow-float: 4px 4px 0 #000000;
+    --wayon-skin-ink: #F4F4F5;
+    --wayon-skin-ink-2: #D4D4D8;
+    --wayon-skin-muted: #A1A1AA;
+    --wayon-skin-cta-bg: #FF6B4A;
+    --wayon-skin-cta-hover: #FF8266;
+    --wayon-skin-cta-fg: #111111;
+    --wayon-skin-cta-shadow: 2px 2px 0 #000000;
+    --wayon-skin-accent: #C4B5FD;
+    --wayon-skin-accent-soft: #2E1F4F;
+    --wayon-skin-accent-border: #F4F4F5;
+    --wayon-skin-ok: #A3E635;
+    --wayon-skin-ok-ink: #ECFCCB;
+    --wayon-skin-ok-soft: #365314;
+    --wayon-skin-ok-border: #F4F4F5;
+    --wayon-skin-warn: #FF8266;
+    --wayon-skin-warn-ink: #FF8266;
+    --wayon-skin-warn-soft: #FF6B4A;
+    --wayon-skin-bad: #F87171;
+    --wayon-skin-bad-ink: #FECACA;
+    --wayon-skin-bad-soft: #3A1717;
+    --wayon-skin-bad-border: #F4F4F5;
+    --wayon-skin-focus-ring: #DDD6FE;
+    --ws-border: #F4F4F5;
+    --ws-shadow-color: #000000;
+    --ws-shadow-sm: 2px 2px 0 #000000;
+    --ws-shadow-md: 3px 3px 0 #000000;
+    --ws-shadow-lg: 4px 4px 0 #000000;
+    --ws-active-bg: #4C1D95;
+    --ws-active-fg: #F5F3FF;
+    --ws-active-border: #F4F4F5;
+    --ws-tab-active-bg: #F4F4F5;
+    --ws-tab-active-fg: #111116;
+    --ws-pill-shadow: 2px 2px 0 #000000;
+    --ws-seg-active-bg: #4C1D95;
+    --ws-seg-active-fg: #F5F3FF;
+    --ws-chev: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23F4F4F5%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
+  }
+}
+
+:root[data-skin="neobrutalist"][data-theme="dark"] {
+  color-scheme: dark;
+  --wayon-skin-canvas: #111116;
+  --wayon-skin-canvas-bg: none;
+  --wayon-skin-glass-bg: #1A1A22;
+  --wayon-skin-glass-strong: #23232E;
+  --wayon-skin-glass-subtle: #14141B;
+  --wayon-skin-border: #F4F4F5;
+  --wayon-skin-hairline: rgba(244, 244, 245, 0.24);
+  --wayon-skin-hairline-strong: #F4F4F5;
+  --wayon-skin-shadow-panel: 3px 3px 0 #000000;
+  --wayon-skin-shadow-float: 4px 4px 0 #000000;
+  --wayon-skin-ink: #F4F4F5;
+  --wayon-skin-ink-2: #D4D4D8;
+  --wayon-skin-muted: #A1A1AA;
+  --wayon-skin-cta-bg: #FF6B4A;
+  --wayon-skin-cta-hover: #FF8266;
+  --wayon-skin-cta-fg: #111111;
+  --wayon-skin-cta-shadow: 2px 2px 0 #000000;
+  --wayon-skin-accent: #C4B5FD;
+  --wayon-skin-accent-soft: #2E1F4F;
+  --wayon-skin-accent-border: #F4F4F5;
+  --wayon-skin-ok: #A3E635;
+  --wayon-skin-ok-ink: #ECFCCB;
+  --wayon-skin-ok-soft: #365314;
+  --wayon-skin-ok-border: #F4F4F5;
+  --wayon-skin-warn: #FF8266;
+  --wayon-skin-warn-ink: #FF8266;
+  --wayon-skin-warn-soft: #FF6B4A;
+  --wayon-skin-bad: #F87171;
+  --wayon-skin-bad-ink: #FECACA;
+  --wayon-skin-bad-soft: #3A1717;
+  --wayon-skin-bad-border: #F4F4F5;
+  --wayon-skin-focus-ring: #DDD6FE;
+  --ws-border: #F4F4F5;
+  --ws-shadow-color: #000000;
+  --ws-shadow-sm: 2px 2px 0 #000000;
+  --ws-shadow-md: 3px 3px 0 #000000;
+  --ws-shadow-lg: 4px 4px 0 #000000;
+  --ws-active-bg: #4C1D95;
+  --ws-active-fg: #F5F3FF;
+  --ws-active-border: #F4F4F5;
+  --ws-tab-active-bg: #F4F4F5;
+  --ws-tab-active-fg: #111116;
+  --ws-pill-shadow: 2px 2px 0 #000000;
+  --ws-seg-active-bg: #4C1D95;
+  --ws-seg-active-fg: #F5F3FF;
+  --ws-chev: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23F4F4F5%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
+}
+
+/* ==========================================================================
+ * 6. SHARED FLAT-SKIN HARDWARE STRIP (Removes blur & aligns borders)
+ * ========================================================================== */
+:root[data-skin="retro-cobalt"] body,
+:root[data-skin="retro-zine"] body,
+:root[data-skin="retro-mono"] body,
+:root[data-skin="editorial"] body,
+:root[data-skin="neobrutalist"] body {
+  background-color: var(--wayon-skin-canvas) !important;
+  background-image: var(--wayon-skin-canvas-bg) !important;
+  color: var(--wayon-skin-ink) !important;
+}
+
+/* Remove backdrop blur on all non-spatial skins */
+:root[data-skin="retro-cobalt"] :is(.sidebar, .workspace-heading, .ux-topbar-panel, .ux-pending-rail, .ux-folded-rail, .ux-focus-stage, .removed-shelf, .item, .quiz, .fb-topbar, .fb-collect, .ldg-head.ldg-topbar, .ldg-card, .memo-head.memo-topbar, .memo-add, .memo-list, .aircon-heading, .aircon-card, .mocks-bar, .mocks-fallback, .cloud-panel, #account-settings[open], .site-header),
+:root[data-skin="retro-zine"] :is(.sidebar, .workspace-heading, .ux-topbar-panel, .ux-pending-rail, .ux-folded-rail, .ux-focus-stage, .removed-shelf, .item, .quiz, .fb-topbar, .fb-collect, .ldg-head.ldg-topbar, .ldg-card, .memo-head.memo-topbar, .memo-add, .memo-list, .aircon-heading, .aircon-card, .mocks-bar, .mocks-fallback, .cloud-panel, #account-settings[open], .site-header),
+:root[data-skin="retro-mono"] :is(.sidebar, .workspace-heading, .ux-topbar-panel, .ux-pending-rail, .ux-folded-rail, .ux-focus-stage, .removed-shelf, .item, .quiz, .fb-topbar, .fb-collect, .ldg-head.ldg-topbar, .ldg-card, .memo-head.memo-topbar, .memo-add, .memo-list, .aircon-heading, .aircon-card, .mocks-bar, .mocks-fallback, .cloud-panel, #account-settings[open], .site-header),
+:root[data-skin="editorial"] :is(.sidebar, .workspace-heading, .ux-topbar-panel, .ux-pending-rail, .ux-folded-rail, .ux-focus-stage, .removed-shelf, .item, .quiz, .fb-topbar, .fb-collect, .ldg-head.ldg-topbar, .ldg-card, .memo-head.memo-topbar, .memo-add, .memo-list, .aircon-heading, .aircon-card, .mocks-bar, .mocks-fallback, .cloud-panel, #account-settings[open], .site-header),
+:root[data-skin="neobrutalist"] :is(.sidebar, .workspace-heading, .ux-topbar-panel, .ux-pending-rail, .ux-folded-rail, .ux-focus-stage, .removed-shelf, .item, .quiz, .fb-topbar, .fb-collect, .ldg-head.ldg-topbar, .ldg-card, .memo-head.memo-topbar, .memo-add, .memo-list, .aircon-heading, .aircon-card, .mocks-bar, .mocks-fallback, .cloud-panel, #account-settings[open], .site-header) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* ==========================================================================
+ * 7. RETRO WAYON OS FAMILY (retro-cobalt / retro-zine / retro-mono)
+ *    Opaque windows · 1.5px ink border · 3px hard shadow · 3-dot titlebar
+ * ========================================================================== */
+:root[data-skin^="retro-"] body.wayon-workbench .sidebar,
+:root[data-skin^="retro-"] body.wayon-workbench .workspace-heading,
+:root[data-skin^="retro-"] body.wayon-workbench .main-content > .ux-topbar-panel,
+:root[data-skin^="retro-"] body.wayon-workbench #list > .ux-pending-rail,
+:root[data-skin^="retro-"] body.wayon-workbench #list > .ux-folded-rail,
+:root[data-skin^="retro-"] body.wayon-workbench #list.ux-focus-layout > .ux-focus-stage,
+:root[data-skin^="retro-"] body.wayon-workbench .removed-shelf,
+:root[data-skin^="retro-"] body.wayon-workbench #list .item:not(.folded),
+:root[data-skin^="retro-"] body.wayon-workbench #list .quiz,
+:root[data-skin^="retro-"] body.wayon-workbench #list .quiz .qgroup:not(.vq-collapsed),
+:root[data-skin^="retro-"] body.wayon-workbench #feedback-panel .fb-card:not(.fb-today-bar):not(.fb-topbar),
+:root[data-skin^="retro-"] body.wayon-workbench #feedback-panel .fb-learner,
+:root[data-skin^="retro-"] body.wayon-workbench #feedback-panel .fb-lesson,
+:root[data-skin^="retro-"] body.wayon-workbench #library-panel .fb-card:not(.fb-today-bar):not(.fb-topbar),
+:root[data-skin^="retro-"] body.wayon-workbench #library-panel .fb-learner,
+:root[data-skin^="retro-"] body.wayon-workbench #ledger-panel .ldg-head.ldg-topbar,
+:root[data-skin^="retro-"] body.wayon-workbench #ledger-panel .ldg-card,
+:root[data-skin^="retro-"] body.wayon-workbench #ledger-panel .ldg-stats,
+:root[data-skin^="retro-"] body.wayon-workbench #memo-panel .memo-head.memo-topbar,
+:root[data-skin^="retro-"] body.wayon-workbench #memo-panel .memo-add,
+:root[data-skin^="retro-"] body.wayon-workbench #memo-panel .memo-list,
+:root[data-skin^="retro-"] body.wayon-workbench #aircon-panel .aircon-heading,
+:root[data-skin^="retro-"] body.wayon-workbench #aircon-panel .aircon-card,
+:root[data-skin^="retro-"] body.wayon-workbench #mocks-panel .mocks-bar,
+:root[data-skin^="retro-"] body.wayon-workbench #mocks-panel .mocks-fallback,
+:root[data-skin^="retro-"] body.wayon-workbench .sidebar #account-settings[open],
+:root[data-skin^="retro-"] body.wayon-workbench .list > .sub {
+  background: var(--wayon-skin-glass-bg) !important;
+  border: 1.5px solid var(--ws-border) !important;
+  border-radius: var(--wayon-r-panel) !important;
+  box-shadow: var(--ws-shadow-md) !important;
+}
+
+/* Remove double-box inside focus stage */
+:root[data-skin^="retro-"] body.wayon-workbench #list.ux-focus-layout > .ux-focus-stage > .item:not(.folded) {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Exact right-axis alignment invariant for 考勤 › 今日考勤 */
+:root[data-skin^="retro-"] body.wayon-workbench #feedback-panel .fb-head.fb-topbar,
+:root[data-skin^="retro-"] body.wayon-workbench #library-panel .fb-head.fb-topbar {
+  background: var(--wayon-skin-glass-bg) !important;
+  border: 1.5px solid var(--ws-border) !important;
+  border-radius: var(--wayon-r-bar) !important;
+  box-shadow: var(--ws-shadow-md) !important;
+  padding-right: 12px !important;
+}
+:root[data-skin^="retro-"] body.wayon-workbench #feedback-panel .fb-collect {
+  background: var(--wayon-skin-glass-bg) !important;
+  border: 1.5px solid var(--ws-border) !important;
+  border-radius: var(--wayon-r-card) !important;
+  box-shadow: var(--ws-shadow-md) !important;
+}
+:root[data-skin^="retro-"] body.wayon-workbench #feedback-panel .fb-collect .fb-collect-head {
+  padding-right: 12px !important;
+}
+
+/* Signature Mac OS 3-dot window titlebar on rails, center stage, standalone cards, memo & aircon */
+:root[data-skin^="retro-"] body.wayon-workbench #list .ux-rail-head {
+  background-color: var(--ws-titlebar-bg) !important;
+  background-image: var(--ws-dots-svg) !important;
+  background-repeat: no-repeat !important;
+  background-position: 8px center !important;
+  background-size: 32px 9px !important;
+  border-bottom: 1.5px solid var(--ws-border) !important;
+  border-radius: 10px 10px 0 0 !important;
+  margin: -8px -6px 6px !important;
+  padding: 8px 8px 8px 46px !important;
+  color: var(--wayon-skin-ink) !important;
+  font-weight: 700 !important;
+}
+:root[data-skin^="retro-"] body.wayon-workbench #list .ux-rail-count {
+  border: 1.5px solid var(--ws-border) !important;
+  border-radius: 6px !important;
+  background: var(--wayon-skin-glass-bg) !important;
+  color: var(--wayon-skin-ink) !important;
+}
+:root[data-skin^="retro-"] body.wayon-workbench #list.ux-focus-layout > .ux-focus-stage > .item:not(.folded) > .head,
+:root[data-skin^="retro-"] body.wayon-workbench #list .item:not(.folded) > .head,
+:root[data-skin^="retro-"] body.wayon-workbench #aircon-panel .aircon-card:not(.folded) > .head {
+  background-color: var(--ws-titlebar-bg) !important;
+  background-image: var(--ws-dots-svg) !important;
+  background-repeat: no-repeat !important;
+  background-position: 16px 10px !important;
+  background-size: 36px 10px !important;
+  border-bottom: 1.5px solid var(--ws-border) !important;
+  padding-top: 30px !important;
+  padding-bottom: 12px !important;
+}
+/* Edge-to-edge flush 3-dot titlebar on center focus stage across all modes & breakpoints */
+@media (min-width: 1024px) {
+  :root[data-skin^="retro-"] body.wayon-workbench[data-mode="plan"] #list.ux-focus-layout > .ux-focus-stage > .item:not(.folded) > .head,
+  :root[data-skin^="retro-"] body.wayon-workbench[data-mode="done"] #list.ux-focus-layout > .ux-focus-stage > .item:not(.folded) > .head {
+    margin: -22px -28px 6px !important;
+    padding: 30px 28px 12px !important;
+    border-radius: 10px 10px 0 0 !important;
+  }
+  :root[data-skin^="retro-"] body.wayon-workbench[data-mode="chasing"] #list.ux-focus-layout > .ux-focus-stage > .item:not(.folded) > .head {
+    margin: -26px -30px 6px !important;
+    padding: 30px 30px 12px !important;
+    border-radius: 10px 10px 0 0 !important;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1199px) {
+  :root[data-skin^="retro-"] body.wayon-workbench[data-mode="plan"] #list.ux-focus-layout > .ux-focus-stage > .item:not(.folded) > .head,
+  :root[data-skin^="retro-"] body.wayon-workbench[data-mode="done"] #list.ux-focus-layout > .ux-focus-stage > .item:not(.folded) > .head,
+  :root[data-skin^="retro-"] body.wayon-workbench[data-mode="chasing"] #list.ux-focus-layout > .ux-focus-stage > .item:not(.folded) > .head {
+    margin: -22px -24px 6px !important;
+    padding: 30px 24px 12px !important;
+    border-radius: 10px 10px 0 0 !important;
+  }
+}
+@media (min-width: 1120px) {
+  :root[data-skin^="retro-"] body.wayon-workbench[data-mode="done"] #list.ux-focus-layout > .ux-focus-stage:has(> .item:not(.folded):not([data-ux-stage-hidden="1"])):has(> .ux-plan-quiz) > .item:not(.folded):not([data-ux-stage-hidden="1"]) > .head {
+    margin: 0 !important;
+    padding: 30px 26px 14px !important;
+    border-radius: 10px 10px 0 0 !important;
+  }
+}
+@media (max-width: 1023px) {
+  :root[data-skin^="retro-"] body.wayon-workbench #list.ux-focus-layout > .ux-focus-stage > .item:not(.folded) > .head,
+  :root[data-skin^="retro-"] body.wayon-workbench #list .item:not(.folded) > .head {
+    margin: -20px -20px 6px !important;
+    padding: 30px 20px 12px !important;
+    border-radius: 10px 10px 0 0 !important;
+  }
+}
+@media (max-width: 599px) {
+  :root[data-skin^="retro-"] body.wayon-workbench #list.ux-focus-layout > .ux-focus-stage > .item:not(.folded) > .head,
+  :root[data-skin^="retro-"] body.wayon-workbench #list .item:not(.folded) > .head {
+    margin: -16px -16px 6px !important;
+    padding: 30px 16px 12px !important;
+    border-radius: 10px 10px 0 0 !important;
+  }
+}
+:root[data-skin^="retro-"] body.wayon-workbench #memo-panel .memo-head.memo-topbar,
+:root[data-skin^="retro-"] body.wayon-workbench #aircon-panel .aircon-heading {
+  background-color: var(--ws-titlebar-bg) !important;
+  background-image: var(--ws-dots-svg) !important;
+  background-repeat: no-repeat !important;
+  background-position: 14px 9px !important;
+  background-size: 34px 9.5px !important;
+  padding-top: 26px !important;
+}
+:root[data-skin^="retro-"] body.wayon-workbench #memo-panel .memo-list > .memo-item {
+  border-bottom: 1.5px solid var(--wayon-skin-hairline) !important;
+}
+:root[data-skin^="retro-"] body.wayon-workbench #memo-panel .memo-list > .memo-item:last-child {
+  border-bottom: 0 !important;
+}
+
+/* Navigation & active tabs (Retro OS — matches ux.js full specificity!) */
+:root[data-skin^="retro-"] body.wayon-workbench #tabs button,
+:root[data-skin^="retro-"] body.wayon-workbench .sidebar #nav-ledger,
+:root[data-skin^="retro-"] body.wayon-workbench .sidebar #wayon-rules-btn,
+:root[data-skin^="retro-"] body.wayon-workbench .sidebar #account-settings > summary {
+  border-radius: 10px !important;
+  border: 1.5px solid transparent !important;
+}
+:root[data-skin^="retro-"] body.wayon-workbench:not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) .sidebar #tabs button.on,
+:root[data-skin^="retro-"] body.wayon-workbench[data-feedback-open] .sidebar #tabs #nav-feedback,
+:root[data-skin^="retro-"] body.wayon-workbench[data-library-open] .sidebar #tabs #nav-library,
+:root[data-skin^="retro-"] body.wayon-workbench[data-memo-open] .sidebar #tabs #nav-memo,
+:root[data-skin^="retro-"] body.wayon-workbench[data-mocks-open] .sidebar #tabs #nav-mocks,
+:root[data-skin^="retro-"] body.wayon-workbench[data-aircon-open] .sidebar #tabs #nav-notice,
+:root[data-skin^="retro-"] body.wayon-workbench[data-ledger-open]:not([data-ledger-space="private"]) .sidebar #nav-ledger {
+  background: var(--ws-tab-active-bg) !important;
+  color: var(--ws-tab-active-fg) !important;
+  border: 1.5px solid var(--ws-border) !important;
+  box-shadow: var(--ws-shadow-sm) !important;
+}
+:root[data-skin^="retro-"] body.wayon-workbench:not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) .sidebar #tabs button.on svg,
+:root[data-skin^="retro-"] body.wayon-workbench:not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) .sidebar #tabs button.on .ux-label,
+:root[data-skin^="retro-"] body.wayon-workbench[data-feedback-open] .sidebar #tabs #nav-feedback svg,
+:root[data-skin^="retro-"] body.wayon-workbench[data-feedback-open] .sidebar #tabs #nav-feedback .ux-label,
+:root[data-skin^="retro-"] body.wayon-workbench[data-library-open] .sidebar #tabs #nav-library svg,
+:root[data-skin^="retro-"] body.wayon-workbench[data-library-open] .sidebar #tabs #nav-library .ux-label,
+:root[data-skin^="retro-"] body.wayon-workbench[data-memo-open] .sidebar #tabs #nav-memo svg,
+:root[data-skin^="retro-"] body.wayon-workbench[data-memo-open] .sidebar #tabs #nav-memo .ux-label,
+:root[data-skin^="retro-"] body.wayon-workbench[data-mocks-open] .sidebar #tabs #nav-mocks svg,
+:root[data-skin^="retro-"] body.wayon-workbench[data-mocks-open] .sidebar #tabs #nav-mocks .ux-label,
+:root[data-skin^="retro-"] body.wayon-workbench[data-aircon-open] .sidebar #tabs #nav-notice svg,
+:root[data-skin^="retro-"] body.wayon-workbench[data-aircon-open] .sidebar #tabs #nav-notice .ux-label,
+:root[data-skin^="retro-"] body.wayon-workbench[data-ledger-open]:not([data-ledger-space="private"]) .sidebar #nav-ledger svg,
+:root[data-skin^="retro-"] body.wayon-workbench[data-ledger-open]:not([data-ledger-space="private"]) .sidebar #nav-ledger .ux-label {
+  color: var(--ws-tab-active-fg) !important;
+}
+:root[data-skin^="retro-"] body.wayon-workbench #subtabs {
+  background: var(--wayon-skin-glass-subtle) !important;
+  border: 1.5px solid var(--ws-border) !important;
+  border-radius: 9px !important;
+  padding: 2px !important;
+}
+:root[data-skin^="retro-"] body.wayon-workbench #subtabs button {
+  border-radius: 6px !important;
+}
+:root[data-skin^="retro-"] body.wayon-workbench #subtabs button.on,
+:root[data-skin^="retro-"] body.wayon-workbench #subtabs button.ux-labelled.on,
+:root[data-skin^="retro-"] body.wayon-workbench .main-content > .ux-topbar-panel #subtabs button.on,
+:root[data-skin^="retro-"] body.wayon-workbench .main-content > .ux-topbar-panel #subtabs button.ux-labelled.on,
+:root[data-skin^="retro-"] body.wayon-workbench #days button.on,
+:root[data-skin^="retro-"] body.wayon-workbench .fb-tabs button.on,
+:root[data-skin^="retro-"] body.wayon-workbench .ldg-head.ldg-topbar .ldg-tab[aria-selected="true"],
+:root[data-skin^="retro-"] body.wayon-workbench .ldg-tab.on,
+:root[data-skin^="retro-"] body.wayon-workbench .wayon-room .days button.on {
+  background: var(--ws-tab-active-bg) !important;
+  color: var(--ws-tab-active-fg) !important;
+  border: 1.5px solid var(--ws-border) !important;
+  box-shadow: var(--ws-shadow-sm) !important;
+  font-weight: 700 !important;
+}
+:root[data-skin^="retro-"] body.wayon-workbench #subtabs button.on .ux-label,
+:root[data-skin^="retro-"] body.wayon-workbench .main-content > .ux-topbar-panel #subtabs button.on .ux-label {
+  color: var(--ws-tab-active-fg) !important;
+}
+/* Non-colliding high-contrast .ux-badge inside active #subtabs */
+:root[data-skin="retro-cobalt"] body.wayon-workbench #subtabs button.on .ux-badge,
+:root[data-skin="retro-cobalt"] body.wayon-workbench .main-content > .ux-topbar-panel #subtabs button.on .ux-badge {
+  background: #FFFFFF !important;
+  color: #1D4ED8 !important;
+}
+:root[data-skin="retro-zine"] body.wayon-workbench #subtabs button.on .ux-badge,
+:root[data-skin="retro-zine"] body.wayon-workbench .main-content > .ux-topbar-panel #subtabs button.on .ux-badge {
+  background: #14171F !important;
+  color: #FFE885 !important;
+}
+:root[data-skin="retro-mono"] body.wayon-workbench #subtabs button.on .ux-badge,
+:root[data-skin="retro-mono"] body.wayon-workbench .main-content > .ux-topbar-panel #subtabs button.on .ux-badge {
+  background: #111318 !important;
+  color: #FACC15 !important;
+}
+
+/* Active student roster button (Retro OS: Cobalt / Coral / Amber) */
+:root[data-skin^="retro-"] body.wayon-workbench #list .ux-pending-rail .ux-roster-btn.is-active,
+:root[data-skin^="retro-"] body.wayon-workbench #list .ux-pending-rail .ux-roster-btn.on,
+:root[data-skin^="retro-"] body.wayon-workbench #list .ux-pending-rail .ux-roster-btn[aria-selected="true"],
+:root[data-skin^="retro-"] body.wayon-workbench #list .ux-pending-rail .ux-roster-btn[aria-current="true"],
+:root[data-skin^="retro-"] body.wayon-workbench #list .ux-folded-rail > .item.folded.is-active,
+:root[data-skin^="retro-"] body.wayon-workbench #list .ux-folded-rail > .item.folded.on,
+:root[data-skin^="retro-"] body.wayon-workbench #list .ux-folded-rail > .item.folded[aria-selected="true"] {
+  background: var(--ws-active-bg) !important;
+  color: var(--ws-active-fg) !important;
+  border: 1.5px solid var(--ws-active-border) !important;
+  border-radius: 8px !important;
+  box-shadow: var(--ws-shadow-sm) !important;
+  font-weight: 700 !important;
+}
+:root[data-skin^="retro-"] body.wayon-workbench #list .ux-pending-rail .ux-roster-btn:is(.is-active, .on, [aria-selected="true"], [aria-current="true"]) > :not(.ux-roster-sub):not(.ux-roster-cnt),
+:root[data-skin^="retro-"] body.wayon-workbench #list .ux-folded-rail > .item.folded:is(.is-active, .on, [aria-selected="true"]) > :not(.ux-fp-ico) {
+  color: var(--ws-active-fg) !important;
+}
+/* Explicit high-contrast time pill (.ux-roster-sub) inside selected roster row */
+:root[data-skin="retro-cobalt"] body.wayon-workbench #list .ux-pending-rail .ux-roster-btn:is(.is-active, .on, [aria-selected="true"], [aria-current="true"]) .ux-roster-sub:not(.is-ready):not(.is-urgent):not(.is-online) {
+  background: #FFFFFF !important;
+  color: #1D4ED8 !important;
+  font-weight: 700 !important;
+}
+:root[data-skin="retro-cobalt"][data-theme="dark"] body.wayon-workbench #list .ux-pending-rail .ux-roster-btn:is(.is-active, .on, [aria-selected="true"], [aria-current="true"]) .ux-roster-sub:not(.is-ready):not(.is-urgent):not(.is-online) {
+  background: #111723 !important;
+  color: #FFFFFF !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="retro-cobalt"]:not([data-theme="light"]) body.wayon-workbench #list .ux-pending-rail .ux-roster-btn:is(.is-active, .on, [aria-selected="true"], [aria-current="true"]) .ux-roster-sub:not(.is-ready):not(.is-urgent):not(.is-online) {
+    background: #111723 !important;
+    color: #FFFFFF !important;
+  }
+}
+:root[data-skin="retro-zine"] body.wayon-workbench #list .ux-pending-rail .ux-roster-btn:is(.is-active, .on, [aria-selected="true"], [aria-current="true"]) .ux-roster-sub:not(.is-ready):not(.is-urgent):not(.is-online) {
+  background: #FFFFFF !important;
+  color: #14171F !important;
+  font-weight: 700 !important;
+}
+:root[data-skin="retro-zine"][data-theme="dark"] body.wayon-workbench #list .ux-pending-rail .ux-roster-btn:is(.is-active, .on, [aria-selected="true"], [aria-current="true"]) .ux-roster-sub:not(.is-ready):not(.is-urgent):not(.is-online) {
+  background: #14171F !important;
+  color: #FFFFFF !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="retro-zine"]:not([data-theme="light"]) body.wayon-workbench #list .ux-pending-rail .ux-roster-btn:is(.is-active, .on, [aria-selected="true"], [aria-current="true"]) .ux-roster-sub:not(.is-ready):not(.is-urgent):not(.is-online) {
+    background: #14171F !important;
+    color: #FFFFFF !important;
+  }
+}
+:root[data-skin="retro-mono"] body.wayon-workbench #list .ux-pending-rail .ux-roster-btn:is(.is-active, .on, [aria-selected="true"], [aria-current="true"]) .ux-roster-sub:not(.is-ready):not(.is-urgent):not(.is-online) {
+  background: #FFFFFF !important;
+  color: #111318 !important;
+  border: 1px solid #111318 !important;
+  font-weight: 700 !important;
+}
+:root[data-skin="retro-mono"][data-theme="dark"] body.wayon-workbench #list .ux-pending-rail .ux-roster-btn:is(.is-active, .on, [aria-selected="true"], [aria-current="true"]) .ux-roster-sub:not(.is-ready):not(.is-urgent):not(.is-online) {
+  background: #111318 !important;
+  color: #FACC15 !important;
+  border: 1px solid #111318 !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="retro-mono"]:not([data-theme="light"]) body.wayon-workbench #list .ux-pending-rail .ux-roster-btn:is(.is-active, .on, [aria-selected="true"], [aria-current="true"]) .ux-roster-sub:not(.is-ready):not(.is-urgent):not(.is-online) {
+    background: #111318 !important;
+    color: #FACC15 !important;
+    border: 1px solid #111318 !important;
+  }
+}
+
+/* Embedded Quiz Card Deck (.ux-plan-quiz) — distinct per retro skin! */
+:root[data-skin="retro-cobalt"] body.wayon-workbench .ux-plan-quiz {
+  background: var(--ws-deck-bg) !important;
+  color: var(--ws-deck-fg) !important;
+  border-top: 2px solid var(--ws-border) !important;
+  padding: 16px 20px 20px !important;
+}
+:root[data-skin="retro-cobalt"] body.wayon-workbench .ux-plan-quiz .ux-plan-quiz-head,
+:root[data-skin="retro-cobalt"] body.wayon-workbench .ux-plan-quiz .ux-plan-quiz-title,
+:root[data-skin="retro-cobalt"] body.wayon-workbench .ux-plan-quiz .ux-plan-quiz-title > b {
+  color: #FFFFFF !important;
+}
+:root[data-skin="retro-cobalt"] body.wayon-workbench .ux-plan-quiz .ux-plan-quiz-members {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border: 1.5px solid #FFFFFF !important;
+}
+:root[data-skin="retro-cobalt"] body.wayon-workbench .ux-plan-quiz .ux-plan-quiz-members button {
+  color: #FFFFFF !important;
+}
+:root[data-skin="retro-cobalt"] body.wayon-workbench .ux-plan-quiz .ux-plan-quiz-members button.on {
+  background: #FFFFFF !important;
+  color: #14171F !important;
+  font-weight: 700 !important;
+}
+:root[data-skin="retro-cobalt"] body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs {
+  background: rgba(20, 23, 31, 0.28) !important;
+  border: 1.5px solid #FFFFFF !important;
+}
+:root[data-skin="retro-cobalt"] body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs button {
+  color: #FFFFFF !important;
+}
+:root[data-skin="retro-cobalt"] body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs button.on {
+  background: #FFFFFF !important;
+  color: #14171F !important;
+  border: 1.5px solid #14171F !important;
+}
+:root[data-skin="retro-cobalt"] body.wayon-workbench .ux-plan-quiz .qgroup.vq-card,
+:root[data-skin="retro-cobalt"] body.wayon-workbench .ux-plan-quiz .vq-ready {
+  background: var(--ws-deck-inner) !important;
+  color: var(--ws-deck-inner-fg) !important;
+  border: 1.5px solid var(--ws-deck-border) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--ws-shadow-sm) !important;
+}
+
+:root[data-skin="retro-zine"] body.wayon-workbench .ux-plan-quiz {
+  background: var(--ws-deck-bg) !important;
+  color: var(--ws-deck-fg) !important;
+  border-top: 1.5px solid var(--ws-deck-border) !important;
+  padding: 16px 20px 20px !important;
+}
+:root[data-skin="retro-zine"] body.wayon-workbench .ux-plan-quiz .ux-plan-quiz-title,
+:root[data-skin="retro-zine"] body.wayon-workbench .ux-plan-quiz .ux-plan-quiz-title > b {
+  color: var(--ws-deck-fg) !important;
+  font-weight: 700 !important;
+}
+:root[data-skin="retro-zine"] body.wayon-workbench .ux-plan-quiz .qgroup.vq-card,
+:root[data-skin="retro-zine"] body.wayon-workbench .ux-plan-quiz .vq-ready {
+  background: var(--ws-deck-inner) !important;
+  color: var(--ws-deck-inner-fg) !important;
+  border: 1.5px solid var(--ws-deck-border) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--ws-shadow-sm) !important;
+}
+
+:root[data-skin="retro-mono"] body.wayon-workbench .ux-plan-quiz {
+  background: var(--ws-deck-bg) !important;
+  color: var(--ws-deck-fg) !important;
+  border-top: 2px solid var(--ws-border) !important;
+  padding: 16px 20px 20px !important;
+}
+:root[data-skin="retro-mono"] body.wayon-workbench .ux-plan-quiz .ux-plan-quiz-head,
+:root[data-skin="retro-mono"] body.wayon-workbench .ux-plan-quiz .ux-plan-quiz-title,
+:root[data-skin="retro-mono"] body.wayon-workbench .ux-plan-quiz .ux-plan-quiz-title > b {
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+}
+:root[data-skin="retro-mono"] body.wayon-workbench .ux-plan-quiz .ux-plan-quiz-members {
+  background: #272B36 !important;
+  border: 1.5px solid #F4F5F7 !important;
+}
+:root[data-skin="retro-mono"] body.wayon-workbench .ux-plan-quiz .ux-plan-quiz-members button {
+  color: #F4F5F7 !important;
+}
+:root[data-skin="retro-mono"] body.wayon-workbench .ux-plan-quiz .ux-plan-quiz-members button.on {
+  background: #FACC15 !important;
+  color: #111318 !important;
+  font-weight: 700 !important;
+}
+:root[data-skin="retro-mono"] body.wayon-workbench .ux-plan-quiz .qgroup.vq-card,
+:root[data-skin="retro-mono"] body.wayon-workbench .ux-plan-quiz .vq-ready {
+  background: var(--ws-deck-inner) !important;
+  color: var(--ws-deck-inner-fg) !important;
+  border: 1.5px solid var(--ws-deck-border) !important;
+  border-radius: 10px !important;
+  box-shadow: 2px 2px 0 #FACC15 !important;
+}
+:root[data-skin="retro-mono"] body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs {
+  background: #272B36 !important;
+  border: 1.5px solid #F4F5F7 !important;
+}
+:root[data-skin="retro-mono"] body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs button {
+  color: #E5E7EB !important;
+}
+:root[data-skin="retro-mono"] body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs button.on {
+  background: #FACC15 !important;
+  color: #111318 !important;
+  font-weight: 700 !important;
+}
+
+/* Flush retro titlebar on standalone masonry cards */
+:root[data-skin^="retro-"] body.wayon-workbench #list:not(.ux-focus-layout) .item:not(.folded) > .head {
+  margin: -20px -20px 6px !important;
+  padding: 30px 20px 12px !important;
+  border-radius: 10px 10px 0 0 !important;
+}
+@media (max-width: 599px) {
+  :root[data-skin^="retro-"] body.wayon-workbench #list:not(.ux-focus-layout) .item:not(.folded) > .head {
+    margin: -16px -16px 6px !important;
+    padding: 30px 16px 12px !important;
+  }
+}
+
+/* Desktop dual-column done stage: deck gets left divider instead of top border */
+@media (min-width: 1120px) {
+  :root[data-skin^="retro-"] body.wayon-workbench[data-mode="done"] #list.ux-focus-layout > .ux-focus-stage:has(> .item:not(.folded):not([data-ux-stage-hidden="1"])):has(> .ux-plan-quiz) > .ux-plan-quiz {
+    border-top: 0 !important;
+    border-left: 1.5px solid var(--ws-border) !important;
+  }
+}
+
+/* Retro OS completion stamps & status pills */
+:root[data-skin="retro-zine"] body.wayon-workbench .ux-chip[data-kind="ok"],
+:root[data-skin="retro-zine"] body.wayon-workbench .fb-pill.ok,
+:root[data-skin="retro-zine"] body.wayon-workbench .task.ok .mark {
+  background: #A7F3D0 !important;
+  color: #064E3B !important;
+  border: 1.5px solid #059669 !important;
+  font-weight: 700 !important;
+}
+:root[data-skin="retro-zine"][data-theme="dark"] body.wayon-workbench .ux-chip[data-kind="ok"],
+:root[data-skin="retro-zine"][data-theme="dark"] body.wayon-workbench .fb-pill.ok,
+:root[data-skin="retro-zine"][data-theme="dark"] body.wayon-workbench .task.ok .mark {
+  background: #0F2F24 !important;
+  color: #6EE7B7 !important;
+  border: 1.5px solid #10B981 !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="retro-zine"]:not([data-theme="light"]) body.wayon-workbench .ux-chip[data-kind="ok"],
+  :root[data-skin="retro-zine"]:not([data-theme="light"]) body.wayon-workbench .fb-pill.ok,
+  :root[data-skin="retro-zine"]:not([data-theme="light"]) body.wayon-workbench .task.ok .mark {
+    background: #0F2F24 !important;
+    color: #6EE7B7 !important;
+    border: 1.5px solid #10B981 !important;
+  }
+}
+
+:root[data-skin="retro-mono"] body.wayon-workbench .ux-chip[data-kind="ok"],
+:root[data-skin="retro-mono"] body.wayon-workbench .fb-pill.ok,
+:root[data-skin="retro-mono"] body.wayon-workbench .task.ok .mark {
+  background: var(--wayon-skin-ok-soft) !important;
+  color: var(--wayon-skin-ok-ink) !important;
+  border: 3px double var(--ws-border) !important;
+  font-weight: 700 !important;
+}
+
+/* Retro OS buttons & tactile mechanical press */
+:root[data-skin^="retro-"] body.wayon-workbench :is(button.copy, #aircon-copy.aircon-icon-btn:not([data-state="error"]), .fb-paste-btn, .fb-btn.pri, .fb-icon-btn.pri, .vq-primary-add, .vq-copy-res, .memo-add button, .memo-ics-primary, .mocks-btn) {
+  background: var(--wayon-skin-cta-bg) !important;
+  color: var(--wayon-skin-cta-fg) !important;
+  border: 1.5px solid var(--ws-border) !important;
+  box-shadow: var(--ws-shadow-sm) !important;
+  border-radius: 9px !important;
+  font-weight: 700 !important;
+}
+:root[data-skin^="retro-"] body.wayon-workbench :is(button.small, .mark, #ux-cmdk-btn, .workflow-icon, .targeted-deploy-trigger, .schedule-refresh-btn, #study-add, .ux-quiz-add, #day-picker, #aircon-day-picker, .fb-icon-btn:not(.pri):not(.fb-paste-btn), .fb-date-pill, .aircon-icon-btn:not(#aircon-copy), .memo-cal-btn, .mocks-link) {
+  background: var(--wayon-skin-glass-strong) !important;
+  color: var(--wayon-skin-ink) !important;
+  border: 1.5px solid var(--ws-border) !important;
+  box-shadow: var(--ws-shadow-sm) !important;
+}
+:root[data-skin^="retro-"] body.wayon-workbench :is(#day-picker, #aircon-day-picker) {
+  background-image: var(--ws-chev) !important;
+  background-repeat: no-repeat !important;
+  background-position: right 9px center !important;
+  background-size: 11px 11px !important;
+  border-radius: 9px !important;
+}
+:root[data-skin^="retro-"] body.wayon-workbench :is(button.copy, #aircon-copy.aircon-icon-btn, .fb-paste-btn, .fb-btn.pri, .fb-icon-btn.pri, button.small, #ux-cmdk-btn, .workflow-icon, #study-add, .memo-add button, .mocks-btn):active:not(:disabled) {
+  transform: translate(1.5px, 1.5px) !important;
+  box-shadow: 0.5px 0.5px 0 var(--ws-shadow-color) !important;
+}
+:root[data-skin^="retro-"] body.wayon-workbench .vq-bar .vq-tabs {
+  border: 1.5px solid var(--ws-border) !important;
+  border-radius: 9px !important;
+}
+:root[data-skin^="retro-"] body.wayon-workbench .vq-bar .vq-tabs button.on {
+  background: var(--ws-tab-active-bg) !important;
+  color: var(--ws-tab-active-fg) !important;
+  border: 1.5px solid var(--ws-border) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+:root[data-skin^="retro-"] body.wayon-workbench .ldg-head.ldg-topbar .ldg-tablist,
+:root[data-skin^="retro-"] body.wayon-workbench .fb-tabs {
+  border: 1.5px solid var(--ws-border) !important;
+  border-radius: 9px !important;
+  background: var(--wayon-skin-glass-subtle) !important;
+}
+:root[data-skin^="retro-"] body.wayon-workbench .fb-tabs button,
+:root[data-skin^="retro-"] body.wayon-workbench .ldg-head.ldg-topbar .ldg-tab {
+  border-radius: 6px !important;
+}
+:root[data-skin^="retro-"] body.wayon-workbench .fb-collect .fb-time {
+  border-right: 1.5px solid var(--ws-border) !important;
+}
+:root[data-skin^="retro-"] body.wayon-workbench .ux-plan-quiz .vq-bar .vq-tabs button {
+  border-radius: 6px !important;
+}
+:root[data-skin^="retro-"] body.wayon-workbench .item.copied .copy {
+  background: var(--wayon-skin-glass-subtle) !important;
+  color: var(--wayon-skin-ink) !important;
+  box-shadow: none !important;
+}
+
+/* ==========================================================================
+ * 8. SKIN: editorial — 黑白画廊极简
+ *    Zero shadow · Zero blur · Hairline 1px · Architectural 4px/2px corners
+ * ========================================================================== */
+:root[data-skin="editorial"] body.wayon-workbench .sidebar,
+:root[data-skin="editorial"] body.wayon-workbench .workspace-heading,
+:root[data-skin="editorial"] body.wayon-workbench .main-content > .ux-topbar-panel,
+:root[data-skin="editorial"] body.wayon-workbench #list > .ux-pending-rail,
+:root[data-skin="editorial"] body.wayon-workbench #list > .ux-folded-rail,
+:root[data-skin="editorial"] body.wayon-workbench #list.ux-focus-layout > .ux-focus-stage,
+:root[data-skin="editorial"] body.wayon-workbench .removed-shelf,
+:root[data-skin="editorial"] body.wayon-workbench #list .item:not(.folded),
+:root[data-skin="editorial"] body.wayon-workbench #list .quiz,
+:root[data-skin="editorial"] body.wayon-workbench #list .quiz .qgroup:not(.vq-collapsed),
+:root[data-skin="editorial"] body.wayon-workbench #feedback-panel .fb-card:not(.fb-today-bar):not(.fb-topbar),
+:root[data-skin="editorial"] body.wayon-workbench #feedback-panel .fb-learner,
+:root[data-skin="editorial"] body.wayon-workbench #feedback-panel .fb-lesson,
+:root[data-skin="editorial"] body.wayon-workbench #library-panel .fb-card:not(.fb-today-bar):not(.fb-topbar),
+:root[data-skin="editorial"] body.wayon-workbench #library-panel .fb-learner,
+:root[data-skin="editorial"] body.wayon-workbench #ledger-panel .ldg-head.ldg-topbar,
+:root[data-skin="editorial"] body.wayon-workbench #ledger-panel .ldg-card,
+:root[data-skin="editorial"] body.wayon-workbench #ledger-panel .ldg-stats,
+:root[data-skin="editorial"] body.wayon-workbench #memo-panel .memo-head.memo-topbar,
+:root[data-skin="editorial"] body.wayon-workbench #memo-panel .memo-add,
+:root[data-skin="editorial"] body.wayon-workbench #memo-panel .memo-list,
+:root[data-skin="editorial"] body.wayon-workbench #aircon-panel .aircon-heading,
+:root[data-skin="editorial"] body.wayon-workbench #aircon-panel .aircon-card,
+:root[data-skin="editorial"] body.wayon-workbench #mocks-panel .mocks-bar,
+:root[data-skin="editorial"] body.wayon-workbench #mocks-panel .mocks-fallback,
+:root[data-skin="editorial"] body.wayon-workbench .sidebar #account-settings[open],
+:root[data-skin="editorial"] body.wayon-workbench .list > .sub {
+  background: var(--wayon-skin-glass-bg) !important;
+  border: 1px solid var(--ws-border) !important;
+  border-radius: var(--wayon-r-panel) !important;
+  box-shadow: none !important;
+}
+:root[data-skin="editorial"] body.wayon-workbench #list.ux-focus-layout > .ux-focus-stage > .item:not(.folded) {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Exact right-axis alignment invariant for 考勤 › 今日考勤 */
+:root[data-skin="editorial"] body.wayon-workbench #feedback-panel .fb-head.fb-topbar,
+:root[data-skin="editorial"] body.wayon-workbench #library-panel .fb-head.fb-topbar {
+  background: var(--wayon-skin-glass-bg) !important;
+  border: 1px solid var(--ws-border) !important;
+  border-radius: var(--wayon-r-bar) !important;
+  box-shadow: none !important;
+  padding-right: 12px !important;
+}
+:root[data-skin="editorial"] body.wayon-workbench #feedback-panel .fb-collect {
+  background: var(--wayon-skin-glass-bg) !important;
+  border: 1px solid var(--ws-border) !important;
+  border-radius: var(--wayon-r-card) !important;
+  box-shadow: none !important;
+}
+:root[data-skin="editorial"] body.wayon-workbench #feedback-panel .fb-collect .fb-collect-head {
+  padding-right: 12px !important;
+}
+
+/* Gallery hairline dividers, crisp black ink active pills, left-rule roster selection */
+:root[data-skin="editorial"] body.wayon-workbench:not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) .sidebar #tabs button.on,
+:root[data-skin="editorial"] body.wayon-workbench[data-feedback-open] .sidebar #tabs #nav-feedback,
+:root[data-skin="editorial"] body.wayon-workbench[data-library-open] .sidebar #tabs #nav-library,
+:root[data-skin="editorial"] body.wayon-workbench[data-memo-open] .sidebar #tabs #nav-memo,
+:root[data-skin="editorial"] body.wayon-workbench[data-mocks-open] .sidebar #tabs #nav-mocks,
+:root[data-skin="editorial"] body.wayon-workbench[data-aircon-open] .sidebar #tabs #nav-notice,
+:root[data-skin="editorial"] body.wayon-workbench[data-ledger-open]:not([data-ledger-space="private"]) .sidebar #nav-ledger {
+  background: var(--ws-tab-active-bg) !important;
+  color: var(--ws-tab-active-fg) !important;
+  border: 1px solid var(--ws-tab-active-bg) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+:root[data-skin="editorial"] body.wayon-workbench:not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) .sidebar #tabs button.on svg,
+:root[data-skin="editorial"] body.wayon-workbench:not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) .sidebar #tabs button.on .ux-label,
+:root[data-skin="editorial"] body.wayon-workbench[data-feedback-open] .sidebar #tabs #nav-feedback svg,
+:root[data-skin="editorial"] body.wayon-workbench[data-feedback-open] .sidebar #tabs #nav-feedback .ux-label,
+:root[data-skin="editorial"] body.wayon-workbench[data-library-open] .sidebar #tabs #nav-library svg,
+:root[data-skin="editorial"] body.wayon-workbench[data-library-open] .sidebar #tabs #nav-library .ux-label,
+:root[data-skin="editorial"] body.wayon-workbench[data-memo-open] .sidebar #tabs #nav-memo svg,
+:root[data-skin="editorial"] body.wayon-workbench[data-memo-open] .sidebar #tabs #nav-memo .ux-label,
+:root[data-skin="editorial"] body.wayon-workbench[data-mocks-open] .sidebar #tabs #nav-mocks svg,
+:root[data-skin="editorial"] body.wayon-workbench[data-mocks-open] .sidebar #tabs #nav-mocks .ux-label,
+:root[data-skin="editorial"] body.wayon-workbench[data-aircon-open] .sidebar #tabs #nav-notice svg,
+:root[data-skin="editorial"] body.wayon-workbench[data-aircon-open] .sidebar #tabs #nav-notice .ux-label,
+:root[data-skin="editorial"] body.wayon-workbench[data-ledger-open]:not([data-ledger-space="private"]) .sidebar #nav-ledger svg,
+:root[data-skin="editorial"] body.wayon-workbench[data-ledger-open]:not([data-ledger-space="private"]) .sidebar #nav-ledger .ux-label {
+  color: var(--ws-tab-active-fg) !important;
+}
+:root[data-skin="editorial"] body.wayon-workbench #subtabs button.on,
+:root[data-skin="editorial"] body.wayon-workbench #subtabs button.ux-labelled.on,
+:root[data-skin="editorial"] body.wayon-workbench .main-content > .ux-topbar-panel #subtabs button.on,
+:root[data-skin="editorial"] body.wayon-workbench .main-content > .ux-topbar-panel #subtabs button.ux-labelled.on,
+:root[data-skin="editorial"] body.wayon-workbench #days button.on,
+:root[data-skin="editorial"] body.wayon-workbench .fb-tabs button.on,
+:root[data-skin="editorial"] body.wayon-workbench .vq-bar .vq-tabs button.on,
+:root[data-skin="editorial"] body.wayon-workbench .ldg-head.ldg-topbar .ldg-tab[aria-selected="true"],
+:root[data-skin="editorial"] body.wayon-workbench .ldg-tab.on,
+:root[data-skin="editorial"] body.wayon-workbench .wayon-room .days button.on {
+  background: var(--ws-tab-active-bg) !important;
+  color: var(--ws-tab-active-fg) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+:root[data-skin="editorial"] body.wayon-workbench #subtabs button.on .ux-label,
+:root[data-skin="editorial"] body.wayon-workbench .main-content > .ux-topbar-panel #subtabs button.on .ux-label {
+  color: var(--ws-tab-active-fg) !important;
+}
+:root[data-skin="editorial"] body.wayon-workbench #subtabs button.on .ux-badge,
+:root[data-skin="editorial"] body.wayon-workbench .main-content > .ux-topbar-panel #subtabs button.on .ux-badge {
+  background: var(--ws-tab-active-fg) !important;
+  color: var(--ws-tab-active-bg) !important;
+}
+:root[data-skin="editorial"] body.wayon-workbench #list .ux-pending-rail .ux-roster-btn.is-active,
+:root[data-skin="editorial"] body.wayon-workbench #list .ux-pending-rail .ux-roster-btn.on,
+:root[data-skin="editorial"] body.wayon-workbench #list .ux-pending-rail .ux-roster-btn[aria-selected="true"],
+:root[data-skin="editorial"] body.wayon-workbench #list .ux-pending-rail .ux-roster-btn[aria-current="true"],
+:root[data-skin="editorial"] body.wayon-workbench #list .ux-folded-rail > .item.folded.is-active,
+:root[data-skin="editorial"] body.wayon-workbench #list .ux-folded-rail > .item.folded.on,
+:root[data-skin="editorial"] body.wayon-workbench #list .ux-folded-rail > .item.folded[aria-selected="true"] {
+  background: var(--ws-active-bg) !important;
+  color: var(--ws-active-fg) !important;
+  border: 0 !important;
+  border-left: 3px solid var(--ws-active-border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-weight: 650 !important;
+}
+:root[data-skin="editorial"] body.wayon-workbench :is(button.copy, #aircon-copy.aircon-icon-btn:not([data-state="error"]), .fb-paste-btn, .fb-btn.pri, .fb-icon-btn.pri, .vq-primary-add, .vq-copy-res, .memo-add button, .memo-ics-primary, .mocks-btn) {
+  background: var(--wayon-skin-cta-bg) !important;
+  color: var(--wayon-skin-cta-fg) !important;
+  border: 1px solid var(--wayon-skin-cta-bg) !important;
+  box-shadow: none !important;
+}
+:root[data-skin="editorial"] body.wayon-workbench :is(#ux-cmdk-btn, .workflow-icon, .targeted-deploy-trigger, .schedule-refresh-btn, #study-add, .ux-quiz-add, .fb-icon-btn:not(.pri):not(.fb-paste-btn), .aircon-icon-btn:not(#aircon-copy), .memo-cal-btn, .mocks-link, button.small) {
+  background: transparent !important;
+  color: var(--wayon-skin-ink) !important;
+  border: 1px solid var(--wayon-skin-hairline-strong) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+:root[data-skin="editorial"] body.wayon-workbench :is(#day-picker, #aircon-day-picker) {
+  background-color: transparent !important;
+  background-image: var(--ws-chev) !important;
+  border: 1px solid var(--wayon-skin-hairline-strong) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+:root[data-skin="editorial"] body.wayon-workbench .ux-plan-quiz {
+  background: var(--wayon-skin-glass-subtle) !important;
+}
+:root[data-skin="editorial"] body.wayon-workbench .ux-chip[data-kind="ok"],
+:root[data-skin="editorial"] body.wayon-workbench .fb-pill.ok {
+  background: transparent !important;
+  color: var(--wayon-skin-ink) !important;
+  border: 1px solid var(--wayon-skin-hairline-strong) !important;
+}
+:root[data-skin="editorial"] body.wayon-workbench .ux-chip[data-kind="ok"]::before,
+:root[data-skin="editorial"] body.wayon-workbench .fb-pill.ok::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wayon-skin-ok);
+  margin-right: 5px;
+  vertical-align: middle;
+}
+:root[data-skin="editorial"] body.wayon-workbench .ux-chip[data-kind="bad"]::before,
+:root[data-skin="editorial"] body.wayon-workbench .fb-pill.bad::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wayon-skin-bad);
+  margin-right: 5px;
+  vertical-align: middle;
+}
+:root[data-skin="editorial"] body.wayon-workbench .item.copied .copy {
+  background: transparent !important;
+  color: var(--wayon-skin-ink) !important;
+  border: 1px solid var(--wayon-skin-hairline-strong) !important;
+  box-shadow: none !important;
+}
+
+/* ==========================================================================
+ * 9. SKIN: neobrutalist — 新粗野海报
+ *    2px solid #111111 · 3px 3px 0 shadow · Lavender / Acid Lime / Coral Orange
+ * ========================================================================== */
+:root[data-skin="neobrutalist"] body.wayon-workbench .sidebar,
+:root[data-skin="neobrutalist"] body.wayon-workbench .workspace-heading,
+:root[data-skin="neobrutalist"] body.wayon-workbench .main-content > .ux-topbar-panel,
+:root[data-skin="neobrutalist"] body.wayon-workbench #list > .ux-pending-rail,
+:root[data-skin="neobrutalist"] body.wayon-workbench #list > .ux-folded-rail,
+:root[data-skin="neobrutalist"] body.wayon-workbench #list.ux-focus-layout > .ux-focus-stage,
+:root[data-skin="neobrutalist"] body.wayon-workbench .removed-shelf,
+:root[data-skin="neobrutalist"] body.wayon-workbench #list .item:not(.folded),
+:root[data-skin="neobrutalist"] body.wayon-workbench #list .quiz,
+:root[data-skin="neobrutalist"] body.wayon-workbench #list .quiz .qgroup:not(.vq-collapsed),
+:root[data-skin="neobrutalist"] body.wayon-workbench #feedback-panel .fb-card:not(.fb-today-bar):not(.fb-topbar),
+:root[data-skin="neobrutalist"] body.wayon-workbench #feedback-panel .fb-learner,
+:root[data-skin="neobrutalist"] body.wayon-workbench #feedback-panel .fb-lesson,
+:root[data-skin="neobrutalist"] body.wayon-workbench #library-panel .fb-card:not(.fb-today-bar):not(.fb-topbar),
+:root[data-skin="neobrutalist"] body.wayon-workbench #library-panel .fb-learner,
+:root[data-skin="neobrutalist"] body.wayon-workbench #ledger-panel .ldg-head.ldg-topbar,
+:root[data-skin="neobrutalist"] body.wayon-workbench #ledger-panel .ldg-card,
+:root[data-skin="neobrutalist"] body.wayon-workbench #ledger-panel .ldg-stats,
+:root[data-skin="neobrutalist"] body.wayon-workbench #memo-panel .memo-head.memo-topbar,
+:root[data-skin="neobrutalist"] body.wayon-workbench #memo-panel .memo-add,
+:root[data-skin="neobrutalist"] body.wayon-workbench #memo-panel .memo-list,
+:root[data-skin="neobrutalist"] body.wayon-workbench #aircon-panel .aircon-heading,
+:root[data-skin="neobrutalist"] body.wayon-workbench #aircon-panel .aircon-card,
+:root[data-skin="neobrutalist"] body.wayon-workbench #mocks-panel .mocks-bar,
+:root[data-skin="neobrutalist"] body.wayon-workbench #mocks-panel .mocks-fallback,
+:root[data-skin="neobrutalist"] body.wayon-workbench .sidebar #account-settings[open],
+:root[data-skin="neobrutalist"] body.wayon-workbench .list > .sub {
+  background: var(--wayon-skin-glass-bg) !important;
+  border: 2px solid var(--ws-border) !important;
+  border-radius: var(--wayon-r-panel) !important;
+  box-shadow: var(--ws-shadow-md) !important;
+}
+:root[data-skin="neobrutalist"] body.wayon-workbench #list.ux-focus-layout > .ux-focus-stage > .item:not(.folded) {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Exact right-axis alignment invariant for 考勤 › 今日考勤 */
+:root[data-skin="neobrutalist"] body.wayon-workbench #feedback-panel .fb-head.fb-topbar,
+:root[data-skin="neobrutalist"] body.wayon-workbench #library-panel .fb-head.fb-topbar {
+  background: var(--wayon-skin-glass-bg) !important;
+  border: 2px solid var(--ws-border) !important;
+  border-radius: var(--wayon-r-bar) !important;
+  box-shadow: var(--ws-shadow-md) !important;
+  padding-right: 12px !important;
+}
+:root[data-skin="neobrutalist"] body.wayon-workbench #feedback-panel .fb-collect {
+  background: var(--wayon-skin-glass-bg) !important;
+  border: 2px solid var(--ws-border) !important;
+  border-radius: var(--wayon-r-card) !important;
+  box-shadow: var(--ws-shadow-md) !important;
+}
+:root[data-skin="neobrutalist"] body.wayon-workbench #feedback-panel .fb-collect .fb-collect-head {
+  padding-right: 12px !important;
+}
+:root[data-skin="neobrutalist"] body.wayon-workbench .fb-collect .fb-time {
+  border-right: 2px solid var(--ws-border) !important;
+}
+
+/* Lavender #DDD6FE active student & active quiz segment */
+:root[data-skin="neobrutalist"] body.wayon-workbench #list .ux-pending-rail .ux-roster-btn.is-active,
+:root[data-skin="neobrutalist"] body.wayon-workbench #list .ux-pending-rail .ux-roster-btn.on,
+:root[data-skin="neobrutalist"] body.wayon-workbench #list .ux-pending-rail .ux-roster-btn[aria-selected="true"],
+:root[data-skin="neobrutalist"] body.wayon-workbench #list .ux-pending-rail .ux-roster-btn[aria-current="true"],
+:root[data-skin="neobrutalist"] body.wayon-workbench #list .ux-folded-rail > .item.folded.is-active,
+:root[data-skin="neobrutalist"] body.wayon-workbench #list .ux-folded-rail > .item.folded.on,
+:root[data-skin="neobrutalist"] body.wayon-workbench #list .ux-folded-rail > .item.folded[aria-selected="true"],
+:root[data-skin="neobrutalist"] body.wayon-workbench .vq-bar .vq-tabs button.on {
+  background: var(--ws-active-bg) !important;
+  color: var(--ws-active-fg) !important;
+  border: 2px solid var(--ws-border) !important;
+  box-shadow: var(--ws-shadow-sm) !important;
+  font-weight: 700 !important;
+}
+
+/* Black pill active topbar tab (matches ux.js full specificity!) */
+:root[data-skin="neobrutalist"] body.wayon-workbench:not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) .sidebar #tabs button.on,
+:root[data-skin="neobrutalist"] body.wayon-workbench[data-feedback-open] .sidebar #tabs #nav-feedback,
+:root[data-skin="neobrutalist"] body.wayon-workbench[data-library-open] .sidebar #tabs #nav-library,
+:root[data-skin="neobrutalist"] body.wayon-workbench[data-memo-open] .sidebar #tabs #nav-memo,
+:root[data-skin="neobrutalist"] body.wayon-workbench[data-mocks-open] .sidebar #tabs #nav-mocks,
+:root[data-skin="neobrutalist"] body.wayon-workbench[data-aircon-open] .sidebar #tabs #nav-notice,
+:root[data-skin="neobrutalist"] body.wayon-workbench[data-ledger-open]:not([data-ledger-space="private"]) .sidebar #nav-ledger {
+  background: var(--ws-tab-active-bg) !important;
+  color: var(--ws-tab-active-fg) !important;
+  border: 2px solid var(--ws-border) !important;
+  box-shadow: var(--ws-shadow-sm) !important;
+  font-weight: 700 !important;
+}
+:root[data-skin="neobrutalist"] body.wayon-workbench:not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) .sidebar #tabs button.on svg,
+:root[data-skin="neobrutalist"] body.wayon-workbench:not([data-feedback-open]):not([data-library-open]):not([data-memo-open]):not([data-mocks-open]):not([data-ledger-open]):not([data-aircon-open]) .sidebar #tabs button.on .ux-label,
+:root[data-skin="neobrutalist"] body.wayon-workbench[data-feedback-open] .sidebar #tabs #nav-feedback svg,
+:root[data-skin="neobrutalist"] body.wayon-workbench[data-feedback-open] .sidebar #tabs #nav-feedback .ux-label,
+:root[data-skin="neobrutalist"] body.wayon-workbench[data-library-open] .sidebar #tabs #nav-library svg,
+:root[data-skin="neobrutalist"] body.wayon-workbench[data-library-open] .sidebar #tabs #nav-library .ux-label,
+:root[data-skin="neobrutalist"] body.wayon-workbench[data-memo-open] .sidebar #tabs #nav-memo svg,
+:root[data-skin="neobrutalist"] body.wayon-workbench[data-memo-open] .sidebar #tabs #nav-memo .ux-label,
+:root[data-skin="neobrutalist"] body.wayon-workbench[data-mocks-open] .sidebar #tabs #nav-mocks svg,
+:root[data-skin="neobrutalist"] body.wayon-workbench[data-mocks-open] .sidebar #tabs #nav-mocks .ux-label,
+:root[data-skin="neobrutalist"] body.wayon-workbench[data-aircon-open] .sidebar #tabs #nav-notice svg,
+:root[data-skin="neobrutalist"] body.wayon-workbench[data-aircon-open] .sidebar #tabs #nav-notice .ux-label,
+:root[data-skin="neobrutalist"] body.wayon-workbench[data-ledger-open]:not([data-ledger-space="private"]) .sidebar #nav-ledger svg,
+:root[data-skin="neobrutalist"] body.wayon-workbench[data-ledger-open]:not([data-ledger-space="private"]) .sidebar #nav-ledger .ux-label {
+  color: var(--ws-tab-active-fg) !important;
+}
+:root[data-skin="neobrutalist"] body.wayon-workbench #subtabs button.on,
+:root[data-skin="neobrutalist"] body.wayon-workbench #subtabs button.ux-labelled.on,
+:root[data-skin="neobrutalist"] body.wayon-workbench .main-content > .ux-topbar-panel #subtabs button.on,
+:root[data-skin="neobrutalist"] body.wayon-workbench .main-content > .ux-topbar-panel #subtabs button.ux-labelled.on,
+:root[data-skin="neobrutalist"] body.wayon-workbench #days button.on,
+:root[data-skin="neobrutalist"] body.wayon-workbench .fb-tabs button.on,
+:root[data-skin="neobrutalist"] body.wayon-workbench .ldg-head.ldg-topbar .ldg-tab[aria-selected="true"],
+:root[data-skin="neobrutalist"] body.wayon-workbench .ldg-tab.on,
+:root[data-skin="neobrutalist"] body.wayon-workbench .wayon-room .days button.on {
+  background: var(--ws-tab-active-bg) !important;
+  color: var(--ws-tab-active-fg) !important;
+  border: 2px solid var(--ws-border) !important;
+  box-shadow: var(--ws-shadow-sm) !important;
+  font-weight: 700 !important;
+}
+:root[data-skin="neobrutalist"] body.wayon-workbench #subtabs button.on .ux-label,
+:root[data-skin="neobrutalist"] body.wayon-workbench .main-content > .ux-topbar-panel #subtabs button.on .ux-label {
+  color: var(--ws-tab-active-fg) !important;
+}
+:root[data-skin="neobrutalist"] body.wayon-workbench #subtabs button.on .ux-badge,
+:root[data-skin="neobrutalist"] body.wayon-workbench .main-content > .ux-topbar-panel #subtabs button.on .ux-badge {
+  background: #FF6B4A !important;
+  color: #111111 !important;
+  font-weight: 700 !important;
+}
+/* Ensure coral removed-jump card keeps CR 6.70:1 #111111 ink in light and dark */
+:root[data-skin="neobrutalist"] body.wayon-workbench #list .ux-removed-jump,
+:root[data-skin="neobrutalist"] body.wayon-workbench #list .ux-removed-jump-name,
+:root[data-skin="neobrutalist"] body.wayon-workbench #list .ux-removed-jump-sub {
+  color: #111111 !important;
+}
+
+/* Acid Lime #D9F99D completion badges */
+:root[data-skin="neobrutalist"] body.wayon-workbench .ux-chip[data-kind="ok"],
+:root[data-skin="neobrutalist"] body.wayon-workbench .fb-pill.ok,
+:root[data-skin="neobrutalist"] body.wayon-workbench .task.ok .mark {
+  background: var(--wayon-skin-ok-soft) !important;
+  color: var(--wayon-skin-ok-ink) !important;
+  border: 2px solid var(--ws-border) !important;
+  box-shadow: var(--ws-shadow-sm) !important;
+  font-weight: 700 !important;
+}
+
+/* Coral Orange #FF6B4A primary CTAs & chasing badge (ink #111111 CR 6.70:1) */
+:root[data-skin="neobrutalist"] body.wayon-workbench :is(button.copy, #aircon-copy.aircon-icon-btn:not([data-state="error"]), .fb-paste-btn, .fb-btn.pri, .fb-icon-btn.pri, .vq-primary-add, .vq-copy-res, .memo-add button, .memo-ics-primary, .mocks-btn, .ux-chip[data-kind="todo"], .ux-chip[data-kind="wait"], .fb-pill.todo) {
+  background: var(--wayon-skin-cta-bg) !important;
+  color: var(--wayon-skin-cta-fg) !important;
+  border: 2px solid var(--ws-border) !important;
+  box-shadow: var(--ws-shadow-sm) !important;
+  font-weight: 700 !important;
+}
+:root[data-skin="neobrutalist"] body.wayon-workbench :is(button.small, .mark, #ux-cmdk-btn, .workflow-icon, .targeted-deploy-trigger, .schedule-refresh-btn, #study-add, .ux-quiz-add, #day-picker, #aircon-day-picker, .fb-icon-btn:not(.pri):not(.fb-paste-btn), .fb-date-pill, .aircon-icon-btn:not(#aircon-copy), .memo-cal-btn, .mocks-link) {
+  background: var(--wayon-skin-glass-strong) !important;
+  color: var(--wayon-skin-ink) !important;
+  border: 2px solid var(--ws-border) !important;
+  box-shadow: var(--ws-shadow-sm) !important;
+}
+:root[data-skin="neobrutalist"] body.wayon-workbench :is(#day-picker, #aircon-day-picker) {
+  background-image: var(--ws-chev) !important;
+  background-repeat: no-repeat !important;
+  background-position: right 9px center !important;
+  background-size: 11px 11px !important;
+}
+:root[data-skin="neobrutalist"] body.wayon-workbench #list .ux-rail-head {
+  border-bottom: 2px solid var(--ws-border) !important;
+  color: var(--wayon-skin-ink) !important;
+  font-weight: 750 !important;
+}
+:root[data-skin="neobrutalist"] body.wayon-workbench .vq-bar .vq-tabs,
+:root[data-skin="neobrutalist"] body.wayon-workbench .fb-tabs,
+:root[data-skin="neobrutalist"] body.wayon-workbench .ldg-head.ldg-topbar .ldg-tablist {
+  border: 2px solid var(--ws-border) !important;
+  background: var(--wayon-skin-glass-subtle) !important;
+}
+
+:root[data-skin="neobrutalist"] body.wayon-workbench .ux-plan-quiz {
+  border-top: 2px solid var(--ws-border) !important;
+}
+@media (min-width: 1120px) {
+  :root[data-skin="neobrutalist"] body.wayon-workbench[data-mode="done"] #list.ux-focus-layout > .ux-focus-stage:has(> .item:not(.folded):not([data-ux-stage-hidden="1"])):has(> .ux-plan-quiz) > .ux-plan-quiz {
+    border-top: 0 !important;
+    border-left: 2px solid var(--ws-border) !important;
+  }
+}
+
+/* Tactile pop hover/press physics */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-skin="neobrutalist"] body.wayon-workbench :is(button.copy, #aircon-copy.aircon-icon-btn, .fb-paste-btn, .fb-btn.pri, .fb-icon-btn.pri, button.small, #ux-cmdk-btn, .workflow-icon, #study-add, .memo-add button, .mocks-btn):hover:not(:disabled) {
+    transform: translate(-1px, -1px) !important;
+    box-shadow: var(--ws-shadow-lg) !important;
+  }
+}
+:root[data-skin="neobrutalist"] body.wayon-workbench :is(button.copy, #aircon-copy.aircon-icon-btn, .fb-paste-btn, .fb-btn.pri, .fb-icon-btn.pri, button.small, #ux-cmdk-btn, .workflow-icon, #study-add, .memo-add button, .mocks-btn):active:not(:disabled) {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 1px 1px 0 var(--ws-shadow-color) !important;
+}
+:root[data-skin="neobrutalist"] body.wayon-workbench .item.copied .copy {
+  background: var(--wayon-skin-ok-soft) !important;
+  color: var(--wayon-skin-ok-ink) !important;
+  box-shadow: none !important;
+}
+
+/* ==========================================================================
+ * 10. SHARED OVERLAYS, CLASSROOM & STUDENT PAGES (ALL 5 NEW SKINS)
+ *     Strictly preserves .ldg-lt-banner (#2855a3), .brand-mark (#2855a3),
+ *     and .wayon-room .c.bad + 5 teacher color stripes!
+ * ========================================================================== */
+:root[data-skin="retro-cobalt"] :is(#ux-student, dialog#ux-cmdk[open], dialog#ux-shortcuts[open], dialog#memo-ics-dialog[open], dialog.ldg-dialog[open], #wayon-rules-dialog[open], .cloud-panel),
+:root[data-skin="retro-zine"] :is(#ux-student, dialog#ux-cmdk[open], dialog#ux-shortcuts[open], dialog#memo-ics-dialog[open], dialog.ldg-dialog[open], #wayon-rules-dialog[open], .cloud-panel),
+:root[data-skin="retro-mono"] :is(#ux-student, dialog#ux-cmdk[open], dialog#ux-shortcuts[open], dialog#memo-ics-dialog[open], dialog.ldg-dialog[open], #wayon-rules-dialog[open], .cloud-panel),
+:root[data-skin="editorial"] :is(#ux-student, dialog#ux-cmdk[open], dialog#ux-shortcuts[open], dialog#memo-ics-dialog[open], dialog.ldg-dialog[open], #wayon-rules-dialog[open], .cloud-panel),
+:root[data-skin="neobrutalist"] :is(#ux-student, dialog#ux-cmdk[open], dialog#ux-shortcuts[open], dialog#memo-ics-dialog[open], dialog.ldg-dialog[open], #wayon-rules-dialog[open], .cloud-panel) {
+  background: var(--wayon-skin-glass-bg) !important;
+  color: var(--wayon-skin-ink) !important;
+  border: var(--ws-bw) solid var(--ws-border) !important;
+  border-radius: var(--wayon-r-panel) !important;
+  box-shadow: var(--wayon-skin-shadow-float) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Classroom frame & room container (never touches .c.bad or 5 teacher stripes) */
+:root[data-skin="retro-cobalt"] .wayon-room,
+:root[data-skin="retro-zine"] .wayon-room,
+:root[data-skin="retro-mono"] .wayon-room,
+:root[data-skin="editorial"] .wayon-room,
+:root[data-skin="neobrutalist"] .wayon-room {
+  background-color: var(--wayon-skin-canvas) !important;
+  background-image: var(--wayon-skin-canvas-bg) !important;
+  color: var(--wayon-skin-ink) !important;
+}
+:root[data-skin="retro-cobalt"] :is(.wayon-room .room-scroll, .wayon-room > [role="status"], #classroom-frame),
+:root[data-skin="retro-zine"] :is(.wayon-room .room-scroll, .wayon-room > [role="status"], #classroom-frame),
+:root[data-skin="retro-mono"] :is(.wayon-room .room-scroll, .wayon-room > [role="status"], #classroom-frame),
+:root[data-skin="editorial"] :is(.wayon-room .room-scroll, .wayon-room > [role="status"], #classroom-frame),
+:root[data-skin="neobrutalist"] :is(.wayon-room .room-scroll, .wayon-room > [role="status"], #classroom-frame) {
+  background: var(--wayon-skin-glass-bg) !important;
+  border: var(--ws-bw) solid var(--ws-border) !important;
+  border-radius: var(--wayon-r-card) !important;
+  box-shadow: var(--wayon-skin-shadow-panel) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Student standalone headers & cards (strictly preserves .brand-mark #2855a3) */
+:root[data-skin="retro-cobalt"] :is(.site-header, .ir-topbar, .is-topbar),
+:root[data-skin="retro-zine"] :is(.site-header, .ir-topbar, .is-topbar),
+:root[data-skin="retro-mono"] :is(.site-header, .ir-topbar, .is-topbar),
+:root[data-skin="editorial"] :is(.site-header, .ir-topbar, .is-topbar),
+:root[data-skin="neobrutalist"] :is(.site-header, .ir-topbar, .is-topbar) {
+  background: var(--wayon-skin-glass-bg) !important;
+  border-bottom: var(--ws-bw) solid var(--ws-border) !important;
+  box-shadow: var(--wayon-skin-shadow-panel) !important;
+}
+:root[data-skin="retro-cobalt"] :is(.vl-card, .mq-card, .reading-card, .word-card, .ir-card, .is-card),
+:root[data-skin="retro-zine"] :is(.vl-card, .mq-card, .reading-card, .word-card, .ir-card, .is-card),
+:root[data-skin="retro-mono"] :is(.vl-card, .mq-card, .reading-card, .word-card, .ir-card, .is-card),
+:root[data-skin="editorial"] :is(.vl-card, .mq-card, .reading-card, .word-card, .ir-card, .is-card),
+:root[data-skin="neobrutalist"] :is(.vl-card, .mq-card, .reading-card, .word-card, .ir-card, .is-card) {
+  background: var(--wayon-skin-glass-bg) !important;
+  border: var(--ws-bw) solid var(--ws-border) !important;
+  border-radius: var(--wayon-r-card) !important;
+  box-shadow: var(--wayon-skin-shadow-panel) !important;
+}
+
+/* Mobile <=640px hard shadow clamping & right-axis alignment conservation */
+@media (max-width: 640px) {
+  :root[data-skin^="retro-"],
+  :root[data-skin="neobrutalist"] {
+    --wayon-skin-shadow-panel: 2px 2px 0 var(--ws-shadow-color);
+    --wayon-skin-shadow-float: 2px 2px 0 var(--ws-shadow-color);
+    --ws-shadow-md: 2px 2px 0 var(--ws-shadow-color);
+    --ws-shadow-lg: 2px 2px 0 var(--ws-shadow-color);
+  }
+  :root[data-skin^="retro-"] body.wayon-workbench #feedback-panel .fb-head.fb-topbar,
+  :root[data-skin^="retro-"] body.wayon-workbench #library-panel .fb-head.fb-topbar,
+  :root[data-skin^="retro-"] body.wayon-workbench #feedback-panel .fb-collect .fb-collect-head,
+  :root[data-skin="editorial"] body.wayon-workbench #feedback-panel .fb-head.fb-topbar,
+  :root[data-skin="editorial"] body.wayon-workbench #library-panel .fb-head.fb-topbar,
+  :root[data-skin="editorial"] body.wayon-workbench #feedback-panel .fb-collect .fb-collect-head,
+  :root[data-skin="neobrutalist"] body.wayon-workbench #feedback-panel .fb-head.fb-topbar,
+  :root[data-skin="neobrutalist"] body.wayon-workbench #library-panel .fb-head.fb-topbar,
+  :root[data-skin="neobrutalist"] body.wayon-workbench #feedback-panel .fb-collect .fb-collect-head {
+    padding-right: 10px !important;
+  }
+  :root[data-skin^="retro-"] body.wayon-workbench #list .ux-rail-head {
+    margin: -8px -6px 6px !important;
+  }
+}
+
+/* ==========================================================================
+ * 11. SKIN TRIGGER BUTTON (#wayon-skin-trigger) & ACCOUNT SETTINGS ROW
+ * ========================================================================== */
+#wayon-skin-trigger {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--wayon-skin-muted, #636E82);
+  font: inherit;
+  cursor: pointer;
+  flex: none;
+  padding: 0;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 120ms ease;
+}
+#wayon-skin-trigger svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+  flex: none;
+  pointer-events: none;
+}
+#wayon-skin-trigger .ux-label {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+#wayon-skin-trigger:hover {
+  background: var(--wayon-skin-accent-soft, rgba(20, 23, 31, 0.065));
+  color: var(--wayon-skin-ink, #14171F);
+}
+#wayon-skin-trigger:focus-visible {
+  outline: 2.5px solid var(--wayon-skin-focus-ring, rgba(24, 28, 36, 0.28));
+  outline-offset: 2px;
+}
+
+/* Desktop Dock (>=1024px): seamless icon-only 44x44px sibling of 教务 / 规则 / 设置 */
+@media (min-width: 1024px) {
+  body.wayon-workbench .sidebar-footer #wayon-skin-trigger {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    background: transparent;
+    box-shadow: none;
+    color: var(--wayon-skin-muted, #636E82);
+  }
+  body.wayon-workbench .sidebar-footer #wayon-skin-trigger svg {
+    width: 18px;
+    height: 18px;
+  }
+  body.wayon-workbench .sidebar-footer #wayon-skin-trigger .ux-label {
+    display: none !important;
+  }
+  body.wayon-workbench .sidebar-footer #wayon-skin-trigger:hover {
+    background: var(--wayon-skin-accent-soft, rgba(20, 23, 31, 0.065));
+    color: var(--wayon-skin-ink, #14171F);
+  }
+  :root[data-skin^="retro-"] body.wayon-workbench .sidebar-footer #wayon-skin-trigger,
+  :root[data-skin="neobrutalist"] body.wayon-workbench .sidebar-footer #wayon-skin-trigger {
+    border-radius: 10px;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    color: var(--wayon-skin-muted);
+  }
+  :root[data-skin^="retro-"] body.wayon-workbench .sidebar-footer #wayon-skin-trigger:hover,
+  :root[data-skin="neobrutalist"] body.wayon-workbench .sidebar-footer #wayon-skin-trigger:hover {
+    background: var(--wayon-skin-accent-soft);
+    color: var(--wayon-skin-ink);
+  }
+  :root[data-skin="editorial"] body.wayon-workbench .sidebar-footer #wayon-skin-trigger {
+    border-radius: 4px;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    color: var(--wayon-skin-muted);
+  }
+}
+
+/* Tablet & Mobile (<1024px): floating top-right beside Wayon wordmark row, 0 dock crowding */
+@media (max-width: 1023px) {
+  body.wayon-workbench #wayon-skin-trigger,
+  body > #wayon-skin-trigger,
+  #wayon-skin-trigger[data-mobile-float="1"] {
+    position: fixed !important;
+    top: 10px !important;
+    right: 16px !important;
+    z-index: 46 !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    border-radius: 999px !important;
+    background: var(--wayon-skin-glass-strong, rgba(255, 255, 255, 0.88)) !important;
+    border: 1px solid var(--wayon-skin-border, rgba(255, 255, 255, 0.72)) !important;
+    box-shadow: var(--wayon-skin-shadow-panel, 0 4px 12px -4px rgba(15, 23, 42, 0.14)) !important;
+    color: var(--wayon-skin-ink, #14171F) !important;
+    backdrop-filter: var(--wayon-skin-glass-blur, blur(18px) saturate(160%));
+    -webkit-backdrop-filter: var(--wayon-skin-glass-blur, blur(18px) saturate(160%));
+  }
+  body.wayon-workbench #wayon-skin-trigger .ux-label,
+  body > #wayon-skin-trigger .ux-label,
+  #wayon-skin-trigger[data-mobile-float="1"] .ux-label {
+    display: none !important;
+  }
+  :root[data-skin^="retro-"] :is(body.wayon-workbench #wayon-skin-trigger, body > #wayon-skin-trigger, #wayon-skin-trigger[data-mobile-float="1"]),
+  :root[data-skin="neobrutalist"] :is(body.wayon-workbench #wayon-skin-trigger, body > #wayon-skin-trigger, #wayon-skin-trigger[data-mobile-float="1"]) {
+    border-width: var(--ws-bw) !important;
+    border-color: var(--ws-border) !important;
+    box-shadow: var(--ws-shadow-sm) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  :root[data-skin="editorial"] :is(body.wayon-workbench #wayon-skin-trigger, body > #wayon-skin-trigger, #wayon-skin-trigger[data-mobile-float="1"]) {
+    border: 1px solid var(--wayon-skin-hairline-strong) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* Shortcut row inside #account-settings drawer */
+.wayon-skin-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--wayon-skin-hairline, rgba(15, 23, 42, 0.08));
+  font-size: 12.5px;
+  color: var(--wayon-skin-ink-2, #3A4252);
+}
+.wayon-skin-settings-row button {
+  min-height: 30px;
+  padding: 4px 12px;
+  border-radius: var(--wayon-r-btn, 999px);
+  border: 1px solid var(--wayon-skin-hairline-strong, rgba(15, 23, 42, 0.14));
+  background: var(--wayon-skin-glass-strong, #FFFFFF);
+  color: var(--wayon-skin-ink, #14171F);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.wayon-skin-settings-row button:hover {
+  background: var(--wayon-skin-accent-soft, rgba(20, 23, 31, 0.065));
+}
+
+/* ==========================================================================
+ * 12. VISUAL 6-SKIN SWITCHER DIALOG (dialog#wayon-skin-dialog)
+ * ========================================================================== */
+dialog#wayon-skin-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-width: 100%;
+  max-height: min(90dvh, 720px);
+  margin: auto;
+  padding: 18px 20px 20px;
+  border: 1px solid var(--wayon-skin-border, rgba(255, 255, 255, 0.72));
+  border-radius: var(--wayon-r-panel, 22px);
+  background: var(--wayon-skin-glass-strong, rgba(255, 255, 255, 0.94));
+  color: var(--wayon-skin-ink, #14171F);
+  box-shadow: var(--wayon-skin-rim, inset 0 1px 0 rgba(255, 255, 255, 0.94)), var(--wayon-skin-shadow-float, 0 20px 56px -14px rgba(15, 23, 42, 0.22));
+  backdrop-filter: var(--wayon-skin-glass-blur, blur(26px) saturate(180%));
+  -webkit-backdrop-filter: var(--wayon-skin-glass-blur, blur(26px) saturate(180%));
+  overflow: auto;
+  box-sizing: border-box;
+}
+dialog#wayon-skin-dialog:not([open]) {
+  display: none !important;
+}
+dialog#wayon-skin-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.36);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+:root[data-skin^="retro-"] dialog#wayon-skin-dialog,
+:root[data-skin="neobrutalist"] dialog#wayon-skin-dialog {
+  border: var(--ws-bw) solid var(--ws-border) !important;
+  box-shadow: var(--ws-shadow-lg) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+:root[data-skin="editorial"] dialog#wayon-skin-dialog {
+  border: 1px solid var(--wayon-skin-hairline-strong) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.ws-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--wayon-skin-hairline, rgba(15, 23, 42, 0.08));
+}
+.ws-title,
+.ws-head h2 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--wayon-skin-ink, #14171F);
+}
+.ws-sub,
+.ws-head p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--wayon-skin-muted, #636E82);
+}
+.ws-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex: none;
+}
+
+.ws-theme-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--wayon-r-btn, 999px);
+  background: var(--wayon-skin-glass-subtle, rgba(20, 23, 31, 0.06));
+  border: 1px solid var(--wayon-skin-hairline, rgba(15, 23, 42, 0.1));
+}
+.ws-theme-btn {
+  appearance: none;
+  min-height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--wayon-r-btn, 999px);
+  background: transparent;
+  color: var(--wayon-skin-muted, #636E82);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ws-theme-btn:hover {
+  color: var(--wayon-skin-ink, #14171F);
+}
+.ws-theme-btn[aria-pressed="true"] {
+  background: var(--wayon-skin-cta-bg, #181C24);
+  color: var(--wayon-skin-cta-fg, #FFFFFF);
+}
+
+.ws-close {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--wayon-skin-hairline-strong, rgba(15, 23, 42, 0.14));
+  background: var(--wayon-skin-glass-bg, #FFFFFF);
+  color: var(--wayon-skin-ink, #14171F);
+  cursor: pointer;
+  flex: none;
+}
+.ws-close:hover {
+  background: var(--wayon-skin-accent-soft, rgba(20, 23, 31, 0.065));
+}
+.ws-close svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+.ws-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 599px) {
+  dialog#wayon-skin-dialog {
+    width: calc(100vw - 20px);
+    padding: 16px 14px 18px;
+  }
+  .ws-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+.ws-card {
+  position: relative;
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 8px;
+  text-align: left;
+  border-radius: 14px;
+  border: 1.5px solid var(--wayon-skin-hairline, rgba(15, 23, 42, 0.12));
+  background: var(--wayon-skin-glass-bg, #FFFFFF);
+  color: var(--wayon-skin-ink, #14171F);
+  font: inherit;
+  cursor: pointer;
+  min-width: 0;
+  transition: transform 120ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+.ws-card:hover {
+  border-color: var(--wayon-skin-ink, #14171F);
+  transform: translateY(-1px);
+}
+.ws-card[aria-checked="true"] {
+  border-color: var(--wayon-skin-cta-bg, #181C24);
+  box-shadow: 0 0 0 2px var(--wayon-skin-cta-bg, #181C24);
+}
+:root[data-skin^="retro-"] .ws-card,
+:root[data-skin="neobrutalist"] .ws-card {
+  border: var(--ws-bw) solid var(--ws-border);
+  border-radius: 10px;
+  box-shadow: var(--ws-shadow-sm);
+}
+:root[data-skin^="retro-"] .ws-card[aria-checked="true"],
+:root[data-skin="neobrutalist"] .ws-card[aria-checked="true"] {
+  box-shadow: 0 0 0 2px var(--wayon-skin-cta-bg), var(--ws-shadow-md);
+}
+:root[data-skin="editorial"] .ws-card {
+  border-radius: 4px;
+  box-shadow: none;
+}
+:root[data-skin="editorial"] .ws-card[aria-checked="true"] {
+  border-color: var(--wayon-skin-ink);
+  box-shadow: 0 0 0 1px var(--wayon-skin-ink);
+}
+
+.ws-check {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--wayon-skin-cta-bg, #181C24);
+  color: var(--wayon-skin-cta-fg, #FFFFFF);
+  border: 1.5px solid #FFFFFF;
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity 140ms ease, transform 140ms ease;
+  pointer-events: none;
+}
+.ws-check svg {
+  width: 11px;
+  height: 11px;
+  display: block;
+}
+.ws-card[aria-checked="true"] .ws-check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.ws-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 2px 2px;
+  min-width: 0;
+}
+.ws-name {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--wayon-skin-ink, #14171F);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ws-desc {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--wayon-skin-muted, #636E82);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --------------------------------------------------------------------------
+ * 13. PURE-CSS MINIATURE WORKBENCH THUMBNAILS (6 skins x 100% fidelity)
+ * -------------------------------------------------------------------------- */
+.ws-thumb {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  height: 78px;
+  padding: 6px;
+  border-radius: 9px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.ws-t-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: 11px;
+  padding: 0 5px;
+  border-radius: 4px;
+  flex: none;
+}
+.ws-t-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.ws-t-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  display: block;
+}
+.ws-t-body {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: 24% minmax(0, 1fr) 26%;
+  gap: 4px;
+  min-height: 0;
+}
+.ws-t-rail,
+.ws-t-main,
+.ws-t-deck {
+  border-radius: 4px;
+  min-width: 0;
+  min-height: 0;
+}
+.ws-t-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px;
+}
+.ws-t-line {
+  height: 4px;
+  border-radius: 999px;
+  display: block;
+}
+.ws-t-line:nth-child(2) {
+  width: 68%;
+  opacity: 0.55;
+}
+.ws-t-cta {
+  margin-top: auto;
+  width: 58%;
+  height: 8px;
+  border-radius: 999px;
+  display: block;
+}
+
+/* Thumb 1: Spatial Frosted Glass */
+.ws-card[data-skin-opt="spatial"] .ws-thumb {
+  background: radial-gradient(60px 40px at 15% 10%, rgba(191, 219, 254, 0.9), transparent), linear-gradient(180deg, #E8EEF6 0%, #F4F6FA 100%);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+.ws-card[data-skin-opt="spatial"] .ws-t-bar {
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+.ws-card[data-skin-opt="spatial"] .ws-t-dot {
+  background: rgba(15, 23, 42, 0.16);
+}
+.ws-card[data-skin-opt="spatial"] :is(.ws-t-rail, .ws-t-main, .ws-t-deck) {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+.ws-card[data-skin-opt="spatial"] .ws-t-rail {
+  background: linear-gradient(180deg, #FFFFFF 0 38%, rgba(255, 255, 255, 0.65) 38%);
+}
+.ws-card[data-skin-opt="spatial"] .ws-t-line {
+  background: #94A3B8;
+}
+.ws-card[data-skin-opt="spatial"] .ws-t-cta {
+  background: #181C24;
+}
+
+/* Thumb 2: Retro Cobalt OS */
+.ws-card[data-skin-opt="retro-cobalt"] .ws-thumb {
+  background-color: #F2F4F8;
+  background-image: radial-gradient(rgba(20, 23, 31, 0.24) 0.9px, transparent 0.9px);
+  background-size: 7px 7px;
+  border: 1.5px solid #14171F;
+  border-radius: 7px;
+}
+.ws-card[data-skin-opt="retro-cobalt"] .ws-t-bar {
+  background: #EEF2F8;
+  border: 1.5px solid #14171F;
+  box-shadow: 1.5px 1.5px 0 #14171F;
+}
+.ws-card[data-skin-opt="retro-cobalt"] .ws-t-dot:nth-child(1) { background: #FF5F57; border: 0.75px solid #14171F; }
+.ws-card[data-skin-opt="retro-cobalt"] .ws-t-dot:nth-child(2) { background: #FEBC2E; border: 0.75px solid #14171F; }
+.ws-card[data-skin-opt="retro-cobalt"] .ws-t-dot:nth-child(3) { background: #28C840; border: 0.75px solid #14171F; }
+.ws-card[data-skin-opt="retro-cobalt"] :is(.ws-t-rail, .ws-t-main) {
+  background: #FFFFFF;
+  border: 1.5px solid #14171F;
+  box-shadow: 1.5px 1.5px 0 #14171F;
+}
+.ws-card[data-skin-opt="retro-cobalt"] .ws-t-rail {
+  background: linear-gradient(180deg, #2563EB 0 36%, #FFFFFF 36%);
+}
+.ws-card[data-skin-opt="retro-cobalt"] .ws-t-deck {
+  background: #2563EB;
+  border: 1.5px solid #14171F;
+  box-shadow: 1.5px 1.5px 0 #14171F;
+}
+.ws-card[data-skin-opt="retro-cobalt"] .ws-t-line { background: #4B5565; }
+.ws-card[data-skin-opt="retro-cobalt"] .ws-t-cta { background: #2563EB; border-radius: 3px; }
+
+/* Thumb 3: Retro Zine Yellow */
+.ws-card[data-skin-opt="retro-zine"] .ws-thumb {
+  background-color: #FAF9F5;
+  background-image: radial-gradient(rgba(20, 23, 31, 0.22) 0.9px, transparent 0.9px);
+  background-size: 7px 7px;
+  border: 1.5px solid #14171F;
+  border-radius: 7px;
+}
+.ws-card[data-skin-opt="retro-zine"] .ws-t-bar {
+  background: #F6F2E7;
+  border: 1.5px solid #14171F;
+  box-shadow: 1.5px 1.5px 0 #14171F;
+}
+.ws-card[data-skin-opt="retro-zine"] .ws-t-dot:nth-child(1) { background: #FF5C5C; border: 0.75px solid #14171F; }
+.ws-card[data-skin-opt="retro-zine"] .ws-t-dot:nth-child(2) { background: #FFE885; border: 0.75px solid #14171F; }
+.ws-card[data-skin-opt="retro-zine"] .ws-t-dot:nth-child(3) { background: #6EE7B7; border: 0.75px solid #14171F; }
+.ws-card[data-skin-opt="retro-zine"] .ws-t-rail {
+  background: linear-gradient(180deg, #FF5C5C 0 38%, #FFFFFF 38%);
+  border: 1.5px solid #14171F;
+  box-shadow: 1.5px 1.5px 0 #14171F;
+}
+.ws-card[data-skin-opt="retro-zine"] .ws-t-main {
+  background: #FFFFFF;
+  border: 1.5px solid #14171F;
+  box-shadow: 1.5px 1.5px 0 #14171F;
+}
+.ws-card[data-skin-opt="retro-zine"] .ws-t-deck {
+  background: #FFE885;
+  border: 1.5px solid #14171F;
+  box-shadow: 1.5px 1.5px 0 #14171F;
+}
+.ws-card[data-skin-opt="retro-zine"] .ws-t-line { background: #524C44; }
+.ws-card[data-skin-opt="retro-zine"] .ws-t-cta { background: #A7F3D0; border: 1px solid #059669; border-radius: 3px; }
+
+/* Thumb 4: Retro Mono Amber Film */
+.ws-card[data-skin-opt="retro-mono"] .ws-thumb {
+  background-color: #ECEEF2;
+  background-image: radial-gradient(rgba(17, 19, 24, 0.24) 0.9px, transparent 0.9px);
+  background-size: 7px 7px;
+  border: 1.5px solid #111318;
+  border-radius: 7px;
+}
+.ws-card[data-skin-opt="retro-mono"] .ws-t-bar {
+  background: #E5E7EC;
+  border: 1.5px solid #111318;
+  box-shadow: 1.5px 1.5px 0 #111318;
+}
+.ws-card[data-skin-opt="retro-mono"] .ws-t-dot { background: #111318; }
+.ws-card[data-skin-opt="retro-mono"] .ws-t-rail {
+  background: linear-gradient(180deg, #FACC15 0 38%, #FFFFFF 38%);
+  border: 1.5px solid #111318;
+  box-shadow: 1.5px 1.5px 0 #111318;
+}
+.ws-card[data-skin-opt="retro-mono"] .ws-t-main {
+  background: #FFFFFF;
+  border: 1.5px solid #111318;
+  box-shadow: 1.5px 1.5px 0 #111318;
+}
+.ws-card[data-skin-opt="retro-mono"] .ws-t-deck {
+  background: #181A20;
+  border: 1.5px solid #111318;
+  box-shadow: 1.5px 1.5px 0 #111318;
+  background-image: linear-gradient(180deg, transparent 24%, #FFFFFF 24% 82%, transparent 82%);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 76% 100%;
+}
+.ws-card[data-skin-opt="retro-mono"] .ws-t-line { background: #2B2F38; }
+.ws-card[data-skin-opt="retro-mono"] .ws-t-cta { background: #FACC15; border: 1px solid #111318; border-radius: 3px; }
+
+/* Thumb 5: Editorial Monochrome Gallery */
+.ws-card[data-skin-opt="editorial"] .ws-thumb {
+  background: #F5F4F1;
+  border: 1px solid rgba(17, 17, 17, 0.22);
+  border-radius: 2px;
+}
+.ws-card[data-skin-opt="editorial"] .ws-t-bar {
+  background: #FFFFFF;
+  border: 1px solid rgba(17, 17, 17, 0.16);
+  border-radius: 1px;
+}
+.ws-card[data-skin-opt="editorial"] .ws-t-dot {
+  background: #111111;
+  opacity: 0.25;
+}
+.ws-card[data-skin-opt="editorial"] :is(.ws-t-rail, .ws-t-main, .ws-t-deck) {
+  background: #FFFFFF;
+  border: 1px solid rgba(17, 17, 17, 0.16);
+  border-radius: 1px;
+}
+.ws-card[data-skin-opt="editorial"] .ws-t-rail {
+  border-left: 2.5px solid #111111;
+}
+.ws-card[data-skin-opt="editorial"] .ws-t-line { background: #111111; height: 3px; }
+.ws-card[data-skin-opt="editorial"] .ws-t-cta { background: #111111; }
+
+/* Thumb 6: Neobrutalist Pop Poster */
+.ws-card[data-skin-opt="neobrutalist"] .ws-thumb {
+  background: #FAFAFA;
+  border: 2px solid #111111;
+  border-radius: 7px;
+}
+.ws-card[data-skin-opt="neobrutalist"] .ws-t-bar {
+  background: #FFFFFF;
+  border: 1.5px solid #111111;
+  box-shadow: 1.5px 1.5px 0 #111111;
+}
+.ws-card[data-skin-opt="neobrutalist"] .ws-t-dot:nth-child(1) { background: #DDD6FE; border: 0.75px solid #111111; }
+.ws-card[data-skin-opt="neobrutalist"] .ws-t-dot:nth-child(2) { background: #D9F99D; border: 0.75px solid #111111; }
+.ws-card[data-skin-opt="neobrutalist"] .ws-t-dot:nth-child(3) { background: #FF6B4A; border: 0.75px solid #111111; }
+.ws-card[data-skin-opt="neobrutalist"] .ws-t-rail {
+  background: linear-gradient(180deg, #DDD6FE 0 42%, #FFFFFF 42%);
+  border: 1.5px solid #111111;
+  box-shadow: 1.5px 1.5px 0 #111111;
+}
+.ws-card[data-skin-opt="neobrutalist"] .ws-t-main {
+  background: #FFFFFF;
+  border: 1.5px solid #111111;
+  box-shadow: 1.5px 1.5px 0 #111111;
+}
+.ws-card[data-skin-opt="neobrutalist"] .ws-t-deck {
+  background: #D9F99D;
+  border: 1.5px solid #111111;
+  box-shadow: 1.5px 1.5px 0 #111111;
+}
+.ws-card[data-skin-opt="neobrutalist"] .ws-t-line { background: #111111; }
+.ws-card[data-skin-opt="neobrutalist"] .ws-t-cta { background: #FF6B4A; border: 1px solid #111111; }
+
+/* ==========================================================================
+ * 14. REDUCED MOTION & PRINT SAFETY NETS
+ * ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-skin] *,
+  :root[data-skin] *::before,
+  :root[data-skin] *::after,
+  #wayon-skin-trigger,
+  dialog#wayon-skin-dialog,
+  .ws-card,
+  .ws-check {
+    transition: none !important;
+    animation: none !important;
+  }
+  :root[data-skin^="retro-"] body.wayon-workbench button:active:not(:disabled),
+  :root[data-skin="neobrutalist"] body.wayon-workbench button:hover:not(:disabled),
+  :root[data-skin="neobrutalist"] body.wayon-workbench button:active:not(:disabled),
+  .ws-card:hover {
+    transform: none !important;
+  }
+}
+
+@media print {
+  :root,
+  :root[data-skin] {
+    color-scheme: light !important;
+  }
+  html,
+  body,
+  body.wayon-workbench,
+  .wayon-room,
+  :root[data-skin] body,
+  :root[data-skin] body.wayon-workbench,
+  :root[data-skin] .wayon-room {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #111111 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  :root[data-skin] :is(.sidebar, .workspace-heading, .ux-topbar-panel, .ux-pending-rail, .ux-folded-rail, .ux-focus-stage, .item, .quiz, .fb-topbar, .fb-collect, .ldg-head.ldg-topbar, .ldg-card, .memo-head.memo-topbar, .memo-add, .memo-list, .aircon-heading, .aircon-card, .mocks-bar, .mocks-fallback, .ux-plan-quiz, .qgroup, .cloud-panel, .site-header) {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #111111 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  #wayon-skin-trigger,
+  dialog#wayon-skin-dialog,
+  .wayon-skin-settings-row {
+    display: none !important;
+  }
+}
